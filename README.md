@@ -1,6 +1,6 @@
-# hiro
+# brain-os
 
-My global agent setup, in one place: how my AI agents behave on every machine and in every project, and the skills they have everywhere. Named for Hiro Protagonist of *Snow Crash*.
+My global agent setup, in one place: how my AI agents behave on every machine and in every project, and the skills they have everywhere.
 
 It covers Claude Code, Codex and GitHub Copilot CLI.
 
@@ -16,8 +16,8 @@ Global MCP servers will live here too. There are none yet.
 ## Set up a machine
 
 ```bash
-git clone https://github.com/jorgeper/hiro ~/src/hiro
-~/src/hiro/install.sh
+git clone https://github.com/jorgeper/brain-os ~/src/brain-os
+~/src/brain-os/install.sh
 ```
 
 The repo is private, so sign in to GitHub first (`gh auth login`).
@@ -52,17 +52,21 @@ echo "$HOME/path/to/vault" > ~/.config/brain/vault
 
 ## Update
 
-```bash
-git -C ~/src/hiro pull
-```
+Cloning is not enough by itself: a machine needs the clone plus one run of `install.sh`. After that, the agents read straight from the clone.
 
-Everything is linked to the clone, so a pull updates every agent at once. Run `install.sh` again after a pull that adds a new skill.
+| What you do | What's needed |
+|---|---|
+| Edit an existing skill, or the global rules, on this machine | Nothing. The next agent session has the change. |
+| Add a new skill on this machine | Run `~/src/brain-os/install.sh` once, so the new folder gets linked. |
+| Get those changes onto another machine | Commit and push here, then `git -C ~/src/brain-os pull` there. If the pull brought a new skill, run `install.sh` there too. |
+
+The script is safe to run at any time, so when in doubt, run it.
 
 ## Skills
 
 | Skill | What it does |
 |---|---|
-| [`brain-add`](skills/brain-add/SKILL.md) | Saves or changes a note in my Obsidian brain vault the way the vault's own readme says to: picks the category and topics, starts from the matching template, sets the created date, and checks for an existing note first. |
+| [`brain-add`](skills/brain-add/SKILL.md) | Saves or changes a note in my Obsidian brain vault the way the vault's own `brain.md` says to: picks the category and topics, starts from the matching template, sets the created date, and checks for an existing note first. |
 | [`brain-ask`](skills/brain-ask/SKILL.md) | Answers questions from the brain vault without loading all of it: searches by category, topic, date, name and text, reads the matching notes, and says which notes the answer came from. Read-only. |
 | [`herdr-update`](skills/herdr-update/SKILL.md) | Updates a [Herdr](https://herdr.dev) layout's GitHub repo from the layout and mods I develop locally, or publishes it the first time. It also pulls a layout's repo into a Mac's Herdr, and describes the safe edit-and-test loop for Herdr mods. |
 | [`tripo-game`](skills/tripo-game/SKILL.md) | Turns toy or object photos into cute, softly faceted game-asset turnaround images for Tripo.ai, using bundled visual references for a consistent look. |

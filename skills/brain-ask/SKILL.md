@@ -15,7 +15,7 @@ person for the vault's folder and write it to `~/.config/brain/vault`.
 
 ## Steps
 
-1. **Read the rules.** Read `<vault>/readme.md`. It lists the categories and topics that exist
+1. **Read the rules.** Read `<vault>/brain.md`. It lists the categories and topics that exist
    and the properties each kind of note carries. Use the names it gives, not remembered ones.
 
 2. **Search before reading.** The vault is too large to load whole. Search `<vault>/notes/` and

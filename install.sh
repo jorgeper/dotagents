@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Link Hiro's global rules and skills into place for Claude Code, Codex and Copilot CLI.
+# Link the global rules and skills in this repo into place for Claude Code, Codex and Copilot CLI.
 # Safe to run again: it only creates or re-points symlinks, and skips real files and folders.
 set -euo pipefail
-HIRO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 link() {  # link <source> <destination>
   local src=$1 dst=$2
@@ -16,12 +16,12 @@ link() {  # link <source> <destination>
 }
 
 # Global rules: one file, read by each agent under a different name.
-link "$HIRO/global/AGENTS.md" ~/.claude/CLAUDE.md
-link "$HIRO/global/AGENTS.md" ~/.codex/AGENTS.md
-link "$HIRO/global/AGENTS.md" ~/.copilot/copilot-instructions.md
+link "$ROOT/global/AGENTS.md" ~/.claude/CLAUDE.md
+link "$ROOT/global/AGENTS.md" ~/.codex/AGENTS.md
+link "$ROOT/global/AGENTS.md" ~/.copilot/copilot-instructions.md
 
 # Skills: every folder in skills/ that has a SKILL.md.
-for d in "$HIRO"/skills/*/; do
+for d in "$ROOT"/skills/*/; do
   [ -f "$d/SKILL.md" ] || continue
   s=$(basename "$d")
   link "${d%/}" ~/.agents/skills/"$s"   # Codex and Copilot CLI

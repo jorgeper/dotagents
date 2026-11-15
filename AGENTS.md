@@ -1,6 +1,6 @@
-# hiro
+# brain-os
 
-Hiro is the person's global agent setup: the rules every agent follows on every machine, and the skills available everywhere. This file is for agents working on this repo. The rules agents follow everywhere else are in `global/AGENTS.md`.
+brain-os is the person's global agent setup: the rules every agent follows on every machine, and the skills available everywhere. This file is for agents working on this repo. The rules agents follow everywhere else are in `global/AGENTS.md`.
 
 ## Layout
 

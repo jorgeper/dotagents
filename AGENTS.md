@@ -19,6 +19,7 @@ brain-os is the person's global agent setup: the rules every agent follows on ev
 Skills have no namespaces, so the name does the grouping. When a new skill belongs with others that work on the same thing, start its name with that thing, then a hyphen, then what it does:
 
 - `brain-add`, `brain-ask` — the skills for the brain vault
+- `ai-game-cozy-assets`, `ai-game-photo-prep` — the skills for making AI game assets
 - a third vault skill would be `brain-tidy`, not `tidy-brain` or `vault-cleanup`
 
 Before naming a skill, list `skills/`. If a prefix for its subject already exists, use it. If the skill starts a subject that will plausibly get more skills, give it a prefix from the start. A skill that stands alone needs no prefix. Names are kebab-case, and the folder name is the skill's `name`.

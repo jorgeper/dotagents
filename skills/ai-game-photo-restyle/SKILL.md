@@ -1,6 +1,6 @@
 ---
-name: tripo-game
-description: Turn object or toy photos into a consistent set of cute, softly faceted, moderately low-poly game-character or prop renders for Tripo.ai. Use for game-style front, side, and back reconstruction images matching the included penguin reference. For faithful photo background cleanup without stylization, use tripo-ready instead.
+name: ai-game-photo-restyle
+description: Turn object or toy photos into a consistent set of cute, softly faceted, moderately low-poly game-character or prop renders for Tripo.ai. Use for game-style front, side, and back reconstruction images matching the included penguin reference. For faithful photo background cleanup without stylization, use ai-game-photo-prep instead.
 ---
 
 # Tripo game assets

@@ -1,5 +1,5 @@
 ---
-name: tripo-ready
+name: ai-game-photo-prep
 description: Prepare four photos of an object in a local folder for Tripo.ai by removing backgrounds, cropping, and exporting reasonably sized PNGs named front, left, back, and right. Accept HEIC and other common image formats.
 ---
 

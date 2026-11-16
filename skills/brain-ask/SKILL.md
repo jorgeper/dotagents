@@ -15,8 +15,9 @@ person for the vault's folder and write it to `~/.config/brain/vault`.
 
 ## Steps
 
-1. **Read the rules.** Read `<vault>/brain.md`. It lists the categories and topics that exist
-   and the properties each kind of note carries. Use the names it gives, not remembered ones.
+1. **Read the rules.** List `<vault>/categories/` and `<vault>/topics/` for the categories and
+   topics that exist, and read `<vault>/templates/<category>-template.md` for the properties a
+   kind of note carries. Use the names found there, not remembered ones.
 
 2. **Search before reading.** The vault is too large to load whole. Search `<vault>/notes/` and
    build the list of notes that could answer the question, using every route that applies:
@@ -26,7 +27,7 @@ person for the vault's folder and write it to `~/.config/brain/vault`.
    | a kind of note (to-dos, recipes, trips…) | the category link in frontmatter: `"[[to-dos]]"` |
    | a subject that is a topic | the topic link in frontmatter: `"[[valheim]]"` |
    | what is still open | `done: false`, or a project `status:` value, combined with the category |
-   | a period of time | `created: 2026-11` for a month, `created: 2026` for a year |
+   | a period of time | `created: 2026-11` for a month, `created: 2026` for a year (the value may carry a time after the date) |
    | a named thing | file names, then the text of notes |
 
    ```bash

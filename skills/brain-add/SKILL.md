@@ -49,10 +49,28 @@ person for the vault's folder and write it to `~/.config/brain/vault`.
    - the frontmatter has `created`
    - every `categories` and `topics` link names a page that exists
 
-   Then tell the person each note's path and its category and topics.
+   Then go to step 8, and tell the person each note's path and its category and topics.
+
+8. **Commit and push.** Do this by default, without asking. Skip only the push, never the
+   commit, when the person said not to push ("don't push it", "keep it local").
+   - Commit only the files you created or changed in this run, by path
+     (`git -C <vault> add -- <paths>`). Never `git add -A` or `git commit -a`.
+   - Commit message: short and plain, e.g. `Add to-do: call the dentist`.
+   - Push straight to the vault's `main` branch: `git -C <vault> push origin main`. No branch,
+     no pull request.
+   - If the push is rejected because the remote has new commits: when
+     `git -C <vault> status --porcelain` shows no other uncommitted changes, run
+     `git -C <vault> pull --rebase origin main`, then push again. If there are uncommitted
+     changes that are not yours, stop. Do not stash, reset or discard anything. Tell the
+     person the note is committed locally but not pushed, and why.
+   - If the rebase hits a conflict, or the push fails again, run `git -C <vault> rebase --abort`
+     if a rebase is in progress, leave the commit in place, and tell the person.
+   - Report whether the change was pushed, or only committed and why.
 
 ## Guardrails
 
 - Credentials stay out of the vault. If the request contains a password, key or token, save the
   note without it and say where you left it out.
-- Leave git alone. If the vault is a repository, commit or push only when the person asks.
+- Git: commit and push to `main` by default (step 8). Skip the push only when the person
+  explicitly says not to. Never commit files you did not change, and never stash or discard
+  the person's own uncommitted work.

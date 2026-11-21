@@ -38,15 +38,24 @@ person for the vault's folder and write it to `~/.config/brain/vault`.
      the current local date and time as `YYYY-MM-DDTHH:mm:ss` (run `date +%Y-%m-%dT%H:%M:%S`). Fill every
      property the request gives a value for (`url`, `due`, `price`, `start`, …) and leave the
      rest blank. Add `topics` if step 4 found any.
+   - `tags`: two to five tags that say what the note is about (see "Tags" below).
+   - `github`: add this property last in the frontmatter, set to the note's address on GitHub
+     (see "The GitHub address" below). Leave it out when the vault has no GitHub address.
    - Body: the person's own words, kept as they said them. Put anything you add (a summary,
      fetched details) under its own heading so the two stay distinguishable.
 
 6. **Update an existing note.** Read it first. Change only what was asked: tick `done: true`,
-   change `status`, fill a property, or append to the body. Keep everything else as it is.
+   change `status`, fill a property, or append to the body. Keep everything else as it is, with
+   two exceptions: if the note has no `github` property, or its `github` no longer matches the
+   note's file name, set it as in step 5; and if the note has no `tags`, or only a tag for where it
+   came from (such as `from-email`), add tags as in step 5. Never remove a tag that is there.
 
 7. **Check and report.** For each note written, confirm:
    - the name is kebab-case and matches no page in `categories/`, `topics/` or `by-date/`
    - the frontmatter has `created`
+   - the frontmatter has `tags` with two to five subject tags, each kebab-case
+   - the frontmatter has `github` and it ends in `/notes/<name>.md` for this note's own name
+     (unless the vault has no GitHub address)
    - every `categories` and `topics` link names a page that exists
 
    Then go to step 8, and tell the person each note's path and its category and topics.
@@ -66,6 +75,50 @@ person for the vault's folder and write it to `~/.config/brain/vault`.
    - If the rebase hits a conflict, or the push fails again, run `git -C <vault> rebase --abort`
      if a rebase is in progress, leave the commit in place, and tell the person.
    - Report whether the change was pushed, or only committed and why.
+
+## Tags
+
+Tags are for finding a note by subject, across categories. Give each note two to five:
+
+- **What it is about:** the place, person, tool, product or activity. `tokyo`, `ssh`, `marathon`.
+  A reader who searches that word should want this note.
+- **Reuse before inventing.** List the tags already in use
+  (`grep -rh -A8 '^tags:' <vault>/notes | grep '^  - ' | sort | uniq -c | sort -rn`) and take a
+  fitting one from there. Add a new tag only when none fits, and prefer the singular, general
+  word (`recipe-idea` no, `baking` yes).
+- **Kebab-case**, as everything in the vault is.
+- **Do not repeat the category or a topic as a tag.** Those have their own properties. A note in
+  `trips` does not need the tag `trips`.
+- **Keep what the template or the note already has**, such as `from-email`, and add to it.
+- **Nothing private in a tag:** no names of other people's conditions, no account names.
+
+Write them as a list:
+
+```yaml
+tags:
+  - tokyo
+  - travel
+```
+
+## The GitHub address
+
+Each note carries a link to itself on GitHub, so it can be opened from anywhere:
+
+```yaml
+github: https://github.com/<owner>/<repo>/blob/<branch>/notes/<name>.md
+```
+
+Work it out once per session, from the vault itself:
+
+- `<owner>/<repo>`: from `git -C <vault> remote get-url origin`. Both `https://github.com/o/r.git`
+  and `git@github.com:o/r.git` give `o/r`. Drop a trailing `.git`.
+- `<branch>`: `git -C <vault> symbolic-ref --short refs/remotes/origin/HEAD`, without the leading
+  `origin/`. If that fails, use the current branch (`git -C <vault> branch --show-current`).
+- `<name>`: the note's file name without `.md`.
+
+If the vault is not a git repository, or `origin` is not on github.com, the vault has no GitHub
+address: leave `github` out and say so once in the report. The link opens once the note has been
+pushed, which step 8 does.
 
 ## Guardrails
 

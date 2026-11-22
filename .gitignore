@@ -10,3 +10,5 @@ credentials*
 secrets*
 # OS
 .DS_Store
+# generated files
+output/

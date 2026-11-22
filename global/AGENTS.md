@@ -40,14 +40,10 @@ yet on the remote, and Git LFS pushes every version of a file in that
 history, so old versions count too. Report the total and the biggest
 contributors (which files, how many versions), and wait for me to decide.
 
-## My brain (Codex only)
+## My brain
 
-This section applies to Codex. Other agents skip it.
+When I refer to "my brain" (e.g., "add to my brain", "search my brain", "update my brain"), I mean my Obsidian vault, the GitHub repo jorgeper/brain.
 
-When I refer to "my brain" (e.g., "add to my brain", "search my brain", "update my brain"), use my GitHub-hosted Obsidian vault at jorgeper/brain.
+Use the `brain-add` skill to save or change something in it, and the `brain-ask` skill to find or answer something from it. Both are global skills from jorgeper/brain-os, and both follow the vault's own `AGENTS.md`.
 
-Before acting, load and follow the skill at .agents/skills/brain/SKILL.md from the main branch using the GitHub connector. Follow any repository instructions referenced by the skill.
-
-Use the connected GitHub tools to read, search, and commit changes as directed by the skill. Do not just describe what to do—execute the requested operation when possible.
-
-Keep the skill logic in GitHub as the single source of truth. Do not duplicate its instructions here.
+If the vault is not on this machine (for example in a cloud session), work on jorgeper/brain through the connected GitHub tools instead: read `skills/brain-add/SKILL.md` or `skills/brain-ask/SKILL.md` from jorgeper/brain-os and the vault's `AGENTS.md`, both on the main branch, and follow them, committing to the vault's main branch. Do not just describe what to do; carry out the request.

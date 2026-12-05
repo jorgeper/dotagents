@@ -4,6 +4,15 @@ What changed for the people who use dotagents, newest first.
 
 ## Unreleased
 
+### Changed
+
+- In the repo, the rules installed for every agent are now in `instructions/AGENTS.md` (the folder was `global/`), so they are not taken for a copy of the repo's own `AGENTS.md`. Nothing changes on a machine.
+- A release is installed by its own copy of the installer, so an older or a newer release can be put on a machine whatever the clone holds.
+
+### Removed
+
+- The `docs/` folder of old design notes.
+
 ## 0.2.0-rc.1 - 2026-12-05
 
 ### Removed

@@ -9,6 +9,7 @@
 #   add --force                         also replace copies that were edited on this machine
 #
 # A release is read from the tag, not from the files in this folder, so the checkout is not touched.
+# It is installed by its own copy of this script, so a release lays its files out its own way.
 # Fetch first (git fetch --tags) to know about releases cut on another machine.
 #
 # It remembers what it copied (~/.config/dotagents/installed). A copy that was edited on this machine
@@ -16,7 +17,16 @@
 # where they are installed.
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="$HERE"          # the clone: what ~/.config/dotagents/source names
+SRC="$HERE"           # where the rules and skills are read from
+TMP=""                # a throwaway folder to remove at the end
+FROM_TAG=""           # set when this copy of the script was taken out of a release to install it
+if [ -n "${DOTAGENTS_RELEASE:-}" ]; then
+  FROM_TAG="$DOTAGENTS_RELEASE"
+  ROOT="$DOTAGENTS_ROOT"
+  TMP="$HERE"
+fi
 STATE="$HOME/.config/dotagents"
 MANIFEST="$STATE/installed"
 MODE=install
@@ -33,11 +43,10 @@ while [ $# -gt 0 ]; do
   shift
 done
 
-# Where the rules and skills are read from: this folder, or a release taken out of git into a
-# throwaway folder.
-SRC="$ROOT"
-TMP=""
-if [ -n "$RELEASE" ]; then
+# A release is taken out of git into a throwaway folder and read from there.
+if [ -n "$FROM_TAG" ]; then
+  RELEASE="$FROM_TAG"
+elif [ -n "$RELEASE" ]; then
   if [ "$RELEASE" = newest ]; then
     RELEASE="$(git -C "$ROOT" tag --list 'v*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' \
       | sort -t. -k1.2,1n -k2,2n -k3,3n | tail -1 || true)"
@@ -53,6 +62,12 @@ if [ -n "$RELEASE" ]; then
   TMP="$(mktemp -d)"
   git -C "$ROOT" archive "$RELEASE" | tar -x -C "$TMP"
   SRC="$TMP"
+  # A release that carries this hand-over installs itself. An older one is installed by this script.
+  if grep -q DOTAGENTS_RELEASE "$TMP/install.sh" 2>/dev/null; then
+    flag=""
+    if [ "$MODE" = check ]; then flag=--check; elif [ "$MODE" = force ]; then flag=--force; fi
+    DOTAGENTS_ROOT="$ROOT" DOTAGENTS_RELEASE="$RELEASE" exec bash "$TMP/install.sh" $flag
+  fi
 fi
 
 if command -v sha256sum >/dev/null 2>&1; then sum() { sha256sum; }; else sum() { shasum -a 256; }; fi
@@ -122,9 +137,12 @@ copy() {
 }
 
 # Global rules: one file, read by each agent under a different name.
-put "$SRC/global/AGENTS.md" "$HOME/.claude/CLAUDE.md"
-put "$SRC/global/AGENTS.md" "$HOME/.codex/AGENTS.md"
-put "$SRC/global/AGENTS.md" "$HOME/.copilot/copilot-instructions.md"
+# The folder was called global/ before v0.2.0.
+RULES="$SRC/instructions/AGENTS.md"
+[ -f "$RULES" ] || RULES="$SRC/global/AGENTS.md"
+put "$RULES" "$HOME/.claude/CLAUDE.md"
+put "$RULES" "$HOME/.codex/AGENTS.md"
+put "$RULES" "$HOME/.copilot/copilot-instructions.md"
 
 # Skills: every folder in skills/ that has a SKILL.md.
 for d in "$SRC"/skills/*/; do

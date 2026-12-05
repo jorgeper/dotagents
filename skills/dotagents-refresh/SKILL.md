@@ -23,8 +23,10 @@ released yet reaches no machine by a refresh.
 
 1. **Find the clone:** read `~/.config/dotagents/source`. No such file: dotagents was never installed on this
    machine. Say so and follow "A machine that never had it".
-2. **Learn of new releases:** `git -C <clone> fetch --tags origin`. Nothing in the clone's folder is changed
-   by a refresh: a release is read from its tag, so work in progress there is safe.
+2. **Learn of new releases:** `git -C <clone> fetch --tags origin`. A release is read from its tag and
+   installed by its own copy of `install.sh`, so work in progress in the clone's folder is safe. When the
+   clone is on `main` with nothing uncommitted and nothing unpushed, also `git -C <clone> pull --ff-only`, so
+   the script that starts the install is a current one; otherwise leave the folder as it is.
 3. **Install the newest release:** `bash <clone>/install.sh --release`, and report every line it printed.
    Run the script from the main checkout, not from a worktree.
    - "There is no release yet": say so. Install nothing else in its place unasked.

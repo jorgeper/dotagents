@@ -4,7 +4,7 @@ dotagents is the person's global agent setup: the rules every agent follows on e
 
 ## Layout
 
-- `global/AGENTS.md` — the global rules. `install.sh` copies it to each agent's global instructions path.
+- `instructions/AGENTS.md` — the global rules, installed for every agent on every machine. Not the same as this file, which is only for work on this repo. `install.sh` copies it to each agent's global instructions path.
 - `skills/` — one folder per skill, each with a `SKILL.md`. `install.sh` copies each one into the agents' skill folders.
 - `install.sh` — makes every copy, and remembers what it copied. The README lists what goes where.
 
@@ -18,7 +18,7 @@ The agents do not read this clone. They read copies that `install.sh` makes, so:
 
 ## Changing the global rules
 
-- There is one rules file for every agent. Edit `global/AGENTS.md`; never create a second copy for one tool.
+- There is one rules file for every agent. Edit `instructions/AGENTS.md`; never create a second copy for one tool.
 - A rule that applies to a single agent goes in its own section, with the agent named in the heading and a first line saying other agents skip it.
 - Every agent loads this file in every session, so each line costs context everywhere. Add a rule only when it should change behavior in every project, and keep it short.
 

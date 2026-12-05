@@ -56,7 +56,7 @@ They read this table. `spacemonkey-setup` wrote it; change a row by hand when it
 | Worktrees | `../dotagents-work/<slug>` (beside the main checkout), on the branch `work/<slug>` |
 | Check before landing | `bash -n install.sh`, then a whole install into a throwaway home: `HOME="$(mktemp -d)" bash install.sh` must end with status 0 |
 | Try a change | `bash install.sh` in the worktree: this machine's agents then have the worktree's rules and skills, in sessions started after it. When the try is over, `bash install.sh --release` in the main checkout puts the newest release back |
-| Channels | stable |
+| Channels | candidate, stable. A machine takes a stable release with "refresh dotagents"; a candidate reaches a machine only when it is asked for by name (`bash install.sh --release v0.2.0-rc.1`) |
 | Version is kept in | the tag |
 | Release | push the tag, then make the GitHub release for it with that version's section of `CHANGELOG.md` as its notes (`gh release create <tag> --title "dotagents <version>" --notes-file <the section>`). Nothing is built; the release has no files |
 | Deploy | none: each machine takes a release with "refresh dotagents" (the `dotagents-refresh` skill) |

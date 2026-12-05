@@ -4,6 +4,8 @@ What changed for the people who use dotagents, newest first.
 
 ## Unreleased
 
+## 0.2.0-rc.1 - 2026-12-05
+
 ### Removed
 
 - The `diagram-design` skill is gone. Asking for a diagram no longer loads its editorial HTML and SVG style.

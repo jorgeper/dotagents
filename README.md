@@ -19,10 +19,10 @@ Open any agent on the new machine and tell it: "here is my dotagents, github.com
 
 ```bash
 git clone https://github.com/jorgeper/dotagents ~/src/dotagents
-bash ~/src/dotagents/install.sh
+bash ~/src/dotagents/install.sh --release
 ```
 
-The repo is private, so sign in to GitHub first (`gh auth login`). On Windows, run both lines in Git Bash, which comes with Git for Windows.
+That installs the newest release. The repo is private, so sign in to GitHub first (`gh auth login`). On Windows, run both lines in Git Bash, which comes with Git for Windows.
 
 New agent sessions pick everything up.
 
@@ -53,7 +53,19 @@ The script remembers what it copied in `~/.config/dotagents/installed`, and wher
 | `replace` | a link left by the old installer, now a copy |
 | `EDITED` | a copy that was changed on this machine since it was installed. It is left alone, and the script ends with status 2 |
 
-`bash install.sh --check` says what would change and changes nothing. `bash install.sh --force` also replaces the edited copies.
+Add `--check` to see what would change and change nothing, and `--force` to also replace the edited copies.
+
+### Releases, and trying a change
+
+A machine gets releases, not `main`. A release is a tag `vX.Y.Z`, cut with the `spacemonkey-release` skill, and `CHANGELOG.md` says what each one holds.
+
+| Command | Installs |
+|---|---|
+| `bash install.sh --release` | the newest release this clone knows of (`git fetch --tags` first) |
+| `bash install.sh --release v0.3.0` | that release |
+| `bash install.sh` | what the checkout holds right now, committed or not: for trying a change on the machine where dotagents is worked on |
+
+A release is read from its tag, so installing one changes nothing in the clone's folder. `~/.config/dotagents/version` says what a machine has.
 
 ### Extra setup for the `brain-*` skills
 
@@ -69,15 +81,15 @@ echo "$HOME/path/to/vault" > ~/.config/brain/vault
 The copies do not follow the clone by themselves. Tell an agent "refresh dotagents" (the `dotagents-refresh` skill), or:
 
 ```bash
-git -C ~/src/dotagents pull --ff-only
-bash ~/src/dotagents/install.sh
+git -C ~/src/dotagents fetch --tags origin
+bash ~/src/dotagents/install.sh --release
 ```
 
 | What you do | What's needed |
 |---|---|
-| Edit a skill or the global rules | Edit in the clone, never in the copies, then run `install.sh` (or "refresh dotagents"). |
+| Edit a skill or the global rules | Edit in a worktree of the clone, never in the copies. `bash install.sh` there tries it on this machine. |
 | Add, rename or remove a skill | The same. Copies of a skill that is gone are removed. |
-| Get those changes onto another machine | Commit and push here, then "refresh dotagents" there. |
+| Get those changes onto every machine | Land it, cut a release ("cut a release"), then "refresh dotagents" on each machine. |
 
 ## Skills
 

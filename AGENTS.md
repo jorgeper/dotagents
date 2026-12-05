@@ -12,8 +12,8 @@ dotagents is the person's global agent setup: the rules every agent follows on e
 
 The agents do not read this clone. They read copies that `install.sh` makes, so:
 
-- Asked to install dotagents on a machine: clone it to `~/src/dotagents` if it is not there, then `bash install.sh` (in Git Bash on Windows). Report each line it prints.
-- Edit here, never in the copies (`~/.claude/skills`, `~/.agents/skills`, `~/.claude/CLAUDE.md` and the others). After any change to `global/` or `skills/`, run `bash install.sh` so this machine has it.
+- Asked to install dotagents on a machine: clone it to `~/src/dotagents` if it is not there, then `bash install.sh --release` (in Git Bash on Windows), which installs the newest release. Report each line it prints.
+- Edit here, never in the copies (`~/.claude/skills`, `~/.agents/skills`, `~/.claude/CLAUDE.md` and the others). A machine gets releases (`vX.Y.Z` tags), not `main`: a change reaches the machines once it is landed, released and refreshed there. To try a change before that, `bash install.sh` in its worktree installs what the worktree holds on this machine.
 - A line starting `EDITED` means a copy was changed on this machine. Never run `--force` unasked: show the difference and ask, as the `dotagents-refresh` skill says.
 
 ## Changing the global rules
@@ -37,7 +37,7 @@ Before naming a skill, list `skills/`. If a prefix for its subject already exist
 When adding or renaming a skill:
 
 - Add or update its row in the skills table in `README.md`.
-- Run `bash install.sh` so the new folder is copied into place on this machine.
+- To try it, run `bash install.sh` in the worktree, so the new folder is copied into place on this machine.
 - Keep per-machine details, such as local paths, out of the skill. Have it read them from an environment variable or a config file, as the `brain-*` skills do.
 
 ## Keeping the repo safe
@@ -55,7 +55,7 @@ They read this table. `spacemonkey-setup` wrote it; change a row by hand when it
 | Kind | client app: it is installed on each machine, not served |
 | Worktrees | `../dotagents-work/<slug>` (beside the main checkout), on the branch `work/<slug>` |
 | Check before landing | `bash -n install.sh`, then a whole install into a throwaway home: `HOME="$(mktemp -d)" bash install.sh` must end with status 0 |
-| Try a change | `bash install.sh` in the worktree: this machine's agents then have the worktree's rules and skills, in sessions started after it. When the try is over, `bash install.sh` in the main checkout puts `main`'s back |
+| Try a change | `bash install.sh` in the worktree: this machine's agents then have the worktree's rules and skills, in sessions started after it. When the try is over, `bash install.sh --release` in the main checkout puts the newest release back |
 | Channels | stable |
 | Version is kept in | the tag |
 | Release | push the tag; nothing is built from it |

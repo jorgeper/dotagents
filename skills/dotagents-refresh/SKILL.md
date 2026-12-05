@@ -7,30 +7,44 @@ description: Use when the person asks to update, refresh, reinstall or check the
 
 dotagents is the person's global agent setup: one rules file and a folder of skills, kept in the repo
 `jorgeper/dotagents`. Each machine has a clone of it, and **copies** of the rules and skills where each
-agent looks. Nothing is linked, so a change reaches a machine only when it is pulled and copied again.
+agent looks. Nothing is linked, so a change reaches a machine only when it is copied again.
+
+**A machine gets releases, not `main`.** A release is a tag `vX.Y.Z`. What is landed on `main` and not
+released yet reaches no machine by a refresh.
 
 | | |
 |---|---|
 | The clone | the folder named in `~/.config/dotagents/source` |
-| What was copied, and when it was last the same as the clone | `~/.config/dotagents/installed` |
+| What this machine has | `~/.config/dotagents/version`: a release, or a checkout and its commit |
+| What was copied | `~/.config/dotagents/installed` |
 | The copies | `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, `~/.copilot/copilot-instructions.md`, and each skill under `~/.claude/skills` and `~/.agents/skills` |
 
 ## Refresh
 
 1. **Find the clone:** read `~/.config/dotagents/source`. No such file: dotagents was never installed on this
    machine. Say so and follow "A machine that never had it".
-2. **Look before pulling:** `git -C <clone> status --short` and `git -C <clone> log --oneline origin/main..main`.
-   Changes that are not committed, or commits that are not pushed, are the person's work in progress: say
-   what is there. They do not stop a refresh; what is installed is whatever the clone holds.
-3. **Pull:** `git -C <clone> pull --ff-only`. When it refuses, say what it said and stop: do not merge, rebase
-   or reset there unasked.
-4. **Copy:** `bash <clone>/install.sh`, and report every line it printed.
-5. **Say** which commit is installed now, what changed (the lines from step 4, and
-   `git -C <clone> log --oneline <before>..HEAD` for what the pull brought), and that sessions already open
-   keep the old rules until they are started again.
+2. **Learn of new releases:** `git -C <clone> fetch --tags origin`. Nothing in the clone's folder is changed
+   by a refresh: a release is read from its tag, so work in progress there is safe.
+3. **Install the newest release:** `bash <clone>/install.sh --release`, and report every line it printed.
+   Run the script from the main checkout, not from a worktree.
+   - "There is no release yet": say so. Install nothing else in its place unasked.
+   - A release by name ("put v0.3.0 back"): `bash <clone>/install.sh --release v0.3.0`.
+4. **Say** which release this machine has now and which it had before (`~/.config/dotagents/version`, read
+   before step 3), what changed (the lines from step 3, and that release's section of `CHANGELOG.md`:
+   `git -C <clone> show <tag>:CHANGELOG.md`), and that sessions already open keep the old rules until they
+   are started again.
 
-"Is it up to date" and "what is installed": `git -C <clone> fetch`, then
-`git -C <clone> log --oneline HEAD..origin/main` and `bash <clone>/install.sh --check`. Change nothing.
+**This machine had a checkout, not a release** (the version file says "the checkout ..."): someone was
+trying a change here. Say so before step 3, since a refresh replaces what was being tried with the release.
+
+"Is it up to date" and "what version is installed": the version file, then `git -C <clone> fetch --tags origin`
+and `bash <clone>/install.sh --release --check`. Change nothing.
+
+## Trying a change before it is released
+
+`bash install.sh` with no `--release`, run in a checkout (the main one, or an item's worktree), installs what
+that checkout holds as it is now, committed or not. That is for the machine where dotagents is worked on.
+`bash <clone>/install.sh --release` puts the newest release back.
 
 ## A copy that was edited on this machine
 
@@ -40,22 +54,23 @@ by yourself:
 
 1. Show the difference: `diff -ru <clone>/skills/<name> ~/.claude/skills/<name>` (or the rules file).
 2. Ask which is wanted:
-   - **Keep the edit:** copy it into the clone (`cp -R` over `<clone>/skills/<name>`), so it can be committed
-     there, and run `bash <clone>/install.sh` again.
-   - **Drop the edit:** `bash <clone>/install.sh --force`. It replaces every edited copy, so name each one it
+   - **Keep the edit:** it becomes a piece of work on dotagents like any other: copy it into a worktree of
+     the clone (the `spacemonkey-start` skill), so it can be landed and released. The copy stays as it is
+     until a release holds the edit.
+   - **Drop the edit:** `bash <clone>/install.sh --release --force`. It replaces every edited copy, so name each one it
      would replace before running it.
 
 ## Changing a skill or a rule
 
-Always in the clone, never in the copies: an edit to a copy is lost at the next refresh, or blocks it. After
-the edit, `bash <clone>/install.sh` puts it in place on this machine; committing and pushing are the
-person's to ask for.
+Always in the clone, in a worktree (the `spacemonkey-start` skill), never in the copies: an edit to a copy
+is lost at the next refresh, or blocks it. It reaches every machine once it is landed, released
+(`spacemonkey-release`) and refreshed there.
 
 ## A machine that never had it
 
 ```sh
 git clone https://github.com/jorgeper/dotagents ~/src/dotagents     # needs a GitHub sign-in: the repo is private
-bash ~/src/dotagents/install.sh
+bash ~/src/dotagents/install.sh --release
 ```
 
 On Windows, run both in Git Bash, which comes with Git for Windows. Files that were already where a copy

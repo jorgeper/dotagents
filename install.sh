@@ -2,9 +2,14 @@
 # Copy the global rules and the skills in this repo to where Claude Code, Codex and Copilot CLI look.
 # Copies, not links, so it is the same on macOS, Linux and Windows (Git Bash).
 #
-#   bash install.sh            install, or bring this machine up to date with this clone
-#   bash install.sh --check    say what would change, and change nothing
-#   bash install.sh --force    also replace copies that were edited on this machine
+#   bash install.sh                     install what this checkout holds, as it is now (for trying a change)
+#   bash install.sh --release           install the newest release: the newest vX.Y.Z tag this clone has
+#   bash install.sh --release v0.3.0    install that release
+#   add --check                         say what would change, and change nothing
+#   add --force                         also replace copies that were edited on this machine
+#
+# A release is read from the tag, not from the files in this folder, so the checkout is not touched.
+# Fetch first (git fetch --tags) to know about releases cut on another machine.
 #
 # It remembers what it copied (~/.config/dotagents/installed). A copy that was edited on this machine
 # since is left alone and reported, and the script ends with status 2. Edit skills in this clone, not
@@ -15,12 +20,40 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 STATE="$HOME/.config/dotagents"
 MANIFEST="$STATE/installed"
 MODE=install
-case "${1:-}" in
-  "") ;;
-  --check) MODE=check ;;
-  --force) MODE=force ;;
-  *) echo "usage: bash install.sh [--check | --force]" >&2; exit 64 ;;
-esac
+RELEASE=""          # empty: this checkout. "newest": the newest release. Or a tag.
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --check) MODE=check ;;
+    --force) MODE=force ;;
+    --release)
+      RELEASE=newest
+      case "${2:-}" in v[0-9]*) RELEASE=$2; shift ;; esac ;;
+    *) echo "usage: bash install.sh [--release [vX.Y.Z]] [--check | --force]" >&2; exit 64 ;;
+  esac
+  shift
+done
+
+# Where the rules and skills are read from: this folder, or a release taken out of git into a
+# throwaway folder.
+SRC="$ROOT"
+TMP=""
+if [ -n "$RELEASE" ]; then
+  if [ "$RELEASE" = newest ]; then
+    RELEASE="$(git -C "$ROOT" tag --list 'v*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' \
+      | sort -t. -k1.2,1n -k2,2n -k3,3n | tail -1 || true)"
+    if [ -z "$RELEASE" ]; then
+      echo "There is no release yet (no vX.Y.Z tag in $ROOT). Nothing was changed." >&2
+      echo "Run git fetch --tags there, or bash install.sh with no --release to install the checkout." >&2
+      exit 3
+    fi
+  elif ! git -C "$ROOT" rev-parse -q --verify "refs/tags/$RELEASE" >/dev/null; then
+    echo "There is no release $RELEASE in $ROOT. Nothing was changed." >&2
+    exit 3
+  fi
+  TMP="$(mktemp -d)"
+  git -C "$ROOT" archive "$RELEASE" | tar -x -C "$TMP"
+  SRC="$TMP"
+fi
 
 if command -v sha256sum >/dev/null 2>&1; then sum() { sha256sum; }; else sum() { shasum -a 256; }; fi
 
@@ -42,7 +75,7 @@ recorded() {  # the hash this script last installed at <destination>, or nothing
 
 mkdir -p "$STATE"
 NEW="$(mktemp)"
-trap 'rm -f "$NEW"' EXIT
+trap 'rm -f "$NEW"; [ -z "$TMP" ] || rm -rf "$TMP"' EXIT
 conflicts=0
 changed=0
 
@@ -89,12 +122,12 @@ copy() {
 }
 
 # Global rules: one file, read by each agent under a different name.
-put "$ROOT/global/AGENTS.md" "$HOME/.claude/CLAUDE.md"
-put "$ROOT/global/AGENTS.md" "$HOME/.codex/AGENTS.md"
-put "$ROOT/global/AGENTS.md" "$HOME/.copilot/copilot-instructions.md"
+put "$SRC/global/AGENTS.md" "$HOME/.claude/CLAUDE.md"
+put "$SRC/global/AGENTS.md" "$HOME/.codex/AGENTS.md"
+put "$SRC/global/AGENTS.md" "$HOME/.copilot/copilot-instructions.md"
 
 # Skills: every folder in skills/ that has a SKILL.md.
-for d in "$ROOT"/skills/*/; do
+for d in "$SRC"/skills/*/; do
   [ -f "$d/SKILL.md" ] || continue
   s="$(basename "$d")"
   put "${d%/}" "$HOME/.agents/skills/$s"   # Codex and Copilot CLI
@@ -119,15 +152,25 @@ if [ -f "$MANIFEST" ]; then
   done < "$MANIFEST"
 fi
 
-if [ "$MODE" != check ]; then
-  cp "$NEW" "$MANIFEST"
-  printf '%s\n' "$ROOT" > "$STATE/source"
+if [ -n "$RELEASE" ]; then
+  what="the release $RELEASE"
+else
+  what="the checkout $ROOT at $(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null || echo "no commit")"
+  if [ -n "$(git -C "$ROOT" status --porcelain 2>/dev/null)" ]; then what="$what, with changes not committed"; fi
 fi
 
-commit="$(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null || echo "no commit")"
 if [ "$MODE" = check ]; then
-  echo "$changed would change, $conflicts edited on this machine. This clone is at $commit. Nothing was changed."
+  echo "$changed would change, $conflicts edited on this machine, to have $what. Nothing was changed."
+  echo "Installed now: $(cat "$STATE/version" 2>/dev/null || echo "not known")"
 else
-  echo "$changed changed, $conflicts left alone. Installed from $ROOT at $commit."
+  cp "$NEW" "$MANIFEST"
+  printf '%s\n' "$ROOT" > "$STATE/source"
+  if [ "$conflicts" -eq 0 ]; then
+    printf '%s\n' "$what" > "$STATE/version"
+    echo "$changed changed. This machine has $what."
+  else
+    printf '%s, but %s copies edited on this machine were left alone\n' "$what" "$conflicts" > "$STATE/version"
+    echo "$changed changed, $conflicts left alone. This machine has $what, but for the copies marked EDITED."
+  fi
 fi
 [ "$conflicts" -eq 0 ] || exit 2

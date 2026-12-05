@@ -7,7 +7,7 @@ What changed for the people who use dotagents, newest first.
 ### Added
 
 - The Space Monkey skills: one way of working in every project. Say "set this project up", "let's work on issue 22", "it is done", "show me the issues", "cut a release" or "deploy it", and the agent follows the same steps everywhere, with each project's own commands read from its `AGENTS.md`.
-- "Refresh dotagents" brings a machine up to date with this repo and says what changed.
+- "Refresh dotagents" brings a machine up to the newest release and says what changed. A machine gets releases only: what is landed on `main` and not released yet reaches no machine. "What version of dotagents is installed" has an answer.
 - "My GitHub" means the account `jorgeper`.
 
 ### Changed

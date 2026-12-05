@@ -33,8 +33,9 @@ what people download. For a server app the tag is then installed with `work-depl
 
 ## Channels and tags
 
-From the **Channels** row. Without one: a client app has alpha, beta, stable; a server app has candidate,
-release.
+Versions follow [semver](https://semver.org): `X.Y.Z`, with the channel as the pre-release part. The `v` is
+only the tag's name. From the **Channels** row; without one, a client app has alpha, beta, stable and a
+server app has candidate, release.
 
 | Channel | Tag |
 |---|---|
@@ -45,12 +46,26 @@ release.
 
 - **N** is one more than the newest tag of that channel for that `X.Y.Z`, starting at 1.
 - **X.Y.Z** is the one in progress: the newest pre-release's, when no stable tag has it yet. After a stable
-  release it is the next minor (`0.2.0` after `0.1.3`), unless the person names one.
+  release it is worked out from what is under `## Unreleased`, and said with the reason, for the person to
+  confirm or change:
+
+  | Under `## Unreleased` | Bump | After `1.4.2` | After `0.4.2` |
+  |---|---|---|---|
+  | only `### Fixed` | patch | `1.4.3` | `0.4.3` |
+  | anything under `### Added` or `### Changed` | minor | `1.5.0` | `0.5.0` |
+  | a line saying something people relied on was removed or works differently | major | `2.0.0` | `0.5.0`: before `1.0.0` a breaking change is a minor |
+
+  `1.0.0` itself is cut only when the person names it. A pre-release whose `X.Y.Z` turns out too low (a
+  breaking change lands during the alphas) starts again at `.1` under the higher one.
 
 ```sh
 git fetch --tags origin
-git tag --list 'v*' --sort=-v:refname | head -20
+git tag --list 'v*'
 ```
+
+Order them yourself, as semver does: `alpha` before `beta` before `rc` before the plain version, and the
+last number as a number (`alpha.10` is after `alpha.2`). Git's own version sort puts `v0.2.0-alpha.1` after
+`v0.2.0`, which is wrong.
 
 ## The project has its own command
 

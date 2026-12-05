@@ -205,7 +205,7 @@ Nothing under `## Unreleased` and no earlier tag on that commit: refuse, there i
 1. **Work out the version.** Tags are `vX.Y.Z-alpha.N`, `vX.Y.Z-beta.N` and `vX.Y.Z` for a client
    app; `vX.Y.Z-rc.N` and `vX.Y.Z` for a server app. The next number in a channel is one more than
    its newest tag for that `X.Y.Z`. `X.Y.Z` itself is the one in progress (the newest pre-release's),
-   or after a stable release the next minor, unless the person names one. Say the version, and
+   or after a stable release the semver bump that what is under `## Unreleased` calls for (fixes only: patch; added or changed: minor; breaking: major, or minor before `1.0.0`), unless the person names one. Say the version, and
    whether it is a new cut or a promotion, and wait for a yes before anything is written.
 2. **Run "Check before landing"**, for a new cut. A failure stops the release. A promotion runs
    nothing: that commit passed when it was first cut.

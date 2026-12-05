@@ -85,9 +85,11 @@ project's `AGENTS.md`.
 
 Show the section and the list of everything else that would be added, and write on a yes:
 
-- **`AGENTS.md`**: the section, at the end. When there is no `AGENTS.md`, make one with a title (`# Working on <the project>`) and a line
-  saying what the project is and where the README is. When there is no `CLAUDE.md`, make it a link to it
-  (`ln -s AGENTS.md CLAUDE.md`). When `CLAUDE.md` is a real file with rules in it, leave both and say so.
+- **`AGENTS.md`**: the section, at the end. When there is no `AGENTS.md`, make one with a title
+  (`# Working on <the project>`) and a line saying what the project is and where the README is.
+- **`CLAUDE.md`**, when there is none: a file with the one line `@AGENTS.md`, which makes Claude Code read
+  `AGENTS.md`. Not a link: links break on Windows. When `CLAUDE.md` is a real file with rules in it, or a
+  link to `AGENTS.md` already, leave it and say so.
 - **`CHANGELOG.md`**, when there is none:
 
   ```markdown

@@ -1,4 +1,4 @@
-# brain-os
+# dotagents
 
 My global agent setup, in one place: how my AI agents behave on every machine and in every project, and the skills they have everywhere.
 
@@ -8,23 +8,27 @@ It covers Claude Code, Codex and GitHub Copilot CLI.
 |---|---|
 | [`global/AGENTS.md`](global/AGENTS.md) | The global rules every agent reads in every session: keeping secrets on the machine, checking before large uploads, and how I work on a project. |
 | [`skills/`](skills) | Skills available in every project. |
-| [`install.sh`](install.sh) | Links both into the places each agent looks. |
+| [`install.sh`](install.sh) | Copies both to the places each agent looks. |
 | [`AGENTS.md`](AGENTS.md) | Instructions for agents working on this repo itself. |
 
 Global MCP servers will live here too. There are none yet.
 
 ## Set up a machine
 
+Open any agent on the new machine and tell it: "here is my dotagents, github.com/jorgeper/dotagents, install it". Or by hand:
+
 ```bash
-git clone https://github.com/jorgeper/brain-os ~/src/brain-os
-~/src/brain-os/install.sh
+git clone https://github.com/jorgeper/dotagents ~/src/dotagents
+bash ~/src/dotagents/install.sh
 ```
 
-The repo is private, so sign in to GitHub first (`gh auth login`).
+The repo is private, so sign in to GitHub first (`gh auth login`). On Windows, run both lines in Git Bash, which comes with Git for Windows.
 
-New agent sessions pick everything up. The script is safe to run again, and it leaves alone any real file or folder already sitting where a link would go.
+New agent sessions pick everything up.
 
-### What the script links
+### What the script copies
+
+It copies; it does not link, so it works the same on macOS, Linux and Windows.
 
 The global rules are one file. Each agent reads it under a different name:
 
@@ -34,12 +38,22 @@ The global rules are one file. Each agent reads it under a different name:
 | Codex | `~/.codex/AGENTS.md` |
 | GitHub Copilot CLI | `~/.copilot/copilot-instructions.md` |
 
-Each skill folder is linked into two places:
+Each skill folder is copied into two places:
 
 | Agent | Skills folder |
 |---|---|
 | Codex and GitHub Copilot CLI | `~/.agents/skills` |
 | Claude Code | `~/.claude/skills` |
+
+The script remembers what it copied in `~/.config/dotagents/installed`, and where the clone is in `~/.config/dotagents/source`. With those it can tell three things apart:
+
+| It prints | Meaning |
+|---|---|
+| `install`, `update`, `remove` | a copy that was added, brought up to date, or taken away because the skill is no longer here |
+| `replace` | a link left by the old installer, now a copy |
+| `EDITED` | a copy that was changed on this machine since it was installed. It is left alone, and the script ends with status 2 |
+
+`bash install.sh --check` says what would change and changes nothing. `bash install.sh --force` also replaces the edited copies.
 
 ### Extra setup for the `brain-*` skills
 
@@ -52,15 +66,18 @@ echo "$HOME/path/to/vault" > ~/.config/brain/vault
 
 ## Update
 
-Cloning is not enough by itself: a machine needs the clone plus one run of `install.sh`. After that, the agents read straight from the clone.
+The copies do not follow the clone by themselves. Tell an agent "refresh dotagents" (the `dotagents-refresh` skill), or:
+
+```bash
+git -C ~/src/dotagents pull --ff-only
+bash ~/src/dotagents/install.sh
+```
 
 | What you do | What's needed |
 |---|---|
-| Edit an existing skill, or the global rules, on this machine | Nothing. The next agent session has the change. |
-| Add a new skill on this machine | Run `~/src/brain-os/install.sh` once, so the new folder gets linked. |
-| Get those changes onto another machine | Commit and push here, then `git -C ~/src/brain-os pull` there. If the pull brought a new skill, run `install.sh` there too. |
-
-The script is safe to run at any time, so when in doubt, run it.
+| Edit a skill or the global rules | Edit in the clone, never in the copies, then run `install.sh` (or "refresh dotagents"). |
+| Add, rename or remove a skill | The same. Copies of a skill that is gone are removed. |
+| Get those changes onto another machine | Commit and push here, then "refresh dotagents" there. |
 
 ## Skills
 
@@ -72,14 +89,15 @@ The script is safe to run at any time, so when in doubt, run it.
 | [`ascii-3d`](skills/ascii-3d/SKILL.md) | Builds animated, surface-lit 3D ASCII screensavers and previews, with a self-contained HTML starter. |
 | [`brain-add`](skills/brain-add/SKILL.md) | Saves or changes a note in my Obsidian brain vault the way the vault's own `AGENTS.md` says to: picks the category and topics, starts from the matching template, sets the created date and time, adds subject tags and a `github` link to the note itself, and checks for an existing note first. |
 | [`brain-ask`](skills/brain-ask/SKILL.md) | Answers questions from the brain vault without loading all of it: searches by category, topic, date, name and text, reads the matching notes, and says which notes the answer came from. Read-only. |
+| [`dotagents-refresh`](skills/dotagents-refresh/SKILL.md) | Brings this machine up to date with this repo: pulls the clone, copies the rules and skills again, and says what changed. Stops and asks when a copy was edited on the machine. |
 | [`diagram-design`](skills/diagram-design/SKILL.md) | Draws diagrams as self-contained HTML with inline SVG in an editorial style, and exports them to SVG. Not mine: a pinned copy of someone else's skill, see below. |
 | [`herdr-update`](skills/herdr-update/SKILL.md) | Updates a [Herdr](https://herdr.dev) layout's GitHub repo from the layout and mods I develop locally, or publishes it the first time. It also pulls a layout's repo into a Mac's Herdr, and describes the safe edit-and-test loop for Herdr mods. |
-| [`work-deploy`](skills/work-deploy/SKILL.md) | Installs a released version where a server app's `AGENTS.md` says, lists what is deployed, rolls back, and runs a project's way to try work in progress. Says so when a client app has nothing to deploy. |
-| [`work-done`](skills/work-done/SKILL.md) | Finishes an item: checks it, puts its commits on the local `main`, comments on its issues and marks them "waits for confirmation", and removes the worktree. Also drops an item, and closes the issues I confirm. |
-| [`work-issues`](skills/work-issues/SKILL.md) | Shows a repo's GitHub issues as one compact table with a link, a line saying what each is, and where it stands. Read-only. |
-| [`work-release`](skills/work-release/SKILL.md) | Cuts a version from `main` under the channel I name (alpha, beta, stable for a client app; candidate, release for a server app): changelog, tag, push, and a check that the release landed. |
-| [`work-setup`](skills/work-setup/SKILL.md) | Sets a repo up for the `work-*` skills: writes the "How work is done here" section of its `AGENTS.md` with the project's own commands, and adds a changelog and the issue label. |
-| [`work-start`](skills/work-start/SKILL.md) | Starts work on an issue, or several, in a git worktree of its own, or adds an issue to the worktree the session is in. Says what is in progress. |
+| [`spacemonkey-deploy`](skills/spacemonkey-deploy/SKILL.md) | Installs a released version where a server app's `AGENTS.md` says, lists what is deployed, rolls back, and runs a project's way to try work in progress. Says so when a client app has nothing to deploy. |
+| [`spacemonkey-done`](skills/spacemonkey-done/SKILL.md) | Finishes an item: checks it, puts its commits on the local `main`, comments on its issues and marks them "waits for confirmation", and removes the worktree. Also drops an item, and closes the issues I confirm. |
+| [`spacemonkey-issues`](skills/spacemonkey-issues/SKILL.md) | Shows a repo's GitHub issues as one compact table with a link, a line saying what each is, and where it stands. Read-only. |
+| [`spacemonkey-release`](skills/spacemonkey-release/SKILL.md) | Cuts a version from `main` under the channel I name (alpha, beta, stable for a client app; candidate, release for a server app): changelog, tag, push, and a check that the release landed. |
+| [`spacemonkey-setup`](skills/spacemonkey-setup/SKILL.md) | Sets a repo up for the `spacemonkey-*` skills: writes the "How work is done here" section of its `AGENTS.md` with the project's own commands, and adds a changelog and the issue label. |
+| [`spacemonkey-start`](skills/spacemonkey-start/SKILL.md) | Starts work on an issue, or several, in a git worktree of its own, or adds an issue to the worktree the session is in. Says what is in progress. |
 
 ### Skills copied from elsewhere
 
@@ -94,8 +112,8 @@ the commit and date in this table:
 
 ```bash
 git clone --depth 1 https://github.com/cathrynlavery/diagram-design /tmp/diagram-design
-rm -rf ~/src/brain-os/skills/diagram-design
-cp -R /tmp/diagram-design/skills/diagram-design ~/src/brain-os/skills/diagram-design
+rm -rf ~/src/dotagents/skills/diagram-design
+cp -R /tmp/diagram-design/skills/diagram-design ~/src/dotagents/skills/diagram-design
 git -C /tmp/diagram-design rev-parse --short HEAD   # the new commit for the table
 ```
 

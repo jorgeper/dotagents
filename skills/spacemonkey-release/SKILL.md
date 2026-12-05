@@ -1,23 +1,23 @@
 ---
-name: work-release
-description: Use when the person asks to cut or publish a version of a project ("cut an alpha", "cut a beta", "cut a stable release", "cut a release", "cut a candidate", "accept it", "ship 0.3.0", "publish it") or asks what is released ("what is released", "what's the latest version", "what is on main since the last release"). Not for landing an item on main (work-done), and not for installing a version on a server (work-deploy).
+name: spacemonkey-release
+description: Use when the person asks to cut or publish a version of a project ("cut an alpha", "cut a beta", "cut a stable release", "cut a release", "cut a candidate", "accept it", "ship 0.3.0", "publish it") or asks what is released ("what is released", "what's the latest version", "what is on main since the last release"). Not for landing an item on main (spacemonkey-done), and not for installing a version on a server (spacemonkey-deploy).
 ---
 
 # Cutting a release
 
 A release is a tag on `main`, pushed to GitHub. For a client app that is the end: the release's files are
-what people download. For a server app the tag is then installed with `work-deploy`.
+what people download. For a server app the tag is then installed with `spacemonkey-deploy`.
 
 ## First
 
 1. **The repo's own skill wins.** When the repo has a skill of its own for releasing or deploying
-   (`work-release`, `cut-release`, `release` or `deploy` in `.claude/skills` or `.agents/skills`), follow that
+   (`cut-release`, `release` or `deploy` in `.claude/skills` or `.agents/skills`), follow that
    one and stop reading this.
 2. **Read the project's section**: the heading `## How work is done here` in `AGENTS.md`. Not there: say the
-   project is not set up for the work skills and offer `work-setup`. On a no, stop. A **More** row names a
+   project is not set up for the Space Monkey skills and offer `spacemonkey-setup`. On a no, stop. A **More** row names a
    longer manual: read it before cutting.
 3. **Be in the main checkout** (`git worktree list --porcelain | head -1`), on `main`. Never cut in an
-   item's worktree: an item is landed first (`work-done`).
+   item's worktree: an item is landed first (`spacemonkey-done`).
 
 ## Rules
 

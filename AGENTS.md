@@ -1,12 +1,20 @@
-# brain-os
+# dotagents
 
-brain-os is the person's global agent setup: the rules every agent follows on every machine, and the skills available everywhere. This file is for agents working on this repo. The rules agents follow everywhere else are in `global/AGENTS.md`.
+dotagents is the person's global agent setup: the rules every agent follows on every machine, and the skills available everywhere. This file is for agents working on this repo. The rules agents follow everywhere else are in `global/AGENTS.md`.
 
 ## Layout
 
-- `global/AGENTS.md` — the global rules. `install.sh` links it to each agent's global instructions path.
-- `skills/` — one folder per skill, each with a `SKILL.md`. `install.sh` links each one into the agents' skill folders.
-- `install.sh` — creates every link. The README lists what it links and where.
+- `global/AGENTS.md` — the global rules. `install.sh` copies it to each agent's global instructions path.
+- `skills/` — one folder per skill, each with a `SKILL.md`. `install.sh` copies each one into the agents' skill folders.
+- `install.sh` — makes every copy, and remembers what it copied. The README lists what goes where.
+
+## Installing it on a machine, and after every change
+
+The agents do not read this clone. They read copies that `install.sh` makes, so:
+
+- Asked to install dotagents on a machine: clone it to `~/src/dotagents` if it is not there, then `bash install.sh` (in Git Bash on Windows). Report each line it prints.
+- Edit here, never in the copies (`~/.claude/skills`, `~/.agents/skills`, `~/.claude/CLAUDE.md` and the others). After any change to `global/` or `skills/`, run `bash install.sh` so this machine has it.
+- A line starting `EDITED` means a copy was changed on this machine. Never run `--force` unasked: show the difference and ask, as the `dotagents-refresh` skill says.
 
 ## Changing the global rules
 
@@ -19,6 +27,8 @@ brain-os is the person's global agent setup: the rules every agent follows on ev
 Skills have no namespaces, so the name does the grouping. When a new skill belongs with others that work on the same thing, start its name with that thing, then a hyphen, then what it does:
 
 - `brain-add`, `brain-ask` — the skills for the brain vault
+- `spacemonkey-start`, `spacemonkey-done` — the skills for how work is done in every project
+- `dotagents-refresh` — the skills for this repo itself
 - `ai-game-cozy-assets`, `ai-game-photo-prep` — the skills for making AI game assets
 - a third vault skill would be `brain-tidy`, not `tidy-brain` or `vault-cleanup`
 
@@ -27,10 +37,10 @@ Before naming a skill, list `skills/`. If a prefix for its subject already exist
 When adding or renaming a skill:
 
 - Add or update its row in the skills table in `README.md`.
-- Run `./install.sh` so the new folder is linked on this machine.
+- Run `bash install.sh` so the new folder is copied into place on this machine.
 - Keep per-machine details, such as local paths, out of the skill. Have it read them from an environment variable or a config file, as the `brain-*` skills do.
 
 ## Keeping the repo safe
 
 - No credentials in this repo, even though it is private. Configuration that needs a token reads it from the environment.
-- When `install.sh` gains or loses a link, update the tables in `README.md` to match.
+- When `install.sh` gains or loses a destination, update the tables in `README.md` to match.

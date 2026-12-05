@@ -1,16 +1,15 @@
 ---
-name: work-issues
-description: Use when the person asks to see or browse a repo's GitHub issues ("show me the issues", "the open issues", "what issues are there", "what's waiting for me", "what needs confirming", "show me the video issues", "show me issue 19"). Read-only. Not for starting work on one (work-start).
+name: spacemonkey-issues
+description: Use when the person asks to see or browse a repo's GitHub issues ("show me the issues", "the open issues", "what issues are there", "what's waiting for me", "what needs confirming", "show me the video issues", "show me issue 19"). Read-only. Not for starting work on one (spacemonkey-start).
 ---
 
 # Browsing the issues
 
 The person keeps the work in GitHub issues and forgets what each number is. This shows them as one compact
 table they can read at a glance and click. It changes nothing, and works in any repo with a GitHub remote,
-set up for the work skills or not.
+set up for the Space Monkey skills or not.
 
-When the repo has a skill of its own for this (`issues` or `work-issues` in `.claude/skills` or
-`.agents/skills`), follow that one and stop reading this.
+When the repo has a skill of its own for this (`issues` in `.claude/skills` or `.agents/skills`), follow that one and stop reading this.
 
 ## Which issues
 

@@ -1,6 +1,6 @@
 ---
-name: work-deploy
-description: Use when the person asks to install, deploy or try a project's code ("deploy it", "deploy v0.3.0", "update the server", "roll back", "what is deployed", "what is it running") or to try work in progress ("try it", "run it", "deploy this worktree", "deploy 22"). Not for cutting a version (work-release), and not for landing an item on main (work-done).
+name: spacemonkey-deploy
+description: Use when the person asks to install, deploy or try a project's code ("deploy it", "deploy v0.3.0", "update the server", "roll back", "what is deployed", "what is it running") or to try work in progress ("try it", "run it", "deploy this worktree", "deploy 22"). Not for cutting a version (spacemonkey-release), and not for landing an item on main (spacemonkey-done).
 ---
 
 # Deploying, and trying a change
@@ -14,10 +14,10 @@ Two different things are asked for with the same word:
 
 ## First
 
-1. **The repo's own skill wins.** When the repo has `.claude/skills/deploy`, `.claude/skills/work-deploy` or
-   the same under `.agents/skills`, follow that one and stop reading this.
+1. **The repo's own skill wins.** When the repo has a skill of its own for deploying (`deploy` in `.claude/skills` or
+   `.agents/skills`), follow that one and stop reading this.
 2. **Read the project's section**: the heading `## How work is done here` in `AGENTS.md`. Not there: say the
-   project is not set up for the work skills and offer `work-setup`. On a no, stop. A **More** row names a
+   project is not set up for the Space Monkey skills and offer `spacemonkey-setup`. On a no, stop. A **More** row names a
    longer manual: read it before a deploy, and where its rules are stricter than these, they win.
 
 ## A try ("try it", "deploy this worktree", "deploy 22")
@@ -38,7 +38,7 @@ Work in progress never goes where other people use the project. That gets only a
 ## A deploy
 
 **The Deploy row is `none`, or there is no such row** (a client app): there is nothing to install. Say so in
-one line, and say what may have been meant: cutting a release (`work-release`), or a try.
+one line, and say what may have been meant: cutting a release (`spacemonkey-release`), or a try.
 
 **The Deploy row has commands:**
 
@@ -49,7 +49,7 @@ one line, and say what may have been meant: cutting a release (`work-release`), 
 | "what is deployed" | the row's command to list. It only looks |
 | "roll back" | the row's command to roll back, after the yes below |
 
-"Deploy it" when work is on `main` and no version holds it yet is two asks: cutting one (`work-release`),
+"Deploy it" when work is on `main` and no version holds it yet is two asks: cutting one (`spacemonkey-release`),
 then installing it. Say that both will happen before the first.
 
 ## Rules for a deploy

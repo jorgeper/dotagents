@@ -1,19 +1,19 @@
 ---
-name: work-done
-description: Use when the person says an item worked on in a worktree is finished or is to be given up ("foo is done", "we're done with issue 22", "land this", "finish this item", "drop foo", "throw that worktree away"), or confirms that landed work is good ("issue 21 works", "close issue 21"). Not for starting an item (work-start), and not for pushing, releasing or deploying (work-release, work-deploy).
+name: spacemonkey-done
+description: Use when the person says an item worked on in a worktree is finished or is to be given up ("foo is done", "we're done with issue 22", "land this", "finish this item", "drop foo", "throw that worktree away"), or confirms that landed work is good ("issue 21 works", "close issue 21"). Not for starting an item (spacemonkey-start), and not for pushing, releasing or deploying (spacemonkey-release, spacemonkey-deploy).
 ---
 
 # Finishing an item
 
-An item started with `work-start` lives in a worktree on the branch `work/<slug>`. Finishing it puts its
+An item started with `spacemonkey-start` lives in a worktree on the branch `work/<slug>`. Finishing it puts its
 commits on the local `main`, in the main checkout, and removes the worktree.
 
 ## First
 
-1. **The repo's own skill wins.** When the repo has `.claude/skills/work-done` or `.agents/skills/work-done`,
-   follow that one and stop reading this.
+1. **The repo's own skill wins.** When the repo has a skill of its own for finishing work (`work-done` in
+   `.claude/skills` or `.agents/skills`), follow that one and stop reading this.
 2. **Read the project's section**: the heading `## How work is done here` in `AGENTS.md`. Not there: say the
-   project is not set up for the work skills and offer `work-setup`. On a no, stop.
+   project is not set up for the Space Monkey skills and offer `spacemonkey-setup`. On a no, stop.
 3. **Know where you are**, from git and not from memory:
 
    ```sh
@@ -25,7 +25,7 @@ commits on the local `main`, in the main checkout, and removes the worktree.
 
 - **Only when the person says so**, for that item. "Looks good" about a change is not "it is done".
 - **Nothing is pushed, tagged, released or installed here.** Done means: on the local `main`. The rest is
-  asked for separately, each time (`work-release`, `work-deploy`).
+  asked for separately, each time (`spacemonkey-release`, `spacemonkey-deploy`).
 - **The issue stays open.** It gets a comment, and the person closes it by confirming.
 - **Never touch what is not this item's**: changes in the main checkout that are not committed, and other
   worktrees, are another session's. Do not stash, reset or commit them. When they are in the way, stop and

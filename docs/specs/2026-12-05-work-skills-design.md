@@ -1,4 +1,4 @@
-# work-* skills: one inner loop for every project — design (2026-12-05)
+# spacemonkey-* skills: one inner loop for every project — design (2026-12-05)
 
 ## Why
 
@@ -7,11 +7,11 @@ The person works the same way in every project: file issues, work on them in wor
 written out separately in `kourier` and `daemon` (four skills each, plus sections of `AGENTS.md`) and
 in `packrat` (`cut-release`). The copies have drifted, and a new project such as `doc` has none of it.
 
-The process should be written once, in `brain-os`, and each project should hold only what is its own.
+The process should be written once, in `dotagents`, and each project should hold only what is its own.
 
 ## Goals
 
-- Six global skills in `brain-os/skills`, available in every project and to every agent the person
+- Six global skills in `dotagents/skills`, available in every project and to every agent the person
   uses (Claude Code, Codex, GitHub Copilot CLI).
 - The same words mean the same thing everywhere: "let's work on #22", "foo is done", "show me the
   issues", "cut an alpha", "cut a candidate", "deploy it", "what is in progress".
@@ -27,8 +27,8 @@ The process should be written once, in `brain-os`, and each project should hold 
   later step of its own, when the person asks. Until then a project's own skills keep working
   exactly as now (see "Projects that have their own skills").
 - A shared release script. Each project keeps or names its own way to cut a release; a project with
-  none uses the steps written in `work-release`.
-- Cloud sessions, where `brain-os` is not installed. The project's `AGENTS.md` section is still read
+  none uses the steps written in `spacemonkey-release`.
+- Cloud sessions, where `dotagents` is not installed. The project's `AGENTS.md` section is still read
   there, but the skills are not present.
 
 ## Anti-goals
@@ -55,22 +55,22 @@ The person chose 1, with "same words, own machinery" for releases.
 
 | Part | Where | What it is |
 |---|---|---|
-| Six skills | `brain-os/skills/work-*` | The process. Linked by `install.sh` as every other skill. |
-| A short section | `brain-os/global/AGENTS.md` | The few rules that must hold before any skill is loaded. |
-| The project's section | `<repo>/AGENTS.md`, heading `## How work is done here` | The project's own facts. Written by `work-setup`. |
+| Six skills | `dotagents/skills/work-*` | The process. Linked by `install.sh` as every other skill. |
+| A short section | `dotagents/global/AGENTS.md` | The few rules that must hold before any skill is loaded. |
+| The project's section | `<repo>/AGENTS.md`, heading `## How work is done here` | The project's own facts. Written by `spacemonkey-setup`. |
 
 Names follow the repo's rule for skills on one subject: the prefix `work-`.
 
 | Skill | Said | Does |
 |---|---|---|
-| `work-setup` | "set this project up", "update this project's setup" | Writes or updates the project's section and what it needs. |
-| `work-start` | "let's work on #22", "work on #21 and #22", "go back to foo", "what is in progress" | Makes a worktree and a branch, or adds an issue to the one the session is in. |
-| `work-done` | "foo is done", "land this", "drop foo" | Checks, puts the commits on local `main`, comments on the issues, removes the worktree. |
-| `work-issues` | "show me the issues", "what's waiting for me", "show me issue 19" | The compact table of issues. Read-only. |
-| `work-release` | "cut an alpha", "cut a beta", "cut a stable release", "cut a candidate", "accept it", "what is released" | Cuts a version from `main`: changelog, tag, push, and checks the release landed. |
-| `work-deploy` | "deploy it", "deploy v0.3.0", "roll back", "what is deployed", "try it", "deploy this worktree" | Installs a version where the project says, or runs the project's way to try a change. |
+| `spacemonkey-setup` | "set this project up", "update this project's setup" | Writes or updates the project's section and what it needs. |
+| `spacemonkey-start` | "let's work on #22", "work on #21 and #22", "go back to foo", "what is in progress" | Makes a worktree and a branch, or adds an issue to the one the session is in. |
+| `spacemonkey-done` | "foo is done", "land this", "drop foo" | Checks, puts the commits on local `main`, comments on the issues, removes the worktree. |
+| `spacemonkey-issues` | "show me the issues", "what's waiting for me", "show me issue 19" | The compact table of issues. Read-only. |
+| `spacemonkey-release` | "cut an alpha", "cut a beta", "cut a stable release", "cut a candidate", "accept it", "what is released" | Cuts a version from `main`: changelog, tag, push, and checks the release landed. |
+| `spacemonkey-deploy` | "deploy it", "deploy v0.3.0", "roll back", "what is deployed", "try it", "deploy this worktree" | Installs a version where the project says, or runs the project's way to try a change. |
 
-The text of each skill starts from `kourier`'s (`work-start`, `work-done`, `issues`, `deploy` in
+The text of each skill starts from `kourier`'s (`spacemonkey-start`, `spacemonkey-done`, `issues`, `deploy` in
 `~/src/kourier/.claude/skills`), with everything that is Kourier's replaced by a reference to a row
 of the project's section. `daemon`'s copies (`~/src/daemon/.claude/skills`) show which parts differ
 between two real projects.
@@ -82,8 +82,8 @@ A heading and a table in the repo's `AGENTS.md`. For `doc` it would read:
 ```markdown
 ## How work is done here
 
-This project follows the `work-*` skills (work-start, work-done, work-issues, work-release,
-work-deploy). They read this table. `work-setup` wrote it; change a row by hand when it is wrong.
+This project follows the `spacemonkey-*` skills (spacemonkey-start, spacemonkey-done, spacemonkey-issues, spacemonkey-release,
+spacemonkey-deploy). They read this table. `spacemonkey-setup` wrote it; change a row by hand when it is wrong.
 
 | | |
 |---|---|
@@ -107,22 +107,22 @@ Rows and what they mean:
 | Worktrees | Folder and branch pattern, written from the main checkout. | `../<repo's folder>-work/<slug>`, branch `work/<slug>` |
 | After making a worktree | Commands that make a fresh worktree usable. | nothing is run |
 | Check a change | The quick check while working. | the same as "Check before landing" |
-| Check before landing | The whole check `work-done` and `work-release` run. | ask, and offer to add the row |
+| Check before landing | The whole check `spacemonkey-done` and `spacemonkey-release` run. | ask, and offer to add the row |
 | Try a change | How work in progress is run, on this machine only. May name ports never to use. | say there is no way written down |
 | Channels | The names a version may be cut under. | client: alpha, beta, stable. server: candidate, release |
 | Version is kept in | Files that hold the version number besides the tag. | the tag only |
-| Release | Either the project's own command (`bun scripts/release.ts candidate`) or `push the tag`, plus what must exist afterwards (the release's files). | the steps in `work-release`, tag only |
+| Release | Either the project's own command (`bun scripts/release.ts candidate`) or `push the tag`, plus what must exist afterwards (the release's files). | the steps in `spacemonkey-release`, tag only |
 | Deploy | `none`, or the commands for install, list and roll back, and who they reach. | `none` |
 | More | A pointer to a longer manual (`RELEASE.md`). | |
 
 A row may hold a sentence where a command is not enough. Rules that no row can express (Kourier's
 roles, its MCP question) stay as ordinary sections of that project's `AGENTS.md`; the skills follow
-them because `AGENTS.md` is already loaded, and `work-done` checks the item against them before
+them because `AGENTS.md` is already loaded, and `spacemonkey-done` checks the item against them before
 landing.
 
 The main checkout is not a row: it is the first entry of `git worktree list`.
 
-## Setting a project up (`work-setup`)
+## Setting a project up (`spacemonkey-setup`)
 
 1. **Read the repo**: `AGENTS.md` if there is one, the README, `package.json` / `pyproject.toml` /
    `Package.swift` and so on, `scripts/`, `.github/workflows/`, the tags and the GitHub releases.
@@ -148,14 +148,14 @@ showing the difference.
 `## How work is done here` in the `AGENTS.md` of the checkout it is in. When it is missing there
 but written and not committed in the main checkout, it says that and offers to commit it. When it is
 missing altogether, the skill says so in one
-line and offers to run `work-setup` first; on a no it stops, except `work-issues`, which needs
+line and offers to run `spacemonkey-setup` first; on a no it stops, except `spacemonkey-issues`, which needs
 nothing from the section and works anywhere there is a GitHub repo.
 
 ## Projects that have their own skills
 
 Until a project is moved, its own skills must keep working exactly as now.
 
-`kourier` and `daemon` carry skills named `work-start`, `work-done`, `deploy` and `issues` in
+`kourier` and `daemon` carry skills named `spacemonkey-start`, `spacemonkey-done`, `deploy` and `issues` in
 `.claude/skills`. A global skill with the same name or the same trigger words must not take over
 there. So each global skill's first step is: when the repo has a skill of its own for this
 (`.claude/skills/<name>` or `.agents/skills/<name>`, under the global skill's name or the old names
@@ -164,24 +164,24 @@ skills of one name and makes sure this step is reached either way.
 
 ## The rules that are always on
 
-A short section in `brain-os/global/AGENTS.md`, since these must hold before any skill is loaded.
+A short section in `dotagents/global/AGENTS.md`, since these must hold before any skill is loaded.
 It applies only in a repo whose `AGENTS.md` has the heading `## How work is done here`:
 
-- Work never starts in the main checkout: a worktree first (`work-start`), whatever the words were.
+- Work never starts in the main checkout: a worktree first (`spacemonkey-start`), whatever the words were.
 - Commits name the issue with `Refs #n`, never `Fixes` or `Closes`. An issue is closed only when the
   person confirms it works, in that conversation.
 - Each answer that names an issue ends with a few words saying what each one is.
 - A change a person using the project would notice gets a line under `## Unreleased` in
   `CHANGELOG.md`, in the same commit.
 - A bug the person mentions in passing: offer to file an issue, and recommend where to work on it
-  (the table is in `work-start`). Ask once.
+  (the table is in `spacemonkey-start`). Ask once.
 - Pushing, tagging, releasing, deploying and landing happen only when asked, each time.
 
 Kept to about ten lines: every agent loads this file in every session. The detail behind each line
 (the changelog's wording rules, the table for a bug in passing, the "waits for confirmation" label)
 lives in the skill that uses it.
 
-## Releases (`work-release`)
+## Releases (`spacemonkey-release`)
 
 Always cut in the main checkout, on `main`, with nothing uncommitted, after reading what would leave
 the machine (`git log origin/main..main` and its diff) for secrets and size, as the global rules say.
@@ -224,10 +224,10 @@ the sections of its alphas and betas. The GitHub release for it says so, listing
 
 "What is released": the newest tag of each channel, and what is on `main` since.
 
-## Deploys and tries (`work-deploy`)
+## Deploys and tries (`spacemonkey-deploy`)
 
 - **Deploy is `none`** (a client app): "deploy it" has nothing to install. Say so, and say what the
-  person may have meant: cutting a release (`work-release`) or trying the change (below).
+  person may have meant: cutting a release (`spacemonkey-release`) or trying the change (below).
 - **Deploy has commands**: run the one for what was asked (install the newest, install a tag, list,
   roll back), only when asked, each time. Report what it said, word for word where it matters. Before
   a roll back, say what is lost and wait for a yes. Never deploy a branch to what other people use
@@ -256,9 +256,9 @@ the sections of its alphas and betas. The GitHub release for it says so, listing
 - Per-machine paths are not written into a skill (the repo's rule): the main checkout comes from
   `git worktree list`, the worktrees' folder from the project's section.
 
-## Changes in brain-os
+## Changes in dotagents
 
-- `skills/work-setup`, `work-start`, `work-done`, `work-issues`, `work-release`, `work-deploy`, each
+- `skills/spacemonkey-setup`, `spacemonkey-start`, `spacemonkey-done`, `spacemonkey-issues`, `spacemonkey-release`, `spacemonkey-deploy`, each
   a `SKILL.md`, written with the skill-writing guidance.
 - `global/AGENTS.md`: the section above.
 - `README.md`: six rows in the skills table.
@@ -275,17 +275,17 @@ the sections of its alphas and betas. The GitHub release for it says so, listing
 ## Left to the builder
 
 - The exact wording of each skill, and which detail goes in a reference file beside `SKILL.md`.
-- How `work-setup` detects each ecosystem's commands.
-- Whether "what is released" lives in `work-release` or `work-issues`.
+- How `spacemonkey-setup` detects each ecosystem's commands.
+- Whether "what is released" lives in `spacemonkey-release` or `spacemonkey-issues`.
 
 ## Calls made by the writer, not the person
 
 - The rules that are always on go in the global rules file, not in each project.
-- `work-issues` works without setup; the others ask for setup first.
+- `spacemonkey-issues` works without setup; the others ask for setup first.
 - No shared release script; the skill's own steps cover a project with none.
 - When a project with deploy rules of its own is moved, its table and rules go in that project's
   `RELEASE.md` or `AGENTS.md`, and the Deploy and More rows point at it.
 - Each new cut files the `## Unreleased` lines under that version's heading, pre-releases included.
 - A promotion tags the same commit again and leaves the changelog alone. **To confirm with the person.**
-- `work-setup` asks to commit what it wrote, in the main checkout, as the one exception to "a
+- `spacemonkey-setup` asks to commit what it wrote, in the main checkout, as the one exception to "a
   worktree first".

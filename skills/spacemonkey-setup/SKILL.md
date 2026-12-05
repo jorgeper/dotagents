@@ -1,11 +1,11 @@
 ---
-name: work-setup
-description: Use when the person asks to set a repo up for their way of working ("set this project up", "set up the work skills here", "make this project work like the others", "update this project's setup"), or when another work skill (work-start, work-done, work-release, work-deploy) found no "How work is done here" section in the repo's AGENTS.md and the person agreed to add it.
+name: spacemonkey-setup
+description: Use when the person asks to set a repo up for their way of working ("set this project up", "set up Space Monkey here", "make this project work like the others", "update this project's setup"), or when another Space Monkey skill (spacemonkey-start, spacemonkey-done, spacemonkey-release, spacemonkey-deploy) found no "How work is done here" section in the repo's AGENTS.md and the person agreed to add it.
 ---
 
-# Setting a project up for the work skills
+# Setting a project up for the Space Monkey skills
 
-The work skills (`work-start`, `work-done`, `work-issues`, `work-release`, `work-deploy`) hold the process,
+The Space Monkey skills (`spacemonkey-start`, `spacemonkey-done`, `spacemonkey-issues`, `spacemonkey-release`, `spacemonkey-deploy`) hold the process,
 the same in every project. What is one project's own is in one section of its `AGENTS.md`, which they read.
 This skill writes that section, and adds the few things the process needs.
 
@@ -47,8 +47,8 @@ Under the heading `## How work is done here`, exactly these words, since the oth
 ```markdown
 ## How work is done here
 
-This project follows the `work-*` skills (work-start, work-done, work-issues, work-release, work-deploy).
-They read this table. `work-setup` wrote it; change a row by hand when it is wrong.
+This project follows the `spacemonkey-*` skills (spacemonkey-start, spacemonkey-done, spacemonkey-issues, spacemonkey-release, spacemonkey-deploy).
+They read this table. `spacemonkey-setup` wrote it; change a row by hand when it is wrong.
 
 | | |
 |---|---|
@@ -112,7 +112,7 @@ When the agent's sandbox keeps `.git` from being written (Codex without approval
 person the two lines to run themselves; the files stay as written.
 
 On `main`, in the main checkout, only the files this skill wrote, after reading the diff as before any
-commit: `Set the project up for the work skills`. On a no, say that the other skills will not find the
+commit: `Set the project up for the Space Monkey skills`. On a no, say that the other skills will not find the
 section in a worktree until it is committed.
 
 ## 6. Say what was not done

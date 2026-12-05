@@ -1,22 +1,22 @@
 ---
-name: work-start
-description: Use when the person asks to start or go back to work on something in a repo ("let's work on issue 22", "work on issues 21 and 22", "fix issue 23", "start work on the themes page", "create a worktree called signin-cleanup", "go back to foo"), asks to take on another issue while already in a worktree ("issue 5 too"), asks what is being worked on ("what's in progress", "which worktrees are there"), or mentions a bug in passing while working on something else. Not for finishing an item (work-done).
+name: spacemonkey-start
+description: Use when the person asks to start or go back to work on something in a repo ("let's work on issue 22", "work on issues 21 and 22", "fix issue 23", "start work on the themes page", "create a worktree called signin-cleanup", "go back to foo"), asks to take on another issue while already in a worktree ("issue 5 too"), asks what is being worked on ("what's in progress", "which worktrees are there"), or mentions a bug in passing while working on something else. Not for finishing an item (spacemonkey-done).
 ---
 
 # Starting work on an item
 
 Several things are worked on at once, each by a session of its own. So each item gets a **worktree**: a
 second checkout of the repo in a folder of its own, on a branch of its own. Nothing an item changes is seen
-by another until it is finished with `work-done`.
+by another until it is finished with `spacemonkey-done`.
 
 ## First
 
-1. **The repo's own skill wins.** When the repo has `.claude/skills/work-start` or `.agents/skills/work-start`,
-   follow that one and stop reading this.
+1. **The repo's own skill wins.** When the repo has a skill of its own for starting work (`work-start` in
+   `.claude/skills` or `.agents/skills`), follow that one and stop reading this.
 2. **Read the project's section**: the heading `## How work is done here` in `AGENTS.md`, in the checkout
    you are in. Every command below that is the project's own comes from a row of its table.
    - Not there, but in the main checkout's `AGENTS.md` and not committed: say so and offer to commit it.
-   - Not there at all: say "this project is not set up for the work skills yet" and offer `work-setup`.
+   - Not there at all: say "this project is not set up for the Space Monkey skills yet" and offer `spacemonkey-setup`.
      On a no, stop.
 3. **Know where you are.** Never from memory of an earlier step:
 
@@ -97,7 +97,7 @@ many commits it has past `main`, and whether it has changes not committed.
 2. **Is it started somewhere else?** As in "Starting", step 2. When another worktree holds it, say so and ask
    which one is meant.
 3. **Say** that it is taken on here, beside which issues, and what it says is to be built.
-4. **Its commits name it** (`Refs #<n>`): that is how `work-done` and "what is in progress" know the worktree
+4. **Its commits name it** (`Refs #<n>`): that is how `spacemonkey-done` and "what is in progress" know the worktree
    holds it.
 
 ## While working on it
@@ -105,7 +105,7 @@ many commits it has past `main`, and whether it has changes not committed.
 - **Everything is changed in the worktree.** Never edit, stash, reset or commit in the main checkout, and
   never touch another item's worktree: another session may be working there.
 - **Commit on the branch as the work goes**, without asking each time: a commit there reaches nobody until
-  `work-done`. Name the issue (`Refs #22`, never `Fixes` or `Closes`: those close the issue on GitHub by
+  `spacemonkey-done`. Name the issue (`Refs #22`, never `Fixes` or `Closes`: those close the issue on GitHub by
   themselves). With several issues in the worktree, keep each commit to one of them where the work allows.
 - **Never push the branch, and never tag.**
 - **The changelog line goes in the same commit as the change**, under `## Unreleased` in `CHANGELOG.md`, in
@@ -114,8 +114,8 @@ many commits it has past `main`, and whether it has changes not committed.
   nobody using it could notice gets no line. Work that only corrects something still under `## Unreleased`
   changes that line. Never edit a released section.
 - **Checking a change** is the **Check a change** row. **Trying it** is the **Try a change** row
-  (`work-deploy` has the rules): on a port and in a folder of its own, stopped when the try is over.
-- **`main` moved?** Leave it until `work-done`, unless the item needs what landed: then `git rebase main`.
+  (`spacemonkey-deploy` has the rules): on a port and in a folder of its own, stopped when the try is over.
+- **`main` moved?** Leave it until `spacemonkey-done`, unless the item needs what landed: then `git rebase main`.
 
 ## A bug the person mentions in passing
 

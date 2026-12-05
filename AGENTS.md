@@ -44,3 +44,21 @@ When adding or renaming a skill:
 
 - No credentials in this repo, even though it is private. Configuration that needs a token reads it from the environment.
 - When `install.sh` gains or loses a destination, update the tables in `README.md` to match.
+
+## How work is done here
+
+This project follows the `spacemonkey-*` skills (spacemonkey-start, spacemonkey-done, spacemonkey-issues, spacemonkey-release, spacemonkey-deploy).
+They read this table. `spacemonkey-setup` wrote it; change a row by hand when it is wrong.
+
+| | |
+|---|---|
+| Kind | client app: it is installed on each machine, not served |
+| Worktrees | `../dotagents-work/<slug>` (beside the main checkout), on the branch `work/<slug>` |
+| Check before landing | `bash -n install.sh`, then a whole install into a throwaway home: `HOME="$(mktemp -d)" bash install.sh` must end with status 0 |
+| Try a change | `bash install.sh` in the worktree: this machine's agents then have the worktree's rules and skills, in sessions started after it. When the try is over, `bash install.sh` in the main checkout puts `main`'s back |
+| Channels | stable |
+| Version is kept in | the tag |
+| Release | push the tag; nothing is built from it |
+| Deploy | none: each machine takes a release with "refresh dotagents" (the `dotagents-refresh` skill) |
+
+The people who use dotagents are the person, on each of their machines, and the agents that read it. A line in `CHANGELOG.md` says what an agent now does differently, or what the person can now ask for.

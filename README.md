@@ -22,7 +22,7 @@ git clone https://github.com/jorgeper/dotagents ~/src/dotagents
 bash ~/src/dotagents/install.sh --release
 ```
 
-That installs the newest release. The repo is private, so sign in to GitHub first (`gh auth login`). On Windows, run both lines in Git Bash, which comes with Git for Windows.
+That installs the newest release. The repo is public, so no sign-in is needed to install it. On Windows, run both lines in Git Bash, which comes with Git for Windows.
 
 New agent sessions pick everything up.
 

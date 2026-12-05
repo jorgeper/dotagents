@@ -42,7 +42,7 @@ When adding or renaming a skill:
 
 ## Keeping the repo safe
 
-- No credentials in this repo, even though it is private. Configuration that needs a token reads it from the environment.
+- This repo is public. No credentials, no personal data and no names of private projects in it, in files or in commit messages. Configuration that needs a token reads it from the environment.
 - When `install.sh` gains or loses a destination, update the tables in `README.md` to match.
 
 ## How work is done here

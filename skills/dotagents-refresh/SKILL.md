@@ -71,7 +71,7 @@ is lost at the next refresh, or blocks it. It reaches every machine once it is l
 ## A machine that never had it
 
 ```sh
-git clone https://github.com/jorgeper/dotagents ~/src/dotagents     # needs a GitHub sign-in: the repo is private
+git clone https://github.com/jorgeper/dotagents ~/src/dotagents     # the repo is public: no sign-in needed
 bash ~/src/dotagents/install.sh --release
 ```
 

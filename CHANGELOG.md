@@ -4,6 +4,10 @@ What changed for the people who use dotagents, newest first.
 
 ## Unreleased
 
+### Fixed
+
+- Installing dotagents on a new machine no longer asks for a GitHub sign-in first: the repo is public.
+
 ## 0.3.0 - 2026-12-05
 
 ### Removed

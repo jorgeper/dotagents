@@ -74,7 +74,7 @@ They read this table. `work-setup` wrote it; change a row by hand when it is wro
 | Try a change | how work in progress is run on this machine, and any port never to use | there is no way yet |
 | Channels | the names a version may be cut under | never |
 | Version is kept in | `the tag`, and each file that holds the number | never |
-| Release | the project's own command, or `push the tag` and what must exist afterwards (the workflow's name, the release's files) | never |
+| Release | the project's own command, or `push the tag` and what must exist afterwards (the workflow's name, the release's files). With no script and no workflow: `push the tag`, and that nothing builds the release's files yet | never |
 | Deploy | `none`, or the commands to install the newest, install a tag, list and roll back, and who each reaches | never |
 | More | a longer manual (`RELEASE.md`) | there is none |
 

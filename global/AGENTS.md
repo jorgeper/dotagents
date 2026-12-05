@@ -40,6 +40,10 @@ yet on the remote, and Git LFS pushes every version of a file in that
 history, so old versions count too. Report the total and the biggest
 contributors (which files, how many versions), and wait for me to decide.
 
+## My GitHub
+
+When I say "my GitHub", I mean the account `jorgeper`: <https://github.com/jorgeper>. A repo I name without an owner ("my repo doc") is `jorgeper/<name>`.
+
 ## My brain
 
 When I refer to "my brain" (e.g., "add to my brain", "search my brain", "update my brain"), I mean my Obsidian vault, the GitHub repo jorgeper/brain.

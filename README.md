@@ -102,7 +102,6 @@ bash ~/src/dotagents/install.sh --release
 | [`brain-add`](skills/brain-add/SKILL.md) | Saves or changes a note in my Obsidian brain vault the way the vault's own `AGENTS.md` says to: picks the category and topics, starts from the matching template, sets the created date and time, adds subject tags and a `github` link to the note itself, and checks for an existing note first. |
 | [`brain-ask`](skills/brain-ask/SKILL.md) | Answers questions from the brain vault without loading all of it: searches by category, topic, date, name and text, reads the matching notes, and says which notes the answer came from. Read-only. |
 | [`dotagents-refresh`](skills/dotagents-refresh/SKILL.md) | Brings this machine up to date with this repo: pulls the clone, copies the rules and skills again, and says what changed. Stops and asks when a copy was edited on the machine. |
-| [`diagram-design`](skills/diagram-design/SKILL.md) | Draws diagrams as self-contained HTML with inline SVG in an editorial style, and exports them to SVG. Not mine: a pinned copy of someone else's skill, see below. |
 | [`herdr-update`](skills/herdr-update/SKILL.md) | Updates a [Herdr](https://herdr.dev) layout's GitHub repo from the layout and mods I develop locally, or publishes it the first time. It also pulls a layout's repo into a Mac's Herdr, and describes the safe edit-and-test loop for Herdr mods. |
 | [`spacemonkey-deploy`](skills/spacemonkey-deploy/SKILL.md) | Installs a released version where a server app's `AGENTS.md` says, lists what is deployed, rolls back, and runs a project's way to try work in progress. Says so when a client app has nothing to deploy. |
 | [`spacemonkey-done`](skills/spacemonkey-done/SKILL.md) | Finishes an item: checks it, puts its commits on the local `main`, comments on its issues and marks them "waits for confirmation", and removes the worktree. Also drops an item, and closes the issues I confirm. |
@@ -110,22 +109,3 @@ bash ~/src/dotagents/install.sh --release
 | [`spacemonkey-release`](skills/spacemonkey-release/SKILL.md) | Cuts a version from `main` under the channel I name (alpha, beta, stable for a client app; candidate, release for a server app): changelog, tag, push, and a check that the release landed. |
 | [`spacemonkey-setup`](skills/spacemonkey-setup/SKILL.md) | Sets a repo up for the `spacemonkey-*` skills: writes the "How work is done here" section of its `AGENTS.md` with the project's own commands, and adds a changelog and the issue label. |
 | [`spacemonkey-start`](skills/spacemonkey-start/SKILL.md) | Starts work on an issue, or several, in a git worktree of its own, or adds an issue to the worktree the session is in. Says what is in progress. |
-
-### Skills copied from elsewhere
-
-These are pinned copies, so they stay as they were when I read them and do not update themselves.
-
-| Skill | Source | Pinned at |
-|---|---|---|
-| `diagram-design` | The `skills/diagram-design` folder of <https://github.com/cathrynlavery/diagram-design> | Commit `d74d8c2`, copied 2026-11-21 |
-
-To refresh one, replace its folder with the same folder from a newer commit, read what changed, and update
-the commit and date in this table:
-
-```bash
-git clone --depth 1 https://github.com/cathrynlavery/diagram-design /tmp/diagram-design
-rm -rf ~/src/dotagents/skills/diagram-design
-cp -R /tmp/diagram-design/skills/diagram-design ~/src/dotagents/skills/diagram-design
-git -C /tmp/diagram-design rev-parse --short HEAD   # the new commit for the table
-```
-

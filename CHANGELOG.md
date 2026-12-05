@@ -4,6 +4,8 @@ What changed for the people who use dotagents, newest first.
 
 ## Unreleased
 
+## 0.3.0 - 2026-12-05
+
 ### Removed
 
 - The `tools/` folder, with the script that made the Desktop and Dropbox folder links. It was never installed on a machine, so nothing changes there; the repo now holds only the instructions, the skills and the installer.

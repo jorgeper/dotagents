@@ -5,7 +5,8 @@ description: Use when the person asks to set a repo up for their way of working 
 
 # Setting a project up for the Space Monkey skills
 
-The Space Monkey skills (`spacemonkey-start`, `spacemonkey-done`, `spacemonkey-issues`, `spacemonkey-release`, `spacemonkey-deploy`) hold the process,
+The Space Monkey skills (`spacemonkey-start`, `spacemonkey-review`, `spacemonkey-address`, `spacemonkey-done`, `spacemonkey-issues`,
+`spacemonkey-release`, `spacemonkey-deploy`) hold the process,
 the same in every project. What is one project's own is in one section of its `AGENTS.md`, which they read.
 This skill writes that section, and adds the few things the process needs.
 
@@ -47,7 +48,7 @@ Under the heading `## How work is done here`, exactly these words, since the oth
 ```markdown
 ## How work is done here
 
-This project follows the `spacemonkey-*` skills (spacemonkey-start, spacemonkey-done, spacemonkey-issues, spacemonkey-release, spacemonkey-deploy).
+This project follows the `spacemonkey-*` skills (spacemonkey-start, spacemonkey-review, spacemonkey-address, spacemonkey-done, spacemonkey-issues, spacemonkey-release, spacemonkey-deploy).
 They read this table. `spacemonkey-setup` wrote it; change a row by hand when it is wrong.
 
 | | |

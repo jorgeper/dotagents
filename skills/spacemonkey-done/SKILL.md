@@ -31,6 +31,8 @@ commits on the local `main`, in the main checkout, and removes the worktree.
   worktrees, are another session's. Do not stash, reset or commit them. When they are in the way, stop and
   say.
 - **Nothing is thrown away without being shown first.**
+- **A review is never required.** An item that was not reviewed, or has findings still open, lands when the
+  person says so, once they have been told.
 
 ## Done
 
@@ -48,14 +50,39 @@ is done. Landing one alone means splitting its commits out, and only when they a
 
 1. **Nothing left lying.** `git status --short` in the worktree. Changes not committed: show them, and
    commit them as part of the item or ask.
-2. **Take in what landed on `main` since:** `git rebase main` in the worktree. A conflict under
+2. **Was it reviewed?** Before the rebase, which gives the commits new names. For each issue the commits
+   name, read the markers `spacemonkey-review` and `spacemonkey-address` leave as the first line of their
+   comments:
+
+   ```sh
+   gh issue view <n> --json comments --jq '.comments[].body' | grep -oE '<!-- spacemonkey-(review|address) [^>]*-->'
+   ```
+
+   Take the last `spacemonkey-review` marker (`commit=` is the commit it reviewed, `findings=` how many it
+   found) and the last `spacemonkey-address` marker whose `review=` is that commit (it gives each finding as
+   `fixed`, `left` or `open`).
+
+   | Found | Say, in a line or two | Then |
+   |---|---|---|
+   | no review | the item was never reviewed | ask |
+   | a review with findings, and no answer to it | how many findings, none addressed | ask |
+   | an answer with findings still `open` | which ones, each in a few words | ask |
+   | every finding `fixed` or `left`, and commits after the reviewed one (`git log --oneline <commit>..HEAD`) | everything was answered; how many commits came after the review | go on |
+   | every finding `fixed` or `left`, or none found, and no commit since | nothing | go on |
+
+   "Ask" is once: land it as it is, or review or address it first (`spacemonkey-review`,
+   `spacemonkey-address`)? Their answer decides; this never keeps an item from landing. When the reviewed
+   commit is no longer in the branch (`git merge-base --is-ancestor <commit> HEAD` fails: it was rebased
+   since), say that it was reviewed before a rebase and what the markers say, and go on. When the commits
+   name no issue, there is nowhere a review would be: say that it cannot be told, and go on.
+3. **Take in what landed on `main` since:** `git rebase main` in the worktree. A conflict under
    `## Unreleased` in `CHANGELOG.md` is two items adding lines at the same place: keep both. Any other
    conflict is resolved for what both sides meant; when that is not plain, stop and ask.
-3. **Check it, after the rebase:** the **Check before landing** row. Something that fails is fixed first, or
+4. **Check it, after the rebase:** the **Check before landing** row. Something that fails is fixed first, or
    said and left to the person. It is never landed quietly.
-4. **Check the item against the project's rules:** a changelog line when a person would notice the change,
+5. **Check the item against the project's rules:** a changelog line when a person would notice the change,
    and every other section of the project's `AGENTS.md` that applies to what was built.
-5. **Put it on `main`**, as the same commits, in order, with no merge commit:
+6. **Put it on `main`**, as the same commits, in order, with no merge commit:
 
    ```sh
    git -C <main> merge --ff-only work/<slug>
@@ -63,14 +90,14 @@ is done. Landing one alone means splitting its commits out, and only when they a
 
    Git refuses when a file the item changed has changes in the main checkout that are not committed. Then
    stop, say which files, and leave both as they are.
-6. **Comment on each issue the commits name**: what was built for it, how it was checked, what was left out
+7. **Comment on each issue the commits name**: what was built for it, how it was checked, what was left out
    on purpose, and its own commits. Ask the person to confirm it works. Close none. Mark each one:
 
    ```sh
    gh issue edit <n> --add-label "waits for confirmation"
    ```
-7. **Stop what the item started**: servers and anything else run for a try, and their throwaway folders.
-8. **Remove the worktree and the branch.** Leave it first (Claude Code: `ExitWorktree` with `keep`, when the
+8. **Stop what the item started**: servers and anything else run for a try, and their throwaway folders.
+9. **Remove the worktree and the branch.** Leave it first (Claude Code: `ExitWorktree` with `keep`, when the
    session came in with `EnterWorktree`; any other agent: run what follows from `<main>`):
 
    ```sh
@@ -81,10 +108,10 @@ is done. Landing one alone means splitting its commits out, and only when they a
    Both refuse when something would be lost. Never force them here: find out what is left. A session that
    was started inside the worktree's folder has no folder after this: say so, and that the next thing is
    said in a session in `<main>`.
-9. **Report**: the commits now on `main`, what was checked and what it showed, that nothing was pushed, and
+10. **Report**: the commits now on `main`, what was checked and what it showed, that nothing was pushed, and
    which other items are still in progress. Say that people get it only once a release is cut. Do not cut
    one unasked.
-10. **Remind the person of what waits for their confirmation**, last, so it is what they read. Every open
+11. **Remind the person of what waits for their confirmation**, last, so it is what they read. Every open
     issue with the label, not only this item's:
 
     ```sh

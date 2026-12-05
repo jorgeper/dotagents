@@ -54,7 +54,7 @@ If the vault is not on this machine (for example in a cloud session), work on jo
 
 ## How I work on a project
 
-Applies only in a repo whose `AGENTS.md` has the heading `## How work is done here`. That section holds the project's own commands; the `spacemonkey-*` skills (spacemonkey-start, spacemonkey-done, spacemonkey-issues, spacemonkey-release, spacemonkey-deploy) hold the process. A repo without the section is set up with the `spacemonkey-setup` skill, when I ask.
+Applies only in a repo whose `AGENTS.md` has the heading `## How work is done here`. That section holds the project's own commands; the `spacemonkey-*` skills (spacemonkey-start, spacemonkey-review, spacemonkey-address, spacemonkey-done, spacemonkey-issues, spacemonkey-release, spacemonkey-deploy) hold the process. A repo without the section is set up with the `spacemonkey-setup` skill, when I ask.
 
 - Work never starts in the main checkout, whatever my words were ("fix #23", "look at the photo bug"): a worktree first, with the `spacemonkey-start` skill.
 - Commits name their issue with `Refs #10`, never `Fixes` or `Closes`. An issue is closed only once I confirm it works, in that conversation.

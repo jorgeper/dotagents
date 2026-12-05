@@ -47,7 +47,7 @@ When adding or renaming a skill:
 
 ## How work is done here
 
-This project follows the `spacemonkey-*` skills (spacemonkey-start, spacemonkey-done, spacemonkey-issues, spacemonkey-release, spacemonkey-deploy).
+This project follows the `spacemonkey-*` skills (spacemonkey-start, spacemonkey-review, spacemonkey-address, spacemonkey-done, spacemonkey-issues, spacemonkey-release, spacemonkey-deploy).
 They read this table. `spacemonkey-setup` wrote it; change a row by hand when it is wrong.
 
 | | |

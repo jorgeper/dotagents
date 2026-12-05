@@ -1,0 +1,110 @@
+---
+name: spacemonkey-review
+description: Use in a repo set up for the Space Monkey skills when the person asks for a review of the work in an item's worktree ("review this", "do a code review", "review issue 22", "review it again"). Has Matt Pocock's code-review skill review the item's commits, shows the findings and writes them on the item's issue. Not for a pull request, and not for fixing what a review found (spacemonkey-address).
+---
+
+# Reviewing an item
+
+The work in an item's worktree is reviewed before it lands: against the issue it was built for, and against
+the project's written rules. The reviewing itself is done by **Matt Pocock's `code-review` skill**. This
+skill hands it the item, numbers what it finds, shows that to the person, and writes it on the issue, where
+`spacemonkey-address` and `spacemonkey-done` read it.
+
+The issue is the record. The person reads the review in the conversation, never on GitHub.
+
+## First
+
+1. **The repo's own skill wins.** When the repo has a skill of its own for this (`review` in
+   `.claude/skills` or `.agents/skills`), follow that one and stop reading this.
+2. **Read the project's section**: the heading `## How work is done here` in `AGENTS.md`. Not there: say the
+   project is not set up for the Space Monkey skills and offer `spacemonkey-setup`. On a no, stop.
+3. **Know where you are**, from git and not from memory:
+
+   ```sh
+   git rev-parse --show-toplevel                 # the checkout this session is in
+   git worktree list --porcelain | head -1       # <main>, the main checkout: always the first entry
+   ```
+
+   The item is the worktree the session is in, or the one named. In the main checkout with none named, ask
+   which item; with no worktree at all, say there is nothing to review.
+4. **Matt Pocock's skill must be there.** Look in your list of skills for `code-review` from his skills
+   (`mattpocock-skills:code-review` in Claude Code). Another skill that is also called `code-review` is not
+   it. When it is not there, **stop: review nothing in its place.** Say that the review needs his skills,
+   and how to get them:
+
+   | Agent | Run |
+   |---|---|
+   | Claude Code | `claude plugin install mattpocock-skills@claude-plugins-official` |
+   | Codex | `codex plugin marketplace add mattpocock/skills`, then `codex plugin add mattpocock-skills@mattpocock` |
+   | Copilot CLI | `copilot plugin marketplace add mattpocock/skills`, then `copilot plugin install mattpocock-skills@mattpocock` |
+   | another agent | what <https://github.com/mattpocock/skills> says under "Installation" |
+
+   A session started before the install does not have the skill: say that a new session is needed.
+
+## Rules
+
+- **Nothing is changed.** No file is edited, nothing is committed, landed or pushed. The one thing written
+  is the comment on the issue, and calling this skill is the yes for it.
+- **The findings are his skill's.** Add none of your own and drop none without saying so.
+- **Ask nothing.** Review, write, show, stop.
+
+## The review
+
+1. **What is reviewed is committed.** `git status --short` in the worktree. Changes not committed are not
+   in the review: show them and ask whether to commit them first or review without them.
+
+   ```sh
+   git log --oneline main..HEAD                  # none: say there is nothing to review, and stop
+   git rev-parse HEAD                            # <commit>: the commit this review is of
+   ```
+2. **The issues**, from the commits, never from the worktree's name:
+
+   ```sh
+   git log --format=%B main..HEAD | grep -oE "Refs #[0-9]+" | sort -u
+   ```
+
+   Read each one whole: `gh issue view <n> --comments`. The decisions are in the comments.
+3. **The earlier rounds.** In those comments, a review written by this skill starts with a marker
+   (`<!-- spacemonkey-review ... -->`), and an answer to one with `<!-- spacemonkey-address ... -->`. Note
+   every finding that was answered "left alone", and why.
+4. **Have his skill review it.** Call his `code-review` skill with:
+   - the fixed point: `main`;
+   - the spec: the text of each issue, with its comments, as you just read it. Hand it over; do not leave
+     his skill to look for it;
+   - nothing else. It finds the project's written rules itself.
+
+   When his skill says its own setup is missing (`/setup-matt-pocock-skills`), stop and tell the person: that
+   setup is theirs to run.
+5. **Number the findings**, from his two reports, the worst first. For each:
+   - which report it is from: **Spec** or **Standards**;
+   - the file and line;
+   - what is wrong, and why it matters, in a sentence or two;
+   - `(judgement call)` when his skill marked it as one.
+
+   Leave out a finding that an earlier round answered "left alone" when the code it is about has not changed
+   since, and say under the list how many were left out for that.
+6. **Write it on the issue.** One comment, on the issue with the lowest number of those the commits name:
+
+   ```markdown
+   <!-- spacemonkey-review commit=<commit, whole> findings=<how many> -->
+   ## Code review of `<commit, short>`
+
+   `main..<commit, short>`, <n> commits, against #<n> and the project's written rules. Reviewed by Matt Pocock's `code-review` skill.
+
+   1. **Spec** · `web/main.ts:120` · The banner stays up after Save As. The issue asks for it to go once the file is saved.
+   2. **Standards** · `mac/Sources/AppDelegate.swift:310` · Possible duplicated code: the file is read in three places. (judgement call)
+   ```
+
+   The marker is the first line, exactly in that form: the other skills read it and not the words. With no
+   findings, write the comment all the same, with `findings=0` and the line "Nothing found.", so that it
+   is known the item was reviewed.
+
+   **The commits name no issue:** there is nowhere to write it. Show the review, and say that it is not
+   recorded, so `spacemonkey-done` will not know of it.
+7. **Show the person** the same numbered list, as short as on the issue, and under it one line: they can say
+   "address" for all of it, "address 1 and 3" for some, or name a finding to leave alone. Then stop.
+
+## A later round
+
+"Review it again" is the same from the top: the whole change since `main`, not only what was fixed, since a
+fix can break something elsewhere. It is a new comment with its own commit and its own numbers from 1.

@@ -4,6 +4,15 @@ What changed for the people who use dotagents, newest first.
 
 ## Unreleased
 
+### Added
+
+- "Review this" in an item's worktree reviews its commits against the issue and the project's written rules, shows the findings as a short numbered list, and writes them on the issue. The reviewing is done by Matt Pocock's `code-review` skill: when it is not installed, the agent says so and how to install it, and reviews nothing in its place.
+- "Address" deals with the newest review: the agent checks each finding, fixes the real ones in the worktree, leaves alone the ones that are wrong and says why, and asks only about a fix that would change what the project does or is much larger than the finding. "Address 1 and 3" and "leave 2 alone" work. What became of each finding is written on the issue.
+
+### Changed
+
+- "It is done" now says first whether the item was reviewed and which findings are still open, and asks once whether to land it anyway. It never keeps an item from landing.
+
 ### Fixed
 
 - Installing dotagents on a new machine no longer asks for a GitHub sign-in first: the repo is public.

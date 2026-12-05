@@ -1,0 +1,105 @@
+---
+name: spacemonkey-address
+description: Use in a repo set up for the Space Monkey skills when the person asks to deal with what a review found ("address", "address the review", "address the comments", "address 1 and 3", "fix what the review found", "leave 2 alone"). Reads the newest review on the item's issue, checks each finding, fixes the real ones in the worktree and answers on the issue. Not for reviewing (spacemonkey-review), and not for landing (spacemonkey-done).
+---
+
+# Addressing a review
+
+`spacemonkey-review` writes a review on an item's issue as numbered findings. This skill takes the newest
+one, decides finding by finding whether it is real, fixes the real ones in the item's worktree, and writes
+on the issue what became of each.
+
+The issue is the record. The person reads the outcome in the conversation, never on GitHub.
+
+## First
+
+1. **The repo's own skill wins.** When the repo has a skill of its own for this (`address` in
+   `.claude/skills` or `.agents/skills`), follow that one and stop reading this.
+2. **Read the project's section**: the heading `## How work is done here` in `AGENTS.md`. Not there: say the
+   project is not set up for the Space Monkey skills and offer `spacemonkey-setup`. On a no, stop.
+3. **Know where you are**, from git and not from memory:
+
+   ```sh
+   git rev-parse --show-toplevel                 # the checkout this session is in
+   git worktree list --porcelain | head -1       # <main>, the main checkout: always the first entry
+   ```
+
+   The item is the worktree the session is in, or the one named. Everything is changed there, never in the
+   main checkout: when the session is not in the worktree, move into it as `spacemonkey-start` says.
+
+## Rules
+
+- **A finding is checked before it is acted on.** A review is sometimes wrong. Fix what is real; never
+  change code only because a review said so.
+- **Nothing is landed, pushed or closed.** The fixes are commits on the item's branch. The rest is
+  `spacemonkey-done`, when the person says so.
+- **Ask only what is the person's to decide** (below). Everything else: do it, then say what was done.
+
+## Which findings
+
+1. **The item's issues:** `git log --format=%B main..HEAD | grep -oE "Refs #[0-9]+" | sort -u`.
+2. **The newest review.** For each of those issues:
+
+   ```sh
+   gh issue view <n> --json comments --jq '.comments[].body'
+   ```
+
+   A review starts with the marker `<!-- spacemonkey-review commit=<commit> findings=<n> -->`; an answer to
+   one starts with `<!-- spacemonkey-address review=<commit> ... -->`. Take the last review, and the last
+   answer whose `review=` is that review's commit.
+   - **No review:** say so, and that `spacemonkey-review` makes one. Stop.
+   - **No answer yet:** every finding of the review is to be dealt with.
+   - **An answer:** only the findings it marks `open`. None: say that the review is fully answered, and stop.
+3. **What the person said** narrows it. "Address 1 and 3": only those; the others stay `open`. "Leave 2
+   alone": 2 is `left`, with "the person said to leave it" as the reason.
+
+## Each finding
+
+Read the code the finding is about as it is now, and the issue where the finding rests on it. Then one of:
+
+| The finding is | Do |
+|---|---|
+| real | fix it |
+| wrong: the code is right, or the review misread the issue | leave the code alone, and say why in one sentence |
+| already fixed by a later commit | say which commit |
+| real, but the person's to decide | ask (below) |
+
+**Ask the person, once per finding, only when:**
+
+- the fix would change what someone using the project sees or can do, or goes against what the issue asks
+  for. That is a choice about the product, not a bug;
+- the fix is much larger than the finding: restructuring a file to settle a small point.
+
+Ask with what you would do and why, in the conversation, and go on with the other findings meanwhile. A
+finding with no answer when the rest is done stays `open`.
+
+A finding you think is wrong is not asked about. Leave the code alone and say why: the person can overrule
+you.
+
+## The fixes
+
+- **Commits on the item's branch**, each naming its issue (`Refs #<n>`, never `Fixes` or `Closes`), one
+  finding to a commit where the work allows, and the finding's number in the message ("Review, finding 2").
+- **The changelog**, as `spacemonkey-start` says: a fix that only corrects something still under
+  `## Unreleased` changes that line; one that a person would notice by itself gets a line.
+- **Check each fix** with the **Check a change** row, and at the end the **Check before landing** row.
+  Something that fails is fixed, or said.
+
+## The answer
+
+1. **On the issue** that holds the review, one comment:
+
+   ```markdown
+   <!-- spacemonkey-address review=<the review's commit, whole> head=<the worktree's HEAD now, whole> 1=fixed 2=left 3=open -->
+   ## Review of `<the review's commit, short>` addressed
+
+   1. Fixed in `abc1234`.
+   2. Left alone: the banner is taken down by the app once the file is written, a few lines further on.
+   3. Needs the person: hiding the banner when nothing is unsaved would change what the issue asks for.
+   ```
+
+   The marker is the first line, exactly in that form, with every finding of the review in it: `fixed`
+   (also for one a later commit had fixed), `left`, or `open`. A second answer to the same review repeats
+   the findings settled before, so the newest answer says where every finding stands.
+2. **To the person**, the same list, one line per finding, and what the checks showed. Then one line: they
+   can ask for another review, or say the item is done.

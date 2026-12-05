@@ -115,6 +115,8 @@ many commits it has past `main`, and whether it has changes not committed.
   changes that line. Never edit a released section.
 - **Checking a change** is the **Check a change** row. **Trying it** is the **Try a change** row
   (`spacemonkey-deploy` has the rules): on a port and in a folder of its own, stopped when the try is over.
+- **A review before it lands** is `spacemonkey-review`, and `spacemonkey-address` for what it finds, each
+  when the person asks.
 - **`main` moved?** Leave it until `spacemonkey-done`, unless the item needs what landed: then `git rebase main`.
 
 ## A bug the person mentions in passing

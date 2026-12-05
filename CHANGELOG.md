@@ -4,6 +4,8 @@ What changed for the people who use dotagents, newest first.
 
 ## Unreleased
 
+## 0.4.0 - 2026-12-05
+
 ### Added
 
 - "Review this" in an item's worktree reviews its commits against the issue and the project's written rules, shows the findings as a short numbered list, and writes them on the issue. The reviewing is done by Matt Pocock's `code-review` skill: when it is not installed, the agent says so and how to install it, and reviews nothing in its place.

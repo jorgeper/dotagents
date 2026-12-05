@@ -6,7 +6,7 @@ It covers Claude Code, Codex and GitHub Copilot CLI.
 
 | Part | What it is |
 |---|---|
-| [`global/AGENTS.md`](global/AGENTS.md) | The global rules every agent reads in every session: keeping secrets on the machine, checking before large uploads. |
+| [`global/AGENTS.md`](global/AGENTS.md) | The global rules every agent reads in every session: keeping secrets on the machine, checking before large uploads, and how I work on a project. |
 | [`skills/`](skills) | Skills available in every project. |
 | [`install.sh`](install.sh) | Links both into the places each agent looks. |
 | [`AGENTS.md`](AGENTS.md) | Instructions for agents working on this repo itself. |
@@ -74,6 +74,12 @@ The script is safe to run at any time, so when in doubt, run it.
 | [`brain-ask`](skills/brain-ask/SKILL.md) | Answers questions from the brain vault without loading all of it: searches by category, topic, date, name and text, reads the matching notes, and says which notes the answer came from. Read-only. |
 | [`diagram-design`](skills/diagram-design/SKILL.md) | Draws diagrams as self-contained HTML with inline SVG in an editorial style, and exports them to SVG. Not mine: a pinned copy of someone else's skill, see below. |
 | [`herdr-update`](skills/herdr-update/SKILL.md) | Updates a [Herdr](https://herdr.dev) layout's GitHub repo from the layout and mods I develop locally, or publishes it the first time. It also pulls a layout's repo into a Mac's Herdr, and describes the safe edit-and-test loop for Herdr mods. |
+| [`work-deploy`](skills/work-deploy/SKILL.md) | Installs a released version where a server app's `AGENTS.md` says, lists what is deployed, rolls back, and runs a project's way to try work in progress. Says so when a client app has nothing to deploy. |
+| [`work-done`](skills/work-done/SKILL.md) | Finishes an item: checks it, puts its commits on the local `main`, comments on its issues and marks them "waits for confirmation", and removes the worktree. Also drops an item, and closes the issues I confirm. |
+| [`work-issues`](skills/work-issues/SKILL.md) | Shows a repo's GitHub issues as one compact table with a link, a line saying what each is, and where it stands. Read-only. |
+| [`work-release`](skills/work-release/SKILL.md) | Cuts a version from `main` under the channel I name (alpha, beta, stable for a client app; candidate, release for a server app): changelog, tag, push, and a check that the release landed. |
+| [`work-setup`](skills/work-setup/SKILL.md) | Sets a repo up for the `work-*` skills: writes the "How work is done here" section of its `AGENTS.md` with the project's own commands, and adds a changelog and the issue label. |
+| [`work-start`](skills/work-start/SKILL.md) | Starts work on an issue, or several, in a git worktree of its own, or adds an issue to the worktree the session is in. Says what is in progress. |
 
 ### Skills copied from elsewhere
 

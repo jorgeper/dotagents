@@ -47,3 +47,14 @@ When I refer to "my brain" (e.g., "add to my brain", "search my brain", "update 
 Use the `brain-add` skill to save or change something in it, and the `brain-ask` skill to find or answer something from it. Both are global skills from jorgeper/brain-os, and both follow the vault's own `AGENTS.md`.
 
 If the vault is not on this machine (for example in a cloud session), work on jorgeper/brain through the connected GitHub tools instead: read `skills/brain-add/SKILL.md` or `skills/brain-ask/SKILL.md` from jorgeper/brain-os and the vault's `AGENTS.md`, both on the main branch, and follow them, committing to the vault's main branch. Do not just describe what to do; carry out the request.
+
+## How I work on a project
+
+Applies only in a repo whose `AGENTS.md` has the heading `## How work is done here`. That section holds the project's own commands; the `work-*` skills (work-start, work-done, work-issues, work-release, work-deploy) hold the process. A repo without the section is set up with the `work-setup` skill, when I ask.
+
+- Work never starts in the main checkout, whatever my words were ("fix #23", "look at the photo bug"): a worktree first, with the `work-start` skill.
+- Commits name their issue with `Refs #10`, never `Fixes` or `Closes`. An issue is closed only once I confirm it works, in that conversation.
+- I do not remember issues by number. Each answer that names an issue ends with a few words saying what each one is.
+- A change someone using the project would notice gets a line under `## Unreleased` in `CHANGELOG.md`, in the same commit.
+- A bug I mention in passing is neither fixed without a word nor let go: offer to file an issue and say where you would work on it (`work-start` has the table). Ask once.
+- Landing work on `main`, pushing, tagging, releasing and deploying happen only when I ask, each time. A yes for one is not a yes for the next.

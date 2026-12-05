@@ -1,0 +1,138 @@
+---
+name: work-start
+description: Use when the person asks to start or go back to work on something in a repo ("let's work on issue 22", "work on issues 21 and 22", "fix issue 23", "start work on the themes page", "create a worktree called signin-cleanup", "go back to foo"), asks to take on another issue while already in a worktree ("issue 5 too"), asks what is being worked on ("what's in progress", "which worktrees are there"), or mentions a bug in passing while working on something else. Not for finishing an item (work-done).
+---
+
+# Starting work on an item
+
+Several things are worked on at once, each by a session of its own. So each item gets a **worktree**: a
+second checkout of the repo in a folder of its own, on a branch of its own. Nothing an item changes is seen
+by another until it is finished with `work-done`.
+
+## First
+
+1. **The repo's own skill wins.** When the repo has `.claude/skills/work-start` or `.agents/skills/work-start`,
+   follow that one and stop reading this.
+2. **Read the project's section**: the heading `## How work is done here` in `AGENTS.md`, in the checkout
+   you are in. Every command below that is the project's own comes from a row of its table.
+   - Not there, but in the main checkout's `AGENTS.md` and not committed: say so and offer to commit it.
+   - Not there at all: say "this project is not set up for the work skills yet" and offer `work-setup`.
+     On a no, stop.
+3. **Know where you are.** Never from memory of an earlier step:
+
+   ```sh
+   git rev-parse --show-toplevel                 # the checkout this session is in
+   git worktree list --porcelain | head -1       # the main checkout: always the first entry
+   ```
+
+   In what follows `<main>` is the main checkout's folder. The session is "in a worktree" when the two differ.
+
+| | |
+|---|---|
+| The main checkout | `<main>`, on `main`. Items are started from it and finished into it. |
+| An item's worktree | the **Worktrees** row, read from `<main>` when it starts with `../`. Without one: `<main>-work/<slug>`. Beside the repo and not inside it, so no test or search in one finds the other. |
+| An item's branch | `work/<slug>` |
+| `<slug>` | the issue's number and two or three words: `22-reverse-video`. Several issues: their numbers, then the words (`21-22-video-fixes`). A name the person gives is used as it is. With no issue and no name, the words alone. |
+
+A worktree's name always says what it holds, never a random one: it is what "what is in progress" shows.
+
+## What was said, and what is done
+
+An "item" is what one worktree holds: one issue, or several the person wants worked on together.
+
+| The session is in | The person says | Done |
+|---|---|---|
+| the main checkout | "let's work on #22", "fix #22" | a worktree for #22 ("Starting") |
+| the main checkout | "work on #21 and #22" | **one** worktree for all of them |
+| the main checkout | "create a worktree called signin-cleanup" | a worktree with that name and no issue yet |
+| a worktree | "let's work on #5", "#5 too" | **here** ("Another issue, in this worktree"). No new worktree |
+| a worktree | "work on #5 in its own worktree" | a new worktree for #5 |
+| anywhere | "go back to foo" | into the worktree that holds it |
+| anywhere | "what is in progress" | the list below. Start nothing |
+
+Work never starts in the main checkout, whatever the words were: a worktree is made first.
+
+Issues in one worktree land and are released together. Say so once when an issue that has nothing to do with
+the rest is added, and go on as asked.
+
+## "What is in progress"
+
+`git worktree list`, and for each `work/*` branch `git log --oneline main..work/<slug>` and
+`git -C <its folder> status --short`. Say for each: the item, the issues its commits name (`Refs #n`), how
+many commits it has past `main`, and whether it has changes not committed.
+
+## Starting
+
+1. **Find the item.** A number is an issue: `gh issue view <n> --comments`, and read all of it; the decisions
+   are in the comments. A name with no number: look for an issue (`gh issue list --search`). When there is
+   none, say so and offer to file it; start either way.
+2. **Is it started already?** `git worktree list`, and for an issue whose number is in no worktree's name,
+   `git log --oneline --grep "Refs #<n>" main..work/<slug>` for each `work/*` branch. When a worktree holds
+   it, go into that one (step 5) and say where it stands. Never make a second one for the same issue.
+3. **Make it, from the local `main`** (it may have commits that are not pushed, and the item must have them):
+
+   ```sh
+   git -C <main> worktree add -b work/<slug> <worktrees folder>/<slug> main
+   ```
+
+   Changes in the main checkout that are not committed are not carried over. When there are some
+   (`git -C <main> status --short`), say so: they are probably another session's, and they stay there.
+   When the agent's sandbox refuses to write there or in `.git` (Codex without approval does), ask for the
+   approval; when there is no one to ask, stop and give the person the line to run. Never work in the main
+   checkout instead.
+4. **Make it usable:** the **After making a worktree** row, run in the worktree.
+5. **Move into it.** What must be true from here on: every command runs in the worktree's folder, and every
+   file read or edited is under it.
+   - With a tool that moves the session (Claude Code: `EnterWorktree` with `path` set to the folder), use it.
+   - Without one (Codex, Copilot CLI and others): give every command the folder (`git -C <folder> ...`,
+     `cd <folder> && ...`) and use the full path for every file. Do not rely on an earlier `cd`.
+   - Either way, print the line that starts a new session there, for the person who wants one:
+     `cd <folder>`, then the agent.
+6. **Say** the folder, the branch, the commit of `main` it starts from, and what each issue says is to be
+   built.
+
+## Another issue, in this worktree
+
+1. **Read it:** `gh issue view <n> --comments`, all of it.
+2. **Is it started somewhere else?** As in "Starting", step 2. When another worktree holds it, say so and ask
+   which one is meant.
+3. **Say** that it is taken on here, beside which issues, and what it says is to be built.
+4. **Its commits name it** (`Refs #<n>`): that is how `work-done` and "what is in progress" know the worktree
+   holds it.
+
+## While working on it
+
+- **Everything is changed in the worktree.** Never edit, stash, reset or commit in the main checkout, and
+  never touch another item's worktree: another session may be working there.
+- **Commit on the branch as the work goes**, without asking each time: a commit there reaches nobody until
+  `work-done`. Name the issue (`Refs #22`, never `Fixes` or `Closes`: those close the issue on GitHub by
+  themselves). With several issues in the worktree, keep each commit to one of them where the work allows.
+- **Never push the branch, and never tag.**
+- **The changelog line goes in the same commit as the change**, under `## Unreleased` in `CHANGELOG.md`, in
+  its group (`### Added`, `### Changed`, `### Fixed`): one or two plain sentences for the people who use the
+  project, saying what they can now do or what no longer goes wrong. No file or function names. A change
+  nobody using it could notice gets no line. Work that only corrects something still under `## Unreleased`
+  changes that line. Never edit a released section.
+- **Checking a change** is the **Check a change** row. **Trying it** is the **Try a change** row
+  (`work-deploy` has the rules): on a port and in a folder of its own, stopped when the try is over.
+- **`main` moved?** Leave it until `work-done`, unless the item needs what landed: then `git rebase main`.
+
+## A bug the person mentions in passing
+
+It is not fixed on the spot without a word, and not let go either. In one short message:
+
+- **Offer to file it as an issue**, with the title it would get, and file it on their yes. Look first for one
+  that already says it (`gh issue list --search`), and name that one instead.
+- **Say where you would work on it, and why**, as a recommendation:
+
+  | The bug is... | Recommend |
+  |---|---|
+  | in the code this worktree is already changing, or keeps the person from trying it | here |
+  | small, and in the same part of the project | here |
+  | nothing to do with the item at hand | a worktree of its own, later |
+  | reported when the item at hand is about to be landed | a worktree of its own |
+
+- **Ask once per bug.** Their answer decides. Left for later, the issue is all that is done.
+
+A bug that the worktree's own change caused, and that is not landed yet, is part of that item: fix it there,
+with no new issue, and say so.

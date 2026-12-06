@@ -4,6 +4,8 @@ What changed for the people who use dotagents, newest first.
 
 ## Unreleased
 
+## 0.6.0 - 2026-12-05
+
 ### Added
 
 - After an item is done, the agent ends by saying how many commits on `main` are not pushed yet, and offers to push them. It still pushes only when asked.

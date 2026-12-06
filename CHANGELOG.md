@@ -4,6 +4,8 @@ What changed for the people who use dotagents, newest first.
 
 ## Unreleased
 
+## 0.5.0 - 2026-12-05
+
 ### Changed
 
 - "It is done", "land it" and "complete it" now mean the same, and do all of it in one go: the item's commits go on the local `main`, its worktree is removed, and its issues are closed with a comment. There is no longer a second step of confirming that it works, and no "waits for confirmation" label. "#21 is still broken" reopens an issue.

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Copy the global rules and the skills in this repo to where Claude Code, Codex and Copilot CLI look.
 # Copies, not links, so it is the same on macOS, Linux and Windows (Git Bash).
+# It also turns the status line on, in each agent's own settings file (see "The status line" below).
 #
 #   bash install.sh                     install what this checkout holds, as it is now (for trying a change)
 #   bash install.sh --release           install the newest release: the newest vX.Y.Z tag this clone has
@@ -151,6 +152,39 @@ for d in "$SRC"/skills/*/; do
   put "${d%/}" "$HOME/.agents/skills/$s"   # Codex and Copilot CLI
   put "${d%/}" "$HOME/.claude/skills/$s"   # Claude Code
 done
+
+# The status line. Claude Code and Copilot CLI run one script; Codex cannot run one, so it gets the
+# same things from its own footer items. The script is copied like a skill. Turning it on is a few
+# keys in each agent's own settings file, set by statusline/configure.py, which leaves the rest of
+# the file alone and reports a key that was set differently on this machine as EDITED.
+native() {  # a path as a program that is not Git Bash reads it: C:/Users/me, not /c/Users/me
+  if command -v cygpath >/dev/null 2>&1; then cygpath -m "$1"; else printf '%s\n' "$1"; fi
+}
+if [ -f "$SRC/statusline/statusline.py" ]; then
+  put "$SRC/statusline/statusline.py" "$HOME/.claude/statusline.py"
+  put "$SRC/statusline/statusline.py" "$HOME/.copilot/statusline.py"
+  PY=""
+  for c in python3 python "py -3"; do   # the first that is really Python 3.7 or newer, not a stub
+    if $c -c 'import sys; sys.exit(sys.version_info < (3, 7))' >/dev/null 2>&1; then PY=$c; break; fi
+  done
+  if [ -z "$PY" ]; then
+    say "skip" "the status line  (it needs Python 3.7 or newer, and this machine has none; nothing was set)"
+  else
+    for agent in claude copilot codex; do
+      rc=0
+      $PY "$(native "$SRC/statusline/configure.py")" --agent "$agent" --mode "$MODE" \
+        --home "$(native "$HOME")" --state "$(native "$STATE/settings")" --python "$PY" || rc=$?
+      case $rc in
+        0) ;;
+        10) changed=$((changed + 1)) ;;
+        20) conflicts=$((conflicts + 1)) ;;
+        30) changed=$((changed + 1)); conflicts=$((conflicts + 1)) ;;
+        *) say "FAILED" "the status line for $agent  (statusline/configure.py ended with status $rc)"
+           conflicts=$((conflicts + 1)) ;;
+      esac
+    done
+  fi
+fi
 
 # What an earlier run installed and this clone no longer has (a skill that was removed or renamed).
 if [ -f "$MANIFEST" ]; then

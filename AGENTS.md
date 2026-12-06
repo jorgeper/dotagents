@@ -6,6 +6,7 @@ dotagents is the person's global agent setup: the rules every agent follows on e
 
 - `instructions/AGENTS.md` — the global rules, installed for every agent on every machine. Not the same as this file, which is only for work on this repo. `install.sh` copies it to each agent's global instructions path.
 - `skills/` — one folder per skill, each with a `SKILL.md`. `install.sh` copies each one into the agents' skill folders.
+- `statusline/` — `statusline.py`, the status line Claude Code and Copilot CLI run, copied to each. `configure.py` turns it on in each agent's own settings file and picks Codex's footer items to match; `install.sh` runs it, and it is not copied to a machine.
 - `install.sh` — makes every copy, and remembers what it copied. The README lists what goes where.
 
 ## Installing it on a machine, and after every change
@@ -39,6 +40,12 @@ When adding or renaming a skill:
 - Add or update its row in the skills table in `README.md`.
 - To try it, run `bash install.sh` in the worktree, so the new folder is copied into place on this machine.
 - Keep per-machine details, such as local paths, out of the skill. Have it read them from an environment variable or a config file, as the `brain-*` skills do.
+
+## The status line
+
+- `statusline.py` runs on every machine, on Python 3.7, with nothing to install: only the standard library, and nothing that is missing on Windows (`fcntl`, `termios`, `/dev/tty` without a fallback).
+- It reads and writes bytes as UTF-8 itself. A Windows pipe is in the system code page, where printing an emoji fails.
+- An agent's settings file is the person's: `configure.py` sets the keys in `wanted()` and nothing else, and refuses a file it cannot change safely. A new key is tried on a file with other settings, with comments, and with the key already set to something else.
 
 ## Keeping the repo safe
 

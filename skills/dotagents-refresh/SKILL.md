@@ -17,7 +17,8 @@ released yet reaches no machine by a refresh.
 | The clone | the folder named in `~/.config/dotagents/source` |
 | What this machine has | `~/.config/dotagents/version`: a release, or a checkout and its commit |
 | What was copied | `~/.config/dotagents/installed` |
-| The copies | `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, `~/.copilot/copilot-instructions.md`, and each skill under `~/.claude/skills` and `~/.agents/skills` |
+| The copies | `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, `~/.copilot/copilot-instructions.md`, each skill under `~/.claude/skills` and `~/.agents/skills`, and the status line script, `statusline.py` in `~/.claude` and `~/.copilot` |
+| What was set | `~/.config/dotagents/settings`: the keys that turn the status line on, in `~/.claude/settings.json`, `~/.copilot/settings.json` and `~/.codex/config.toml` |
 
 ## Refresh
 
@@ -61,6 +62,14 @@ by yourself:
      until a release holds the edit.
    - **Drop the edit:** `bash <clone>/install.sh --release --force`. It replaces every edited copy, so name each one it
      would replace before running it.
+
+**An `EDITED` line that names a settings file** (`settings.json`, `config.toml`) is about one key in it,
+named in the line: this machine has its own status line, or the file is one the script will not rewrite
+(the line says why). Show the key as it is in the file, and ask:
+
+- **Keep it:** nothing to do. The line comes back at every refresh, and that is expected.
+- **Take dotagents':** `--force`, as above. A file the script will not rewrite stays as it is even then:
+  the key is set by hand, to the value a fresh machine gets (README, "The status line").
 
 ## Changing a skill or a rule
 

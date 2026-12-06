@@ -4,6 +4,11 @@ What changed for the people who use dotagents, newest first.
 
 ## Unreleased
 
+### Added
+
+- Every machine now gets the status line under the prompt when dotagents is installed or refreshed: folder, branch, model and effort, context used and usage limits. Claude Code shows all of it. Copilot CLI shows the same line with its own quota figure beside it, and Codex shows the same things with its own footer items. It works on Windows as well as macOS and Linux, and needs Python on the machine.
+- A status line that was set by hand on a machine is left alone and reported, like an edited skill.
+
 ## 0.6.0 - 2026-12-05
 
 ### Added

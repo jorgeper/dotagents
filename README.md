@@ -8,7 +8,8 @@ It covers Claude Code, Codex and GitHub Copilot CLI.
 |---|---|
 | [`instructions/AGENTS.md`](instructions/AGENTS.md) | The global rules every agent reads in every session: keeping secrets on the machine, checking before large uploads, and how I work on a project. |
 | [`skills/`](skills) | Skills available in every project. |
-| [`install.sh`](install.sh) | Copies both to the places each agent looks. |
+| [`statusline/`](statusline) | The status line under the prompt: folder, branch, model, context used and usage limits. |
+| [`install.sh`](install.sh) | Copies them to the places each agent looks, and turns the status line on. |
 | [`AGENTS.md`](AGENTS.md) | Instructions for agents working on this repo itself. Not a copy of the file above. |
 
 Global MCP servers will live here too. There are none yet.
@@ -54,6 +55,20 @@ The script remembers what it copied in `~/.config/dotagents/installed`, and wher
 | `EDITED` | a copy that was changed on this machine since it was installed. It is left alone, and the script ends with status 2 |
 
 Add `--check` to see what would change and change nothing, and `--force` to also replace the edited copies.
+
+### The status line
+
+Each agent shows the same things under the prompt, as far as it allows:
+
+| Agent | What the script does | What shows |
+|---|---|---|
+| Claude Code | Copies `statusline.py` to `~/.claude` and sets `statusLine` in `~/.claude/settings.json`. | Folder, branch, model and effort, context used, usage limits. In an item's worktree, also the title of each issue it holds. |
+| GitHub Copilot CLI | Copies the same script to `~/.copilot` and sets `statusLine`, `footer.showCustom` and `footer.showQuota` in `~/.copilot/settings.json`. | The same line without usage limits: Copilot does not tell a script what is left of the plan, so its own quota item is turned on beside it. Needs Copilot CLI 1.0.52 or newer. |
+| Codex | Sets `tui.status_line` in `~/.codex/config.toml`. | Codex cannot run a script, so the line is made of its own items: folder, branch, model and effort, context used, the 5-hour and weekly limits. Codex draws them its own way, without the emoji. |
+
+The script needs Python 3.7 or newer and nothing else, on macOS, Linux and Windows. A machine without Python gets a `skip` line and no status line.
+
+Only those keys are set, and the rest of each settings file stays as it is. `~/.config/dotagents/settings` remembers what was set, so a key that was set differently on a machine is reported as `EDITED` and left alone, like an edited copy. So is a settings file the script cannot change safely, such as one with comments in it. The two `footer` switches are only a starting choice: turned off in Copilot's `/statusline`, they stay off.
 
 ### Releases, and trying a change
 

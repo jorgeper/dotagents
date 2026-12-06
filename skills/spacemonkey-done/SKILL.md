@@ -1,12 +1,13 @@
 ---
 name: spacemonkey-done
-description: Use when the person says an item worked on in a worktree is finished or is to be given up ("foo is done", "we're done with issue 22", "land this", "finish this item", "drop foo", "throw that worktree away"), or confirms that landed work is good ("issue 21 works", "close issue 21"). Not for starting an item (spacemonkey-start), and not for pushing, releasing or deploying (spacemonkey-release, spacemonkey-deploy).
+description: Use when the person says an item worked on in a worktree is finished or is to be given up ("foo is done", "we're done with issue 22", "land this", "finish this item", "drop foo", "throw that worktree away"), or says that landed work does not work after all ("issue 21 is still broken", "reopen 21"). Not for starting an item (spacemonkey-start), and not for pushing, releasing or deploying (spacemonkey-release, spacemonkey-deploy).
 ---
 
 # Finishing an item
 
 An item started with `spacemonkey-start` lives in a worktree on the branch `work/<slug>`. Finishing it puts its
-commits on the local `main`, in the main checkout, and removes the worktree.
+commits on the local `main`, in the main checkout, closes its issues and removes the worktree: one thing to
+say ("22 is done", "land 22", "complete 22"), and all three happen.
 
 ## First
 
@@ -26,7 +27,9 @@ commits on the local `main`, in the main checkout, and removes the worktree.
 - **Only when the person says so**, for that item. "Looks good" about a change is not "it is done".
 - **Nothing is pushed, tagged, released or installed here.** Done means: on the local `main`. The rest is
   asked for separately, each time (`spacemonkey-release`, `spacemonkey-deploy`).
-- **The issue stays open.** It gets a comment, and the person closes it by confirming.
+- **Done closes the issue.** The person saying the item is done is the confirmation: there is no second
+  step of trying it and confirming. It is closed by this skill, with a comment, once its commits are on
+  `main`, and never by a commit's words (`Refs`, not `Fixes` or `Closes`).
 - **Never touch what is not this item's**: changes in the main checkout that are not committed, and other
   worktrees, are another session's. Do not stash, reset or commit them. When they are in the way, stop and
   say.
@@ -90,12 +93,16 @@ is done. Landing one alone means splitting its commits out, and only when they a
 
    Git refuses when a file the item changed has changes in the main checkout that are not committed. Then
    stop, say which files, and leave both as they are.
-7. **Comment on each issue the commits name**: what was built for it, how it was checked, what was left out
-   on purpose, and its own commits. Ask the person to confirm it works. Close none. Mark each one:
+7. **Close each issue the commits name**, with a comment: what was built for it, how it was checked, what was
+   left out on purpose, and its own commits.
 
    ```sh
-   gh issue edit <n> --add-label "waits for confirmation"
+   gh issue close <n> --comment "<the comment>"
    ```
+
+   Only once step 6 put the commits on `main`: when it refused, nothing is closed. An issue that this item
+   plainly does not finish (the person said so, or the issue asks for more than was built) gets the comment
+   and stays open: say which, and what is left.
 8. **Stop what the item started**: servers and anything else run for a try, and their throwaway folders.
 9. **Remove the worktree and the branch.** Leave it first (Claude Code: `ExitWorktree` with `keep`, when the
    session came in with `EnterWorktree`; any other agent: run what follows from `<main>`):
@@ -108,25 +115,17 @@ is done. Landing one alone means splitting its commits out, and only when they a
    Both refuse when something would be lost. Never force them here: find out what is left. A session that
    was started inside the worktree's folder has no folder after this: say so, and that the next thing is
    said in a session in `<main>`.
-10. **Report**: the commits now on `main`, what was checked and what it showed, that nothing was pushed, and
-   which other items are still in progress. Say that people get it only once a release is cut. Do not cut
-   one unasked.
-11. **Remind the person of what waits for their confirmation**, last, so it is what they read. Every open
-    issue with the label, not only this item's:
+10. **Report**: the commits now on `main`, the issues closed and any left open, what was checked and what it
+   showed, that nothing was pushed, and which other items are still in progress. Say that people get it
+   only once a release is cut. Do not cut one unasked.
 
-    ```sh
-    gh issue list --state open --label "waits for confirmation" --json number,title,updatedAt
-    ```
+## It does not work after all
 
-    List them, oldest first, each with its number, its title and since when it waits, and ask which are
-    confirmed.
+The person says so of an issue that was closed ("#21 is still broken"): `gh issue reopen <n>` with a comment
+saying what is wrong. The fix is a new item (`spacemonkey-start`); nothing is taken off `main`.
 
-## The person confirms, or says it does not work
-
-- **Confirmed** ("#21 works"): `gh issue close <n>` with a comment that they confirmed it. Only the issues
-  they name, in that conversation. No answer closes nothing.
-- **Does not work yet**: `gh issue edit <n> --remove-label "waits for confirmation"`, and a comment saying
-  what is wrong.
+An issue from before done closed issues may still be open with the label "waits for confirmation". When the
+person says it works, or to close it: `gh issue close <n>` with a comment that they confirmed it.
 
 ## Giving an item up ("drop foo")
 

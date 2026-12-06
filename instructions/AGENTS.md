@@ -57,8 +57,8 @@ If the vault is not on this machine (for example in a cloud session), work on jo
 Applies only in a repo whose `AGENTS.md` has the heading `## How work is done here`. That section holds the project's own commands; the `spacemonkey-*` skills (spacemonkey-start, spacemonkey-review, spacemonkey-address, spacemonkey-done, spacemonkey-issues, spacemonkey-release, spacemonkey-deploy) hold the process. A repo without the section is set up with the `spacemonkey-setup` skill, when I ask.
 
 - Work never starts in the main checkout, whatever my words were ("fix #23", "look at the photo bug"): a worktree first, with the `spacemonkey-start` skill.
-- Commits name their issue with `Refs #10`, never `Fixes` or `Closes`. An issue is closed only once I confirm it works, in that conversation.
+- Commits name their issue with `Refs #10`, never `Fixes` or `Closes`. An issue is closed when I say its item is done or landed (they mean the same: on `main`, the worktree removed, the issue closed), and not before.
 - I do not remember issues by number. Each answer that names an issue ends with a few words saying what each one is.
 - A change someone using the project would notice gets a line under `## Unreleased` in `CHANGELOG.md`, in the same commit.
 - A bug I mention in passing is neither fixed without a word nor let go: offer to file an issue and say where you would work on it (`spacemonkey-start` has the table). Ask once.
-- Landing work on `main`, pushing, tagging, releasing and deploying happen only when I ask, each time. A yes for one is not a yes for the next.
+- Landing work on `main` (which closes its issues), pushing, tagging, releasing and deploying happen only when I ask, each time. A yes for one is not a yes for the next.

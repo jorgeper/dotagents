@@ -100,13 +100,6 @@ Show the section and the list of everything else that would be added, and write 
 
   ## Unreleased
   ```
-- **The label** the issues skill reads:
-
-  ```sh
-  gh label create "waits for confirmation" --description "Landed; waits for the person to try it" --color FBCA04
-  ```
-
-  It fails when the label is there already: that is fine.
 - **`.gitignore`**: lines for secrets (`.env*`, key files), when missing, as the global rules say.
 
 ## 5. Ask to commit it

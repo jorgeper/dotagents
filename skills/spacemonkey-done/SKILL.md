@@ -118,17 +118,17 @@ is done. Landing one alone means splitting its commits out, and only when they a
 10. **Report**: the commits now on `main`, the issues closed and any left open, what was checked and what it
    showed, and which other items are still in progress. Say that people get it only once a release is cut.
    Do not cut one unasked.
-11. **Remind the person to push `main`**, last, so it is what they read: they forget. Count what GitHub does
+11. **Remind the person to push `main` upstream** (to GitHub), last, so it is what they read: they forget. Count what GitHub does
     not have yet, without fetching:
 
     ```sh
-    git -C <main> rev-list --count origin/main..main       # commits on the local main that are not pushed
-    git -C <main> rev-list --count main..origin/main       # commits GitHub has that the local main does not
+    git -C <main> rev-list --count main@{upstream}..main    # commits on the local main that are not pushed
+    git -C <main> rev-list --count main..main@{upstream}    # commits GitHub has that the local main does not
     ```
 
     One line: "`main` has 3 commits that are not pushed. Say 'push' and I will push them." Name it when the
     second count is not 0: a push would be refused until `main` has them. Never push unasked: the reminder is
-    all this step does. A repo with no `origin` gets no reminder.
+    all this step does. A `main` with no upstream (the first command fails) gets no reminder.
 
 ## It does not work after all
 

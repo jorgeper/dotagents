@@ -4,6 +4,8 @@ What changed for the people who use dotagents, newest first.
 
 ## Unreleased
 
+## 0.8.0 - 2026-12-19
+
 ### Added
 
 - Say "check my agents" to see whether Claude Code, Codex and Copilot CLI can find your skills. After a refresh the agent offers to install Matt Pocock's review plugin wherever it is missing.

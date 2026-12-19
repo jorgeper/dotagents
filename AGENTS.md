@@ -16,6 +16,7 @@ The agents do not read this clone. They read copies that `install.sh` makes, so:
 - Asked to install dotagents on a machine: clone it to `~/src/dotagents` if it is not there, then `bash install.sh --release` (in Git Bash on Windows), which installs the newest release. Report each line it prints.
 - Edit here, never in the copies (`~/.claude/skills`, `~/.agents/skills`, `~/.claude/CLAUDE.md` and the others). A machine gets releases (`vX.Y.Z` tags), not `main`: a change reaches the machines once it is landed, released and refreshed there. To try a change before that, `bash install.sh` in its worktree installs what the worktree holds on this machine.
 - A line starting `EDITED` means a copy was changed on this machine. Never run `--force` unasked: show the difference and ask, as the `dotagents-refresh` skill says.
+- After a successful install run `bash install.sh --release --doctor` for the same release. Offer to install missing review plugins as `dotagents-refresh` says; never install them silently. From Windows PowerShell follow that skill's Git Bash instructions.
 
 ## Changing the global rules
 

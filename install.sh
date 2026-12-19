@@ -7,6 +7,7 @@
 #   bash install.sh --release           install the newest release: the newest vX.Y.Z tag this clone has
 #   bash install.sh --release v0.3.0    install that release
 #   add --check                         say what would change, and change nothing
+#   add --doctor                        check the copies and ask installed agents what they see
 #   add --force                         also replace copies that were edited on this machine
 #
 # A release is read from the tag, not from the files in this folder, so the checkout is not touched.
@@ -31,18 +32,24 @@ fi
 STATE="$HOME/.config/dotagents"
 MANIFEST="$STATE/installed"
 MODE=install
+DOCTOR=no
 RELEASE=""          # empty: this checkout. "newest": the newest release. Or a tag.
 while [ $# -gt 0 ]; do
   case "$1" in
     --check) MODE=check ;;
+    --doctor) DOCTOR=yes ;;
     --force) MODE=force ;;
     --release)
       RELEASE=newest
       case "${2:-}" in v[0-9]*) RELEASE=$2; shift ;; esac ;;
-    *) echo "usage: bash install.sh [--release [vX.Y.Z]] [--check | --force]" >&2; exit 64 ;;
+    *) echo "usage: bash install.sh [--release [vX.Y.Z]] [--check | --doctor | --force]" >&2; exit 64 ;;
   esac
   shift
 done
+if [ "$DOCTOR" = yes ]; then
+  if [ "$MODE" = force ]; then echo "--doctor cannot be used with --force" >&2; exit 64; fi
+  MODE=check
+fi
 
 # A release is taken out of git into a throwaway folder and read from there.
 if [ -n "$FROM_TAG" ]; then
@@ -60,6 +67,10 @@ elif [ -n "$RELEASE" ]; then
     echo "There is no release $RELEASE in $ROOT. Nothing was changed." >&2
     exit 3
   fi
+  if [ "$DOCTOR" = yes ] && ! git -C "$ROOT" cat-file -e "refs/tags/$RELEASE:doctor.py" 2>/dev/null; then
+    echo "$RELEASE does not have a doctor. Use --check to compare the copies." >&2
+    exit 3
+  fi
   TMP="$(mktemp -d)"
   git -C "$ROOT" archive "$RELEASE" | tar -x -C "$TMP"
   SRC="$TMP"
@@ -67,6 +78,7 @@ elif [ -n "$RELEASE" ]; then
   if grep -q DOTAGENTS_RELEASE "$TMP/install.sh" 2>/dev/null; then
     flag=""
     if [ "$MODE" = check ]; then flag=--check; elif [ "$MODE" = force ]; then flag=--force; fi
+    if [ "$DOCTOR" = yes ]; then flag=--doctor; fi
     DOTAGENTS_ROOT="$ROOT" DOTAGENTS_RELEASE="$RELEASE" exec bash "$TMP/install.sh" $flag
   fi
 fi
@@ -89,7 +101,7 @@ recorded() {  # the hash this script last installed at <destination>, or nothing
   awk -F'\t' -v d="$1" '$2 == d { print $1 }' "$MANIFEST" | tail -1
 }
 
-mkdir -p "$STATE"
+if [ "$MODE" != check ]; then mkdir -p "$STATE"; fi
 NEW="$(mktemp)"
 trap 'rm -f "$NEW"; [ -z "$TMP" ] || rm -rf "$TMP"' EXIT
 conflicts=0
@@ -224,5 +236,12 @@ else
     printf '%s, but %s copies edited on this machine were left alone\n' "$what" "$conflicts" > "$STATE/version"
     echo "$changed changed, $conflicts left alone. This machine has $what, but for the copies marked EDITED."
   fi
+fi
+if [ "$DOCTOR" = yes ]; then
+  if [ -z "${PY:-}" ]; then echo "Cannot check agents without Python 3.7 or newer." >&2; exit 1; fi
+  rc=0
+  $PY "$(native "$SRC/doctor.py")" "$(native "$HOME")" || rc=$?
+  [ "$conflicts" -eq 0 ] || exit 2
+  [ "$changed" -eq 0 ] && [ "$rc" -eq 0 ] || exit 1
 fi
 [ "$conflicts" -eq 0 ] || exit 2

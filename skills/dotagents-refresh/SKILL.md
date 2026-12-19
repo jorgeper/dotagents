@@ -1,6 +1,6 @@
 ---
 name: dotagents-refresh
-description: Use when the person asks to update, refresh, reinstall or check their global agent setup on this machine ("refresh dotagents", "update dotagents", "update my skills", "pull my latest skills", "is dotagents up to date", "what version of dotagents is installed"), or when a global skill or rule they say they changed is not the one this session has.
+description: Use when the person asks to update, refresh, reinstall or check their global agent setup on this machine ("refresh dotagents", "update my skills", "check my agents", "dotagents doctor", "is dotagents up to date", "what version of dotagents is installed"), or when a global skill or rule they say they changed is not the one this session has.
 ---
 
 # Refreshing dotagents on this machine
@@ -20,6 +20,19 @@ released yet reaches no machine by a refresh.
 | The copies | `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, `~/.copilot/copilot-instructions.md`, each skill under `~/.claude/skills` and `~/.agents/skills`, and the status line script, `statusline.py` in `~/.claude` and `~/.copilot` |
 | What was set | `~/.config/dotagents/settings`: the keys that turn the status line on, in `~/.claude/settings.json`, `~/.copilot/settings.json` and `~/.codex/config.toml` |
 
+## On Windows
+
+Use Git Bash, not whichever `bash` is first on PATH (it may be WSL). From PowerShell:
+
+```powershell
+$bash = Join-Path (Split-Path (Split-Path (Get-Command git.exe).Source)) 'bin\bash.exe'
+$clone = & $bash -c 'cygpath -w -f ~/.config/dotagents/source'
+```
+
+Check that this is Git for Windows' `bin\bash.exe`; if Git is a shim, locate the real installation first.
+The source file holds a Git Bash path, not a PowerShell path. With no source file, skip the second line.
+For `bash <clone>/install.sh ...` below use `& $bash "$clone\install.sh" ...`.
+
 ## Refresh
 
 1. **Find the clone:** read `~/.config/dotagents/source`. No such file: dotagents was never installed on this
@@ -36,12 +49,25 @@ released yet reaches no machine by a refresh.
    before step 3), what changed (the lines from step 3, and that release's section of `CHANGELOG.md`:
    `git -C <clone> show <tag>:CHANGELOG.md`), and that sessions already open keep the old rules until they
    are started again.
+5. **Check the agents** below after a successful refresh or first install. Use the same tag as the install.
 
 **This machine had a checkout, not a release** (the version file says "the checkout ..."): someone was
 trying a change here. Say so before step 3, since a refresh replaces what was being tried with the release.
 
 "Is it up to date" and "what version is installed": the version file, then `git -C <clone> fetch --tags origin`
 and `bash <clone>/install.sh --release --check`. Change nothing.
+
+## Check the agents
+
+For "dotagents doctor" or "check my agents", read the source and version files and run
+`bash <clone>/install.sh --release <installed tag> --doctor`. For an installed checkout use its
+`bash install.sh --doctor` instead. Releases before v0.8.0 only support `--check`.
+
+Report the copy differences and each CLI's result. `skip` means not on PATH; `UNKNOWN` is not proof a
+plugin is missing. If the plugin is disabled or installed but not visible, say so, do not reinstall it.
+For **plugin missing**, offer once to install Matt Pocock's skills for the named agents. Only on a yes,
+use the commands shown, skipping an already registered marketplace after checking its source. Stop on
+an error. Run the doctor again and say to start new sessions. Never substitute a built-in reviewer.
 
 ## Trying a change before it is released
 

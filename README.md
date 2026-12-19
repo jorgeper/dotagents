@@ -27,6 +27,27 @@ That installs the newest release. The repo is public, so no sign-in is needed to
 
 New agent sessions pick everything up.
 
+### Check the agents
+
+Say "check my agents" or run `bash install.sh --release --doctor` in the clone. On Windows use
+**Git Bash**, not WSL. From PowerShell, with a standard Git for Windows installation:
+
+```powershell
+$bash = Join-Path (Split-Path (Split-Path (Get-Command git.exe).Source)) 'bin\bash.exe'
+$clone = & $bash -c 'cygpath -w -f ~/.config/dotagents/source'
+& $bash "$clone\install.sh" --release --doctor
+```
+
+The doctor compares the copies and settings like `--check`, then asks each CLI on PATH for its
+skills, including Matt Pocock's `code-review` for Space Monkey. It starts local CLI sessions without
+sending a prompt. It checks the global rules on disk for all three and also checks Copilot's instruction
+list. It does not prove that a model followed the rules. The CLI checks need Python 3.7 or newer.
+
+`skip` means the CLI wasn't found. `UNKNOWN` means the check failed, not that the plugin is missing.
+The doctor exits with 1 for differences or failed checks, 2 for edited copies. It never installs a
+plugin. When a plugin is missing, it prints the commands; on a refresh the agent offers to run them.
+Start fresh sessions after installation.
+
 ### What the script copies
 
 It copies; it does not link, so it works the same on macOS, Linux and Windows.

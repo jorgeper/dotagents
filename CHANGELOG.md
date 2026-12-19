@@ -4,6 +4,14 @@ What changed for the people who use dotagents, newest first.
 
 ## Unreleased
 
+### Added
+
+- Say "check my agents" to see whether Claude Code, Codex and Copilot CLI can find your skills. After a refresh the agent offers to install Matt Pocock's review plugin wherever it is missing.
+
+### Fixed
+
+- On Windows, a refresh from PowerShell now uses Git Bash even when another Bash comes first on the path.
+
 ## 0.7.0 - 2026-12-06
 
 ### Added

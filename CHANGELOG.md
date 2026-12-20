@@ -4,6 +4,10 @@ What changed for the people who use dotagents, newest first.
 
 ## Unreleased
 
+### Added
+
+- Every machine gets the `stock-quote`, `valheim-backup` and `valheim-restore` skills: ask for a stock price, or to back up or restore the Valheim world. The Valheim skills read the FTP login and backup folder from the environment or daemon's `.env`.
+
 ## 0.8.0 - 2026-12-19
 
 ### Added

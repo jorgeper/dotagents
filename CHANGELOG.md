@@ -6,7 +6,7 @@ What changed for the people who use dotagents, newest first.
 
 ### Added
 
-- Ask for an app icon in the Space Monkey family, with a quiet color design for the home screen and a simplified monochrome version for the tray or menu bar.
+- Ask for an app icon in the Space Monkey family, with a quiet color design for the home screen and a simplified monochrome version for the tray or menu bar. When adding the icon to an app, the agent centers it below the README title.
 - Every machine gets the `stock-quote`, `valheim-backup` and `valheim-restore` skills: ask for a stock price, or to back up or restore the Valheim world. The Valheim skills read the FTP login and backup folder from the environment or daemon's `.env`.
 
 ## 0.8.0 - 2026-12-19

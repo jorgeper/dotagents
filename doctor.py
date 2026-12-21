@@ -134,8 +134,7 @@ def check(agent, inventory, home, expected):
         return False
 
 
-def main(home):
-    expected = {p.parent.name for p in Path(__file__).resolve().parent.glob("skills/*/SKILL.md")}
+def main(home, expected):
     # A project's own commands must not stand in for the global copies.
     state = home / ".config" / "dotagents"
     os.chdir(state if state.is_dir() else home)
@@ -145,4 +144,5 @@ def main(home):
 
 
 if __name__ == "__main__":
-    sys.exit(main(Path(sys.argv[1])))
+    expected = set(sys.argv[2:]) or {p.parent.name for p in Path(__file__).resolve().parent.glob("skills/*/SKILL.md")}
+    sys.exit(main(Path(sys.argv[1]), expected))

@@ -102,10 +102,31 @@ recorded() {  # the hash this script last installed at <destination>, or nothing
 }
 
 if [ "$MODE" != check ]; then mkdir -p "$STATE"; fi
-NEW="$(mktemp)"
-trap 'rm -f "$NEW"; [ -z "$TMP" ] || rm -rf "$TMP"' EXIT
+STAGE="$(mktemp -d)"
+NEW="$STAGE/manifest"
+trap 'rm -rf "$STAGE"; [ -z "$TMP" ] || rm -rf "$TMP"' EXIT
 conflicts=0
 changed=0
+
+# Use the machine's MCP name without publishing it in skill descriptions.
+server=""
+if [ -f "$STATE/artifact-server" ]; then
+  server="$(cat "$STATE/artifact-server")"
+  server="${server%$'\r'}"
+  if [[ ! "$server" =~ ^[a-z][a-z0-9]*(-[a-z0-9]+)*$ ]] || [ "${#server}" -gt 60 ]; then
+    echo "Expected a lowercase MCP name in $STATE/artifact-server (letters, digits and hyphens)." >&2
+    exit 1
+  fi
+  for action in add ask; do
+    if [ "$server" != artifact ] && [ -e "$SRC/skills/$server-$action" ]; then
+      echo "Cannot rename artifact-$action: $server-$action already exists." >&2
+      exit 1
+    fi
+    mkdir "$STAGE/$server-$action"
+    sed -E "s/artifact-(add|ask)/$server-\\1/g; s/Artifact Store/$server/g" \
+      "$SRC/skills/artifact-$action/SKILL.md" > "$STAGE/$server-$action/SKILL.md"
+  done
+fi
 
 say() { printf '%-10s %s\n' "$1" "$2"; }
 
@@ -158,9 +179,15 @@ put "$RULES" "$HOME/.codex/AGENTS.md"
 put "$RULES" "$HOME/.copilot/copilot-instructions.md"
 
 # Skills: every folder in skills/ that has a SKILL.md.
+skills=()
 for d in "$SRC"/skills/*/; do
   [ -f "$d/SKILL.md" ] || continue
   s="$(basename "$d")"
+  if [ -n "$server" ] && [[ "$s" = artifact-add || "$s" = artifact-ask ]]; then
+    s="$server-${s#artifact-}"
+    d="$STAGE/$s"
+  fi
+  skills+=("$s")
   put "${d%/}" "$HOME/.agents/skills/$s"   # Codex and Copilot CLI
   put "${d%/}" "$HOME/.claude/skills/$s"   # Claude Code
 done
@@ -240,7 +267,7 @@ fi
 if [ "$DOCTOR" = yes ]; then
   if [ -z "${PY:-}" ]; then echo "Cannot check agents without Python 3.7 or newer." >&2; exit 1; fi
   rc=0
-  $PY "$(native "$SRC/doctor.py")" "$(native "$HOME")" || rc=$?
+  $PY "$(native "$SRC/doctor.py")" "$(native "$HOME")" "${skills[@]}" || rc=$?
   [ "$conflicts" -eq 0 ] || exit 2
   [ "$changed" -eq 0 ] && [ "$rc" -eq 0 ] || exit 1
 fi

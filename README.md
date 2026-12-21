@@ -112,6 +112,14 @@ mkdir -p ~/.config/brain
 echo "$HOME/path/to/vault" > ~/.config/brain/vault
 ```
 
+### Extra setup for the `artifact-*` skills
+
+Connect each CLI to your artifact MCP server and authorize `artifact_list` and/or
+`artifact_add` for the intended space. Installing skills doesn't grant access.
+To use your own server name in prompts and skill names, put its lowercase slug
+in `~/.config/dotagents/artifact-server` before installing. For example, `shelf`
+installs `shelf-add` and `shelf-ask` instead. This is a name, not a URL or token.
+
 ## Update
 
 The copies do not follow the clone by themselves. Tell an agent "refresh dotagents" (the `dotagents-refresh` skill), or:
@@ -134,6 +142,8 @@ bash ~/src/dotagents/install.sh --release
 | [`ai-game-cozy-assets`](skills/ai-game-cozy-assets/SKILL.md) | Writes image prompts and generates front, back, left and right views of cozy stylized 3D game assets that match a bundled tree reference. Saves each asset's images and prompts in its own folder under the project's `assets/`. |
 | [`ai-game-photo-prep`](skills/ai-game-photo-prep/SKILL.md) | Prepares four photos of an object for Tripo.ai: removes backgrounds, crops, and exports reasonably sized PNGs named front, left, back and right. Accepts HEIC and other common formats. |
 | [`ai-game-photo-restyle`](skills/ai-game-photo-restyle/SKILL.md) | Turns toy or object photos into cute, softly faceted game-asset turnaround images for Tripo.ai, using bundled visual references for a consistent look. |
+| [`artifact-add`](skills/artifact-add/SKILL.md) | Saves a generated document or an HTML or Markdown file to Home or Work through MCP and returns its private link. |
+| [`artifact-ask`](skills/artifact-ask/SKILL.md) | Lists or finds artifacts by name, format or date and returns their private links. Read-only. |
 | [`ascii-3d`](skills/ascii-3d/SKILL.md) | Builds animated, surface-lit 3D ASCII screensavers and previews, with a self-contained HTML starter. |
 | [`brain-add`](skills/brain-add/SKILL.md) | Saves or changes a note in my Obsidian brain vault the way the vault's own `AGENTS.md` says to: picks the category and topics, starts from the matching template, sets the created date and time, adds subject tags and a `github` link to the note itself, and checks for an existing note first. |
 | [`brain-ask`](skills/brain-ask/SKILL.md) | Answers questions from the brain vault without loading all of it: searches by category, topic, date, name and text, reads the matching notes, and says which notes the answer came from. Read-only. |

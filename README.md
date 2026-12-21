@@ -112,13 +112,11 @@ mkdir -p ~/.config/brain
 echo "$HOME/path/to/vault" > ~/.config/brain/vault
 ```
 
-### Extra setup for the `artifact-*` skills
+### Extra setup for the `street-*` skills
 
-Connect each CLI to your artifact MCP server and authorize `artifact_list` and/or
-`artifact_add` for the intended space. Installing skills doesn't grant access.
-To use your own server name in prompts and skill names, put its lowercase slug
-in `~/.config/dotagents/artifact-server` before installing. For example, `shelf`
-installs `shelf-add` and `shelf-ask` instead. This is a name, not a URL or token.
+Connect each CLI to the `street` MCP server using **Manage apps > Copy MCP configuration**
+in Street. Authorize `artifact_list` and/or `artifact_add` for the intended space.
+Installing the skills doesn't grant access.
 
 ## Update
 
@@ -142,8 +140,6 @@ bash ~/src/dotagents/install.sh --release
 | [`ai-game-cozy-assets`](skills/ai-game-cozy-assets/SKILL.md) | Writes image prompts and generates front, back, left and right views of cozy stylized 3D game assets that match a bundled tree reference. Saves each asset's images and prompts in its own folder under the project's `assets/`. |
 | [`ai-game-photo-prep`](skills/ai-game-photo-prep/SKILL.md) | Prepares four photos of an object for Tripo.ai: removes backgrounds, crops, and exports reasonably sized PNGs named front, left, back and right. Accepts HEIC and other common formats. |
 | [`ai-game-photo-restyle`](skills/ai-game-photo-restyle/SKILL.md) | Turns toy or object photos into cute, softly faceted game-asset turnaround images for Tripo.ai, using bundled visual references for a consistent look. |
-| [`artifact-add`](skills/artifact-add/SKILL.md) | Saves a generated document or an HTML or Markdown file to Home or Work through MCP and returns its private link. |
-| [`artifact-ask`](skills/artifact-ask/SKILL.md) | Lists or finds artifacts by name, format or date and returns their private links. Read-only. |
 | [`ascii-3d`](skills/ascii-3d/SKILL.md) | Builds animated, surface-lit 3D ASCII screensavers and previews, with a self-contained HTML starter. |
 | [`brain-add`](skills/brain-add/SKILL.md) | Saves or changes a note in my Obsidian brain vault the way the vault's own `AGENTS.md` says to: picks the category and topics, starts from the matching template, sets the created date and time, adds subject tags and a `github` link to the note itself, and checks for an existing note first. |
 | [`brain-ask`](skills/brain-ask/SKILL.md) | Answers questions from the brain vault without loading all of it: searches by category, topic, date, name and text, reads the matching notes, and says which notes the answer came from. Read-only. |
@@ -159,5 +155,7 @@ bash ~/src/dotagents/install.sh --release
 | [`spacemonkey-setup`](skills/spacemonkey-setup/SKILL.md) | Sets a repo up for the `spacemonkey-*` skills: writes the "How work is done here" section of its `AGENTS.md` with the project's own commands, and adds a changelog. |
 | [`spacemonkey-start`](skills/spacemonkey-start/SKILL.md) | Starts work on an issue, or several, in a git worktree of its own, or adds an issue to the worktree the session is in. Says what is in progress. |
 | [`stock-quote`](skills/stock-quote/SKILL.md) | Reports the latest price of a stock (Microsoft by default): price, change, previous close, day range, pre-market and after-hours moves, the week so far with daily closes, and whether the market is open. Checks a second source. |
+| [`street-add`](skills/street-add/SKILL.md) | Saves a generated document or an HTML or Markdown file to Street in Home or Work and returns its private link. |
+| [`street-ask`](skills/street-ask/SKILL.md) | Lists or finds Street artifacts by name, format or date and returns their private links. Read-only. |
 | [`valheim-backup`](skills/valheim-backup/SKILL.md) | Backs up the loaded Valheim world from a G-Portal server over FTP into a local folder as a dated zip (or a dated `.db`/`.fwl` pair for an old world). Read-only on the server. FTP login and folder come from the environment or daemon's `.env`. |
 | [`valheim-restore`](skills/valheim-restore/SKILL.md) | Restores a Valheim backup to the G-Portal server, by default as a new world name that overwrites nothing, and only after I type yes to an exact plan. Needs `valheim-backup` next to it. |

@@ -1,6 +1,6 @@
 ---
 name: dev-start
-description: Use when the person asks to start or go back to work on something in a repo ("let's work on issue 22", "work on issues 21 and 22", "fix issue 23", "start work on the themes page", "create a worktree called signin-cleanup", "go back to foo"), asks to take on another issue while already in a worktree ("issue 5 too"), or mentions a bug in passing while working on something else. Not for finishing an item (dev-done), and not for what is in progress (dev-status).
+description: Use when the person asks to start or go back to work on something in a repo ("let's work on issue 22", "work on issues 21 and 22", "fix issue 23", "start work on the themes page", "create a worktree called signin-cleanup", "go back to foo"), asks to take on another issue while already in a worktree ("issue 5 too"), or mentions a bug in passing while working on something else. Not for finishing an item (dev-done), not for what is in progress (dev-status), and not for giving an item a session of its own ("start 22", "dispatch 22": dev-dispatch).
 ---
 
 # Starting work on an item
@@ -51,6 +51,7 @@ An "item" is what one worktree holds: one issue, or several the person wants wor
 | the main checkout | "work on #21 and #22" | **one** worktree for all of them |
 | the main checkout | "create a worktree called signin-cleanup" | a worktree with that name and no issue yet |
 | the main checkout | a change with no issue named ("make the title bigger") | the question in "Starting", step 1, then a worktree |
+| a worktree made for #22, with no commits yet | "work on #22", or a first message saying the worktree is already made | it is that item: read its issue ("Starting", step 1), then steps 4 and 6. Nothing to make or move into |
 | a worktree | "let's work on #5", "#5 too" | **here** ("Another issue, in this worktree"). No new worktree |
 | a worktree | "work on #5 in its own worktree" | a new worktree for #5 |
 | anywhere | "go back to foo" | into the worktree that holds it |
@@ -65,6 +66,12 @@ starts one while another it started is not landed, it says which, with its state
 themes page #19 is still open: reviewed, 2 findings open, not landed"), asks nothing, and goes on. From
 then on each closing names what else is still open, as the global rules say (🚧). Two items that should move at the
 same moment get a session each, in their own worktree folders.
+
+**A dispatched session** was opened for one item by `dev-dispatch`. A session is one when its terminal has
+the label `dev.item` (`hc get "$HC_TERMINAL_ID" --json`, where there is an `hc`), or when its first
+message said it was dispatched. It starts no other item and makes no second worktree: read `dispatched.md`
+in the `dev-dispatch` skill's folder before answering a bug or an idea the person raises, and when the
+item lands.
 
 ## Starting
 

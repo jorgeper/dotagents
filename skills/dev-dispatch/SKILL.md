@@ -1,0 +1,115 @@
+---
+name: dev-dispatch
+description: Use when the person asks for an item to get a session of its own ("start gargoyle 5", "start 5 with codex", "dispatch 22", "open a session for the themes page"), tells a session it is the planner ("you are the planner", "be the planner"), or asks the planner about the sessions ("what is waiting on me", "tell daemon 385 it is done"). Also for a session that was dispatched, when dev-start or dev-done sends it here. Not for working on an issue in the session that was asked ("work on 22" is dev-start).
+---
+
+# A session for each item
+
+One item is one worktree and one session. A session that takes the next thing as well fills its context,
+and nothing says which session holds which item. So an item is **dispatched**: its worktree is made, and a
+new session is opened in it with the issue as its first message. The session that was asked goes on with
+what it was doing.
+
+Where an item stands is in its issue, its branch and the terminal app, never in a session's memory. Any
+session, the planner included, can be closed and replaced with nothing lost. A dispatched session does not
+depend on the one that started it.
+
+| This session | Read |
+|---|---|
+| was asked to start an item's session | "Starting a session", below |
+| is the planner, or was told to be | `planner.md`, beside this file, then "Starting a session" when it starts one |
+| was dispatched (`dev-start` and `dev-done` say how it knows) | `dispatched.md`, beside this file, and nothing below |
+
+## Starting a session
+
+"Start gargoyle 5" names a repo and an issue; "start 5" means the repo this session is in. A harness may
+be named ("with codex").
+
+1. **Find the repo's main checkout.** A named repo is `<the folder in ~/.config/dev/home>/<its name>`; not
+   there: say so, and stop. Read the `## How work is done here` section of its `AGENTS.md` for the
+   **Worktrees** row. Without the section: say "this project is not set up for the dev skills yet", and
+   stop. Every command below is given that folder (`git -C <main> ...`): this session stays where it is.
+2. **Read the issue's title, and no more:** `gh issue view <n> -R <owner>/<repo> --json title,state`. The
+   new session reads the rest. A closed issue: say so, and ask before going on.
+3. **Is it started already?** `git -C <main> worktree list`, and for an issue in no worktree's name the
+   check in `dev-start` ("Starting", step 2).
+   - A worktree holds it and a session is in it (step 5 says how sessions are read): start nothing. Say
+     which tab has it and what its status is.
+   - A worktree holds it and no session is in it: go to step 5 with the "go back" message.
+4. **Make the worktree**, as `dev-start` names it (`<slug>` is the issue's number and two or three words),
+   from the local `main`:
+
+   ```sh
+   git -C <main> worktree add -b work/<slug> <worktrees folder>/<slug> main
+   ```
+
+   The project's **After making a worktree** row is left to the new session.
+5. **Open the session in the worktree's folder**, with Herdr when its window is open (`herdr-app ls`
+   answers), and by hand otherwise ("Without Herdr").
+
+   | The harness | `argv` |
+   |---|---|
+   | Claude Code | `["claude"]` |
+   | Codex | `["codex","--no-daemon"]` |
+   | Copilot CLI | `["copilot"]` |
+
+   The one the person named; with none named, the one this session runs in.
+
+   `herdr-app ls` lists the spaces, their tabs, and each tab's terminals with their status. A session is
+   "in" a worktree when its tab is called after the worktree, or its terminal's folder
+   (`hc get <t> --json`, `foreground.cwd`) is under it. The new tab goes in the repo's space: the one
+   called after the repo, on this computer. The tab is called `<slug>`, and `--focus false` keeps the
+   screen where it was:
+
+   ```sh
+   herdr-app do tab.new --name <slug> --space <the space's id> --folder <folder> --argv '<argv>' --task "<first message>" --focus false
+   # with no space called after the repo, one is made:
+   herdr-app do space.new --name <repo> --folder <folder> --tab <slug> --argv '<argv>' --task "<first message>" --machine "" --focus false
+   ```
+
+   The first message, for a new item:
+
+   > Work on issue #\<n>, as the dev-start skill says. Its worktree is already made and this session is in
+   > it: \<folder>, on the branch work/\<slug>. It is new: run this repo's "After making a worktree" step if
+   > it has one.
+
+   For a worktree that had no session ("go back"):
+
+   > Go back to \<slug>, as the dev-start skill says: this session is in its worktree, \<folder>. Its issue
+   > is #\<n>. Read where it stands and say so. Change nothing yet.
+6. **Mark it as dispatched.** The command printed the new terminal's address. Put the item on it, and the
+   planner's address when there is a planner: this session when it is the planner, else the session in a
+   tab called `planner`.
+
+   ```sh
+   hc label <terminal> dev.item=<repo>/<slug> dev.planner=<the planner's address>
+   ```
+7. **Check that it really started**, once, a few seconds later: `hc get <terminal> --json` for its status,
+   and `hc read <terminal> --lines 0` for its screen. A reply from `herdr-app` means a terminal was made,
+   not that the harness is working.
+   - `working`: it started.
+   - `blocked`, or a question on its screen ("Trust this folder?", a sign-in): the first message was not
+     read yet. Say which tab waits, and what it asks. The answer is the person's: send no key.
+   - Its program has ended: say so, with the last lines of its screen.
+8. **Say** one or two lines: the item with its issue number, the tab and the space it is in, the harness,
+   and whether it started. Then go on with what this session was doing. The item is the new session's
+   from here: do not read its issue, and do not work on it.
+
+Several items asked for at once ("start jackrabbit 5 and 7") are a session each, unless the person says
+they go together: then one worktree, as `dev-start` has it, and one session.
+
+## Without Herdr
+
+No `herdr-app`, or no window open. Make the worktree as above, then print the two lines that open the
+session, for the person to run in a terminal of their own:
+
+```sh
+cd <folder>
+claude "<first message> You were dispatched: when the item lands, end as the dev-dispatch skill says."
+```
+
+With the harness they named in place of `claude`. Nothing can be checked from here: say so.
+
+## Left for later
+
+- Sessions on another machine. Everything here is this computer's.

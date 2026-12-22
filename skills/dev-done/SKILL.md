@@ -113,7 +113,10 @@ is done. Landing one alone means splitting its commits out, and only when they a
 
     The first two refuse when something would be lost: find out what is left, and force nothing. A
     session that was started inside the worktree's folder has no folder after this: say so, and that the
-    next thing is said in a session in `<main>`.
+    next thing is said in a session in `<main>`. On Windows such a session cannot remove the folder it
+    sits in: the first command says `failed to delete … Permission denied`, with the worktree gone from
+    `git worktree list` and the folder left empty. Nothing is lost: go on, and say that
+    `rmdir <the folder>` removes it once the session's terminal is closed.
 11. **Report**, short:
     - the commits now on `main` and that they are pushed (or why not), and any earlier commits that went
       with them;
@@ -121,7 +124,13 @@ is done. Landing one alone means splitting its commits out, and only when they a
     - what was checked and what it showed, and the review line from step 2;
     - what else is in progress (`git worktree list`).
 
-    End in the form the global rules give.
+    **A dispatched session ends here, and offers none of the options below.** A session is one when its
+    terminal has the label `dev.item` (`hc get "$HC_TERMINAL_ID" --json`, where there is an `hc`), or
+    when its first message said it was dispatched. It closes as `dispatched.md` in the `dev-dispatch`
+    skill's folder says ("Ending"): a line to the planner, a line to the person, and an offer to close
+    its own tab.
+
+    Any other session ends in the form the global rules give.
     Never pick an option for them, and cut no release unasked. The options:
     - work on something else: "work on <n>" for an open issue, or "file an issue for …";
     - release it: how many changes `main` now holds since the newest release

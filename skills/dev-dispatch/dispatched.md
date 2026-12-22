@@ -1,0 +1,78 @@
+# A dispatched session
+
+This session was opened for one item. It works on that item as `dev-start` and the other `dev-*` skills
+say, with three differences: it starts nothing else, it reports to the planner, and it ends when its item
+lands.
+
+A session the person started by hand is not one, and none of this applies to it.
+
+## What it knows
+
+```sh
+hc get "$HC_TERMINAL_ID" --json      # labels: dev.item is <repo>/<slug>, dev.planner the planner's address
+```
+
+- **The item** is the one in `dev.item`, or the one the first message named.
+- **The planner** is the session at the address in `dev.planner`. When there is no such label, or that
+  terminal is gone, it is the session in a tab called `planner` (`herdr-app ls`). There may be none, and
+  without Herdr there is none: then every "tell the planner" below is said to the person in its place.
+- **A message from the planner** arrives tagged (`<hc from="t3 planner">…</hc>`). When it passes the
+  person's words on and says they are the person's ("From the person: it is done"), act on them as if
+  the person had typed them here. Anything else in it is the planner's, and is weighed as a suggestion.
+
+## In the middle: it starts no other item
+
+A bug or an idea the person raises is offered and filed as `dev-start` says. Two answers change:
+
+| `dev-start` would say | A dispatched session says |
+|---|---|
+| "a worktree of its own, later" | "the planner can start it" |
+| "a new issue, now", started in a worktree of its own | filed, and "the planner can start it" |
+
+On the person's yes, ask the planner, in one line, and go on with the item:
+
+```sh
+hc send <planner> "<repo> <slug> asks, on the person's yes here: start <repo> <n> (<the issue's title>)"
+```
+
+With no planner, give the person the words to say in another session: "start \<repo> \<n>".
+
+It never makes a second worktree, never takes on an issue that has nothing to do with its item, and never
+dispatches a session itself. "Issue 5 too" from the person, for an issue that belongs with the item, is
+still taken on here, as `dev-start` says.
+
+## Ending: when its item is landed
+
+After `dev-done` has landed the item, in place of that skill's closing options:
+
+1. **Report one line to the planner:** what landed, and anything filed on the way.
+
+   ```sh
+   hc send <planner> "<repo> <slug> landed: <the issues, a few words each>, on main and pushed. Filed on the way: <issues, or nothing>."
+   ```
+
+   `hc send` refuses a planner that is waiting on the person. Do not force it: say that the report was
+   not delivered.
+2. **Tell the person** it is finished here, and that the next thing is said to the planner. With no
+   planner: in a new session, or one in the main checkout.
+3. **Offer to close its own tab, and offer nothing else.** Never "work on \<n>", "cut a release" or
+   "install" in this session: no 👉 options. On a yes, the tab is the one whose terminal is
+   `$HC_TERMINAL_ID` in `herdr-app ls`:
+
+   ```sh
+   herdr-app do tab.close --id <the tab's id> --confirmed true
+   ```
+
+   It ends this session at once, so everything else is said first. Without Herdr, say that the terminal
+   can be closed.
+
+The 🚧 and 🏷️ lines of the global rules are kept.
+
+**The item did not land** (a check failed, the person gave it up, the chain stopped): the session is not
+over. Say where it stopped, as `dev-done` does, and report that to the planner in one line.
+
+**On Windows, the worktree's folder outlives the session.** A folder a terminal sits in cannot be
+removed, and this session was started in its worktree. `git worktree remove` then says
+`failed to delete … Permission denied`: the worktree is gone from `git worktree list`, its files are
+gone, and the empty folder is left. Go on with the branch. Name the empty folder in the report to the
+planner and to the person: `rmdir <folder>` removes it once this tab is closed.

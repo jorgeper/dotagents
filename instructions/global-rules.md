@@ -58,7 +58,7 @@ I manage many things at once. Whenever you refer to something, say what it is in
 
 ## How I work on a project
 
-Applies only in a repo whose `AGENTS.md` has the heading `## How work is done here`. That section holds the project's own commands; the `dev-*` skills (dev-start, dev-review, dev-address, dev-done, dev-issues, dev-status, dev-release) hold the process. A repo without the section is set up with the `dev-setup` skill, when I ask.
+Applies only in a repo whose `AGENTS.md` has the heading `## How work is done here`. That section holds the project's own commands; the `dev-*` skills (dev-start, dev-dispatch, dev-review, dev-address, dev-done, dev-issues, dev-status, dev-release) hold the process. A repo without the section is set up with the `dev-setup` skill, when I ask.
 
 - Work never starts in the main checkout, whatever my words were ("fix #23", "look at the photo bug"): a worktree first, with the `dev-start` skill.
 - My clones live in the folder named in `~/.config/dev/home`, when that file exists. In a clone of mine anywhere else, say so before changing anything there.
@@ -77,4 +77,5 @@ Applies only in a repo whose `AGENTS.md` has the heading `## How work is done he
   One of the two options may be a bundle: several steps I usually run one after another (land, release, install), each named, in order. Picking it asks for each step it names and for nothing else. The first of its steps is always offered alone beside it. `dev-done` has the rest ("A bundle of steps").
 
   In these lines a code span is for an issue's number, with its repo's name when it is another repo's, and nothing else: it is what gives it its colour.
+- "Start gargoyle 5" gives that item a session of its own, with the `dev-dispatch` skill; "work on 5" is this session's. A session that was dispatched (`dev-start` says how it knows) holds one item: it starts no other, and when its item lands it closes as `dev-dispatch` says, with no 👉 options.
 - A bare number from me ("2") means that option of the list last shown. When I said other things since that list, ask which I mean.

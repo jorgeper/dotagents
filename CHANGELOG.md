@@ -4,6 +4,12 @@ What changed for the people who use dotagents, newest first.
 
 ## Unreleased
 
+### Added
+
+- Say "start gargoyle 5" in any session, with a harness when it matters ("with codex"): the item gets its worktree and a session of its own, with the issue as its first message, and the session you asked goes on with what it was doing. With Herdr the session opens in a new tab in the repo's space without taking the screen, and you are told when it stopped at a question before reading its first message. Without Herdr you get the two lines that open it. "Work on 5" still means the session you are in.
+- Tell one session "you are the planner" and keep it open. It lists issues, says where things stand in every repo, starts sessions and passes your words on ("tell daemon 385 it is done"). It says first, without being asked, which sessions are waiting on you and for what, and never answers their questions unless you say so for that question. It changes no project's files, and when you say an item is done it reads the repo before saying what is next.
+- A session that was started for one item ends when the item lands: it reports a line to the planner, says it is finished, and offers to close its own tab. It no longer offers to take the next issue, and a bug or an idea raised on the way that needs a worktree of its own is handed to the planner to start.
+
 ## 0.12.0 - 2026-12-22
 
 ### Added

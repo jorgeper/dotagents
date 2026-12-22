@@ -45,7 +45,7 @@ Under the heading `## How work is done here`, exactly these words, since the oth
 ```markdown
 ## How work is done here
 
-This project follows the `dev-*` skills (dev-start, dev-review, dev-address, dev-done, dev-issues, dev-status, dev-release).
+This project follows the `dev-*` skills (dev-start, dev-dispatch, dev-review, dev-address, dev-done, dev-issues, dev-status, dev-release).
 They read this table. `dev-setup` wrote it; change a row by hand when it is wrong.
 
 | | |

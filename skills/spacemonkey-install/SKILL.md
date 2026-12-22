@@ -88,11 +88,13 @@ uncommitted changes: that is work in progress, running where the app is really u
 
 ## Rules
 
-- **Only when asked, each time.** A yes for one install is not a yes for the next. A fix made after an
+- **Only when asked, each time.** A yes for one install is not a yes for the next. A bundle the person
+  picked that named this install is the ask; the plan is still read first, and one that shows the data's
+  tables would change, or a first install, stops the bundle there (`dev-done`, "A bundle of steps"). A fix made after an
   install is not installed until the person says so.
 - **A worktree's build is a try.** Say that the app now runs work in progress, and that "install main" or
   "install the release" ends the try. `dev-done` offers it when the worktree is landed.
 - **Never work around a refusal.** A flag that skips a check is the person's to say.
 - **Report** what ran before and what runs now, every line that is not a plain success, and anything the
   person must now do. End in the form the global rules give (👉 numbered options, 🏷️ the issues named). The options: after a try, "it is done"
-  or "install main"; after a release is installed, "work on <n>" or "file an issue for …".
+  or "install main", and one bundle beside them, "it is done, release <version> and install it"; after a release is installed, "work on <n>" or "file an issue for …".

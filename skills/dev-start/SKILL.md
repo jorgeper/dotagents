@@ -91,7 +91,9 @@ the rest is added, and go on as asked.
      `cd <folder>`, then the agent.
 6. **Say** the folder, the branch, the commit of `main` it starts from, and what each issue says is to be
    built. When the item is built, end in the form the global rules give (👉 numbered options, 🏷️ the issues named). The
-   options: "try it", "review it", "it is done".
+   options: "try it", "review it", "it is done". Once the item was tried or reviewed, one bundle may take
+   the place of the step already done: "it is done and release <version>", or for a Space Monkey app "it
+   is done, release <version> and install it" (`dev-done`, "A bundle of steps").
 
 ## An issue in another repo ("work on tofu issue 12")
 

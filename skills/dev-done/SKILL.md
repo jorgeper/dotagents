@@ -27,10 +27,9 @@ are separate, so none of them is left for a second ask.
 
 - **Only when the person says so**, for that item. "Looks good" about a change is not "it is done".
 - **Saying done is the yes for landing and for pushing `main`.** It is not a yes for a release or an
-  install: those are asked for separately, each time (`dev-release`, `spacemonkey-install`). Asked for
-  in the same sentence ("it is done, release and install"), each named step is run in order after the
-  chain below, by its own skill, and the first that fails or needs the person stops the rest. "Land it, do not
-  push" lands it and skips step 7.
+  install: those are asked for separately, each time (`dev-release`, `spacemonkey-install`). A bundle
+  the person picked names each of them: see "A bundle of steps". "Land it, do not push" lands it and
+  skips step 7.
 - **The chain stops where something fails**, and says where: what is done, what is not, and what to say to
   go on. A step after the failed one is never run. Said again, done goes on from where it stopped.
 - **Done closes the issue.** It is closed by this skill, with a comment, once its commits are pushed, and
@@ -128,11 +127,39 @@ is done. Landing one alone means splitting its commits out, and only when they a
     - release it: how many changes `main` now holds since the newest release
       (`git describe --tags --abbrev=0`, then the lines under `## Unreleased`), and "cut a release".
       People get the change only once a release is cut;
-    - for a Space Monkey app that still runs the worktree's build: "install main".
+    - for a Space Monkey app that still runs the worktree's build: "install main";
+    - one bundle in place of the least likely of these, when the item was tried or reviewed: for a Space
+      Monkey app "cut <version> and install it"; where a release reaches this machine by a refresh, as
+      dotagents does, "cut <version> and refresh".
 
-    Before landing, the skill that built or tried the item may offer one bundle beside "it is done", as
-    the global rules say: "it is done and release" with the version it would get, and for a Space Monkey
-    app "it is done, release and install". Only when the item was tried or reviewed.
+## A bundle of steps
+
+An option that runs several steps the person usually asks for one after another: "it is done and release",
+"it is done, release and install", "cut 0.3.0 and install it". The skill that writes the list of options
+offers it; this is what holds for all of them.
+
+**Offering one**
+
+- At most one in a list. It counts as one of the three options, and the first of its steps is always
+  offered alone beside it.
+- It names every step, in order, and the version a release would get.
+- One that releases is offered only for an item that was tried or reviewed. Otherwise leave it out.
+- Never in a bundle: a roll back, an install whose plan shows the data's tables would change, a first
+  install, giving an item up, or anything else that asks its own question.
+
+**Running one the person picked**
+
+- Each step is run by its own skill, in order, with every check that skill makes. A step the option did
+  not name is not run.
+- **Before a release is cut, say the version and why, as `dev-release` does.** When it is the version the
+  option named, go on without waiting. When it is another one, because `main` moved since, stop and ask.
+- **An install's plan is still read first.** When it shows something the option could not have known (the
+  data's tables would change, nothing is installed yet), stop there.
+- **Stop at the first step that fails or needs the person.** Say which steps are done, which are not, and
+  what to say to go on. Never run a later step.
+- **After landing, the worktree is gone.** A session that was started inside it runs the later steps in
+  the main checkout by path (`git -C <main> ...`, `cd <main> && ...`), and says that its own folder no
+  longer exists.
 
 ## It does not work after all
 

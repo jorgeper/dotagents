@@ -68,7 +68,7 @@ Applies only in a repo whose `AGENTS.md` has the heading `## How work is done he
   - 👉 **Next:** up to three numbered options, the likeliest first, each with what I would say to start it, in plain quotes. One option when there is only one. Never pick for me, and never ask this with a tool that holds the turn open.
   - 🏷️ **Issues:** a few words for each issue the answer named.
 
-  One of the options may be a bundle of steps I usually run one after another (land, release, install; for dotagents, release and refresh). It names every step in order, with the version a release would get, and the single steps are offered beside it. It stops at the first step that fails or needs me. Never in a bundle: a roll back, an install that would change the data's tables, giving an item up. A bundle that releases is offered after an item only when the item was tried or reviewed.
+  At most one of the three options may be a bundle: several steps I usually run one after another (land, release, install), each named, in order. Picking it asks for each step it names and for nothing else. The first of its steps is always offered alone beside it. `dev-done` has the rest ("A bundle of steps").
 
   In these lines a code span is for an issue's number, with its repo's name when it is another repo's, and nothing else: it is what gives it its colour.
 - A bare number from me ("2") means that option of the list last shown. When I said other things since that list, ask which I mean.

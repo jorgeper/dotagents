@@ -16,7 +16,7 @@ class DoctorTest(unittest.TestCase):
         responses = [json.dumps(item) for item in (inventory, skills, plugins)]
         with patch("doctor.shutil.which", return_value="copilot"), \
                 patch("doctor.run", side_effect=responses), patch("sys.stdout", new_callable=io.StringIO) as out:
-            self.assertFalse(doctor.check("copilot", doctor.copilot, home, {"spacemonkey-review"}))
+            self.assertFalse(doctor.check("copilot", doctor.copilot, home, {"dev-review"}))
             return out.getvalue()
 
     def test_unrelated_reviewer_does_not_count(self):

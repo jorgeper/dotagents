@@ -1,13 +1,13 @@
 ---
-name: spacemonkey-issues
-description: Use when the person asks to see or browse a repo's GitHub issues ("show me the issues", "the open issues", "what issues are there", "show me the video issues", "show me issue 19"). Read-only. Not for starting work on one (spacemonkey-start).
+name: dev-issues
+description: Use when the person asks to see or browse a repo's GitHub issues ("show me the issues", "the open issues", "show me the video issues", "show me issue 19") or to file one ("file an issue for that", "create an issue: the banner stays up", "add that to issue 19"). Not for starting work on one (dev-start).
 ---
 
-# Browsing the issues
+# The issues
 
 The person keeps the work in GitHub issues and forgets what each number is. This shows them as one compact
-table they can read at a glance and click. It changes nothing, and works in any repo with a GitHub remote,
-set up for the Space Monkey skills or not.
+table they can read at a glance and click, and files a new one when asked. It works in any repo with a
+GitHub remote, set up for the dev skills or not. Browsing changes nothing.
 
 When the repo has a skill of its own for this (`issues` in `.claude/skills` or `.agents/skills`), follow that one and stop reading this.
 
@@ -54,3 +54,19 @@ Newest first. One row per issue, nothing wrapped onto a second line where it can
 
 Under the table, one line: how many, and the ones in progress, by number ("2 are in progress: #21, #22").
 Nothing else: no advice on what to do next unless asked.
+
+## Filing one
+
+Asking for an issue is the yes for filing it. A bug only mentioned in passing is offered first, as
+`dev-start` says.
+
+1. **Look for one that already says it:** `gh issue list --state all --search "<words>"`. When there is
+   one, name it and ask whether to add to it (`gh issue comment <n>`) or file a new one.
+2. **Write it** for someone who was not in this conversation:
+   - the title: what a person sees go wrong, or what they could do, in a few words;
+   - the body: what happens and what should, how to see it, and every decision already made about it in
+     this conversation. Leave out how to build it unless that was decided.
+   - the label `bug` for something that goes wrong, when the repo has that label.
+3. **Read it for secrets and personal data** before it leaves, as the global rules say, then
+   `gh issue create --title "<title>" --body-file <a file in the scratch folder>`.
+4. **Say** its number as a link and what it is, and the one next step: "say 'work on <n>'" to start it.

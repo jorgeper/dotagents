@@ -1,6 +1,6 @@
 ---
-name: spacemonkey-review
-description: Use in a repo set up for the Space Monkey skills when the person asks for a review of the work in an item's worktree ("review this", "do a code review", "review issue 22", "review it again"). Has Matt Pocock's code-review skill review the item's commits, shows the findings and writes them on the item's issue. Not for a pull request, and not for fixing what a review found (spacemonkey-address).
+name: dev-review
+description: Use in a repo set up for the dev skills when the person asks for a review of the work in an item's worktree ("review this", "do a code review", "review issue 22", "review it again"). Has Matt Pocock's code-review skill review the item's commits, shows the findings and writes them on the item's issue. Not for a pull request, and not for fixing what a review found (dev-address).
 ---
 
 # Reviewing an item
@@ -8,7 +8,7 @@ description: Use in a repo set up for the Space Monkey skills when the person as
 The work in an item's worktree is reviewed before it lands: against the issue it was built for, and against
 the project's written rules. The reviewing itself is done by **Matt Pocock's `code-review` skill**. This
 skill hands it the item, numbers what it finds, shows that to the person, and writes it on the issue, where
-`spacemonkey-address` and `spacemonkey-done` read it.
+`dev-address` and `dev-done` read it.
 
 The issue is the record. The person reads the review in the conversation, never on GitHub.
 
@@ -17,7 +17,7 @@ The issue is the record. The person reads the review in the conversation, never 
 1. **The repo's own skill wins.** When the repo has a skill of its own for this (`review` in
    `.claude/skills` or `.agents/skills`), follow that one and stop reading this.
 2. **Read the project's section**: the heading `## How work is done here` in `AGENTS.md`. Not there: say the
-   project is not set up for the Space Monkey skills and offer `spacemonkey-setup`. On a no, stop.
+   project is not set up for the dev skills and offer `dev-setup`. On a no, stop.
 3. **Know where you are**, from git and not from memory:
 
    ```sh
@@ -65,8 +65,9 @@ The issue is the record. The person reads the review in the conversation, never 
 
    Read each one whole: `gh issue view <n> --comments`. The decisions are in the comments.
 3. **The earlier rounds.** In those comments, a review written by this skill starts with a marker
-   (`<!-- spacemonkey-review ... -->`), and an answer to one with `<!-- spacemonkey-address ... -->`. Note
-   every finding that was answered "left alone", and why.
+   (`<!-- dev-review ... -->`), and an answer to one with `<!-- dev-address ... -->`. Note
+   every finding that was answered "left alone", and why. A marker written before the skills were renamed
+   says `spacemonkey-` where these say `dev-`: it counts the same.
 4. **Have his skill review it.** Call his `code-review` skill with:
    - the fixed point: `main`;
    - the spec: the text of each issue, with its comments, as you just read it. Hand it over; do not leave
@@ -86,7 +87,7 @@ The issue is the record. The person reads the review in the conversation, never 
 6. **Write it on the issue.** One comment, on the issue with the lowest number of those the commits name:
 
    ```markdown
-   <!-- spacemonkey-review commit=<commit, whole> findings=<how many> -->
+   <!-- dev-review commit=<commit, whole> findings=<how many> -->
    ## Code review of `<commit, short>`
 
    `main..<commit, short>`, <n> commits, against #<n> and the project's written rules. Reviewed by Matt Pocock's `code-review` skill.
@@ -100,7 +101,7 @@ The issue is the record. The person reads the review in the conversation, never 
    is known the item was reviewed.
 
    **The commits name no issue:** there is nowhere to write it. Show the review, and say that it is not
-   recorded, so `spacemonkey-done` will not know of it.
+   recorded, so `dev-done` will not know of it.
 7. **Show the person** the same numbered list, as short as on the issue, and under it one line: they can say
    "address" for all of it, "address 1 and 3" for some, or name a finding to leave alone. Then stop.
 

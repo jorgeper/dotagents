@@ -29,7 +29,8 @@ The agents do not read this clone. They read copies that `install.sh` makes, so:
 Skills have no namespaces, so the name does the grouping. When a new skill belongs with others that work on the same thing, start its name with that thing, then a hyphen, then what it does:
 
 - `brain-add`, `brain-ask` — the skills for the brain vault
-- `spacemonkey-start`, `spacemonkey-done` — the skills for how work is done in every project
+- `dev-start`, `dev-done` — the skills for how work is done in every project
+- `spacemonkey-iconography` — the skills that only make sense for a Space Monkey app
 - `dotagents-refresh` — the skills for this repo itself
 - `ai-game-cozy-assets`, `ai-game-photo-prep` — the skills for making AI game assets
 - a third vault skill would be `brain-tidy`, not `tidy-brain` or `vault-cleanup`
@@ -55,18 +56,15 @@ When adding or renaming a skill:
 
 ## How work is done here
 
-This project follows the `spacemonkey-*` skills (spacemonkey-start, spacemonkey-review, spacemonkey-address, spacemonkey-done, spacemonkey-issues, spacemonkey-release, spacemonkey-deploy).
-They read this table. `spacemonkey-setup` wrote it; change a row by hand when it is wrong.
+This project follows the `dev-*` skills (dev-start, dev-review, dev-address, dev-done, dev-issues, dev-status, dev-release).
+They read this table. `dev-setup` wrote it; change a row by hand when it is wrong.
 
 | | |
 |---|---|
-| Kind | client app: it is installed on each machine, not served |
 | Worktrees | `../dotagents-work/<slug>` (beside the main checkout), on the branch `work/<slug>` |
 | Check before landing | `bash -n install.sh`, then a whole install into a throwaway home: `HOME="$(mktemp -d)" bash install.sh` must end with status 0 |
 | Try a change | `bash install.sh` in the worktree: this machine's agents then have the worktree's rules and skills, in sessions started after it. When the try is over, `bash install.sh --release` in the main checkout puts the newest release back |
-| Channels | candidate, stable. A machine takes a stable release with "refresh dotagents"; a candidate reaches a machine only when it is asked for by name (`bash install.sh --release v0.2.0-rc.1`) |
 | Version is kept in | the tag |
 | Release | push the tag, then make the GitHub release for it with that version's section of `CHANGELOG.md` as its notes (`gh release create <tag> --title "dotagents <version>" --notes-file <the section>`). Nothing is built; the release has no files |
-| Deploy | none: each machine takes a release with "refresh dotagents" (the `dotagents-refresh` skill) |
 
 The people who use dotagents are the person, on each of their machines, and the agents that read it. A line in `CHANGELOG.md` says what an agent now does differently, or what the person can now ask for.

@@ -1,13 +1,13 @@
 ---
-name: spacemonkey-start
-description: Use when the person asks to start or go back to work on something in a repo ("let's work on issue 22", "work on issues 21 and 22", "fix issue 23", "start work on the themes page", "create a worktree called signin-cleanup", "go back to foo"), asks to take on another issue while already in a worktree ("issue 5 too"), asks what is being worked on ("what's in progress", "which worktrees are there"), or mentions a bug in passing while working on something else. Not for finishing an item (spacemonkey-done).
+name: dev-start
+description: Use when the person asks to start or go back to work on something in a repo ("let's work on issue 22", "work on issues 21 and 22", "fix issue 23", "start work on the themes page", "create a worktree called signin-cleanup", "go back to foo"), asks to take on another issue while already in a worktree ("issue 5 too"), or mentions a bug in passing while working on something else. Not for finishing an item (dev-done), and not for what is in progress (dev-status).
 ---
 
 # Starting work on an item
 
 Several things are worked on at once, each by a session of its own. So each item gets a **worktree**: a
 second checkout of the repo in a folder of its own, on a branch of its own. Nothing an item changes is seen
-by another until it is finished with `spacemonkey-done`.
+by another until it is finished with `dev-done`.
 
 ## First
 
@@ -16,7 +16,7 @@ by another until it is finished with `spacemonkey-done`.
 2. **Read the project's section**: the heading `## How work is done here` in `AGENTS.md`, in the checkout
    you are in. Every command below that is the project's own comes from a row of its table.
    - Not there, but in the main checkout's `AGENTS.md` and not committed: say so and offer to commit it.
-   - Not there at all: say "this project is not set up for the Space Monkey skills yet" and offer `spacemonkey-setup`.
+   - Not there at all: say "this project is not set up for the dev skills yet" and offer `dev-setup`.
      On a no, stop.
 3. **Know where you are.** Never from memory of an earlier step:
 
@@ -26,6 +26,11 @@ by another until it is finished with `spacemonkey-done`.
    ```
 
    In what follows `<main>` is the main checkout's folder. The session is "in a worktree" when the two differ.
+4. **Is this the clone the person works in?** `~/.config/dev/home` holds the folder their clones live in
+   on this machine. When there is such a file and `<main>` is not directly under that folder, stop before
+   making anything: say where this clone is, where clones normally are, and whether the same repo is also
+   there (`<that folder>/<the repo's name>`). Work done in a second clone is work the person loses track
+   of. Go on here only on their yes. With no such file, go on.
 
 | | |
 |---|---|
@@ -34,7 +39,7 @@ by another until it is finished with `spacemonkey-done`.
 | An item's branch | `work/<slug>` |
 | `<slug>` | the issue's number and two or three words: `22-reverse-video`. Several issues: their numbers, then the words (`21-22-video-fixes`). A name the person gives is used as it is. With no issue and no name, the words alone. |
 
-A worktree's name always says what it holds, never a random one: it is what "what is in progress" shows.
+A worktree's name always says what it holds, never a random one: it is what `dev-status` shows.
 
 ## What was said, and what is done
 
@@ -48,18 +53,11 @@ An "item" is what one worktree holds: one issue, or several the person wants wor
 | a worktree | "let's work on #5", "#5 too" | **here** ("Another issue, in this worktree"). No new worktree |
 | a worktree | "work on #5 in its own worktree" | a new worktree for #5 |
 | anywhere | "go back to foo" | into the worktree that holds it |
-| anywhere | "what is in progress" | the list below. Start nothing |
 
 Work never starts in the main checkout, whatever the words were: a worktree is made first.
 
 Issues in one worktree land and are released together. Say so once when an issue that has nothing to do with
 the rest is added, and go on as asked.
-
-## "What is in progress"
-
-`git worktree list`, and for each `work/*` branch `git log --oneline main..work/<slug>` and
-`git -C <its folder> status --short`. Say for each: the item, the issues its commits name (`Refs #n`), how
-many commits it has past `main`, and whether it has changes not committed.
 
 ## Starting
 
@@ -89,7 +87,8 @@ many commits it has past `main`, and whether it has changes not committed.
    - Either way, print the line that starts a new session there, for the person who wants one:
      `cd <folder>`, then the agent.
 6. **Say** the folder, the branch, the commit of `main` it starts from, and what each issue says is to be
-   built.
+   built. When the item is built, the next steps are "try it", "review it" and "it is done": say so once,
+   in a line.
 
 ## Another issue, in this worktree
 
@@ -97,7 +96,7 @@ many commits it has past `main`, and whether it has changes not committed.
 2. **Is it started somewhere else?** As in "Starting", step 2. When another worktree holds it, say so and ask
    which one is meant.
 3. **Say** that it is taken on here, beside which issues, and what it says is to be built.
-4. **Its commits name it** (`Refs #<n>`): that is how `spacemonkey-done` and "what is in progress" know the worktree
+4. **Its commits name it** (`Refs #<n>`): that is how `dev-done` and `dev-status` know the worktree
    holds it.
 
 ## While working on it
@@ -105,9 +104,9 @@ many commits it has past `main`, and whether it has changes not committed.
 - **Everything is changed in the worktree.** Never edit, stash, reset or commit in the main checkout, and
   never touch another item's worktree: another session may be working there.
 - **Commit on the branch as the work goes**, without asking each time: a commit there reaches nobody until
-  `spacemonkey-done`. Name the issue (`Refs #22`, never `Fixes` or `Closes`: those close the issue on GitHub by
+  `dev-done`. Name the issue (`Refs #22`, never `Fixes` or `Closes`: those close the issue on GitHub by
   themselves). With several issues in the worktree, keep each commit to one of them where the work allows.
-- **Never push the branch, and never tag.**
+- **The branch is not pushed and nothing is tagged**, unless the person asks: `dev-done` pushes `main`.
 - **The changelog line goes in the same commit as the change**, under `## Unreleased` in `CHANGELOG.md`, in
   its group (`### Added`, `### Changed`, `### Fixed`): one or two plain sentences for the people who use the
   project, saying what they can now do or what no longer goes wrong. No file or function names. A change
@@ -115,16 +114,16 @@ many commits it has past `main`, and whether it has changes not committed.
   changes that line. Never edit a released section.
 - **Checking a change** is the **Check a change** row. **Trying it** is the **Try a change** row
   (`spacemonkey-deploy` has the rules): on a port and in a folder of its own, stopped when the try is over.
-- **A review before it lands** is `spacemonkey-review`, and `spacemonkey-address` for what it finds, each
+- **A review before it lands** is `dev-review`, and `dev-address` for what it finds, each
   when the person asks.
-- **`main` moved?** Leave it until `spacemonkey-done`, unless the item needs what landed: then `git rebase main`.
+- **`main` moved?** Leave it until `dev-done`, unless the item needs what landed: then `git rebase main`.
 
 ## A bug the person mentions in passing
 
 It is not fixed on the spot without a word, and not let go either. In one short message:
 
-- **Offer to file it as an issue**, with the title it would get, and file it on their yes. Look first for one
-  that already says it (`gh issue list --search`), and name that one instead.
+- **Offer to file it as an issue**, with the title it would get, and file it on their yes, as `dev-issues`
+  says. Look first for one that already says it (`gh issue list --search`), and name that one instead.
 - **Say where you would work on it, and why**, as a recommendation:
 
   | The bug is... | Recommend |

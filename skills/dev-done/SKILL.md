@@ -1,0 +1,141 @@
+---
+name: dev-done
+description: Use when the person says an item worked on in a worktree is finished or is to be given up ("foo is done", "we're done with issue 22", "land this", "finish this item", "drop foo", "throw that worktree away"), or says that landed work does not work after all ("issue 21 is still broken", "reopen 21"). Done lands the item, pushes `main`, closes its issues and removes the worktree. Not for starting an item (dev-start), and not for releasing or installing (dev-release, spacemonkey-deploy).
+---
+
+# Finishing an item
+
+An item started with `dev-start` lives in a worktree on the branch `work/<slug>`. One thing said ("22 is
+done", "land 22", "complete 22") runs the whole chain: its commits go on `main`, `main` is pushed, its
+issues are closed, and the worktree and branch are removed. The person forgets the later steps when they
+are separate, so none of them is left for a second ask.
+
+## First
+
+1. **The repo's own skill wins.** When the repo has a skill of its own for finishing work (`work-done` in
+   `.claude/skills` or `.agents/skills`), follow that one and stop reading this.
+2. **Read the project's section**: the heading `## How work is done here` in `AGENTS.md`. Not there: say the
+   project is not set up for the dev skills and offer `dev-setup`. On a no, stop.
+3. **Know where you are**, from git and not from memory:
+
+   ```sh
+   git rev-parse --show-toplevel                 # the checkout this session is in
+   git worktree list --porcelain | head -1       # <main>, the main checkout: always the first entry
+   ```
+
+## Rules
+
+- **Only when the person says so**, for that item. "Looks good" about a change is not "it is done".
+- **Saying done is the yes for landing and for pushing `main`.** It is not a yes for a release or an
+  install: those are asked for separately, each time (`dev-release`, `spacemonkey-deploy`). "Land it, do not
+  push" lands it and skips step 7.
+- **The chain stops where something fails**, and says where: what is done, what is not, and what to say to
+  go on. A step after the failed one is never run. Said again, done goes on from where it stopped.
+- **Done closes the issue.** It is closed by this skill, with a comment, once its commits are pushed, and
+  never by a commit's words (`Refs`, not `Fixes` or `Closes`).
+- **Only this item's things are touched.** Changes in the main checkout that are not committed, and other
+  worktrees, are another session's: leave them as they are. When they are in the way, stop and say.
+- **Nothing is thrown away without being shown first.**
+
+## Done
+
+Which item: the worktree the session is in, or the one named. With several and none named, ask.
+
+Done is said of the worktree: everything in it lands together. Which issues it holds is read from its
+commits, not its name:
+
+```sh
+git log --format=%B main..work/<slug> | grep -oE "Refs #[0-9]+" | sort -u
+```
+
+When the person names one issue of several, say which others would land with it and ask whether all of it
+is done. Landing one alone means splitting its commits out, and only when they ask for that.
+
+1. **Nothing left lying.** `git status --short` in the worktree. Changes not committed: show them, and
+   commit them as part of the item or ask.
+2. **Note the review**, for the report, before the rebase gives the commits new names. For each issue the
+   commits name:
+
+   ```sh
+   gh issue view <n> --json comments --jq '.comments[].body' | grep -oE '<!-- (dev|spacemonkey)-(review|address) [^>]*-->'
+   ```
+
+   One of: never reviewed; reviewed, with how many findings are still `open` in the last answer to the
+   last review; reviewed and fully answered. This is said in the report and asks nothing: a review is
+   never required.
+3. **Take in what GitHub and `main` have.** `git -C <main> fetch origin`. When `origin/main` has commits
+   the local `main` lacks, `git -C <main> merge --ff-only origin/main`; when that refuses, the two have
+   parted: stop and say. Then `git rebase main` in the worktree. A conflict under `## Unreleased` in
+   `CHANGELOG.md` is two items adding lines at the same place: keep both. Any other conflict is resolved
+   for what both sides meant; when that is not plain, stop and ask.
+4. **Check it, after the rebase:** the **Check before landing** row. A failure stops the chain: fix it and
+   check again, or say what failed and leave the item as it is.
+5. **Check the item against the project's rules:** a changelog line when a person would notice the change,
+   and every other section of the project's `AGENTS.md` that applies to what was built.
+6. **Read what will leave**, before anything is on `main`: `git log origin/main..HEAD` and
+   `git diff origin/main..HEAD` in the worktree, for secrets and size, as the global rules say. That is
+   this item and every commit already on the local `main` that was never pushed: name those, since they
+   go with it. Anything sensitive stops the chain here, with nothing landed.
+7. **Put it on `main`, and push**, as the same commits, in order, with no merge commit:
+
+   ```sh
+   git -C <main> merge --ff-only work/<slug>
+   git -C <main> push origin main
+   ```
+
+   Git refuses the merge when a file the item changed has changes in the main checkout that are not
+   committed: stop, say which files, and leave both as they are. A refused push stops the chain with the
+   item on the local `main` only: say so, and what refused it. A `main` with no upstream is landed and
+   not pushed: say so and go on.
+8. **Close each issue the commits name**, with a comment: what was built for it, how it was checked, what
+   was left out on purpose, and its own commits.
+
+   ```sh
+   gh issue close <n> --comment "<the comment>"
+   ```
+
+   An issue that this item plainly does not finish (the person said so, or the issue asks for more than
+   was built) gets the comment and stays open: say which, and what is left. An issue in another repo is
+   named with its repo (`Refs owner/repo#5`) and closed there only when the person says this item
+   finishes it.
+9. **Stop what the item started**: servers and anything else run for a try, and their throwaway folders.
+   When the app the person really uses was put on this worktree's build for a try, say so and offer to
+   put `main` there: the worktree is about to go.
+10. **Remove the worktree and the branch.** Leave it first (Claude Code: `ExitWorktree` with `keep`, when
+    the session came in with `EnterWorktree`; any other agent: run what follows from `<main>`):
+
+    ```sh
+    git -C <main> worktree remove <the worktree's folder>
+    git -C <main> branch -d work/<slug>
+    git -C <main> push origin --delete work/<slug>    # only when the branch was ever pushed
+    ```
+
+    The first two refuse when something would be lost: find out what is left, and force nothing. A
+    session that was started inside the worktree's folder has no folder after this: say so, and that the
+    next thing is said in a session in `<main>`.
+11. **Report**, short:
+    - the commits now on `main` and that they are pushed (or why not), and any earlier commits that went
+      with them;
+    - the issues closed, and any left open;
+    - what was checked and what it showed, and the review line from step 2;
+    - what else is in progress (`git worktree list`).
+
+    End with the one next step: how many changes `main` now holds since the newest release
+    (`git describe --tags --abbrev=0`, then the lines under `## Unreleased`), and "say 'cut a release'".
+    People get the change only once a release is cut. Cut none unasked.
+
+## It does not work after all
+
+The person says so of an issue that was closed ("#21 is still broken"): `gh issue reopen <n>` with a comment
+saying what is wrong. The fix is a new item (`dev-start`); nothing is taken off `main`.
+
+## Giving an item up ("drop foo")
+
+1. Show what would be lost: `git log --oneline main..work/<slug>` and `git -C <its folder> status --short`.
+2. Ask once, naming the item and how many commits and changed files go. Only on a yes:
+
+   ```sh
+   git -C <main> worktree remove --force <the worktree's folder>
+   git -C <main> branch -D work/<slug>
+   ```
+3. Stop what it started, and say in the issue that the work was given up and why. The issue stays open.

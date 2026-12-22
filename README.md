@@ -93,7 +93,7 @@ Only those keys are set, and the rest of each settings file stays as it is. `~/.
 
 ### Releases, and trying a change
 
-A machine gets releases, not `main`. A release is a tag `vX.Y.Z`, cut with the `spacemonkey-release` skill, and `CHANGELOG.md` says what each one holds.
+A machine gets releases, not `main`. A release is a tag `vX.Y.Z`, cut with the `dev-release` skill, and `CHANGELOG.md` says what each one holds.
 
 | Command | Installs |
 |---|---|
@@ -110,6 +110,15 @@ They need to know where the brain vault is on this machine. Either set `BRAIN_VA
 ```bash
 mkdir -p ~/.config/brain
 echo "$HOME/path/to/vault" > ~/.config/brain/vault
+```
+
+### Extra setup for the `dev-*` skills
+
+Say where your clones live on this machine, so an agent warns you before working in a clone anywhere else:
+
+```sh
+mkdir -p ~/.config/dev
+echo "$HOME/src" > ~/.config/dev/home
 ```
 
 ### Extra setup for the `street-*` skills
@@ -143,17 +152,18 @@ bash ~/src/dotagents/install.sh --release
 | [`ascii-3d`](skills/ascii-3d/SKILL.md) | Builds animated, surface-lit 3D ASCII screensavers and previews, with a self-contained HTML starter. |
 | [`brain-add`](skills/brain-add/SKILL.md) | Saves or changes a note in my Obsidian brain vault the way the vault's own `AGENTS.md` says to: picks the category and topics, starts from the matching template, sets the created date and time, adds subject tags and a `github` link to the note itself, and checks for an existing note first. |
 | [`brain-ask`](skills/brain-ask/SKILL.md) | Answers questions from the brain vault without loading all of it: searches by category, topic, date, name and text, reads the matching notes, and says which notes the answer came from. Read-only. |
+| [`dev-address`](skills/dev-address/SKILL.md) | Deals with a review: reads the newest one on the item's issue, checks each finding, fixes the real ones in the worktree, asks me only about choices that are mine, and answers on the issue. |
+| [`dev-done`](skills/dev-done/SKILL.md) | Finishes an item on one ask: checks it, puts its commits on `main`, pushes `main`, closes its issues with a comment, and removes the worktree and branch. Stops where something fails. Also drops an item, and reopens an issue I say does not work after all. |
+| [`dev-issues`](skills/dev-issues/SKILL.md) | Shows a repo's GitHub issues as one compact table with a link, a line saying what each is, and where it stands. Files a new issue when asked. |
+| [`dev-release`](skills/dev-release/SKILL.md) | Cuts a version from `main`: works out the next `X.Y.Z` from the changelog, makes the release commit, tags, pushes, and makes the GitHub release with that version's notes. One kind of release. |
+| [`dev-review`](skills/dev-review/SKILL.md) | Reviews an item's commits against its issue and the project's written rules, with Matt Pocock's `code-review` skill, which must be installed. Shows the numbered findings and writes them on the issue. |
+| [`dev-setup`](skills/dev-setup/SKILL.md) | Sets a repo up for the `dev-*` skills: writes the "How work is done here" section of its `AGENTS.md` with the project's own commands, and adds a changelog. |
+| [`dev-start`](skills/dev-start/SKILL.md) | Starts work on an issue, or several, in a git worktree of its own, or adds an issue to the worktree the session is in. Says so when the clone is not where my clones normally live. |
+| [`dev-status`](skills/dev-status/SKILL.md) | Says where a repo stands: what is in progress, what was left lying (a `main` not pushed, a landed worktree still there, an issue still open), what is released, and the one next step. Read-only unless I ask for a cleanup. |
 | [`dotagents-refresh`](skills/dotagents-refresh/SKILL.md) | Brings this machine up to date with this repo: pulls the clone, copies the rules and skills again, and says what changed. Stops and asks when a copy was edited on the machine. |
 | [`herdr-update`](skills/herdr-update/SKILL.md) | Updates a [Herdr](https://herdr.dev) layout's GitHub repo from the layout and mods I develop locally, or publishes it the first time. It also pulls a layout's repo into a Mac's Herdr, and describes the safe edit-and-test loop for Herdr mods. |
-| [`spacemonkey-address`](skills/spacemonkey-address/SKILL.md) | Deals with a review: reads the newest one on the item's issue, checks each finding, fixes the real ones in the worktree, asks me only about choices that are mine, and answers on the issue. |
 | [`spacemonkey-deploy`](skills/spacemonkey-deploy/SKILL.md) | Installs a released version where a server app's `AGENTS.md` says, lists what is deployed, rolls back, and runs a project's way to try work in progress. Says so when a client app has nothing to deploy. |
-| [`spacemonkey-done`](skills/spacemonkey-done/SKILL.md) | Finishes an item: says whether it was reviewed and what is still open, checks it, puts its commits on the local `main`, closes its issues with a comment, and removes the worktree. Also drops an item, and reopens an issue I say does not work after all. |
 | [`spacemonkey-iconography`](skills/spacemonkey-iconography/SKILL.md) | Designs app icons from the approved color and monochrome sheets. Keeps the same character recognizable on the home screen and in the tray or menu bar. |
-| [`spacemonkey-issues`](skills/spacemonkey-issues/SKILL.md) | Shows a repo's GitHub issues as one compact table with a link, a line saying what each is, and where it stands. Read-only. |
-| [`spacemonkey-release`](skills/spacemonkey-release/SKILL.md) | Cuts a version from `main` under the channel I name (alpha, beta, stable for a client app; candidate, release for a server app): changelog, tag, push, and a check that the release landed. |
-| [`spacemonkey-review`](skills/spacemonkey-review/SKILL.md) | Reviews an item's commits against its issue and the project's written rules, with Matt Pocock's `code-review` skill, which must be installed. Shows the numbered findings and writes them on the issue. |
-| [`spacemonkey-setup`](skills/spacemonkey-setup/SKILL.md) | Sets a repo up for the `spacemonkey-*` skills: writes the "How work is done here" section of its `AGENTS.md` with the project's own commands, and adds a changelog. |
-| [`spacemonkey-start`](skills/spacemonkey-start/SKILL.md) | Starts work on an issue, or several, in a git worktree of its own, or adds an issue to the worktree the session is in. Says what is in progress. |
 | [`stock-quote`](skills/stock-quote/SKILL.md) | Reports the latest price of a stock (Microsoft by default): price, change, previous close, day range, pre-market and after-hours moves, the week so far with daily closes, and whether the market is open. Checks a second source. |
 | [`street-add`](skills/street-add/SKILL.md) | Saves a generated document or an HTML or Markdown file to Street in Home or Work and returns its private link. |
 | [`street-ask`](skills/street-ask/SKILL.md) | Lists or finds Street artifacts by name, format or date and returns their private links. Read-only. |

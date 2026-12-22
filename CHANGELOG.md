@@ -4,7 +4,19 @@ What changed for the people who use dotagents, newest first.
 
 ## Unreleased
 
+### Changed
+
+- The skills for how work is done are now `dev-start`, `dev-review`, `dev-address`, `dev-done`, `dev-issues`, `dev-release` and `dev-setup`; the `spacemonkey-` names are kept for what only a Space Monkey app has. What you say to start them is the same.
+- "It is done" now does everything: the item is checked, put on `main`, `main` is pushed, its issues are closed and its worktree and branch are removed. It stops where something fails and says where. It no longer asks about a missing review; it says so in its report. "Land it, do not push" keeps it local.
+- There is one kind of release: `X.Y.Z`, with no alpha, beta or candidate. "Cut a release" also makes the GitHub release with that version's notes.
+- A project's "How work is done here" table no longer has Kind and Channels rows.
+
 ### Added
+
+- Ask "where am I" or "what did I forget" (`dev-status`): what is in progress, what was left lying (a `main` not pushed, commits on no remote, a landed worktree still there, an issue still open), what is released, and what to do next.
+- Ask for an issue to be filed, and the agent files it after looking for one that already says it.
+- Put the folder your clones live in in `~/.config/dev/home`, and the agent says so before working in a clone anywhere else.
+- Each piece of work ends with the one next step and what to say for it.
 
 - Ask for an app icon in the Space Monkey family, with a quiet color design for the home screen and a simplified monochrome version for the tray or menu bar. When adding the icon to an app, the agent centers it below the README title.
 - Every machine gets the `stock-quote`, `valheim-backup` and `valheim-restore` skills: ask for a stock price, or to back up or restore the Valheim world. The Valheim skills read the FTP login and backup folder from the environment or daemon's `.env`.

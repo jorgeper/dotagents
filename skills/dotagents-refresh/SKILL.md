@@ -84,7 +84,7 @@ by yourself:
 1. Show the difference: `diff -ru <clone>/skills/<name> ~/.claude/skills/<name>` (or the rules file).
 2. Ask which is wanted:
    - **Keep the edit:** it becomes a piece of work on dotagents like any other: copy it into a worktree of
-     the clone (the `spacemonkey-start` skill), so it can be landed and released. The copy stays as it is
+     the clone (the `dev-start` skill), so it can be landed and released. The copy stays as it is
      until a release holds the edit.
    - **Drop the edit:** `bash <clone>/install.sh --release --force`. It replaces every edited copy, so name each one it
      would replace before running it.
@@ -99,9 +99,9 @@ named in the line: this machine has its own status line, or the file is one the 
 
 ## Changing a skill or a rule
 
-Always in the clone, in a worktree (the `spacemonkey-start` skill), never in the copies: an edit to a copy
+Always in the clone, in a worktree (the `dev-start` skill), never in the copies: an edit to a copy
 is lost at the next refresh, or blocks it. It reaches every machine once it is landed, released
-(`spacemonkey-release`) and refreshed there.
+(`dev-release`) and refreshed there.
 
 ## A machine that never had it
 

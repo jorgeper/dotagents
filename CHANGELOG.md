@@ -4,6 +4,8 @@ What changed for the people who use dotagents, newest first.
 
 ## Unreleased
 
+## 0.9.1 - 2026-12-21
+
 ### Fixed
 
 - Copilot CLI now sees the `dev-issues` and `valheim-backup` skills: a colon in their descriptions kept it from reading them.

@@ -25,6 +25,8 @@ Read before asking anything, and fill in every row you can from what is there:
 | `git tag --list 'v*' --sort=-v:refname`, `gh release list --limit 5` | what has been released so far |
 | `git worktree list`, `.claude/skills`, `.agents/skills` | worktrees in use, and skills of the project's own |
 
+**A Space Monkey app** (its `package.json` depends on `spacemonkey`) gets its section from the kit: a new app has it, written by `spacemonkey new`. For one from before, take the section a new app has and put the app's name in; write nothing by looking.
+
 **The project has skills of its own** for this (`work-start`, `work-done`, `deploy`, `issues`, `cut-release`):
 say so and stop. Moving such a project is a piece of work the person asks for by name; the global skills
 step aside there until then.
@@ -66,7 +68,6 @@ They read this table. `dev-setup` wrote it; change a row by hand when it is wron
 | Try a change | how work in progress is run on this machine, and any port never to use | there is no way yet |
 | Version is kept in | `the tag`, and each file that holds the number | never |
 | Release | the project's own command, or `push the tag` and what must exist afterwards (the workflow's name, the release's files). With no script and no workflow: `push the tag`, and that nothing builds the release's files yet | never |
-| Deploy | the commands to install the newest, install a version, list and roll back, and who each reaches | nothing is installed anywhere |
 | More | a longer manual (`RELEASE.md`) | there is none |
 
 A row holds a sentence where a command is not enough. Rules no row can say stay as ordinary sections of the

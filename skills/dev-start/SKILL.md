@@ -113,7 +113,10 @@ the rest is added, and go on as asked.
   nobody using it could notice gets no line. Work that only corrects something still under `## Unreleased`
   changes that line. Never edit a released section.
 - **Checking a change** is the **Check a change** row. **Trying it** is the **Try a change** row
-  (`spacemonkey-deploy` has the rules): on a port and in a folder of its own, stopped when the try is over.
+  A Space Monkey app (its `package.json` depends on `spacemonkey`) is tried by installing the worktree:
+  `spacemonkey-install` has the rules. Anything else is run on a port nothing listens on and in a
+  throwaway folder of its own, the person is given what they need to look at it, and it is stopped and its
+  folder removed when the try is over. Work in progress never goes where other people use the project.
 - **A review before it lands** is `dev-review`, and `dev-address` for what it finds, each
   when the person asks.
 - **`main` moved?** Leave it until `dev-done`, unless the item needs what landed: then `git rebase main`.

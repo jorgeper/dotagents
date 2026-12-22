@@ -1,6 +1,6 @@
 ---
 name: dev-release
-description: Use when the person asks to cut or publish a version of a project ("cut a release", "release it", "ship 0.3.0", "publish it") or asks what is released ("what is released", "what's the latest version", "what is on main since the last release"). Not for landing an item on main (dev-done), and not for installing a version (spacemonkey-deploy).
+description: Use when the person asks to cut or publish a version of a project ("cut a release", "release it", "ship 0.3.0", "publish it") or asks what is released ("what is released", "what's the latest version", "what is on main since the last release"). Not for landing an item on main (dev-done), and not for installing a version (spacemonkey-install).
 ---
 
 # Cutting a release
@@ -81,7 +81,7 @@ above still hold.
 6. **When a step after the tag fails**, say what failed and the choices: fix it on `main` and cut the next
    version, or delete the tag and the release. Do neither unasked.
 
-End with the one next step: where the project is installed somewhere (a **Deploy** row with commands),
+End with the one next step: for a Space Monkey app (its `package.json` depends on `spacemonkey`),
 "say 'install it'"; otherwise nothing.
 
 ## "What is released"

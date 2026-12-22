@@ -4,6 +4,17 @@ What changed for the people who use dotagents, newest first.
 
 ## Unreleased
 
+### Added
+
+- Ask for a new Space Monkey app (`spacemonkey-new`): the agent makes it from the kit's template with its repo, checks it, and offers the icon and the first install.
+- Ask to install a Space Monkey app, try a worktree, roll back, change how its page is reached, or what it is running (`spacemonkey-install`). The agent runs the app's own commands, looks at the plan first, and asks only what you alone can answer: the network and start at sign-in the first time, and a backup when the data's tables would change.
+- Ask "check my apps" (`spacemonkey-doctor`): the tools on this machine, whether each installed app runs and can be reached, and where an app's code departs from the standard. It changes nothing.
+
+### Changed
+
+- `spacemonkey-deploy` is gone. "Try it" in a Space Monkey app installs the worktree; in any other project it follows the project's Try a change row, as `dev-start` now says. "Deploy it" is "install the release".
+- A project's "How work is done here" table no longer has a Deploy row. `dev-status` reads what is installed from a Space Monkey app itself.
+
 ## 0.9.1 - 2026-12-21
 
 ### Fixed

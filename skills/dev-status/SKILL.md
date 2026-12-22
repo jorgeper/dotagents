@@ -29,7 +29,7 @@ git -C <main> fetch --prune origin            # so "pushed" is true as of now
 | **Worktree folders with no worktree** | folders under the **Worktrees** row's folder that `git worktree list` does not name | there is any |
 | **Issues left open** | open issues that commits on `main` name: `gh issue list --state open --json number,title`, then `git log --oneline -E --grep "#<n>\b" main` | there is any |
 | **Released** | the newest version tag and its date, and how many commits and lines under `## Unreleased` `main` has since | always |
-| **Installed** | the **Deploy** row's command to list, when it has one | the row has one |
+| **Installed** | what `spacemonkey-install` says is running (`<app> about --json`, or `build` in `~/.<app>/install.json`) | the repo is a Space Monkey app: its `package.json` depends on `spacemonkey` |
 
 With no `~/.config/dev/home`, leave the first row out. Other repos are read only when asked ("where am I
 everywhere": each repo directly under that folder, one line each, only those with something left lying).

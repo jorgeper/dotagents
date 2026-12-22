@@ -1,6 +1,6 @@
 ---
 name: dev-done
-description: Use when the person says an item worked on in a worktree is finished or is to be given up ("foo is done", "we're done with issue 22", "land this", "finish this item", "drop foo", "throw that worktree away"), or says that landed work does not work after all ("issue 21 is still broken", "reopen 21"). Done lands the item, pushes `main`, closes its issues and removes the worktree. Not for starting an item (dev-start), and not for releasing or installing (dev-release, spacemonkey-deploy).
+description: Use when the person says an item worked on in a worktree is finished or is to be given up ("foo is done", "we're done with issue 22", "land this", "finish this item", "drop foo", "throw that worktree away"), or says that landed work does not work after all ("issue 21 is still broken", "reopen 21"). Done lands the item, pushes `main`, closes its issues and removes the worktree. Not for starting an item (dev-start), and not for releasing or installing (dev-release, spacemonkey-install).
 ---
 
 # Finishing an item
@@ -27,7 +27,7 @@ are separate, so none of them is left for a second ask.
 
 - **Only when the person says so**, for that item. "Looks good" about a change is not "it is done".
 - **Saying done is the yes for landing and for pushing `main`.** It is not a yes for a release or an
-  install: those are asked for separately, each time (`dev-release`, `spacemonkey-deploy`). "Land it, do not
+  install: those are asked for separately, each time (`dev-release`, `spacemonkey-install`). "Land it, do not
   push" lands it and skips step 7.
 - **The chain stops where something fails**, and says where: what is done, what is not, and what to say to
   go on. A step after the failed one is never run. Said again, done goes on from where it stopped.

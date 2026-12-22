@@ -163,3 +163,28 @@ It is not fixed on the spot without a word, and not let go either. In one short 
 
 A bug that the worktree's own change caused, and that is not landed yet, is part of that item: fix it there,
 with no new issue, and say so.
+
+## An idea the person raises while an item is open
+
+Something to add or change, said mid-work. It is not folded into the open item without a word, and not
+filed without a word either. In one short message, say which you would do, and why:
+
+| The idea is... | Recommend |
+|---|---|
+| a detail of what the open item is already building | add it to that issue, in this worktree |
+| in the same files, and small | add it to that issue |
+| something a person would notice as a separate change | a new issue |
+| in another repo | a new issue there |
+| raised when the open item is about to be landed | a new issue, so the item still lands |
+
+**Ask once per idea.** "Just add it" or "file it" from the person is the answer, with no question. Then:
+
+- **Added:** write a comment on the open issue saying what was added, so the issue still says what the
+  item holds. It lands with the item.
+- **A new issue, for later:** file it as `dev-issues` says, say its number back, and go on with the open
+  item.
+- **A new issue, now:** file it and start it in a worktree of its own ("Starting"), saying which item is
+  left open.
+
+Lean toward a new issue whenever the idea could ship by itself. When the open item has already taken on
+two additions, say so with the recommendation: an item that keeps growing does not land.

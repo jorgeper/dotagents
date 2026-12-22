@@ -12,10 +12,12 @@ What changed for the people who use dotagents, newest first.
 - An item left open is no longer easy to forget. When an agent starts a second item while one it started is not landed, it says which. From then on each closing has a 🚧 line naming what else is still open, until nothing is.
 - Ask "where am I everywhere" or "what did I forget": the agent reads every clone in your clones folder and lists each open worktree, and anything not pushed or not committed.
 - Under the numbered options the agent now says which one it recommends, and why in a few words. It still runs nothing until you say.
+- Raise an idea while an item is open and the agent no longer decides silently where it goes. It says whether it would add it to the open item or file a new issue, and why, and asks once. "Just add it" or "file it" skips the question.
 - One of the options that close a piece of work may now do several steps in a row, such as "it is done, release and install". It names every step and the version, stops at the first that fails or needs you, and runs nothing it did not name.
 
 ### Changed
 
+- The agent offers at most two things to do next when a piece of work ends, not three.
 - The lines that close a piece of work now look the same every time: 👉 what you could do next, then 🏷️ what each issue named is. Where you are is no longer said there: the status line shows it. The options are numbered, and typing just the number picks one.
 - An issue is written as a few words and its number, such as the pages `#8`, with the number in the terminal's code colour so it stands out. An issue in another repo has that repo's name in the colour too, such as `dotagents #8`.
 

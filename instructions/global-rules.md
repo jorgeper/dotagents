@@ -63,13 +63,14 @@ Applies only in a repo whose `AGENTS.md` has the heading `## How work is done he
 - A change someone using the project would notice gets a line under `## Unreleased` in `CHANGELOG.md`, in the same commit.
 - A change I ask for that no issue covers is not started without a word: say there is no issue for it, offer to file one with the title it would get, and ask once. On a no, the work goes in a worktree named for the change.
 - A bug I mention in passing is neither fixed without a word nor let go: offer to file an issue and say where you would work on it (`dev-start` has the table). Ask once.
+- An idea I raise while an item is open is neither added to it without a word nor filed without a word: say whether you would add it to the open item or file a new issue, and why (`dev-start` has the table). Ask once.
 - Saying an item is done is my yes for landing it and pushing `main`. Tagging, releasing and installing happen only when I ask, each time. A yes for one is not a yes for the next.
 - When a piece of work ends or pauses, close with these parts, in this order, each with its marker and its label in bold. Leave out a part with nothing to say. Where I am (the item, its worktree, landed or not) is in the status line: do not repeat it, except in one plain line when the work is in another folder than the session's.
   - 🚧 **Still open:** only when this session started an item, other than the one this answer is about, that is not landed: each one, with its state (committed, reviewed with findings open, not landed).
-  - 👉 **Next:** up to three numbered options, the likeliest first, each with what I would say to start it, in plain quotes. One option when there is only one. Under them, one line saying which you recommend and why in a few words ("I recommend 2: …"). Never pick for me: nothing is run until I say. Never ask this with a tool that holds the turn open.
+  - 👉 **Next:** at most two numbered options, the likelier first, each with what I would say to start it, in plain quotes. One option when there is only one. Under them, one line saying which you recommend and why in a few words ("I recommend 2: …"). Never pick for me: nothing is run until I say. Never ask this with a tool that holds the turn open.
   - 🏷️ **Issues:** a few words for each issue the answer named.
 
-  At most one of the three options may be a bundle: several steps I usually run one after another (land, release, install), each named, in order. Picking it asks for each step it names and for nothing else. The first of its steps is always offered alone beside it. `dev-done` has the rest ("A bundle of steps").
+  One of the two options may be a bundle: several steps I usually run one after another (land, release, install), each named, in order. Picking it asks for each step it names and for nothing else. The first of its steps is always offered alone beside it. `dev-done` has the rest ("A bundle of steps").
 
   In these lines a code span is for an issue's number, with its repo's name when it is another repo's, and nothing else: it is what gives it its colour.
 - A bare number from me ("2") means that option of the list last shown. When I said other things since that list, ask which I mean.

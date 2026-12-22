@@ -140,7 +140,7 @@ offers it; this is what holds for all of them.
 
 **Offering one**
 
-- At most one in a list. It counts as one of the three options, and the first of its steps is always
+- At most one in a list. It counts as one of the two options, and the first of its steps is always
   offered alone beside it.
 - It names every step, in order, and the version a release would get.
 - One that releases is offered only for an item that was tried or reviewed. Otherwise leave it out.

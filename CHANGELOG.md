@@ -9,6 +9,7 @@ What changed for the people who use dotagents, newest first.
 - The status line now shows where the work stands, under its first line: in an item's worktree, each issue with its title, how many commits it holds and that it is not landed; in the main checkout, what `main` holds since the newest release, what is not pushed and how many worktrees are open. In Claude Code and Copilot CLI.
 - In a Space Monkey app the status line has one more line: the version installed on this machine, whether it runs the release, `main` or a worktree, whether it is up, and how its page is reached.
 - Each percentage in the status line has a small bar in front of it.
+- One of the options that close a piece of work may now do several steps in a row, such as "it is done, release and install". It names every step and the version, stops at the first that fails or needs you, and runs nothing it did not name.
 
 ### Changed
 

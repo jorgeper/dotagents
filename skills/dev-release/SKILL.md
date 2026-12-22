@@ -20,7 +20,8 @@ are that version's section of `CHANGELOG.md`. There is one kind of release: no a
 
 ## Rules
 
-- **Only when asked, each time.** A yes for one release is not a yes for the next.
+- **Only when asked, each time.** A yes for one release is not a yes for the next. A bundled option the
+  person picked that named this release and its version is the ask, and the yes for that version.
 - **A release pushes `main` and a tag to GitHub.** Before it, read what would leave
   (`git log origin/main..main` and `git diff origin/main..main`) for secrets and size, as the global rules
   say.
@@ -84,6 +85,9 @@ above still hold.
 End in the form the global rules give (👉 numbered options, 🏷️ the issues named). The options: for a Space Monkey app (its
 `package.json` depends on `spacemonkey`), "install the release"; and "work on <n>" or "file an issue
 for …" to go on with something else. Install nothing unasked.
+
+Before cutting, when offering the release as an option, one bundle may sit beside it, as the global rules
+say: for a Space Monkey app "cut a release and install it"; for dotagents "cut a release and refresh".
 
 ## "What is released"
 

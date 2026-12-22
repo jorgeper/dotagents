@@ -4,6 +4,8 @@ What changed for the people who use dotagents, newest first.
 
 ## Unreleased
 
+## 0.13.0 - 2026-12-22
+
 ### Added
 
 - In any project whose table has an Install row, say "install the release", "install 1.4.0", "install main", "try it" or "install 22", "roll back", or "what is installed". The agent says what is on this machine and what would be before it changes anything, and rolls back only on a yes. The project's own command does the installing. A Space Monkey app is installed as before.

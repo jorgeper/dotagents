@@ -4,6 +4,8 @@ What changed for the people who use dotagents, newest first.
 
 ## Unreleased
 
+## 0.9.0 - 2026-12-21
+
 ### Changed
 
 - The skills for how work is done are now `dev-start`, `dev-review`, `dev-address`, `dev-done`, `dev-issues`, `dev-release` and `dev-setup`; the `spacemonkey-` names are kept for what only a Space Monkey app has. What you say to start them is the same.
@@ -17,7 +19,6 @@ What changed for the people who use dotagents, newest first.
 - Ask for an issue to be filed, and the agent files it after looking for one that already says it.
 - Put the folder your clones live in in `~/.config/dev/home`, and the agent says so before working in a clone anywhere else.
 - Each piece of work ends with the one next step and what to say for it.
-
 - Ask for an app icon in the Space Monkey family, with a quiet color design for the home screen and a simplified monochrome version for the tray or menu bar. When adding the icon to an app, the agent centers it below the README title.
 - Every machine gets the `stock-quote`, `valheim-backup` and `valheim-restore` skills: ask for a stock price, or to back up or restore the Valheim world. The Valheim skills read the FTP login and backup folder from the environment or daemon's `.env`.
 - Ask to save an HTML or Markdown artifact to Street in Home or Work, list recent artifacts or find a private link.

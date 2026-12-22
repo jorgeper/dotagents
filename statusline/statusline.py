@@ -307,6 +307,21 @@ def item_rows():
     return out
 
 
+def open_names(names, room):
+    # "open: a, b, +2": as many of the names as fit in `room`, then how many more. One name always shows,
+    # cut short when even it does not fit.
+    def text(shown):
+        more = len(names) - len(shown)
+        return "open: " + ", ".join(shown) + (f", +{more}" if more else "")
+    count_ = len(names)
+    while count_ > 1 and width(text(names[:count_])) > room:
+        count_ -= 1
+    if width(text(names[:count_])) <= room:
+        return text(names[:count_])
+    over = width(text(names[:1])) - room
+    return text([clip(names[0], max(2, width(names[0]) - over))])
+
+
 def main_rows():
     # The main checkout: what it holds since the newest release, what is not pushed, what else is open.
     if "## How work is done here" not in read(os.path.join(top, "AGENTS.md")):
@@ -324,16 +339,7 @@ def main_rows():
     line = "📍 " + DOT.join(bits)
     names = [os.path.basename(p.rstrip("/\\")) for p in others()]
     if names:
-        # By name, as many as fit, then how many more.
-        shown = []
-        for i, nm in enumerate(names):
-            rest = len(names) - i - 1
-            tail = f", +{rest}" if rest else ""
-            if shown and width(line) + width(" · open: " + ", ".join(shown + [nm]) + tail) > avail:
-                break
-            shown.append(nm)
-        left = len(names) - len(shown)
-        line += DOT + f"{YELLOW}open: {', '.join(shown)}{f', +{left}' if left else ''}{R}"
+        line += DOT + f"{YELLOW}{open_names(names, avail - width(line + DOT))}{R}"
     return [line]
 
 

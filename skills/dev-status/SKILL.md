@@ -1,13 +1,13 @@
 ---
 name: dev-status
-description: Use when the person asks where things stand in a repo, or in all of their repos, or what is left lying ("where am I", "where am I everywhere", "what's in progress", "which worktrees are there", "what did I forget", "is everything pushed", "what's unpushed", "clean up this repo"). Read-only unless they ask for a cleanup by name. Not for the list of issues (dev-issues).
+description: Use when the person asks where things stand in a repo, or in all of their repos, or what is left lying ("where am I", "where am I everywhere" and "what did I forget" for every repo, "what's in progress", "which worktrees are there", "is everything pushed", "what's unpushed", "clean up this repo"). Read-only unless they ask for a cleanup by name. Not for the list of issues (dev-issues).
 ---
 
 # Where things stand
 
 The person works on several items at once and forgets the last steps: a worktree left behind, a `main`
-never pushed, an issue still open. This reads one repo and says what is in progress, what is left lying,
-and what could be done next. It changes nothing.
+never pushed, an issue still open. This reads one repo, or every clone when asked ("Everywhere"), and says what is in progress, what is
+left lying, and what could be done next. It changes nothing.
 
 Start from git, in the checkout the session is in:
 
@@ -44,25 +44,31 @@ Short, in this order, leaving out every part with nothing in it:
 3. **Left lying**: one line each, saying what it is and what would settle it ("`work/19-themes` is on
    `main` and its worktree is still there: say 'remove it'").
 4. **Released and installed**: the newest version, what `main` has since, what is installed.
-5. **What could be done next**: up to three things, the one you would do first on top, each with what
-   to say for it.
+5. **What could be done next**, in the form the global rules give.
 
 Nothing left lying is said in one line: "Nothing is left lying."
 
-## Everywhere ("where am I everywhere", "what did I forget", asked outside a repo or of all of them)
+## Everywhere ("where am I everywhere", "what did I forget")
+
+"What did I forget" always means every clone, also when asked inside a repo.
 
 Every clone directly under the folder named in `~/.config/dev/home`, read from git alone. Nothing is
 fetched and nothing is changed, so "not pushed" is as of each clone's last fetch: say so once.
 
 ```sh
-home="$(cat ~/.config/dev/home)"
-for d in "$home"/*/; do
-  [ -e "$d.git" ] || continue
-  [ "$(git -C "$d" rev-parse --git-dir 2>/dev/null)" = ".git" ] || continue      # a main checkout, not a worktree
-  git -C "$d" worktree list --porcelain | grep '^worktree ' | tail -n +2         # its open worktrees
-  git -C "$d" rev-list --count '@{upstream}..HEAD' 2>/dev/null                   # commits not pushed
-  git -C "$d" status --short | head -3                                           # changes not committed
-done
+home="$(cat ~/.config/dev/home 2>/dev/null)"
+if [ -d "$home" ]; then
+  for d in "$home"/*/; do
+    [ -e "$d.git" ] || continue
+    [ "$(git -C "$d" rev-parse --git-dir 2>/dev/null)" = ".git" ] || continue    # a main checkout, not a worktree
+    echo "== $(basename "$d")"
+    git -C "$d" worktree list --porcelain | grep '^worktree ' | tail -n +2       # its open worktrees
+    git -C "$d" log --oneline --branches --not --remotes | wc -l                 # commits on no remote, any branch
+    git -C "$d" status --short | head -3                                         # changes not committed
+  done
+else
+  echo "the clones folder is not known on this machine"
+fi
 ```
 
 For each open worktree, also `git -C <its folder> log --oneline main..HEAD` and `status --short`, and the
@@ -70,8 +76,7 @@ state of its review when its commits name an issue (`dev-done`, step 2).
 
 Say one line per repo that has something, and nothing for the others: the repo, each open item with what
 it is in a few words, how many commits and whether it is reviewed, then what is not pushed or not
-committed. End with how many repos were read and how many had nothing. With `~/.config/dev/home`
-missing, say that the folder of the person's clones is not known on this machine, and read only this repo.
+committed. When the loop says the clones folder is not known, say so and read only this repo.
 
 ## A cleanup, when asked for
 

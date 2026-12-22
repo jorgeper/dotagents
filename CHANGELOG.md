@@ -9,7 +9,7 @@ What changed for the people who use dotagents, newest first.
 - The status line now shows where the work stands, under its first line: in an item's worktree, each issue with its title, how many commits it holds and that it is not landed; in the main checkout, what `main` holds since the newest release, what is not pushed and which worktrees are open, by name. In Claude Code and Copilot CLI.
 - In a Space Monkey app the status line has one more line: the version installed on this machine, whether it runs the release, `main` or a worktree, whether it is up, and how its page is reached.
 - Each percentage in the status line has a small bar in front of it.
-- An item left open is no longer easy to forget. When an agent starts a second item while one it started is not landed, it says which. From then on each closing has a 🚧 line naming what is still open, until nothing is.
+- An item left open is no longer easy to forget. When an agent starts a second item while one it started is not landed, it says which. From then on each closing has a 🚧 line naming what else is still open, until nothing is.
 - Ask "where am I everywhere" or "what did I forget": the agent reads every clone in your clones folder and lists each open worktree, and anything not pushed or not committed.
 - Under the numbered options the agent now says which one it recommends, and why in a few words. It still runs nothing until you say.
 - One of the options that close a piece of work may now do several steps in a row, such as "it is done, release and install". It names every step and the version, stops at the first that fails or needs you, and runs nothing it did not name.

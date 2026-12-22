@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Status line for Claude Code and GitHub Copilot CLI:
 #   📂 folder  🌱 branch●  │  🤖 model effort  │  🧠 context %  │  ⏳ usage limits
-#   📍 where the work stands: an item's issues, commits and landed or not; or what main holds
+#   📍 where the work stands: an item's issues, commits and landed or not; or what main holds and which worktrees are open
 #   🐒 in a Space Monkey app: what is installed on this machine and whether it is up
 # The agent passes its session as JSON on stdin. A part is shown only when the agent reports it,
 # so the same script serves both: Copilot CLI reports no usage limits, and shows its own.
@@ -321,10 +321,20 @@ def main_rows():
     n = count("@{upstream}..HEAD")
     if n is not None:
         bits.append(f"{YELLOW}{plural(n, 'commit')} not pushed{R}" if n else f"{GREEN}all pushed{R}")
-    n = len(others())
-    if n:
-        bits.append(f"{plural(n, 'worktree')} open")
-    return ["📍 " + DOT.join(bits)]
+    line = "📍 " + DOT.join(bits)
+    names = [os.path.basename(p.rstrip("/\\")) for p in others()]
+    if names:
+        # By name, as many as fit, then how many more.
+        shown = []
+        for i, nm in enumerate(names):
+            rest = len(names) - i - 1
+            tail = f", +{rest}" if rest else ""
+            if shown and width(line) + width(" · open: " + ", ".join(shown + [nm]) + tail) > avail:
+                break
+            shown.append(nm)
+        left = len(names) - len(shown)
+        line += DOT + f"{YELLOW}open: {', '.join(shown)}{f', +{left}' if left else ''}{R}"
+    return [line]
 
 
 def alive(pid):

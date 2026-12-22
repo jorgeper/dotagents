@@ -84,7 +84,7 @@ above still hold.
 6. **When a step after the tag fails**, say what failed and the choices: fix it on `main` and cut the next
    version, or delete the tag and the release. Do neither unasked.
 
-End in the form the global rules give (👉 numbered options, 🏷️ the issues named). The options: for a Space Monkey app (its
+End in the form the global rules give (🚧 what is still open, 👉 numbered options and a recommendation, 🏷️ the issues named). The options: for a Space Monkey app (its
 `package.json` depends on `spacemonkey`), "install the release"; and "work on <n>" or "file an issue
 for …" to go on with something else. Install nothing unasked.
 

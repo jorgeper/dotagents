@@ -1,6 +1,6 @@
 ---
 name: dev-status
-description: Use when the person asks where things stand in a repo or what is left lying ("where am I", "what's in progress", "which worktrees are there", "what did I forget", "is everything pushed", "what's unpushed", "clean up this repo"). Read-only unless they ask for a cleanup by name. Not for the list of issues (dev-issues).
+description: Use when the person asks where things stand in a repo, or in all of their repos, or what is left lying ("where am I", "where am I everywhere", "what's in progress", "which worktrees are there", "what did I forget", "is everything pushed", "what's unpushed", "clean up this repo"). Read-only unless they ask for a cleanup by name. Not for the list of issues (dev-issues).
 ---
 
 # Where things stand
@@ -31,8 +31,8 @@ git -C <main> fetch --prune origin            # so "pushed" is true as of now
 | **Released** | the newest version tag and its date, and how many commits and lines under `## Unreleased` `main` has since | always |
 | **Installed** | what `spacemonkey-install` says is running (`<app> about --json`, or `build` in `~/.<app>/install.json`) | the repo is a Space Monkey app: its `package.json` depends on `spacemonkey` |
 
-With no `~/.config/dev/home`, leave the first row out. Other repos are read only when asked ("where am I
-everywhere": each repo directly under that folder, one line each, only those with something left lying).
+With no `~/.config/dev/home`, leave the first row out. Other repos are read only when asked: see
+"Everywhere".
 
 ## What to say
 
@@ -48,6 +48,30 @@ Short, in this order, leaving out every part with nothing in it:
    to say for it.
 
 Nothing left lying is said in one line: "Nothing is left lying."
+
+## Everywhere ("where am I everywhere", "what did I forget", asked outside a repo or of all of them)
+
+Every clone directly under the folder named in `~/.config/dev/home`, read from git alone. Nothing is
+fetched and nothing is changed, so "not pushed" is as of each clone's last fetch: say so once.
+
+```sh
+home="$(cat ~/.config/dev/home)"
+for d in "$home"/*/; do
+  [ -e "$d.git" ] || continue
+  [ "$(git -C "$d" rev-parse --git-dir 2>/dev/null)" = ".git" ] || continue      # a main checkout, not a worktree
+  git -C "$d" worktree list --porcelain | grep '^worktree ' | tail -n +2         # its open worktrees
+  git -C "$d" rev-list --count '@{upstream}..HEAD' 2>/dev/null                   # commits not pushed
+  git -C "$d" status --short | head -3                                           # changes not committed
+done
+```
+
+For each open worktree, also `git -C <its folder> log --oneline main..HEAD` and `status --short`, and the
+state of its review when its commits name an issue (`dev-done`, step 2).
+
+Say one line per repo that has something, and nothing for the others: the repo, each open item with what
+it is in a few words, how many commits and whether it is reviewed, then what is not pushed or not
+committed. End with how many repos were read and how many had nothing. With `~/.config/dev/home`
+missing, say that the folder of the person's clones is not known on this machine, and read only this repo.
 
 ## A cleanup, when asked for
 

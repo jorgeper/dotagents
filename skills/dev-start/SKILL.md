@@ -60,6 +60,12 @@ Work never starts in the main checkout, whatever the words were: a worktree is m
 Issues in one worktree land and are released together. Say so once when an issue that has nothing to do with
 the rest is added, and go on as asked.
 
+**Another item is still open.** A session may hold several items, in one repo or across repos. When it
+starts one while another it started is not landed, it says which, with its state, in one line ("the
+themes page #19 is still open: reviewed, 2 findings open, not landed"), asks nothing, and goes on. From
+then on each closing names what is still open, as the global rules say. Two items that should move at the
+same moment get a session each, in their own worktree folders.
+
 ## Starting
 
 1. **Find the item.** A number is an issue: `gh issue view <n> --comments`, and read all of it; the decisions
@@ -90,7 +96,7 @@ the rest is added, and go on as asked.
    - Either way, print the line that starts a new session there, for the person who wants one:
      `cd <folder>`, then the agent.
 6. **Say** the folder, the branch, the commit of `main` it starts from, and what each issue says is to be
-   built. When the item is built, end in the form the global rules give (👉 numbered options, 🏷️ the issues named). The
+   built. When the item is built, end in the form the global rules give (🚧 what is still open, 👉 numbered options and a recommendation, 🏷️ the issues named). The
    options: "try it", "review it", "it is done". Once the item was tried or reviewed, one bundle may take
    the place of the step already done: "it is done and release <version>", or for a Space Monkey app "it
    is done, release <version> and install it" (`dev-done`, "A bundle of steps").

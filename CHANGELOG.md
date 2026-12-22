@@ -4,6 +4,8 @@ What changed for the people who use dotagents, newest first.
 
 ## Unreleased
 
+## 0.10.0 - 2026-12-21
+
 ### Added
 
 - Ask for a new Space Monkey app (`spacemonkey-new`): the agent makes it from the kit's template with its repo, checks it, and offers the icon and the first install.

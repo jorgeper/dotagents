@@ -17,7 +17,7 @@ What changed for the people who use dotagents, newest first.
 
 ### Changed
 
-- The agent offers at most two things to do next when a piece of work ends, not three.
+- The agent offers at most two things to do next when a piece of work ends, not three. Each one names what it acts on: the item with its issue number, the version, the app.
 - The lines that close a piece of work now look the same every time: 👉 what you could do next, then 🏷️ what each issue named is. Where you are is no longer said there: the status line shows it. The options are numbered, and typing just the number picks one.
 - An issue is written as a few words and its number, such as the pages `#8`, with the number in the terminal's code colour so it stands out. An issue in another repo has that repo's name in the colour too, such as `dotagents #8`.
 

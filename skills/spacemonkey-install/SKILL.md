@@ -94,5 +94,5 @@ uncommitted changes: that is work in progress, running where the app is really u
   "install the release" ends the try. `dev-done` offers it when the worktree is landed.
 - **Never work around a refusal.** A flag that skips a check is the person's to say.
 - **Report** what ran before and what runs now, every line that is not a plain success, and anything the
-  person must now do. End with what could be done next, each with what to say: after a try, "it is done"
+  person must now do. End in the form the global rules give (📍 where they are, 👉 numbered options, 🏷️ the issues named). The options: after a try, "it is done"
   or "install main"; after a release is installed, "work on <n>" or "file an issue for …".

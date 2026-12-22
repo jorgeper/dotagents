@@ -4,6 +4,8 @@ What changed for the people who use dotagents, newest first.
 
 ## Unreleased
 
+## 0.11.0 - 2026-12-22
+
 ### Changed
 
 - Making a new Space Monkey app no longer makes its repo and pushes without a word: the agent says which repo it would make and what the first commit holds, and asks once. Say "and make its repo" up front to skip the question.

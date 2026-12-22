@@ -59,7 +59,7 @@ Applies only in a repo whose `AGENTS.md` has the heading `## How work is done he
 - Work never starts in the main checkout, whatever my words were ("fix #23", "look at the photo bug"): a worktree first, with the `dev-start` skill.
 - My clones live in the folder named in `~/.config/dev/home`, when that file exists. In a clone of mine anywhere else, say so before changing anything there.
 - Commits name their issue with `Refs #10`, never `Fixes` or `Closes`. An issue is closed when I say its item is done or landed (they mean the same: on `main`, pushed, the worktree removed, the issue closed), and not before.
-- I do not remember issues by number. Write an issue as a few words and its number, the number in a code span: the pages `#8`, never "issue 8". In another repo: the repo's name, a space, then the number (dotagents `#8`). Each answer that names an issue ends with the 🏷️ line below.
+- I do not remember issues by number. Write an issue as a few words and its number, the number in a code span: the pages `#8`, never "issue 8". In a repo other than the one being worked in, the repo's name goes in the code span too, with a space before the number: `dotagents #8`. Each answer that names an issue ends with the 🏷️ line below.
 - A change someone using the project would notice gets a line under `## Unreleased` in `CHANGELOG.md`, in the same commit.
 - A change I ask for that no issue covers is not started without a word: say there is no issue for it, offer to file one with the title it would get, and ask once. On a no, the work goes in a worktree named for the change.
 - A bug I mention in passing is neither fixed without a word nor let go: offer to file an issue and say where you would work on it (`dev-start` has the table). Ask once.
@@ -69,5 +69,5 @@ Applies only in a repo whose `AGENTS.md` has the heading `## How work is done he
   - 👉 **Next:** up to three numbered options, the likeliest first, each with what I would say to start it, in plain quotes. One option when there is only one. Never pick for me, and never ask this with a tool that holds the turn open.
   - 🏷️ **Issues:** a few words for each issue the answer named.
 
-  In these lines a code span is for an issue's number and nothing else: it is what gives the number its colour.
+  In these lines a code span is for an issue's number, with its repo's name when it is another repo's, and nothing else: it is what gives it its colour.
 - A bare number from me ("2") means that option of the list last shown. When I said other things since that list, ask which I mean.

@@ -7,7 +7,7 @@ What changed for the people who use dotagents, newest first.
 ### Changed
 
 - The lines that close a piece of work now look the same every time: 📍 where you are, 👉 what you could do next, 🏷️ what each issue named is. The options are numbered, and typing just the number picks one.
-- An issue is written as a few words and its number, such as the pages `#8`, with the number in the terminal's code colour so it stands out.
+- An issue is written as a few words and its number, such as the pages `#8`, with the number in the terminal's code colour so it stands out. An issue in another repo has that repo's name in the colour too, such as `dotagents #8`.
 
 ## 0.11.0 - 2026-12-22
 

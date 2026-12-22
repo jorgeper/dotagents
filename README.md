@@ -81,7 +81,7 @@ Each agent shows the same things under the prompt, as far as it allows:
 
 | Agent | What the script does | What shows |
 |---|---|---|
-| Claude Code | Copies `statusline.py` to `~/.claude` and sets `statusLine` in `~/.claude/settings.json`. | Folder, branch, model and effort, context used, usage limits. In an item's worktree, also the title of each issue it holds. |
+| Claude Code | Copies `statusline.py` to `~/.claude` and sets `statusLine` in `~/.claude/settings.json`. | Folder, branch, model and effort, context used and usage limits, each figure with a small bar. Under it, where the work stands: in an item's worktree, each issue it holds with its title, how many commits, and that it is not landed; in the main checkout, what `main` holds since the newest release, what is not pushed and how many worktrees are open. In a Space Monkey app, one more line: what is installed on this machine, whether it is up, and how its page is reached. |
 | GitHub Copilot CLI | Copies the same script to `~/.copilot` and sets `statusLine`, `footer.showCustom` and `footer.showQuota` in `~/.copilot/settings.json`. | The same line without usage limits: Copilot does not tell a script what is left of the plan, so its own quota item is turned on beside it. Needs Copilot CLI 1.0.52 or newer. |
 | Codex | Sets `tui.status_line` in `~/.codex/config.toml`. | Codex cannot run a script, so the line is made of its own items: folder, branch, model and effort, context used, the 5-hour and weekly limits. Codex draws them its own way, without the emoji. |
 

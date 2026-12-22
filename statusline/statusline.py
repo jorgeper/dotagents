@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 # Status line for Claude Code and GitHub Copilot CLI:
 #   📂 folder  🌱 branch●  │  🤖 model effort  │  🧠 context %  │  ⏳ usage limits
+#   📍 where the work stands: an item's issues, commits and landed or not; or what main holds
+#   🐒 in a Space Monkey app: what is installed on this machine and whether it is up
 # The agent passes its session as JSON on stdin. A part is shown only when the agent reports it,
 # so the same script serves both: Copilot CLI reports no usage limits, and shows its own.
 # One line when it fits the terminal; otherwise it breaks at a │ onto a second line.
@@ -46,6 +48,13 @@ def level(p):
     return GREEN if p < 50 else YELLOW if p < 80 else RED
 
 
+def bar(p):
+    # Eight cells, filled in the colour of the level, then the figure.
+    full = max(0, min(8, int(round(p / 100 * 8))))
+    c = level(p)
+    return f"{c}{'█' * full}{R}{DIM}{'░' * (8 - full)}{R} {c}{p:.0f}%{R}"
+
+
 def git(d_, *args):
     try:
         return subprocess.run(["git", "-C", d_, "--no-optional-locks", *args],
@@ -57,16 +66,17 @@ def git(d_, *args):
 parts = []
 branch_name = ""
 repo = ""          # the repo's shared .git folder: the same for the main checkout and its worktrees
+top = ""           # the folder of this checkout
 worktree = False
 
 # Folder and branch
 cwd = obj(d.get("workspace")).get("current_dir") or d.get("cwd") or "."
 name = re.split(r"[\\/]", cwd.rstrip("\\/"))[-1] or cwd
 loc = f"{BLUE}📂 {BOLD}{name}{R}"
-r = git(cwd, "rev-parse", "--path-format=absolute", "--git-dir", "--git-common-dir", "--abbrev-ref", "HEAD")
+r = git(cwd, "rev-parse", "--path-format=absolute", "--git-dir", "--git-common-dir", "--show-toplevel", "--abbrev-ref", "HEAD")
 if r and r.returncode == 0:
     lines = r.stdout.split("\n")
-    gitdir, common, branch = (lines + ["", "", ""])[:3]
+    gitdir, common, top, branch = (lines + ["", "", "", ""])[:4]
     if branch in ("HEAD", ""):
         s = git(cwd, "rev-parse", "--short", "HEAD")
         branch = s.stdout.strip() if s else "?"
@@ -98,7 +108,7 @@ pct = number(cw.get("current_context_used_percentage"))
 if pct is None:
     pct = number(cw.get("used_percentage"))
 if pct is not None:
-    parts.append(f"🧠 {level(pct)}{pct:.0f}%{R}")
+    parts.append(f"🧠 {bar(pct)}")
 
 
 # Usage limits: whatever the agent reports (Claude Code: 5-hour, week, per-model weeks).
@@ -133,7 +143,7 @@ for key, v in sorted(obj(d.get("rate_limits")).items(), key=lambda kv: (order.ge
     if p is None:
         continue
     reset = until(v.get("resets_at"))
-    s = f"{DIM}{label(key)}{R} {level(p)}{p:.0f}%{R}"
+    s = f"{DIM}{label(key)}{R} {bar(p)}"
     if reset:
         s += f" {DIM}↻{reset}{R}"
     limits.append(s)
@@ -203,8 +213,10 @@ for part in parts:
 rows.append(cur)
 
 
-# The issues an item's worktree is working on (branch work/<numbers>-<words>), one line each.
-# Titles come from GitHub once a day and are cached; `statusline.py --toggle-issues` hides or shows them.
+# Where the work stands, under the first line. `statusline.py --toggle-issues` hides or shows all of it.
+# In an item's worktree: its issues (branch work/<numbers>-<words>), one line each, with the titles from
+# GitHub once a day and cached, then how many commits it holds. In the main checkout of a project set up
+# for the dev skills: what main holds since the newest release, and what is not pushed.
 def issue_numbers(b):
     m_ = re.match(r"^work/((?:\d+-)+)", b)
     return re.findall(r"\d+", m_.group(1)) if m_ else []
@@ -244,17 +256,153 @@ def clip(text, room):
     return text
 
 
-nums = issue_numbers(branch_name) if worktree else []
-if nums:
-    if os.path.exists(HIDE_FLAG):
-        rows.append(f"{DIM}😈 {len(nums)} issue{'s' if len(nums) != 1 else ''} hidden{R}")
+DOT = f" {DIM}·{R} "
+
+
+def count(*args):
+    r_ = git(cwd, "rev-list", "--count", *args)
+    try:
+        return int(r_.stdout.strip()) if r_ and r_.returncode == 0 else None
+    except ValueError:
+        return None
+
+
+def read(path):
+    try:
+        with open(path, encoding="utf-8") as f:
+            return f.read()
+    except Exception:
+        return ""
+
+
+def plural(n, word):
+    return f"{n} {word}{'' if n == 1 else 's'}"
+
+
+def others():
+    # The folders of the repo's other checkouts.
+    r_ = git(cwd, "worktree", "list", "--porcelain")
+    paths = re.findall(r"^worktree (.+)$", r_.stdout, re.M) if r_ and r_.returncode == 0 else []
+    return paths[1:]
+
+
+def item_rows():
+    # An item's worktree: its issues, then how far it is.
+    nums = issue_numbers(branch_name)
+    n = count("main..HEAD")
+    state = f"{YELLOW}not landed{R}" if n else f"{DIM}no commits yet{R}"
+    if n:
+        state = plural(n, "commit") + DOT + state
+    if not nums:
+        return [f"📍 {state}"]
+    out = []
+    for i, num in enumerate(nums):
+        try:
+            t = issue_title(cwd, num)
+        except Exception:
+            t = ""
+        tail = DOT + state if i == len(nums) - 1 else ""
+        head = f"📍 {CYAN}#{num}{R}"
+        out.append(f"{head} {clip(t, avail - width(head) - width(tail) - 1)}{tail}" if t else head + tail)
+    return out
+
+
+def main_rows():
+    # The main checkout: what it holds since the newest release, what is not pushed, what else is open.
+    if "## How work is done here" not in read(os.path.join(top, "AGENTS.md")):
+        return []
+    bits = [f"{MAGENTA}{branch_name}{R}"]
+    t = git(cwd, "describe", "--tags", "--abbrev=0")
+    tag = t.stdout.strip() if t and t.returncode == 0 else ""
+    m_ = re.search(r"^## Unreleased[^\n]*\n(.*?)(?=^## |\Z)", read(os.path.join(top, "CHANGELOG.md")), re.M | re.S)
+    if m_ and tag:
+        n = len(re.findall(r"^- ", m_.group(1), re.M))
+        bits.append(f"{plural(n, 'change')} since {CYAN}{tag}{R}" if n else f"{GREEN}nothing since {tag}{R}")
+    n = count("@{upstream}..HEAD")
+    if n is not None:
+        bits.append(f"{YELLOW}{plural(n, 'commit')} not pushed{R}" if n else f"{GREEN}all pushed{R}")
+    n = len(others())
+    if n:
+        bits.append(f"{plural(n, 'worktree')} open")
+    return ["📍 " + DOT.join(bits)]
+
+
+def alive(pid):
+    # Never os.kill(pid, 0) on Windows: signal 0 there is Ctrl+C, sent to the process.
+    if os.name == "nt":
+        import ctypes
+        k = ctypes.windll.kernel32
+        h = k.OpenProcess(0x1000, False, pid)                       # PROCESS_QUERY_LIMITED_INFORMATION
+        if not h:
+            return False
+        try:
+            code = ctypes.c_ulong()
+            return bool(k.GetExitCodeProcess(h, ctypes.byref(code))) and code.value == 259   # STILL_ACTIVE
+        finally:
+            k.CloseHandle(h)
+    try:
+        os.kill(pid, 0)
+        return True
+    except PermissionError:
+        return True
+    except Exception:
+        return False
+
+
+REACHED = {"local": "this computer only", "tailscale": "Tailscale", "dev-tunnel": "Dev Tunnel"}
+
+
+def app_rows():
+    # A Space Monkey app: what is installed in its home on this machine. Files are read; nothing is run.
+    try:
+        pkg = json.loads(read(os.path.join(top, "package.json")) or "{}")
+        kit = obj(pkg.get("dependencies")).get("spacemonkey")
+        app = pkg.get("name")
+    except Exception:
+        return []
+    if not isinstance(kit, str) or not isinstance(app, str) or not re.match(r"^[a-z0-9][a-z0-9-]*$", app):
+        return []
+    home = os.path.join(os.path.expanduser("~"), "." + app)
+    try:
+        build = obj(json.loads(read(os.path.join(home, "install.json"))).get("build"))
+    except Exception:
+        build = {}
+    kind = build.get("kind")
+    bits = [f"{BOLD}{app}{R}"]
+    if kind == "release":
+        bits = [f"{BOLD}{app}{R} {build.get('version', '')}", f"{GREEN}running the release{R}"]
+    elif kind == "main":
+        bits.append("running main")
+    elif kind == "worktree":
+        wt = str(build.get("name", ""))
+        here = worktree and os.path.basename(top) == wt
+        gone = not here and wt not in [os.path.basename(p.rstrip("/\\")) for p in others()]
+        bits.append(f"{YELLOW}running {'this worktree' if here else 'a worktree that is gone' if gone else 'the worktree ' + wt}{R}")
     else:
-        for n in nums:
-            try:
-                t = issue_title(cwd, n)
-            except Exception:
-                t = ""
-            rows.append(f"{CYAN}😈 #{n:<4}{R} {clip(t, avail - 9)}" if t else f"{CYAN}😈 #{n}{R}")
+        return [f"🐒 {BOLD}{app}{R}{DOT}{DIM}not installed here{R}"]
+    try:
+        up = alive(int(read(os.path.join(home, "state", "core.lock")).split("\n")[0].strip()))
+    except Exception:
+        up = False
+    bits.append(f"{GREEN}● up{R}" if up else f"{RED}○ stopped{R}")
+    m_ = re.search(r"^\[network\][^\[]*?^mode\s*=\s*\"([a-z-]+)\"", read(os.path.join(home, "config.toml")), re.M | re.S)
+    bits.append(REACHED.get(m_.group(1) if m_ else "local", "this computer only"))
+    v = re.search(r"#v?(\d+\.\d+\.\d+)$", kit)
+    if v:
+        bits.append(f"{DIM}kit {v.group(1)}{R}")
+    return ["🐒 " + DOT.join(bits)]
+
+
+more = []
+if top:
+    for rows_of in ((item_rows if worktree and branch_name.startswith("work/") else main_rows if not worktree else None), app_rows):
+        try:
+            more += rows_of() if rows_of else []
+        except Exception:
+            pass
+if more and os.path.exists(HIDE_FLAG):
+    more = [f"{DIM}📍 hidden{R}"]
+rows += more
 
 # Bytes again: on Windows a pipe would be written in the system code page, which has no emoji.
 sys.stdout.buffer.write(("\n".join(rows) + "\n").encode("utf-8"))

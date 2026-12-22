@@ -90,7 +90,7 @@ the rest is added, and go on as asked.
    - Either way, print the line that starts a new session there, for the person who wants one:
      `cd <folder>`, then the agent.
 6. **Say** the folder, the branch, the commit of `main` it starts from, and what each issue says is to be
-   built. When the item is built, end in the form the global rules give (📍 where they are, 👉 numbered options, 🏷️ the issues named). The
+   built. When the item is built, end in the form the global rules give (👉 numbered options, 🏷️ the issues named). The
    options: "try it", "review it", "it is done".
 
 ## An issue in another repo ("work on tofu issue 12")

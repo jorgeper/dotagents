@@ -64,8 +64,7 @@ Applies only in a repo whose `AGENTS.md` has the heading `## How work is done he
 - A change I ask for that no issue covers is not started without a word: say there is no issue for it, offer to file one with the title it would get, and ask once. On a no, the work goes in a worktree named for the change.
 - A bug I mention in passing is neither fixed without a word nor let go: offer to file an issue and say where you would work on it (`dev-start` has the table). Ask once.
 - Saying an item is done is my yes for landing it and pushing `main`. Tagging, releasing and installing happen only when I ask, each time. A yes for one is not a yes for the next.
-- When a piece of work ends or pauses, close with these three parts, in this order, each with its marker and its label in bold. Leave out a part with nothing to say.
-  - 📍 **Where you are:** one line: the item, its issue, its worktree, landed or not.
+- When a piece of work ends or pauses, close with these two parts, in this order, each with its marker and its label in bold. Leave out a part with nothing to say. Where I am (the item, its worktree, landed or not) is in the status line: do not repeat it, except in one plain line when the work is in another folder than the session's.
   - 👉 **Next:** up to three numbered options, the likeliest first, each with what I would say to start it, in plain quotes. One option when there is only one. Never pick for me, and never ask this with a tool that holds the turn open.
   - 🏷️ **Issues:** a few words for each issue the answer named.
 

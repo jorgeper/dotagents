@@ -4,9 +4,15 @@ What changed for the people who use dotagents, newest first.
 
 ## Unreleased
 
+### Added
+
+- The status line now shows where the work stands, under its first line: in an item's worktree, each issue with its title, how many commits it holds and that it is not landed; in the main checkout, what `main` holds since the newest release, what is not pushed and how many worktrees are open. In Claude Code and Copilot CLI.
+- In a Space Monkey app the status line has one more line: the version installed on this machine, whether it runs the release, `main` or a worktree, whether it is up, and how its page is reached.
+- Each percentage in the status line has a small bar in front of it.
+
 ### Changed
 
-- The lines that close a piece of work now look the same every time: 📍 where you are, 👉 what you could do next, 🏷️ what each issue named is. The options are numbered, and typing just the number picks one.
+- The lines that close a piece of work now look the same every time: 👉 what you could do next, then 🏷️ what each issue named is. Where you are is no longer said there: the status line shows it. The options are numbered, and typing just the number picks one.
 - An issue is written as a few words and its number, such as the pages `#8`, with the number in the terminal's code colour so it stands out. An issue in another repo has that repo's name in the colour too, such as `dotagents #8`.
 
 ## 0.11.0 - 2026-12-22

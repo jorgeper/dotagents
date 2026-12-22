@@ -4,6 +4,8 @@ What changed for the people who use dotagents, newest first.
 
 ## Unreleased
 
+## 0.12.0 - 2026-12-22
+
 ### Added
 
 - The status line now shows where the work stands, under its first line: in an item's worktree, each issue with its title, how many commits it holds and that it is not landed; in the main checkout, what `main` holds since the newest release, what is not pushed and which worktrees are open, by name. In Claude Code and Copilot CLI.

@@ -73,7 +73,7 @@ The script remembers what it copied in `~/.config/dotagents/installed`, and wher
 | `replace` | a link left by the old installer, now a copy |
 | `EDITED` | a copy that was changed on this machine since it was installed. It is left alone, and the script ends with status 2 |
 
-Add `--check` to see what would change and change nothing, and `--force` to also replace the edited copies.
+Add `--plan` to see what would change and change nothing, and `--force` to also replace the edited copies.
 
 ### The status line
 
@@ -97,9 +97,15 @@ A machine gets releases, not `main`. A release is a tag `vX.Y.Z`, cut with the `
 |---|---|
 | `bash install.sh --release` | the newest release this clone knows of (`git fetch --tags` first) |
 | `bash install.sh --release v0.3.0` | that release |
+| `bash install.sh --main` | what is on the clone's `main` branch |
 | `bash install.sh` | what the checkout holds right now, committed or not: for trying a change on the machine where dotagents is worked on |
+| `bash install.sh --rollback` | what was installed before the last install |
 
-A release is read from its tag, so installing one changes nothing in the clone's folder. `~/.config/dotagents/version` says what a machine has.
+A release, `main` and a roll back are read from git, so installing one changes nothing in the clone's folder. Add `--plan` to any of them to see what would change first.
+
+`bash install.sh --installed` says what a machine has and what a roll back would put back. It reads `~/.config/dotagents/install.json`, where the script writes the source, the version, the commit and whether the checkout had changes not committed. Installing the same checkout twice is one try: a roll back still goes to what was there before it. A checkout that had changes not committed cannot be put back.
+
+In the clone, an agent does all of this when told "install the release", "install main", "try it", "roll back" or "what is installed" (the `dev-install` skill).
 
 ### Extra setup for the `brain-*` skills
 
@@ -136,7 +142,7 @@ bash ~/src/dotagents/install.sh --release
 
 | What you do | What's needed |
 |---|---|
-| Edit a skill or the global rules | Edit in a worktree of the clone, never in the copies. `bash install.sh` there tries it on this machine. |
+| Edit a skill or the global rules | Edit in a worktree of the clone, never in the copies. `bash install.sh` there tries it on this machine, and `bash install.sh --rollback` ends the try. |
 | Add, rename or remove a skill | The same. Copies of a skill that is gone are removed. |
 | Get those changes onto every machine | Land it, cut a release ("cut a release"), then "refresh dotagents" on each machine. |
 
@@ -153,10 +159,11 @@ bash ~/src/dotagents/install.sh --release
 | [`dev-address`](skills/dev-address/SKILL.md) | Deals with a review: reads the newest one on the item's issue, checks each finding, fixes the real ones in the worktree, asks me only about choices that are mine, and answers on the issue. |
 | [`dev-dispatch`](skills/dev-dispatch/SKILL.md) | Gives an item a session of its own ("start gargoyle 5"): makes its worktree and, with [Herdr](https://herdr.dev), opens a tab there running Claude Code, Codex or Copilot CLI with the issue as its first message, without taking the screen. Holds the rules of the planner, the one session that starts items, says which sessions wait on me and passes my words on, and of a dispatched session, which ends when its item lands. |
 | [`dev-done`](skills/dev-done/SKILL.md) | Finishes an item on one ask: checks it, puts its commits on `main`, pushes `main`, closes its issues with a comment, and removes the worktree and branch. Stops where something fails. Also drops an item, and reopens an issue I say does not work after all. |
+| [`dev-install`](skills/dev-install/SKILL.md) | Puts a release, `main` or an item's worktree of a project on this machine, with the project's own install command from the Install row of its table: says what is installed and what would be before anything changes, rolls back only on a yes, and says what is installed. Hands a Space Monkey app to `spacemonkey-install`. |
 | [`dev-issues`](skills/dev-issues/SKILL.md) | Shows a repo's GitHub issues as one compact table with a link, a line saying what each is, and where it stands. Files a new issue when asked. |
 | [`dev-release`](skills/dev-release/SKILL.md) | Cuts a version from `main`: works out the next `X.Y.Z` from the changelog, makes the release commit, tags, pushes, and makes the GitHub release with that version's notes. One kind of release. |
 | [`dev-review`](skills/dev-review/SKILL.md) | Reviews an item's commits against its issue and the project's written rules, with Matt Pocock's `code-review` skill, which must be installed. Shows the numbered findings and writes them on the issue. |
-| [`dev-setup`](skills/dev-setup/SKILL.md) | Sets a repo up for the `dev-*` skills: writes the "How work is done here" section of its `AGENTS.md` with the project's own commands, and adds a changelog. |
+| [`dev-setup`](skills/dev-setup/SKILL.md) | Sets a repo up for the `dev-*` skills: writes the "How work is done here" section of its `AGENTS.md` with the project's own commands, its install command among them, and adds a changelog. |
 | [`dev-start`](skills/dev-start/SKILL.md) | Starts work on an issue, or several, in a git worktree of its own, or adds an issue to the worktree the session is in. Says so when the clone is not where my clones normally live. |
 | [`dev-status`](skills/dev-status/SKILL.md) | Says where a repo stands, or every clone when asked ("what did I forget"): what is in progress, what was left lying (a `main` not pushed, a landed worktree still there, an issue still open), what is released, and the one next step. Read-only unless I ask for a cleanup. |
 | [`dotagents-refresh`](skills/dotagents-refresh/SKILL.md) | Brings this machine up to date with this repo: pulls the clone, copies the rules and skills again, and says what changed. Stops and asks when a copy was edited on the machine. |

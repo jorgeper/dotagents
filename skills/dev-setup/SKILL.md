@@ -6,7 +6,7 @@ description: Use when the person asks to set a repo up for their way of working 
 # Setting a project up for the dev skills
 
 The dev skills (`dev-start`, `dev-review`, `dev-address`, `dev-done`, `dev-issues`, `dev-status`,
-`dev-release`) hold the process, the same in every project. What is one project's own is in one section of its `AGENTS.md`, which they read.
+`dev-release`, `dev-install`) hold the process, the same in every project. What is one project's own is in one section of its `AGENTS.md`, which they read.
 This skill writes that section, and adds the few things the process needs.
 
 Setting up is the one piece of work done in the main checkout, on `main`, and not in a worktree: every
@@ -18,9 +18,9 @@ Read before asking anything, and fill in every row you can from what is there:
 
 | Look at | For |
 |---|---|
-| `AGENTS.md`, `CLAUDE.md`, the README, `RELEASE.md` | what is already said about checking, trying, releasing, deploying |
+| `AGENTS.md`, `CLAUDE.md`, the README, `RELEASE.md` | what is already said about checking, trying, releasing, installing |
 | `package.json`, `pyproject.toml`, `Cargo.toml`, `Package.swift`, `go.mod`, a `Makefile`, the lockfile | the install, typecheck, test, build and dev commands, and where the version is |
-| `scripts/`, `bin/` | a release, update or try script of the project's own |
+| `scripts/`, `bin/`, an `install.sh` | a release, install or try script of the project's own, and what the install one takes (`--help`, its first lines) |
 | `.github/workflows/` | what runs on a tag, and which files it puts on the release |
 | `git tag --list 'v*' --sort=-v:refname`, `gh release list --limit 5` | what has been released so far |
 | `git worktree list`, `.claude/skills`, `.agents/skills` | worktrees in use, and skills of the project's own |
@@ -35,8 +35,8 @@ step aside there until then.
 
 One question at a time, each with what you would pick and why:
 
-- **Where the project is installed**, when it is installed somewhere and no script or manual says: the
-  commands to install the newest, install a version, list and roll back.
+- **How the project is installed on a machine**, when it is and no script or manual says: the command
+  for a release, for `main` and for a worktree, for its plan, for what is installed, and to roll back.
 
 ## 3. The section
 
@@ -45,7 +45,7 @@ Under the heading `## How work is done here`, exactly these words, since the oth
 ```markdown
 ## How work is done here
 
-This project follows the `dev-*` skills (dev-start, dev-dispatch, dev-review, dev-address, dev-done, dev-issues, dev-status, dev-release).
+This project follows the `dev-*` skills (dev-start, dev-dispatch, dev-review, dev-address, dev-done, dev-issues, dev-status, dev-release, dev-install).
 They read this table. `dev-setup` wrote it; change a row by hand when it is wrong.
 
 | | |
@@ -55,6 +55,7 @@ They read this table. `dev-setup` wrote it; change a row by hand when it is wron
 | Check a change | `bun run typecheck`, then the nearest test file |
 | Check before landing | `bun run typecheck`, then `bun test` |
 | Try a change | `mac/build.sh`, then `open build/doc.app` |
+| Install | `bash install.sh --release` for the newest release, `--release <version>` for one, `--main` for `main`, no flag for the checkout it is run in. `--plan` with any of them shows what would change and changes nothing. `--installed` says what is installed. `--rollback` puts back what was installed before the last install |
 | Version is kept in | the tag, `package.json` and `mac/Info.plist` |
 | Release | push the tag; the `build` workflow makes the GitHub release with `doc.dmg` and `SHA256SUMS.txt` |
 ```
@@ -66,6 +67,7 @@ They read this table. `dev-setup` wrote it; change a row by hand when it is wron
 | Check a change | the quick check while working | it is the same as the next row |
 | Check before landing | the whole check: typecheck, lint and the whole test suite | never: with none, write `none yet` |
 | Try a change | how work in progress is run on this machine, and any port never to use | there is no way yet |
+| Install | the project's install command: how it is asked for a release, `main` and the checkout, for a plan, for what is installed, and to roll back. `dev-install` has the four things the command must do ("What the Install row holds"); one it lacks is said in the row. For a Space Monkey app, `the spacemonkey-install skill` | the project is not installed on a machine, or has no command for it yet |
 | Version is kept in | `the tag`, and each file that holds the number | never |
 | Release | the project's own command, or `push the tag` and what must exist afterwards (the workflow's name, the release's files). With no script and no workflow: `push the tag`, and that nothing builds the release's files yet | never |
 | More | a longer manual (`RELEASE.md`) | there is none |

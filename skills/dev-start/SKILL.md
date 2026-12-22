@@ -105,8 +105,9 @@ item lands.
 6. **Say** the folder, the branch, the commit of `main` it starts from, and what each issue says is to be
    built. When the item is built, end in the form the global rules give. The
    options: "try it", "review it", "it is done". Once the item was tried or reviewed, one bundle may take
-   the place of the step already done: "it is done and release <version>", or for a Space Monkey app "it
-   is done, release <version> and install it" (`dev-done`, "A bundle of steps").
+   the place of the step already done: "it is done and release <version>", or in a project with an
+   **Install** row or a Space Monkey app "it is done, release <version> and install it" (`dev-done`, "A
+   bundle of steps").
 
 ## An issue in another repo ("work on tofu issue 12")
 
@@ -142,7 +143,8 @@ item, with its own issue, and nothing here ties the two together but the link be
   project, saying what they can now do or what no longer goes wrong. No file or function names. A change
   nobody using it could notice gets no line. Work that only corrects something still under `## Unreleased`
   changes that line. Never edit a released section.
-- **Checking a change** is the **Check a change** row. **Trying it** is the **Try a change** row
+- **Checking a change** is the **Check a change** row. **Trying it** is the **Try a change** row.
+  Where that row installs the worktree on this machine, `dev-install` has the rules: the plan first.
   A Space Monkey app (its `package.json` depends on `spacemonkey`) is tried by installing the worktree:
   `spacemonkey-install` has the rules. Anything else is run on a port nothing listens on and in a
   throwaway folder of its own, the person is given what they need to look at it, and it is stopped and its

@@ -29,7 +29,7 @@ git -C <main> fetch --prune origin            # so "pushed" is true as of now
 | **Worktree folders with no worktree** | folders under the **Worktrees** row's folder that `git worktree list` does not name | there is any |
 | **Issues left open** | open issues that commits on `main` name: `gh issue list --state open --json number,title`, then `git log --oneline -E --grep "#<n>\b" main` | there is any |
 | **Released** | the newest version tag and its date, and how many commits and lines under `## Unreleased` `main` has since | always |
-| **Installed** | what `spacemonkey-install` says is running (`<app> about --json`, or `build` in `~/.<app>/install.json`) | the repo is a Space Monkey app: its `package.json` depends on `spacemonkey` |
+| **Installed** | what the **Install** row's command says is installed. For a Space Monkey app (its `package.json` depends on `spacemonkey`), what `spacemonkey-install` says is running (`<app> about --json`, or `build` in `~/.<app>/install.json`) | the section has an **Install** row, or the repo is a Space Monkey app |
 
 With no `~/.config/dev/home`, leave the first row out. Other repos are read only when asked: see
 "Everywhere".
@@ -43,7 +43,8 @@ Short, in this order, leaving out every part with nothing in it:
    whether it has changes not committed.
 3. **Left lying**: one line each, saying what it is and what would settle it ("`work/19-themes` is on
    `main` and its worktree is still there: say 'remove it'").
-4. **Released and installed**: the newest version, what `main` has since, what is installed.
+4. **Released and installed**: the newest version, what `main` has since, what is installed. Mark an
+   installed worktree, or one with changes not committed: a try that was never ended.
 5. **What could be done next**, in the form the global rules give.
 
 Nothing left lying is said in one line: "Nothing is left lying."

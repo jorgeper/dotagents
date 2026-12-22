@@ -1,6 +1,6 @@
 ---
 name: dev-done
-description: Use when the person says an item worked on in a worktree is finished or is to be given up ("foo is done", "we're done with issue 22", "land this", "finish this item", "drop foo", "throw that worktree away"), or says that landed work does not work after all ("issue 21 is still broken", "reopen 21"). Done lands the item, pushes `main`, closes its issues and removes the worktree. Not for starting an item (dev-start), and not for releasing or installing (dev-release, spacemonkey-install).
+description: Use when the person says an item worked on in a worktree is finished or is to be given up ("foo is done", "we're done with issue 22", "land this", "finish this item", "drop foo", "throw that worktree away"), or says that landed work does not work after all ("issue 21 is still broken", "reopen 21"). Done lands the item, pushes `main`, closes its issues and removes the worktree. Not for starting an item (dev-start), and not for releasing or installing (dev-release, dev-install).
 ---
 
 # Finishing an item
@@ -27,7 +27,7 @@ are separate, so none of them is left for a second ask.
 
 - **Only when the person says so**, for that item. "Looks good" about a change is not "it is done".
 - **Saying done is the yes for landing and for pushing `main`.** It is not a yes for a release or an
-  install: those are asked for separately, each time (`dev-release`, `spacemonkey-install`). A bundle
+  install: those are asked for separately, each time (`dev-release`, `dev-install`). A bundle
   the person picked names each of them: see "A bundle of steps". "Land it, do not push" lands it and
   skips step 7.
 - **The chain stops where something fails**, and says where: what is done, what is not, and what to say to
@@ -100,8 +100,9 @@ is done. Landing one alone means splitting its commits out, and only when they a
    named with its repo (`Refs owner/repo#5`) and closed there only when the person says this item
    finishes it.
 9. **Stop what the item started**: servers and anything else run for a try, and their throwaway folders.
-   When the app the person really uses was put on this worktree's build for a try, say so and offer to
-   put `main` there: the worktree is about to go.
+   When this worktree is what is installed on this machine (the **Install** row's command says what
+   is; for a Space Monkey app, `spacemonkey-install`), say so and offer to put `main` there: the
+   worktree is about to go.
 10. **Remove the worktree and the branch.** Leave it first (Claude Code: `ExitWorktree` with `keep`, when
     the session came in with `EnterWorktree`; any other agent: run what follows from `<main>`):
 
@@ -136,10 +137,9 @@ is done. Landing one alone means splitting its commits out, and only when they a
     - release it: how many changes `main` now holds since the newest release
       (`git describe --tags --abbrev=0`, then the lines under `## Unreleased`), and "cut a release".
       People get the change only once a release is cut;
-    - for a Space Monkey app that still runs the worktree's build: "install main";
-    - one bundle in place of the least likely of these, when the item was tried or reviewed: for a Space
-      Monkey app "cut <version> and install it"; where a release reaches this machine by a refresh, as
-      dotagents does, "cut <version> and refresh".
+    - where this machine still has the worktree's install: "install main";
+    - one bundle in place of the least likely of these, when the item was tried or reviewed, in a
+      project with an **Install** row or a Space Monkey app: "cut <version> and install it".
 
 ## A bundle of steps
 

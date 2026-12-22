@@ -12,8 +12,8 @@ and the choices given.
 
 ## First
 
-1. **Is it a Space Monkey app?** `package.json` in the repo depends on `spacemonkey`. When it does not, say
-   so: there is nothing here to install with this skill.
+1. **Is it a Space Monkey app?** `package.json` in the repo depends on `spacemonkey`. When it does not,
+   this skill has nothing to install here: any other project is installed with `dev-install`.
 2. **The app's command.** `<app>` is the `name` in `package.json`. Once installed it is on the PATH
    (`command -v <app>`), and works from anywhere. Before that, and whenever the source is a worktree, the
    command is `bun src/main.ts`, run in the folder whose code is meant.

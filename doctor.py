@@ -157,7 +157,7 @@ def machine(home, clone, expected):
     """What a refresh would settle. These lines inform; they do not fail the check."""
     state = home / ".config" / "dotagents" / "version"
     has = state.read_text(encoding="utf-8").strip() if state.is_file() else ""
-    if has.startswith("the checkout"):
+    if has.startswith(("the checkout", "main at")):
         print(f"note       this machine has {has}, not a release")
     elif clone:
         try:

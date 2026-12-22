@@ -58,7 +58,7 @@ I manage many things at once. Whenever you refer to something, say what it is in
 
 ## How I work on a project
 
-Applies only in a repo whose `AGENTS.md` has the heading `## How work is done here`. That section holds the project's own commands; the `dev-*` skills (dev-start, dev-dispatch, dev-review, dev-address, dev-done, dev-issues, dev-status, dev-release) hold the process. A repo without the section is set up with the `dev-setup` skill, when I ask.
+Applies only in a repo whose `AGENTS.md` has the heading `## How work is done here`. That section holds the project's own commands; the `dev-*` skills (dev-start, dev-dispatch, dev-review, dev-address, dev-done, dev-issues, dev-status, dev-release, dev-install) hold the process. A repo without the section is set up with the `dev-setup` skill, when I ask.
 
 - Work never starts in the main checkout, whatever my words were ("fix #23", "look at the photo bug"): a worktree first, with the `dev-start` skill.
 - My clones live in the folder named in `~/.config/dev/home`, when that file exists. In a clone of mine anywhere else, say so before changing anything there.

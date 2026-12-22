@@ -44,6 +44,15 @@ class DoctorTest(unittest.TestCase):
             self.assertIn("not a release", out.getvalue())
             self.assertIn("the other agents lack them: stray", out.getvalue())
 
+    def test_main_is_not_a_release(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp)
+            (home / ".config" / "dotagents").mkdir(parents=True)
+            (home / ".config" / "dotagents" / "version").write_text("main at abc1234\n")
+            with patch("sys.stdout", new_callable=io.StringIO) as out:
+                doctor.machine(home, None, set())
+            self.assertIn("this machine has main at abc1234, not a release", out.getvalue())
+
     def test_timeout_is_not_a_missing_install(self):
         with patch("doctor.shutil.which", return_value="claude"), \
                 patch("doctor.run", side_effect=subprocess.TimeoutExpired("claude", 30)), \

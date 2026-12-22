@@ -12,10 +12,15 @@ agent looks. Nothing is linked, so a change reaches a machine only when it is co
 **A machine gets releases, not `main`.** A release is a tag `vX.Y.Z`. What is landed on `main` and not
 released yet reaches no machine by a refresh.
 
+This skill brings any machine up to date, from any folder, and checks it. In the clone itself, installing
+`main` or a worktree, and rolling back, is the `dev-install` skill, from the **Install** row of the clone's
+`AGENTS.md`: the same `install.sh`.
+
 | | |
 |---|---|
 | The clone | the folder named in `~/.config/dotagents/source` |
-| What this machine has | `~/.config/dotagents/version`: a release, or a checkout and its commit |
+| What this machine has | `~/.config/dotagents/install.json`: a release, `main` or a checkout, with its commit. A machine last installed by a release from before that file has only `~/.config/dotagents/version`, one line saying the same |
+| What it had before | `~/.config/dotagents/previous.json`: what `install.sh --rollback` puts back |
 | What was copied | `~/.config/dotagents/installed` |
 | The copies | `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, `~/.copilot/copilot-instructions.md`, each skill under `~/.claude/skills` and `~/.agents/skills`, and the status line script, `statusline.py` in `~/.claude` and `~/.copilot` |
 | What was set | `~/.config/dotagents/settings`: the keys that turn the status line on, in `~/.claude/settings.json`, `~/.copilot/settings.json` and `~/.codex/config.toml` |
@@ -45,23 +50,23 @@ For `bash <clone>/install.sh ...` below use `& $bash "$clone\install.sh" ...`.
    Run the script from the main checkout, not from a worktree.
    - "There is no release yet": say so. Install nothing else in its place unasked.
    - A release by name ("put v0.3.0 back"): `bash <clone>/install.sh --release v0.3.0`.
-4. **Say** which release this machine has now and which it had before (`~/.config/dotagents/version`, read
+4. **Say** which release this machine has now and which it had before (what this machine has, read
    before step 3), what changed (the lines from step 3, and that release's section of `CHANGELOG.md`:
    `git -C <clone> show <tag>:CHANGELOG.md`), and that sessions already open keep the old rules until they
    are started again.
 5. **Check the agents** below after a successful refresh or first install. Use the same tag as the install.
 
-**This machine had a checkout, not a release** (the version file says "the checkout ..."): someone was
-trying a change here. Say so before step 3, since a refresh replaces what was being tried with the release.
+**This machine had a checkout or `main`, not a release** (`"source"` is `checkout` or `main`; the
+version file says "the checkout ..."): someone was trying a change here. Say so before step 3, since a refresh replaces what was being tried with the release.
 
-"Is it up to date" and "what version is installed": the version file, then `git -C <clone> fetch --tags origin`
-and `bash <clone>/install.sh --release --check`. Change nothing.
+"Is it up to date" and "what version is installed": what this machine has, then
+`git -C <clone> fetch --tags origin` and `bash <clone>/install.sh --release --check`. Change nothing.
 
 ## Check the agents
 
-For "dotagents doctor" or "check my agents", read the source and version files and run
+For "dotagents doctor" or "check my agents", read the clone and what this machine has, and run
 `bash <clone>/install.sh --release <installed tag> --doctor`. For an installed checkout use its
-`bash install.sh --doctor` instead. Releases before v0.8.0 only support `--check`.
+`bash install.sh --doctor` instead, and for an installed `main`, `bash <clone>/install.sh --main --doctor`. Releases before v0.8.0 only support `--check`.
 
 Report the copy differences and each CLI's result. A `note` line says what a refresh would settle (a
 checkout in place of a release, a newer release) or names skills that did not come from dotagents: say
@@ -75,7 +80,8 @@ an error. Run the doctor again and say to start new sessions. Never substitute a
 
 `bash install.sh` with no `--release`, run in a checkout (the main one, or an item's worktree), installs what
 that checkout holds as it is now, committed or not. That is for the machine where dotagents is worked on.
-`bash <clone>/install.sh --release` puts the newest release back.
+`bash <clone>/install.sh --release` puts the newest release back, and `--rollback` what was installed
+before the try.
 
 ## A copy that was edited on this machine
 

@@ -52,6 +52,10 @@ Use the `brain-add` skill to save or change something in it, and the `brain-ask`
 
 If the vault is not on this machine (for example in a cloud session), work on jorgeper/brain through the connected GitHub tools instead: read `skills/brain-add/SKILL.md` or `skills/brain-ask/SKILL.md` from jorgeper/dotagents and the vault's `AGENTS.md`, both on the main branch, and follow them, committing to the vault's main branch. Do not just describe what to do; carry out the request.
 
+## Say what you are talking about
+
+I manage many things at once. Whenever you refer to something, say what it is in a few words: the item with its issue number, the repo, the version, the app. Never a bare number, "this" or "it" for the thing you mean. Keep the rest short: a hint, not a paragraph.
+
 ## How I work on a project
 
 Applies only in a repo whose `AGENTS.md` has the heading `## How work is done here`. That section holds the project's own commands; the `dev-*` skills (dev-start, dev-review, dev-address, dev-done, dev-issues, dev-status, dev-release) hold the process. A repo without the section is set up with the `dev-setup` skill, when I ask.

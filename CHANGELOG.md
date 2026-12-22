@@ -4,6 +4,17 @@ What changed for the people who use dotagents, newest first.
 
 ## Unreleased
 
+### Changed
+
+- Making a new Space Monkey app no longer makes its repo and pushes without a word: the agent says which repo it would make and what the first commit holds, and asks once. Say "and make its repo" up front to skip the question.
+- Asking for a change that no issue covers now gets one question first: the agent says there is no issue, gives the title it would file, and asks. On a no it works in a worktree named for the change.
+- When a piece of work ends or pauses, the agent says where you are in one line, then up to three things you could do next, each with what to say. It used to name one next step.
+- Designing an icon uses only the two sheets that come with the skill and the app's own folder. It no longer reads your other apps' icons unless you name one.
+
+### Added
+
+- Ask to work on an issue in another repo from the session you are in ("work on tofu issue 12"): it is started in that repo's own worktree, as that repo's own item, and the session stays where it is.
+
 ## 0.10.0 - 2026-12-21
 
 ### Added

@@ -120,9 +120,13 @@ is done. Landing one alone means splitting its commits out, and only when they a
     - what was checked and what it showed, and the review line from step 2;
     - what else is in progress (`git worktree list`).
 
-    End with the one next step: how many changes `main` now holds since the newest release
-    (`git describe --tags --abbrev=0`, then the lines under `## Unreleased`), and "say 'cut a release'".
-    People get the change only once a release is cut. Cut none unasked.
+    End with what the person could do next, the likeliest first, each with what to say. Never pick one
+    for them, and cut no release unasked:
+    - work on something else: "work on <n>" for an open issue, or "file an issue for …";
+    - release it: how many changes `main` now holds since the newest release
+      (`git describe --tags --abbrev=0`, then the lines under `## Unreleased`), and "cut a release".
+      People get the change only once a release is cut;
+    - for a Space Monkey app that still runs the worktree's build: "install main".
 
 ## It does not work after all
 

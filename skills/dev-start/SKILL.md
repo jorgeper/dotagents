@@ -50,6 +50,7 @@ An "item" is what one worktree holds: one issue, or several the person wants wor
 | the main checkout | "let's work on #22", "fix #22" | a worktree for #22 ("Starting") |
 | the main checkout | "work on #21 and #22" | **one** worktree for all of them |
 | the main checkout | "create a worktree called signin-cleanup" | a worktree with that name and no issue yet |
+| the main checkout | a change with no issue named ("make the title bigger") | the question in "Starting", step 1, then a worktree |
 | a worktree | "let's work on #5", "#5 too" | **here** ("Another issue, in this worktree"). No new worktree |
 | a worktree | "work on #5 in its own worktree" | a new worktree for #5 |
 | anywhere | "go back to foo" | into the worktree that holds it |
@@ -62,8 +63,10 @@ the rest is added, and go on as asked.
 ## Starting
 
 1. **Find the item.** A number is an issue: `gh issue view <n> --comments`, and read all of it; the decisions
-   are in the comments. A name with no number: look for an issue (`gh issue list --search`). When there is
-   none, say so and offer to file it; start either way.
+   are in the comments. A name or a change with no number: look for an issue (`gh issue list --search`). When
+   there is none, say so in a line of its own ("There is no issue for this."), give the title it would
+   get, and ask once whether to file it (`dev-issues` files it). Filed, the worktree and its commits name
+   it. On a no, the worktree is named for the change and has no issue: do not ask again for this item.
 2. **Is it started already?** `git worktree list`, and for an issue whose number is in no worktree's name,
    `git log --oneline --grep "Refs #<n>" main..work/<slug>` for each `work/*` branch. When a worktree holds
    it, go into that one (step 5) and say where it stands. Never make a second one for the same issue.
@@ -87,8 +90,21 @@ the rest is added, and go on as asked.
    - Either way, print the line that starts a new session there, for the person who wants one:
      `cd <folder>`, then the agent.
 6. **Say** the folder, the branch, the commit of `main` it starts from, and what each issue says is to be
-   built. When the item is built, the next steps are "try it", "review it" and "it is done": say so once,
-   in a line.
+   built. When the item is built, end with where the person is, in one line (the item, its issue, its
+   worktree, not landed), and what they could do next, each with what to say: "try it", "review it",
+   "it is done".
+
+## An issue in another repo ("work on tofu issue 12")
+
+Said in a session that is in a different repo: a shared part the app needs, say. It is that repo's own
+item, with its own issue, and nothing here ties the two together but the link between the issues.
+
+1. Find that repo's clone: `<the folder in ~/.config/dev/home>/<its name>`. Not there: say so, and stop.
+2. Read its `## How work is done here` section, and start the item there as in "Starting": its worktree,
+   its branch, its checks, its changelog. Every command is given that folder; the session stays where it is.
+3. The other repo's issue gets a line saying it waits on this one, when it does.
+4. It is finished there with `dev-done`, and released only when the person asks. Then say what the first
+   repo needs to take it in (move a pin, say), and go back to that item.
 
 ## Another issue, in this worktree
 

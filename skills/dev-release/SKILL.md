@@ -81,8 +81,9 @@ above still hold.
 6. **When a step after the tag fails**, say what failed and the choices: fix it on `main` and cut the next
    version, or delete the tag and the release. Do neither unasked.
 
-End with the one next step: for a Space Monkey app (its `package.json` depends on `spacemonkey`),
-"say 'install it'"; otherwise nothing.
+End with what the person could do next, each with what to say: for a Space Monkey app (its
+`package.json` depends on `spacemonkey`), "install the release"; and "work on <n>" or "file an issue
+for …" to go on with something else. Install nothing unasked.
 
 ## "What is released"
 

@@ -7,7 +7,7 @@ description: Use when the person asks where things stand in a repo or what is le
 
 The person works on several items at once and forgets the last steps: a worktree left behind, a `main`
 never pushed, an issue still open. This reads one repo and says what is in progress, what is left lying,
-and the one next step. It changes nothing.
+and what could be done next. It changes nothing.
 
 Start from git, in the checkout the session is in:
 
@@ -44,7 +44,8 @@ Short, in this order, leaving out every part with nothing in it:
 3. **Left lying**: one line each, saying what it is and what would settle it ("`work/19-themes` is on
    `main` and its worktree is still there: say 'remove it'").
 4. **Released and installed**: the newest version, what `main` has since, what is installed.
-5. **The one next step**: what you would do first, and what to say for it.
+5. **What could be done next**: up to three things, the one you would do first on top, each with what
+   to say for it.
 
 Nothing left lying is said in one line: "Nothing is left lying."
 

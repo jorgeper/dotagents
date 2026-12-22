@@ -63,4 +63,5 @@ Short, worst first:
 3. Under it, each fault and each finding with what puts it right, and what to say for it: "install main"
    (`spacemonkey-install`), "work on …" for a finding that is a change to the app (`dev-start`).
 
-With nothing wrong, say so in one line per app. End with the one next step, the worst thing first.
+With nothing wrong, say so in one line per app. End with up to three things that could be done next, the
+worst fault first, each with what to say.

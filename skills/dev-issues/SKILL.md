@@ -69,4 +69,5 @@ Asking for an issue is the yes for filing it. A bug only mentioned in passing is
    - the label `bug` for something that goes wrong, when the repo has that label.
 3. **Read it for secrets and personal data** before it leaves, as the global rules say, then
    `gh issue create --title "<title>" --body-file <a file in the scratch folder>`.
-4. **Say** its number as a link and what it is, and the one next step: "say 'work on <n>'" to start it.
+4. **Say** its number as a link and what it is, and what could be done next: "work on <n>" to start it,
+   or nothing, when it was filed for later.

@@ -7,6 +7,15 @@ What changed for the people who use dotagents, newest first.
 ### Fixed
 
 - Copilot CLI now sees the `dev-issues` and `valheim-backup` skills: a colon in their descriptions kept it from reading them.
+- A copy made on Windows is now the same, line for line, as one made from a release, so a refresh no longer reports copies as changed when nothing was.
+
+### Added
+
+- "Check my agents" now also says when this machine has a checkout in place of a release or is behind the newest one, and names skills that did not come from dotagents and which agents lack them.
+
+### Changed
+
+- In the repo, the global rules are now `instructions/global-rules.md`, so there is one `AGENTS.md` and it is the one for working on dotagents. Nothing changes on a machine.
 
 ## 0.9.0 - 2026-12-21
 

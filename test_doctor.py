@@ -2,6 +2,7 @@ import io
 import json
 from pathlib import Path
 import subprocess
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -28,6 +29,20 @@ class DoctorTest(unittest.TestCase):
         out = self.copilot([], [{"name": "mattpocock-skills", "enabled": False}])
         self.assertIn("plugin disabled", out)
         self.assertNotIn("plugin install", out)
+
+    def test_a_skill_from_elsewhere_is_named_with_the_agents_that_lack_it(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp)
+            for folder, name in ((".claude", "ours"), (".agents", "ours"), (".claude", "stray")):
+                (home / folder / "skills" / name).mkdir(parents=True)
+                (home / folder / "skills" / name / "SKILL.md").write_text("x")
+            (home / ".config" / "dotagents").mkdir(parents=True)
+            (home / ".config" / "dotagents" / "version").write_text("the checkout /x at abc\n")
+            with patch("sys.stdout", new_callable=io.StringIO) as out:
+                doctor.machine(home, None, {"ours"})
+            self.assertEqual(doctor.strays(home, {"ours"}), {".claude": {"stray"}})
+            self.assertIn("not a release", out.getvalue())
+            self.assertIn("the other agents lack them: stray", out.getvalue())
 
     def test_timeout_is_not_a_missing_install(self):
         with patch("doctor.shutil.which", return_value="claude"), \

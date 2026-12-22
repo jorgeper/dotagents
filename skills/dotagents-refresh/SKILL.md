@@ -63,7 +63,9 @@ For "dotagents doctor" or "check my agents", read the source and version files a
 `bash <clone>/install.sh --release <installed tag> --doctor`. For an installed checkout use its
 `bash install.sh --doctor` instead. Releases before v0.8.0 only support `--check`.
 
-Report the copy differences and each CLI's result. `skip` means not on PATH; `UNKNOWN` is not proof a
+Report the copy differences and each CLI's result. A `note` line says what a refresh would settle (a
+checkout in place of a release, a newer release) or names skills that did not come from dotagents: say
+which agents lack each one, and ask whether it belongs in dotagents. Remove none of them. `skip` means not on PATH; `UNKNOWN` is not proof a
 plugin is missing. If the plugin is disabled or installed but not visible, say so, do not reinstall it.
 For **plugin missing**, offer once to install Matt Pocock's skills for the named agents. Only on a yes,
 use the commands shown, skipping an already registered marketplace after checking its source. Stop on

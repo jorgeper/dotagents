@@ -150,8 +150,9 @@ copy() {
 }
 
 # Global rules: one file, read by each agent under a different name.
-# The folder was called global/ before v0.2.0.
-RULES="$SRC/instructions/AGENTS.md"
+# The file was instructions/AGENTS.md before v0.9.1, and global/AGENTS.md before v0.2.0.
+RULES="$SRC/instructions/global-rules.md"
+[ -f "$RULES" ] || RULES="$SRC/instructions/AGENTS.md"
 [ -f "$RULES" ] || RULES="$SRC/global/AGENTS.md"
 put "$RULES" "$HOME/.claude/CLAUDE.md"
 put "$RULES" "$HOME/.codex/AGENTS.md"
@@ -240,7 +241,7 @@ fi
 if [ "$DOCTOR" = yes ]; then
   if [ -z "${PY:-}" ]; then echo "Cannot check agents without Python 3.7 or newer." >&2; exit 1; fi
   rc=0
-  $PY "$(native "$SRC/doctor.py")" "$(native "$HOME")" || rc=$?
+  $PY "$(native "$SRC/doctor.py")" "$(native "$HOME")" "$(native "$ROOT")" || rc=$?
   [ "$conflicts" -eq 0 ] || exit 2
   [ "$changed" -eq 0 ] && [ "$rc" -eq 0 ] || exit 1
 fi

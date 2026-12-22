@@ -134,8 +134,51 @@ def check(agent, inventory, home, expected):
         return False
 
 
-def main(home):
+def strays(home, expected):
+    """Skills an agent has that dotagents did not put there, by the folder they are in."""
+    found = {}
+    for folder in (".claude", ".agents"):
+        root = home / folder / "skills"
+        names = {p.parent.name for p in root.glob("*/SKILL.md")} - expected if root.is_dir() else set()
+        if names:
+            found[folder] = names
+    return found
+
+
+def newest_release(clone):
+    tags = subprocess.run(["git", "-C", str(clone), "tag", "--list", "v*"], capture_output=True, text=True,
+                          check=True, timeout=TIMEOUT).stdout.split()
+    versions = [tuple(int(n) for n in t[1:].split(".")) for t in tags
+                if t[1:].replace(".", "").isdigit() and t.count(".") == 2]
+    return "v" + ".".join(str(n) for n in max(versions)) if versions else None
+
+
+def machine(home, clone, expected):
+    """What a refresh would settle. These lines inform; they do not fail the check."""
+    state = home / ".config" / "dotagents" / "version"
+    has = state.read_text(encoding="utf-8").strip() if state.is_file() else ""
+    if has.startswith("the checkout"):
+        print(f"note       this machine has {has}, not a release")
+    elif clone:
+        try:
+            newest = newest_release(clone)
+            if newest and has.startswith("the release") and has.split()[2].rstrip(",") != newest:
+                print(f"note       this machine has {has.split()[2].rstrip(',')}; the newest release in the clone is {newest}")
+        except (OSError, subprocess.SubprocessError, ValueError):
+            pass
+    found = strays(home, expected)
+    for folder, names in sorted(found.items()):
+        other = ".agents" if folder == ".claude" else ".claude"
+        only = names - found.get(other, set())
+        where = "Claude Code" if folder == ".claude" else "Codex and Copilot CLI"
+        print(f"note       {where} has skills that are not from dotagents: {', '.join(sorted(names))}")
+        if only:
+            print(f"           only there, so the other agents lack them: {', '.join(sorted(only))}")
+
+
+def main(home, clone=None):
     expected = {p.parent.name for p in Path(__file__).resolve().parent.glob("skills/*/SKILL.md")}
+    machine(home, clone, expected)
     # A project's own commands must not stand in for the global copies.
     state = home / ".config" / "dotagents"
     os.chdir(state if state.is_dir() else home)
@@ -145,4 +188,4 @@ def main(home):
 
 
 if __name__ == "__main__":
-    sys.exit(main(Path(sys.argv[1])))
+    sys.exit(main(Path(sys.argv[1]), Path(sys.argv[2]) if len(sys.argv) > 2 else None))

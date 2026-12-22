@@ -1,10 +1,10 @@
 # dotagents
 
-dotagents is the person's global agent setup: the rules every agent follows on every machine, and the skills available everywhere. This file is for agents working on this repo. The rules agents follow everywhere else are in `global/AGENTS.md`.
+dotagents is the person's global agent setup: the rules every agent follows on every machine, and the skills available everywhere. This file is for agents working on this repo. The rules agents follow everywhere else are in `instructions/global-rules.md`.
 
 ## Layout
 
-- `instructions/AGENTS.md` — the global rules, installed for every agent on every machine. Not the same as this file, which is only for work on this repo. `install.sh` copies it to each agent's global instructions path.
+- `instructions/global-rules.md` — the global rules, installed for every agent on every machine. `install.sh` copies it to each agent's global instructions path: `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md` and `~/.copilot/copilot-instructions.md`.
 - `skills/` — one folder per skill, each with a `SKILL.md`. `install.sh` copies each one into the agents' skill folders.
 - `statusline/` — `statusline.py`, the status line Claude Code and Copilot CLI run, copied to each. `configure.py` turns it on in each agent's own settings file and picks Codex's footer items to match; `install.sh` runs it, and it is not copied to a machine.
 - `install.sh` — makes every copy, and remembers what it copied. The README lists what goes where.
@@ -13,14 +13,14 @@ dotagents is the person's global agent setup: the rules every agent follows on e
 
 The agents do not read this clone. They read copies that `install.sh` makes, so:
 
-- Asked to install dotagents on a machine: clone it to `~/src/dotagents` if it is not there, then `bash install.sh --release` (in Git Bash on Windows), which installs the newest release. Report each line it prints.
+- Asked to install dotagents on a machine: clone it into the folder named in `~/.config/dev/home` (`~/src` when there is no such file) if it is not there, then `bash install.sh --release` (in Git Bash on Windows), which installs the newest release. Report each line it prints.
 - Edit here, never in the copies (`~/.claude/skills`, `~/.agents/skills`, `~/.claude/CLAUDE.md` and the others). A machine gets releases (`vX.Y.Z` tags), not `main`: a change reaches the machines once it is landed, released and refreshed there. To try a change before that, `bash install.sh` in its worktree installs what the worktree holds on this machine.
 - A line starting `EDITED` means a copy was changed on this machine. Never run `--force` unasked: show the difference and ask, as the `dotagents-refresh` skill says.
 - After a successful install run `bash install.sh --release --doctor` for the same release. Offer to install missing review plugins as `dotagents-refresh` says; never install them silently. From Windows PowerShell follow that skill's Git Bash instructions.
 
 ## Changing the global rules
 
-- There is one rules file for every agent. Edit `instructions/AGENTS.md`; never create a second copy for one tool.
+- There is one rules file for every agent. Edit `instructions/global-rules.md`; never create a second copy for one tool.
 - A rule that applies to a single agent goes in its own section, with the agent named in the heading and a first line saying other agents skip it.
 - Every agent loads this file in every session, so each line costs context everywhere. Add a rule only when it should change behavior in every project, and keep it short.
 

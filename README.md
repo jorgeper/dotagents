@@ -6,13 +6,11 @@ It covers Claude Code, Codex and GitHub Copilot CLI.
 
 | Part | What it is |
 |---|---|
-| [`instructions/AGENTS.md`](instructions/AGENTS.md) | The global rules every agent reads in every session: keeping secrets on the machine, checking before large uploads, and how I work on a project. |
+| [`instructions/global-rules.md`](instructions/global-rules.md) | The global rules every agent reads in every session, one file copied under the name each agent looks for: keeping secrets on the machine, checking before large uploads, and how I work on a project. |
 | [`skills/`](skills) | Skills available in every project. |
 | [`statusline/`](statusline) | The status line under the prompt: folder, branch, model, context used and usage limits. |
 | [`install.sh`](install.sh) | Copies them to the places each agent looks, and turns the status line on. |
-| [`AGENTS.md`](AGENTS.md) | Instructions for agents working on this repo itself. Not a copy of the file above. |
-
-Global MCP servers will live here too. There are none yet.
+| [`AGENTS.md`](AGENTS.md) | Instructions for agents working on this repo itself. |
 
 ## Set up a machine
 

@@ -1,6 +1,6 @@
 ---
 name: valheim-backup
-description: Back up the person's Valheim world from their G-Portal game server over FTP to a local folder: the world's folder as one dated .zip (Valheim 1.0 format), or the .db and .fwl files with dated names for an old-format world. Read-only on the server. Use when they ask to back up, save or snapshot their Valheim world or server.
+description: Back up the person's Valheim world from their G-Portal game server over FTP to a local folder, as the world's folder as one dated .zip (Valheim 1.0 format), or the .db and .fwl files with dated names for an old-format world. Read-only on the server. Use when they ask to back up, save or snapshot their Valheim world or server.
 ---
 
 # Valheim backup

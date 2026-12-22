@@ -1,6 +1,6 @@
 ---
 name: dev-issues
-description: Use when the person asks to see or browse a repo's GitHub issues ("show me the issues", "the open issues", "show me the video issues", "show me issue 19") or to file one ("file an issue for that", "create an issue: the banner stays up", "add that to issue 19"). Not for starting work on one (dev-start).
+description: Use when the person asks to see or browse a repo's GitHub issues ("show me the issues", "the open issues", "show me the video issues", "show me issue 19") or to file one ("file an issue for that", "create an issue for the banner that stays up", "add that to issue 19"). Not for starting work on one (dev-start).
 ---
 
 # The issues

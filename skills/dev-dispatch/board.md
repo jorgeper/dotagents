@@ -99,7 +99,8 @@ Picked 2026-12-22 21:40: "A and B"
    steps and start what is due: the lane's next step, and the steps in other lanes that waited for it.
    The report itself is no yes. The pick was, and it still holds for a lane that stopped and went on.
 4. **A report can go missing**: `hc send` refuses a planner that is waiting on the person. So before every
-   answer read the status of each running lane's session, and take up what ended.
+   answer read the session of every lane that has not ended, and take up what it did. That includes a lane
+   the file has as `stopped`: the person may have answered in the session's own tab.
 
 ## When a lane stops
 

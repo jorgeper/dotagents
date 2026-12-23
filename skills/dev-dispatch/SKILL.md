@@ -88,8 +88,8 @@ be named ("with codex").
    **No first message holds a double quote**, on any machine. On Windows the session is started through
    Windows PowerShell 5.1, which cuts a message at each one: the session gets the part before the first,
    and works from that. What would stand in double quotes, a name or the person's words, stands in single
-   ones ('it is done'), and a double quote inside their words becomes a single one. Apostrophes and every
-   other sign arrive whole. Only a backslash is never the message's last character.
+   ones ('it is done'), and a double quote inside their words becomes a single one. Single quotes and
+   apostrophes arrive whole. A message does not end in a backslash either: it arrives as a double quote.
 6. **Mark it as dispatched.** The command printed the new terminal's address. Put the item on it, and the
    planner's address when there is a planner: this session when it is the planner, else the session in a
    tab called `planner`.

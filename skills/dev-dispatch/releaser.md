@@ -37,7 +37,8 @@ runs it itself, by `dev-release`, `dev-install` or `spacemonkey-install`.
    ```sh
    hc label <terminal> dev.run=<repo>/<the tab's name> dev.planner=<the planner's address>
    ```
-5. **Check that it started** (`SKILL.md`, "Starting a session", step 7), and say so in a line.
+5. **Check that it started**, and that it got its first message whole (`SKILL.md`, "Starting a session",
+   steps 7 and 8), and say so in a line.
 
 **Without Herdr**, print the two lines for the person, as `SKILL.md`, "Without Herdr" does, with the main
 checkout as the folder and the first message above. Leave out that template's last sentence ("You were

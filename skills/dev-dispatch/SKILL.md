@@ -104,19 +104,19 @@ be named ("with codex").
    - `blocked`, or a question on its screen ("Trust this folder?", a sign-in): the first message was not
      read yet. Say which tab waits, and what it asks. The answer is the person's: send no key.
    - Its program has ended: say so, with the last lines of its screen.
-
-   **And that it got its message whole.** In the same JSON, `foreground.argv` is what the harness was
-   started with, and its last entry is the first message, as it arrived.
-   - The same as what was sent: it is whole.
-   - Shorter, or in several entries: it was cut, and the session works from a part. Send it again at once,
-     and tell the person, also when the send is refused:
+8. **Check that it got its first message whole.** In the JSON of step 7, `foreground.argv` is what the
+   harness was started with: the program, its own arguments, then the first message as it arrived.
+   - One entry, the same as what was sent: it is whole.
+   - Shorter, or spread over several entries: it was cut, and the session works from a part. Send it whole
+     at once, with single quotes where it held double ones, and tell the person, also when the send is
+     refused:
 
      ```sh
      hc send <terminal> "The first message of this session arrived cut short. Whole, it reads: <the first message>"
      ```
    - No message in it (the harness is not yet the program in front, or is started another way): it cannot
      be told. Say nothing.
-8. **Say** one or two lines: the item with its issue number, the tab and the space it is in, the harness,
+9. **Say** one or two lines: the item with its issue number, the tab and the space it is in, the harness,
    and whether it started. Then go on with what this session was doing. The item is the new session's
    from here: do not read its issue, and do not work on it.
 

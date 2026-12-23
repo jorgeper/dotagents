@@ -54,14 +54,21 @@ main checkout may well hold an item: read its labels before saying that an item 
 | Its status | Said to the person |
 |---|---|
 | `blocked` | **first, and without being asked**: "2 sessions are waiting on you: jackrabbit 5 to run a check, jackrabbit 2 to trust its folder". What each asks is in its status, or on its screen. |
-| `done` or `idle` | what its last lines say it finished or asked, in a few words |
+| `done` or `idle`, and it ended with 👉 | **with those, and counted with them**: "spacemonkey 5 is waiting on you: fix its review's findings, or land it". What it asks is under the 👉 of its last answer. |
+| `done` or `idle`, with no 👉 | what its last lines say it finished, in a few words |
 | `working` | that it is working |
 | its program has ended | that the item has no session, and what would start one |
 
+**A session ended with 👉** when its label `dev.waits` is its `turn`, both in `hc get <t> --json`: it
+writes its turn there before such an answer, and the turn moves on when it is answered, so an older
+number means nothing. A session with no such label ended with 👉 when its last answer has that line. Its
+item is not landed and nothing more happens there until the person picks: it is never said to be finished.
+
 **The planner does not answer a session's question.** It reads the screen and says what is asked.
-`hc send` refuses a session that is waiting on the person: never `--force` it. Only when the person,
+`hc send` refuses a session that is `blocked`: never `--force` it. Only when the person,
 having been told what the question is, says to answer that question does the planner send the key
 (`hc keys <t> ...`), and it says afterwards that it did. A yes for one question is not a yes for the next.
+A session that ended with 👉 takes an `hc send`: the person's pick is passed on as their words.
 
 ## Passing the person's words on
 
@@ -73,7 +80,7 @@ hc send <t> "From the person: it is done"
 
 - Their words, as they said them, marked as theirs. Nothing of the planner's own is added as an
   instruction. A lane they picked is sent in the form `board.md` gives.
-- Refused because the session is waiting on the person: say what it waits for.
+- Refused because the session is `blocked`: say what it waits for.
 - Afterwards, read its status once and say whether the session took it up.
 
 ## What a session sends back
@@ -111,11 +118,25 @@ gh issue view <n> -R <owner>/<repo> --json state         # is its issue closed
 
 The planner lands nothing itself, also when the item's session is gone.
 
-## Closing an answer
+## Opening and closing an answer
 
-With a board of lanes in place of the two options: read `board.md`, beside this file, before offering one,
-and when the person picks from one ("go", "A and C"). The rest is in the form the global rules give.
-Sessions waiting on the person come before the board, every time there are any.
+**It opens by saying whether the person is needed**, with one of two lines, every time:
+
+- 👉 **Needs you:** when anything is stopped until they answer: a session waiting on them (`blocked`, or
+  ended with 👉), a lane that stopped, a question of the planner's own. Each one with what it needs, what
+  to say, and where: here, or in that session's tab.
+- ℹ️ **Nothing needed from you.** when nothing is. Then, in the same line, what is running, or that
+  nothing is.
+
+> ℹ️ **Nothing needed from you.** Two lanes are running:
+
+> 👉 **Needs you:** spacemonkey 5 ended its review with seven findings and waits for your pick: say "tell
+> spacemonkey 5 to fix the clear findings" here, or pick in its tab.
+
+**It closes with a board of lanes** in place of the two options: read `board.md`, beside this file, before
+offering one, and when the person picks from one ("go", "A and C"). Lanes offered new are an offer, under
+💡: they hold nothing up, so an answer that only offers lanes opens with ℹ️. The rest is in the form the
+global rules give.
 
 ## Without Herdr
 

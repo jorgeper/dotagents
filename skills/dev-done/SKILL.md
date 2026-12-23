@@ -133,7 +133,8 @@ is done. Landing one alone means splitting its commits out, and only when they a
     skill's folder says ("Ending"): a line to the planner, a line to the person, and an offer to close
     its own tab.
 
-    Any other session ends in the form the global rules give. One that was given a lane by the planner
+    Any other session ends in the form the global rules give: under 💡 when it holds no other item,
+    since nothing waits on the person now. One that was given a lane by the planner
     first reports the landing to it (`dispatched.md`, "A lane").
     Never pick an option for them, and cut no release unasked. The options:
     - work on something else: "work on <n>" for an open issue, or "file an issue for …";

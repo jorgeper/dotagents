@@ -4,6 +4,15 @@ What changed for the people who use dotagents, newest first.
 
 ## Unreleased
 
+### Changed
+
+- 👉 now means one thing in every session: it is your move. An answer ends with 👉 **Next** only when something waits on your answer: the session holds an item that is not landed, or it asks you something. When nothing waits, the same options come under 💡 **You could**, as an offer.
+- The planner opens every answer by saying whether it needs you: 👉 **Needs you**, with what each thing needs and what to say, or ℹ️ **Nothing needed from you**, with what is running. Lanes it offers new come under 💡 and hold nothing up.
+
+### Fixed
+
+- A session that stopped with options on an item that is not landed is no longer taken for a finished one. With Herdr it marks its terminal when it ends with 👉, and the planner counts it among the sessions waiting on you, with what it asks. The mark goes stale by itself when you answer. Jackrabbit's list still shows such a session as done until it reads the mark.
+
 ## 0.15.0 - 2026-12-22
 
 ### Added

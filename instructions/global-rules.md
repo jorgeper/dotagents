@@ -71,13 +71,16 @@ Applies only in a repo whose `AGENTS.md` has the heading `## How work is done he
 - Saying an item is done is my yes for landing it and pushing `main`. Tagging, releasing and installing happen only when I ask, each time. A yes for one is not a yes for the next.
 - When a piece of work ends or pauses, close with these parts, in this order, each with its marker and its label in bold. Leave out a part with nothing to say. Where I am (the item, its worktree, landed or not) is in the status line: do not repeat it, except in one plain line when the work is in another folder than the session's.
   - 🚧 **Still open:** only when this session started an item, other than the one this answer is about, that is not landed: each one, with its state (committed, reviewed with findings open, not landed).
-  - 👉 **Next:** at most two numbered options, the likelier first, each with what I would say to start it, in plain quotes, and what it does to what, by name: the item with its issue number, the version, the app. Never "this" or "it" for the thing acted on. One option when there is only one. Under them, one line saying which you recommend and why in a few words ("I recommend 2: …"). Never pick for me: nothing is run until I say. Never ask this with a tool that holds the turn open.
+  - 👉 **Next:** only when something waits on my answer: this session holds an item that is not landed, or the answer asks me something. At most two numbered options, the likelier first, each with what I would say to start it, in plain quotes, and what it does to what, by name: the item with its issue number, the version, the app. Never "this" or "it" for the thing acted on. One option when there is only one. Under them, one line saying which you recommend and why in a few words ("I recommend 2: …"). Never pick for me: nothing is run until I say. Never ask this with a tool that holds the turn open.
+  - 💡 **You could:** in place of 👉 when nothing waits on me: the same options in the same form, as an offer.
   - 🏷️ **Issues:** a few words for each issue the answer named.
+
+  👉 means it is my move, and marks nothing else. Before an answer with 👉, where `$HC_TERMINAL_ID` is set, mark the session as waiting on me, and say nothing about it: `hc label "$HC_TERMINAL_ID" dev.waits=<turn>`, the `turn` that `hc get "$HC_TERMINAL_ID" --json` gives.
 
   One of the two options may be a bundle: several steps I usually run one after another (land, release, install), each named, in order. Picking it asks for each step it names and for nothing else. The first of its steps is always offered alone beside it. `dev-done` has the rest ("A bundle of steps").
 
-  The planner (the session I told "you are the planner") offers a board of lanes in place of the two options, each lane a bundle, as `dev-dispatch` says.
+  The planner (the session I told "you are the planner") opens its answer with 👉 **Needs you:** or ℹ️ **Nothing needed from you.**, and offers a board of lanes in place of the two options, each lane a bundle, as `dev-dispatch` says.
 
   In these lines a code span is for an issue's number, with its repo's name when it is another repo's, and nothing else: it is what gives it its colour.
-- "Start gargoyle 5" gives that item a session of its own, with the `dev-dispatch` skill; "work on 5" is this session's. A session that was dispatched (`dev-start` says how it knows) holds one item: it starts no other, and when its item lands it closes as `dev-dispatch` says, with no 👉 options.
+- "Start gargoyle 5" gives that item a session of its own, with the `dev-dispatch` skill; "work on 5" is this session's. A session that was dispatched (`dev-start` says how it knows) holds one item: it starts no other, and when its item lands it closes as `dev-dispatch` says, with no 👉 or 💡 options.
 - A bare number from me ("2") means that option of the list last shown. When I said other things since that list, ask which I mean.

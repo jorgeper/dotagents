@@ -4,6 +4,8 @@ What changed for the people who use dotagents, newest first.
 
 ## Unreleased
 
+## 0.15.0 - 2026-12-22
+
 ### Added
 
 - The planner now ends with a board: up to five lanes that run at the same time, each a row of steps such as "review again, fix the clear findings, land". Say "go", "go all" or "A and C", or change a lane as you pick it ("C, and land it too").

@@ -101,10 +101,11 @@ Picked 2026-12-22 21:40: "A and B"
 - [ ] install main: street (once A lands)
 ```
 
-- **Write it before the first step starts**, and again whenever something changes. The steps a session was given are all marked
-  `(with its session)` when they are sent: which of them it is at is read from its status, the markers on
-  the issue and git, not from the file. A releaser's steps are marked `(with its releaser)` before it is
-  opened, and checked as `planner.md` says before they are run again: its tab may have closed by itself. A lane is `running`, `waiting for <letter>`,
+- **Write it before the first step starts**, and again whenever something changes. The steps a session was
+  given are all marked `(with its session)` when they are sent: which of them it is at is read from its
+  status, the markers on the issue and git, not from the file. A releaser's steps are marked
+  `(with its releaser)` before it is opened, and checked as `planner.md` says before they are run again: its
+  tab may have closed by itself. A lane is `running`, `waiting for <letter>`,
   `stopped: <at what, and what it needs>` or `ended`.
 - **The file says what was agreed to; the sessions and git say what happened.** A step is ticked once it
   was checked, not because the file or a report says so. A step given to a session or a releaser

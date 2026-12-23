@@ -39,6 +39,10 @@ runs it itself, by `dev-release`, `dev-install` or `spacemonkey-install`.
    ```
 5. **Check that it started** (`SKILL.md`, "Starting a session", step 7), and say so in a line.
 
+**Without Herdr**, print the two lines for the person, as `SKILL.md`, "Without Herdr" does, with the main
+checkout as the folder and the first message above. Leave out that template's last sentence ("You were
+dispatched: ..."): it is how a session knows that it holds an item.
+
 ## The repo while a releaser is there
 
 A releaser **holds its repo** while it is at work, and no landing is started there then. A lane whose next
@@ -62,10 +66,6 @@ hc send <t> "The releaser of <repo> no longer holds it: land, as the person pick
 
 **The person drops what a stopped one has left** ("forget the release"): pass that on. It ends as "Ending"
 says, with what was done and what was not.
-
-**Without Herdr**, print the two lines for the person, as `SKILL.md`, "Without Herdr" does, with the main
-checkout as the folder and the first message above. Leave out that template's last sentence ("You were
-dispatched: ..."): it is how a session knows that it holds an item.
 
 ## What the releaser does
 

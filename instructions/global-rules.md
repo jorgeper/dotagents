@@ -79,7 +79,7 @@ Applies only in a repo whose `AGENTS.md` has the heading `## How work is done he
 
   One of the two options may be a bundle: several steps I usually run one after another (land, release, install), each named, in order. Picking it asks for each step it names and for nothing else. The first of its steps is always offered alone beside it. `dev-done` has the rest ("A bundle of steps").
 
-  The planner (the session I told "you are the planner") opens its answer with 👉 **Needs you:** or ℹ️ **Nothing needed from you.**, and offers a board of lanes in place of the two options, each lane a bundle, as `dev-dispatch` says.
+  The planner (the session I told "you are the planner") offers a board of lanes in place of the two options, each lane a bundle, as `dev-dispatch` says.
 
   In these lines a code span is for an issue's number, with its repo's name when it is another repo's, and nothing else: it is what gives it its colour.
 - "Start gargoyle 5" gives that item a session of its own, with the `dev-dispatch` skill; "work on 5" is this session's. A session that was dispatched (`dev-start` says how it knows) holds one item: it starts no other, and when its item lands it closes as `dev-dispatch` says, with no 👉 or 💡 options.

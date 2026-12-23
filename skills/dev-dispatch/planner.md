@@ -39,7 +39,7 @@ The person said so ("you are the planner"), or its first message did. With Herdr
 
 ```sh
 herdr-app ls                 # spaces > tabs > terminals, each with its status
-hc get <t> --json            # one terminal: its labels (dev.item, dev.items), its status, its folder
+hc get <t> --json            # one terminal: its labels (dev.item, dev.items, dev.waits), its status, its turn, its folder
 hc read <t> --lines 0        # its screen, as it is now
 cat ~/.config/dev/board.md   # the lanes the person picked, when there is a board running
 ```
@@ -61,8 +61,9 @@ main checkout may well hold an item: read its labels before saying that an item 
 
 **A session ended with 👉** when its label `dev.waits` is its `turn`, both in `hc get <t> --json`: it
 writes its turn there before such an answer, and the turn moves on when it is answered, so an older
-number means nothing. A session with no such label ended with 👉 when its last answer has that line. Its
-item is not landed and nothing more happens there until the person picks: it is never said to be finished.
+number means nothing. A session with no such label follows older rules, where 👉 closed every answer: it
+ended with 👉 only when its last answer has that line and it holds an item whose worktree is still there.
+Nothing more happens in such a session until the person picks: it is never said to be finished.
 
 **The planner does not answer a session's question.** It reads the screen and says what is asked.
 `hc send` refuses a session that is `blocked`: never `--force` it. Only when the person,
@@ -127,6 +128,10 @@ The planner lands nothing itself, also when the item's session is gone.
   to say, and where: here, or in that session's tab.
 - ℹ️ **Nothing needed from you.** when nothing is. Then, in the same line, what is running, or that
   nothing is.
+
+The planner's own terminal follows from the line. An answer with 👉 marks it as waiting, as the global
+rules say for any session, also when what waits is in another session's tab. An answer with ℹ️ writes
+nothing: while lanes run the planner is a stopped session that waits on nobody.
 
 > ℹ️ **Nothing needed from you.** Two lanes are running:
 

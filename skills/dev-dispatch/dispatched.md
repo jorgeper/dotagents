@@ -57,7 +57,8 @@ nothing else. "Land it" there is their "it is done".
   ask the person about (it changes how something behaves, or needs a choice) stops the lane once the
   others are fixed: nothing lands with one still open.
 - **Stop** there, at a step that fails, at anything else that needs the person, and at the lane's end. Say
-  so here under 👉, with what is needed and what to say to go on, and report one line to the planner:
+  so here under 👉 **Next:**, with what is needed and what to say to go on as its options, and report one
+  line to the planner:
 
   ```sh
   hc send <planner> "<repo> <slug> stopped at <the step>: <what it needs, in a few words>. Done: <steps>. Left: <steps>."
@@ -92,7 +93,8 @@ After `dev-done` has landed the item, in place of that skill's closing options:
 2. **Tell the person** it is finished here, and that the next thing is said to the planner. With no
    planner: in a new session, or one in the main checkout.
 3. **Offer to close its own tab, and offer nothing else.** Never "work on \<n>", "cut a release" or
-   "install" in this session: no 👉 or 💡 options. On a yes, the tab is the one whose terminal is
+   "install" in this session: no 👉 or 💡 options. The offer is a plain line. Nothing waits on the
+   answer, so the session is not marked as waiting. On a yes, the tab is the one whose terminal is
    `$HC_TERMINAL_ID` in `herdr-app ls`:
 
    ```sh

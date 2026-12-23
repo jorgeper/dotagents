@@ -5,7 +5,7 @@ Lanes run at the same time. The steps in a lane run one after another. Only the 
 only with Herdr: without it no session can be told its steps or report back, so the two options stay.
 
 > **A. Street** `street #12`, the upload page: review again → fix the clear findings → land
-> **B. App installs from `main`, one at a time:** Gargoyle → Pasta → Street (once A lands)
+> **B. App installs from main, one at a time:** Gargoyle → Pasta → Street (once A lands)
 > **C. Kit** `spacemonkey #31`, the port bug: start → review → fix the clear findings → stop for you
 >
 > I recommend A and B: they finish round 1. "Go" runs those two.
@@ -34,8 +34,8 @@ Read what is true first: the board already running (below), the sessions, and gi
 | "go" | the recommended lanes |
 | "go all" | every lane offered |
 | "A and C" | those lanes |
-| "D, and land it too" | D, made longer |
-| "C, stop after Gargoyle" | C, made shorter |
+| "C, and land it too" | C, made longer |
+| "B, stop after Gargoyle" | B, made shorter |
 
 - **The pick is the person's word for every step the lane shows, and for no other.** "Land" in a picked
   lane is their "it is done" for that item. A release or an install runs only when the lane names it.
@@ -43,7 +43,7 @@ Read what is true first: the board already running (below), the sessions, and gi
   answer to that, ask which.
 - **Say each lane back** in one line, as it will run, and start. Ask nothing, unless a change they made is
   not plain or adds a step a lane may not hold.
-- A running lane is changed the same way ("B, land it too", "stop A after the review"): in the file, and
+- A running lane is changed the same way ("C, land it too", "stop A after the review"): in the file, and
   to its session as the person's words. "Drop B" ends the lane; what already ran stays.
 
 ## Where it is written down
@@ -62,6 +62,7 @@ Picked 2026-12-22 21:40: "A and B"
 
 ## B. App installs from main: waiting for A
 - [x] install main: gargoyle
+- [x] install main: pasta
 - [ ] install main: street (once A lands)
 ```
 

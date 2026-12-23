@@ -1,9 +1,9 @@
 # The planner's board
 
-The planner's answer opens with a **board of lanes**, and offers new lanes in place of the two options of
-the global rules. Lanes run at the same time. The steps in a lane run one after another. Only the planner
-has a board, and only with Herdr: without it no session can be told its steps or report back, so the two
-options stay.
+The planner's answer shows its plan as a **board of lanes**, and offers new lanes in place of the two
+options of the global rules. Lanes run at the same time. The steps in a lane run one after another. Only
+the planner has a board, and only with Herdr: without it no session can be told its steps or report back,
+so the two options stay.
 
 ## The table
 
@@ -34,8 +34,11 @@ A row for each lane, always these five columns:
   | 🟣 waits for A | its next step waits for something else: another lane, by its letter, or a release, in a few words | `waiting for` |
   | 🟢 done | it has ended: shown so in the first answer after it, then left off | `ended` |
 
-What a 🟠 lane needs is not in its row: it is said once, under the 👉 part it belongs to (`planner.md`,
-"The parts of an answer").
+- **Keep a row short:** a few words for the lane, a word or two for a step. The terminal draws the table
+  in boxes as wide as its longest row, and folds a row that does not fit.
+
+What a 🟠 lane needs is not in its row. It is said once: under 🟠 **These sessions need you:** when its
+session asks, and under 👉 **The planner asks:** when none does (`planner.md`, "The parts of an answer").
 
 Lanes that are only offered are not on the board. They are a table of the same form under 💡, with no
 State column, and nothing waits for a pick:
@@ -52,8 +55,8 @@ State column, and nothing waits for a pick:
 
 Read what is true first: the board already running (below), the sessions, and git.
 
-- **With a board running, show it first**, under 📋 **Board:**. The lanes offered new take the next
-  letters. With nothing new to offer, leave 💡 out.
+- **With a board running, show it**, under 📋 **Board:**. The lanes offered new take the next letters.
+  With nothing new to offer, leave 💡 out.
 - **At most five lanes**, the ones that have not ended included, and about three recommended, with why in a few words.
   Each session uses the weekly limit and brings its own questions. One lane is a board too.
 - **Lanes have letters**, so a bare number keeps its meaning. A lane added while others run takes the next
@@ -158,10 +161,14 @@ Picked 2026-12-22 21:40: "A and B"
 
 ## When a lane stops
 
-A step failed or needs the person. That lane runs no later step; the others go on. Say at once, as
-`planner.md` says ("The parts of an answer"), which lane it is, what it needs in a few words, and **every
-lane that waits for it**. It goes under 👉 **These sessions need you:** when its session asks, and under
-👉 **The planner asks:** only when no session does (its session is gone, say).
+A step failed or needs the person. That lane runs no later step; the others go on. Its row is 🟠, and
+what it needs is said at once, in the part it belongs to (`planner.md`, "The parts of an answer"):
+
+- under 🟠 **These sessions need you:** when its session asks, which is nearly always;
+- under 👉 **The planner asks:** only when no session does: its session is gone, or a releaser could not
+  be opened.
+
+Either way the line names **every lane that waits for it**.
 
 Their answer goes to the session as their words, or they give it in the session's own tab. The lane then
 goes on to its end with no second question. The planner answers nothing in their place.

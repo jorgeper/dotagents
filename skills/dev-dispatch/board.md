@@ -23,9 +23,8 @@ Read what is true first: the board already running (below), the sessions, and gi
 - **What must not run together is in one lane**, or waits and says so ("once A lands"): installs that
   depend on each other, two items that change the same files, and a release or an install of `main` of a
   repo that another lane lands in.
-- **What a bundle may never hold, a lane may not either** (`dev-done`, "A bundle of steps"): a roll back, a
-  first install, an install that changes the data's tables, giving an item up. A lane releases only an item
-  that was tried or reviewed, or that the lane itself reviews first.
+- **What a bundle may never hold, a lane may not either** (`dev-done`, "A bundle of steps", which
+  also says when one may release). Read that list before offering a lane.
 - Sessions waiting on the person, and lanes that stopped, come before the board.
 
 ## Picking

@@ -12,6 +12,7 @@ What changed for the people who use dotagents, newest first.
 ### Fixed
 
 - A session that stopped with options on an item that is not landed is no longer taken for a finished one. With Herdr it marks its terminal when it ends with 👉, and the planner counts it among the sessions waiting on you, with what it asks. The mark goes stale by itself when you answer. Jackrabbit's list still shows such a session as done until it reads the mark, which is Jackrabbit's issue 14.
+- Copilot CLI loads the `dev-start` skill again. A colon in its description kept Copilot from reading the file, so "work on 22" there had no skill to follow.
 
 ## 0.15.0 - 2026-12-22
 

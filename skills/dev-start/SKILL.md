@@ -1,6 +1,6 @@
 ---
 name: dev-start
-description: Use when the person asks to start or go back to work on something in a repo ("let's work on issue 22", "work on issues 21 and 22", "fix issue 23", "start work on the themes page", "create a worktree called signin-cleanup", "go back to foo"), asks to take on another issue while already in a worktree ("issue 5 too"), or mentions a bug in passing while working on something else. Not for finishing an item (dev-done), not for what is in progress (dev-status), and not for giving an item a session of its own ("start 22", "dispatch 22": dev-dispatch).
+description: Use when the person asks to start or go back to work on something in a repo ("let's work on issue 22", "work on issues 21 and 22", "fix issue 23", "start work on the themes page", "create a worktree called signin-cleanup", "go back to foo"), asks to take on another issue while already in a worktree ("issue 5 too"), or mentions a bug in passing while working on something else. Not for finishing an item (dev-done), not for what is in progress (dev-status), and not for giving an item a session of its own ("start 22" and "dispatch 22" are dev-dispatch).
 ---
 
 # Starting work on an item

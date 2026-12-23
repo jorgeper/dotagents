@@ -10,7 +10,7 @@ only with Herdr: without it no session can be told its steps or report back, so 
 >
 > I recommend A and B: they finish round 1. "Go" runs those two.
 
-That is a fresh board. Later, with A and B picked and running, the same board is shown as it stands, and
+That is a fresh board. Later, with all three picked, the same board is shown as it stands, and
 what is offered new comes after it:
 
 > **A. Street** `street #12`, the upload page: stopped at the fixes, one finding is yours to decide

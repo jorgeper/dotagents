@@ -64,7 +64,8 @@ hc send <t> "The releaser of <repo> no longer holds it: land, as the person pick
 says, with what was done and what was not.
 
 **Without Herdr**, print the two lines for the person, as `SKILL.md`, "Without Herdr" does, with the main
-checkout as the folder and the first message above.
+checkout as the folder and the first message above. Leave out that template's last sentence ("You were
+dispatched: ..."): it is how a session knows that it holds an item.
 
 ## What the releaser does
 

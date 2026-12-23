@@ -103,4 +103,6 @@ you.
    (also for one a later commit had fixed), `left`, or `open`. A second answer to the same review repeats
    the findings settled before, so the newest answer says where every finding stands.
 2. **To the person**, the same list, one line per finding, and what the checks showed. Then one line: they
-   can ask for another review, or say the item is done.
+   can ask for another review, or say the item is done. In a lane the person picked that names the next
+   step, go on to that step in place of this line, unless a finding is `open` (`dispatched.md` in the
+   `dev-dispatch` skill's folder, "A lane").

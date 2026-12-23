@@ -108,7 +108,8 @@ item lands.
    options: "try it", "review it", "it is done". Once the item was tried or reviewed, one bundle may take
    the place of the step already done: "it is done and release <version>", or in a project with an
    **Install** row or a Space Monkey app "it is done, release <version> and install it" (`dev-done`, "A
-   bundle of steps").
+   bundle of steps"). In a lane the person picked that names the next step, go on to that step in place of
+   ending (`dispatched.md` in the `dev-dispatch` skill's folder, "A lane").
 
 ## The session's mark
 

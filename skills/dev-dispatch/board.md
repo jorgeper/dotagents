@@ -150,8 +150,8 @@ Picked 2026-12-22 21:40: "A and B"
    > report is in dispatched.md of the dev-dispatch skill, under 'A lane'.
 
    "Not included" names what the person might take for granted: landing too, when the lane does not land.
-   It holds no double quotes, like every first message (`SKILL.md`, "Starting a session", step 5): what
-   the person added in their own words stands in single ones.
+   The lane's text holds no double quotes, whichever way it is sent (`SKILL.md`, "Starting a session",
+   step 5): what the person added in their own words stands in single ones.
 2. **Check that it started** (`SKILL.md`, "Starting a session", step 7), also after an `hc send`. A session
    that waits at "Trust this folder?" or refused the message has not started: the lane is `stopped`.
 3. **When a session reports**, check it: landed is read from the repo (`planner.md`, "'It is done' or 'it

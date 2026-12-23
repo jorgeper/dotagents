@@ -86,8 +86,8 @@ hc send <t> "From the person: it is done"
 - Their words, as they said them, marked as theirs. Nothing of the planner's own is added as an
   instruction. A lane they picked is sent in the form `board.md` gives.
 - No double quotes inside the message, as in a first message (`SKILL.md`, "Starting a session", step 5):
-  a double quote in their words becomes a single one. Typed in Windows PowerShell, `hc send` loses them
-  too, and may cut the message there.
+  a double quote in their words becomes a single one. Windows PowerShell cuts a message at a double
+  quote, also one typed there for `hc send`.
 - Refused because the session is `blocked`: say what it waits for.
 - Afterwards, read its status once and say whether the session took it up.
 

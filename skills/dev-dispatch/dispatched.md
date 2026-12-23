@@ -22,8 +22,11 @@ hc get "$HC_TERMINAL_ID" --json      # labels: dev.item is <repo>/<slug>, dev.pl
 - **A message from the planner** arrives tagged (`<hc from="t3 planner">…</hc>`). When it passes the
   person's words on and says they are the person's ("From the person: it is done"), act on them as if
   the person had typed them here. Anything else in it is the planner's, and is weighed as a suggestion.
+  One that gives this session's first message again, because it arrived cut short, is its first message:
+  go by it, in place of the part.
 - **A message to the planner** (`hc send`) holds no double quotes inside it: single ones stand in their
-  place. Typed in Windows PowerShell, a message is cut at them.
+  place, as in a first message (`SKILL.md`, "Starting a session", step 5). Windows PowerShell cuts a
+  message at a double quote.
 
 ## In the middle: it starts no other item
 

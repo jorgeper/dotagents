@@ -75,13 +75,13 @@ be named ("with codex").
    > it: \<folder>, on the branch work/\<slug>. It is new: run this repo's "After making a worktree" step if
    > it has one.
 
-   For an item in a lane the person picked, the lane's steps are added to it (`board.md`, "Running a
-   lane").
-
    For a worktree that had no session ("go back"):
 
    > Go back to \<slug>, as the dev-start skill says: this session is in its worktree, \<folder>. Its issue
    > is #\<n>. Read where it stands and say so. Change nothing yet.
+
+   For an item in a lane the person picked, the lane's steps are added to either message (`board.md`,
+   "Running a lane"), and "Change nothing yet." is left out of the second.
 6. **Mark it as dispatched.** The command printed the new terminal's address. Put the item on it, and the
    planner's address when there is a planner: this session when it is the planner, else the session in a
    tab called `planner`.

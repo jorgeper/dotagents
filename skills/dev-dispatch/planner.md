@@ -40,7 +40,10 @@ The person said so ("you are the planner"), or its first message did. With Herdr
 herdr-app ls                 # spaces > tabs > terminals, each with its status
 hc get <t> --json            # one terminal: its labels (dev.item, dev.items), its status, its folder
 hc read <t> --lines 0        # its screen, as it is now
+cat ~/.config/dev/board.md   # the lanes the person picked, when there is a board running
 ```
+
+With a board running, read `board.md`, beside this file, before answering: its lanes may have steps due.
 
 A session belongs to an item when its terminal's labels name it: `dev.item` (`<repo>/<slug>`), written by
 the dispatch, or `dev.items`, a list with commas that the session writes itself. With no label that names an

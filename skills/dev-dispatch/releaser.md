@@ -13,8 +13,11 @@ planner for a release, an install or a roll back with no board. Asked of any oth
 runs it itself, by `dev-release`, `dev-install` or `spacemonkey-install`.
 
 1. **One in a repo at a time, and not while an item lands there.** Look for a terminal whose label
-   `dev.run` starts with `<repo>/`, and for a session of that repo that is at its landing. Either one: wait
-   for it, and say so.
+   `dev.run` starts with `<repo>/` (`hc get <t> --json` for each one in `herdr-app ls`), and for a session
+   of that repo that is at its landing.
+   - A releaser at work, or an item landing: wait for it, and say so.
+   - A releaser that stopped: open no second one. What it needs is the person's to answer, or to drop ("The
+     repo while a releaser is there", below).
 2. **What goes in one.** A release and the install of it, in one repo, are one releaser. An install alone
    is one too. Installs of several apps are a releaser each: the next is opened only when the last one's
    install was checked.
@@ -36,9 +39,21 @@ runs it itself, by `dev-release`, `dev-install` or `spacemonkey-install`.
    ```
 5. **Check that it started** (`SKILL.md`, "Starting a session", step 7), and say so in a line.
 
-**While it runs, no landing is started in that repo.** A lane whose next step is to land there waits, and
-so does "it is done" for an item there: say that the release is running, and pass the word on once it has
-ended. An item may be started and built meanwhile.
+## The repo while a releaser is there
+
+A releaser **holds its repo** while it is at work, and no landing is started there then. A lane whose next
+step is to land there waits, and so does "it is done" for an item there: say that the release is running,
+and pass the word on once it has ended. An item may be started and built meanwhile.
+
+| The releaser | Its repo |
+|---|---|
+| is at work (its status is `working`, or `blocked` at a question of its harness) | held |
+| stopped, with its release commit on the local `main` and not pushed (`git -C <main> log origin/main..main`) | held: a landing would push half a release |
+| stopped anywhere else, at a check that failed, say | free: the fix can land. Then it is told to go on, on the person's word, and starts over from the checks |
+| ended, with its tab still open | free: it took its label `dev.run` off |
+
+**The person drops what a stopped one has left** ("forget the release"): pass that on. It ends as "Ending"
+says, with what was done and what was not.
 
 **Without Herdr**, print the two lines for the person, as `SKILL.md`, "Without Herdr" does, with the main
 checkout as the folder and the first message above.
@@ -72,7 +87,8 @@ hc send <planner> "<repo> <the tab's name> stopped at <the step>: <what it needs
 ```
 
 The person's answer, here or passed on, sets it going again to the end of the steps, with no second
-question for the ones they picked.
+question for the ones they picked. When `main` moved while it was stopped, before the release was made, it
+starts `dev-release` over. When they drop the steps that are left, go to "Ending": the tab stays.
 
 ## Ending
 
@@ -81,8 +97,10 @@ question for the ones they picked.
    ```sh
    hc send <planner> "<repo> <the tab's name> finished: released <version>, <the link>. Installed: <what is now>, before it <what was>. Noticed: <every line that was not a plain success, or nothing>."
    ```
-2. **Say the same here**, in the parts of the global rules, with no 👉 or 💡 options.
-3. **Close its own tab, without asking, after a clean run**: every step done, nothing stopped it on the
+2. **Take the mark off:** `hc label "$HC_TERMINAL_ID" dev.run=`. A tab that stays open is then not taken for
+   a releaser at work. One that stopped keeps the mark: it still has steps to do.
+3. **Say the same here**, in the parts of the global rules, with no 👉 or 💡 options.
+4. **Close its own tab, without asking, after a clean run**: every step done, nothing stopped it on the
    way, nothing to put under "Noticed", and `hc send` took the report. The tab is the one whose terminal
    is `$HC_TERMINAL_ID` in `herdr-app ls`, and only when that is the tab's one terminal:
 
@@ -91,5 +109,5 @@ question for the ones they picked.
    ```
 
    This ends the session at once, so it is the last thing done.
-4. **In any other case the tab stays.** Say why in a line (the report was not delivered, say), and offer
+5. **In any other case the tab stays.** Say why in a line (the report was not delivered, say), and offer
    to close it.

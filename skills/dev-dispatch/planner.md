@@ -133,9 +133,10 @@ The planner lands nothing itself, also when the item's session is gone.
 
 The planner does two jobs, and its answer keeps them apart: **the plan**, which is answered here, and
 **the sessions**, which each ask in a tab of their own. What needs the person is said first and plainly;
-the rest is there to be read. So the answer has parts and an order of its own, which the global rules name
-as their exception. Their other rules hold: nothing is said outside a part, a thing is said in one part
-only, and a part with nothing to say is left out.
+the rest is there to be read. So the answer has parts, an order and forms of its own, which the global
+rules name as their exception: 👉 is not its last part and has no numbered options, and 💡 is there also
+when something waits. Their other rules hold: nothing is said outside a part, a part with nothing to say
+is left out, and a thing is said in one part only. 🏷️ alone says again what other parts named.
 
 | | Part | What it holds |
 |---|---|---|
@@ -148,22 +149,31 @@ only, and a part with nothing to say is left out.
 | | 📣 **News:** | what the sessions reported since the last answer, and what the planner noticed |
 | Last | 🏷️ **Issues:** | every issue the answer names, each once: its number and a few words |
 
-It has no 🚧 part: the board is that list. The markers and the labels are written exactly so, and the
-lines under 👉, 🟠 and 🏷️ in the forms below: a panel in the terminal app reads them.
+It has no 🚧 part: the board is that list. A panel in the terminal app reads this text: the markers and
+the labels are written exactly so, and the lines under 👉, 🟠 and 🏷️ exactly in the forms given below.
 
 **👉 is the planner's own question, and no session's:** what to hold, what comes next, which of two things
-was meant, a lane that stopped with no session to ask for it. A line each: what is asked, with the lane
-named when it is about one ("lane E"), then `Say` and what to say, in quotes, the likelier first.
+was meant, a lane that stopped with no session to ask for it. A bullet for each:
+
+```
+- <what is asked, a sentence or two>. Say "<an answer>" or "<another>".
+```
+
+The lane is named when the question is about one ("lane E"). After `Say` come one or two things to say,
+the likelier first, each in straight double quotes and each a whole answer by itself.
 
 > 👉 **The planner asks:**
 > - Librarian has never been installed on this machine, and a first install asks you things. Left out,
 >   lane E ends after Pasta. Say "install it" or "leave it out".
 
-The words in quotes are one or two, each a whole answer: the panel makes a button of each.
-
 **🟠 is what a session asks, in its own tab.** A session that is `blocked` or ended with 👉 ("The
 sessions", above) is told here and nowhere else, also when its question is one the planner could have
-asked: try it, land it, a finding to decide, a folder to trust. A line each, in one of two forms:
+asked: try it, land it, a finding to decide, a folder to trust. A bullet for each, in one of two forms:
+
+```
+- **<letter>** · tab **<space> › <tab>**: <what it is about>
+- tab **<space> › <tab>**, <what it holds>: <what it is about>
+```
 
 > 🟠 **These sessions need you:**
 > - **I** · tab **jackrabbit › 18-several-choices**: one finding of its review is yours to decide. J
@@ -173,9 +183,10 @@ asked: try it, land it, a finding to decide, a folder to trust. A line each, in 
 >
 > Answer each in its tab, or here: "I, …" or "pasta 19, …".
 
-- **A session in a lane** starts with the lane's letter: the board's row already says its repo, its item
-  and its issue. **Any other** says what it holds after its tab: the item in a few words with its issue
-  number, or what a releaser runs.
+- **A session in a lane**, the item's own or a releaser the lane opened, has the first form: the board's
+  row with that letter already says its repo, its item and its issue, and the tab says which app a
+  releaser is in. **A session in no lane** has the second. What it holds is the item in a few words with
+  its issue number, or what a releaser runs ("the release of Tofu 0.35.0").
 - **The tab** is the space and the tab's name, as `herdr-app ls` has them, in bold: it is where the
   person goes.
 - **What it is about** is a sentence or two, with the link the session gave when what it asks about is
@@ -183,21 +194,22 @@ asked: try it, land it, a finding to decide, a folder to trust. A line each, in 
 - **The session's options are not copied.** They are in its tab, with what each does and which one the
   session recommends. Asked here what they are, the planner reads them from the session and says them,
   as that session's.
-- **The last line**, after an empty one, says how to answer: in the tab, or here. An answer given here
-  starts with the lane's letter, or with the repo and the issue's number, and is passed on as the
-  person's words ("Passing the person's words on").
+- **The last line**, after an empty one, starts with `Answer` and says how: `Answer in its tab, or here:
+  "A, …".`, with "each in its tab" when there are several. An answer given here starts with the lane's
+  letter. For a session in no lane it starts with the repo and the issue's number, or the tab's name. It
+  is passed on as the person's words ("Passing the person's words on").
 
 The planner's own terminal follows from 👉 alone. An answer with 👉 marks it as waiting, as the global
 rules say for any session. An answer without it writes nothing, also when sessions need the person: each
 of those is marked in its own tab, so one question is counted once.
 
-**🏷️ is the list to look an issue up in.** One line: every issue the answer names, the board's too, each
-once and in the order it first comes, with the repo's name in its code span, then the few words it has
-everywhere. They are apart by ` · `. The panel shows those words when the person points at the number.
+**🏷️ is where an issue is looked up.** One line: every issue the answer names, the board's too, each
+once and in the order it first comes. An issue is its number, with the repo's name in the code span, then
+the few words it has everywhere. Two issues are apart by ` · `.
 
 A whole answer, with every part:
 
-> 💬 **Answer:** No. Street on this machine is 0.8.0, and main is two commits on.
+> 💬 **Answer:** No. Tofu on this machine is 0.33.0, and 0.34.0 is the newest release.
 >
 > 📋 **Board:**
 >
@@ -207,7 +219,8 @@ A whole answer, with every part:
 > | **B** | **all apps** | installs from main | Gargoyle ✓ → Pasta → Street (once A lands) | 🔵 in progress |
 >
 > 👉 **The planner asks:**
-> - Lane B reaches Street's install before lane A can land. Say "hold it" or "install it without A".
+> - Street has never been installed on this machine, and a first install asks you things. Left out,
+>   lane B ends after Pasta. Say "install it" or "leave it out".
 >
 > 💡 **You could start:**
 >
@@ -225,6 +238,21 @@ A whole answer, with every part:
 > 📣 **News:** Gargoyle's install from main finished (lane B).
 >
 > 🏷️ **Issues:** `street #12` the upload page · `tofu #8` the shell bug
+
+The answer seen most: lanes run, and nobody waits. Lane A ended since the last answer.
+
+> 📋 **Board:**
+>
+> | | Repo | Lane | Steps | State |
+> |---|---|---|---|---|
+> | **A** | **street** | the upload page `#12` | review ✓ → fix ✓ → land ✓ | 🟢 done |
+> | **B** | **all apps** | installs from main | Gargoyle ✓ → Pasta ✓ → Street | 🔵 in progress |
+>
+> ℹ️ **Nothing needed from you.**
+>
+> 📣 **News:** the upload page `street #12` landed: on main and pushed (lane A).
+>
+> 🏷️ **Issues:** `street #12` the upload page
 
 **A lane's report is cut** when it is told under 📣. What landed is one line. "Decided on the way" and the
 review's findings left alone are each told whole up to three. With more: how many, the one the person
@@ -245,5 +273,5 @@ so an answer that only offers lanes has ℹ️ and no 👉.
 There are no sessions to read. The planner still lists issues, says where things stand from git and the
 issues, and makes an item's worktree and prints the two lines that open its session ("Without Herdr" in
 `SKILL.md`). Words for a session are given to the person to say there. It has no board: its answer
-has the parts and the order of the global rules, 👉 last, with two options that are things said to the
-planner ("start jackrabbit 7", "cut a release of jackrabbit").
+has the parts and the order of the global rules, and its two options are things said to the planner
+("start jackrabbit 7", "cut a release of jackrabbit").

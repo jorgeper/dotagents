@@ -12,7 +12,9 @@ A session the person started by hand is not one, and none of this applies to it.
 hc get "$HC_TERMINAL_ID" --json      # labels: dev.item is <repo>/<slug>, dev.planner the planner's address
 ```
 
-- **The item** is the one in `dev.item`, or the one the first message named.
+- **The item** is the one in `dev.item`, or the one the first message named. `dev.items` is another label,
+  which any session writes for what it holds (`dev-start`, "The session's mark"): it does not say that a
+  session was dispatched.
 - **The planner** is the session at the address in `dev.planner`. When there is no such label, or that
   terminal is gone, it is the session in a tab called `planner` (`herdr-app ls`). There may be none, and
   without Herdr there is none: then every "tell the planner" below is said to the person in its place.

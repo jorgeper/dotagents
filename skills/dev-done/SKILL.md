@@ -118,6 +118,8 @@ is done. Landing one alone means splitting its commits out, and only when they a
     sits in: the first command says `failed to delete … Permission denied`, with the worktree gone from
     `git worktree list` and the folder left empty. Nothing is lost: go on, and say that
     `rmdir <the folder>` removes it once the session's terminal is closed.
+
+    Then take the item off the session's mark ("Taking the mark off").
 11. **Report**, short:
     - the commits now on `main` and that they are pushed (or why not), and any earlier commits that went
       with them;
@@ -140,6 +142,23 @@ is done. Landing one alone means splitting its commits out, and only when they a
     - where this machine still has the worktree's install: "install main";
     - one bundle in place of the least likely of these, when the item was tried or reviewed, in a
       project with an **Install** row or a Space Monkey app: "cut <version> and install it".
+
+## Taking the mark off
+
+`dev-start` wrote what this session holds in the label `dev.items` on its terminal. Once the worktree is
+gone, landed or given up, its `<repo>/<slug>` comes out. Only where there is an `hc` and `$HC_TERMINAL_ID`
+is set. Anywhere else, or when `hc` fails, go on without it. Either way say nothing about it.
+
+```sh
+hc get "$HC_TERMINAL_ID" --json                       # labels: dev.items, what it holds
+hc label "$HC_TERMINAL_ID" dev.items=<the others>     # the ones that are left, apart by commas
+hc label "$HC_TERMINAL_ID" dev.items=                 # when none is left: removes the label
+```
+
+- **Leave `dev.item` alone.** It is how a dispatched session knows, after landing, how to end.
+- Only this session's own mark. When another session holds the item, its mark names a worktree that is
+  gone, and those who read it skip it.
+- A chain that stopped before the worktree was removed keeps the mark: the session still holds the item.
 
 ## A bundle of steps
 
@@ -184,4 +203,5 @@ saying what is wrong. The fix is a new item (`dev-start`); nothing is taken off 
    git -C <main> worktree remove --force <the worktree's folder>
    git -C <main> branch -D work/<slug>
    ```
-3. Stop what it started, and say in the issue that the work was given up and why. The issue stays open.
+3. Take the item off the session's mark ("Taking the mark off").
+4. Stop what it started, and say in the issue that the work was given up and why. The issue stays open.

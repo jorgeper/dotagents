@@ -51,10 +51,10 @@ An "item" is what one worktree holds: one issue, or several the person wants wor
 | the main checkout | "work on #21 and #22" | **one** worktree for all of them |
 | the main checkout | "create a worktree called signin-cleanup" | a worktree with that name and no issue yet |
 | the main checkout | a change with no issue named ("make the title bigger") | the question in "Starting", step 1, then a worktree |
-| a worktree made for #22, with no commits yet | "work on #22", or a first message saying the worktree is already made | it is that item: read its issue ("Starting", step 1), then steps 4 and 6. Nothing to make or move into |
+| a worktree made for #22, with no commits yet | "work on #22", or a first message saying the worktree is already made | it is that item: read its issue ("Starting", step 1), then steps 4, 6 and 7. Nothing to make or move into |
 | a worktree | "let's work on #5", "#5 too" | **here** ("Another issue, in this worktree"). No new worktree |
 | a worktree | "work on #5 in its own worktree" | a new worktree for #5 |
-| anywhere | "go back to foo" | into the worktree that holds it |
+| anywhere | "go back to foo" | into the worktree that holds it ("Starting", steps 5 and 6) |
 
 Work never starts in the main checkout, whatever the words were: a worktree is made first.
 
@@ -82,7 +82,7 @@ item lands.
    it. On a no, the worktree is named for the change and has no issue: do not ask again for this item.
 2. **Is it started already?** `git worktree list`, and for an issue whose number is in no worktree's name,
    `git log --oneline --grep "Refs #<n>" main..work/<slug>` for each `work/*` branch. When a worktree holds
-   it, go into that one (step 5) and say where it stands. Never make a second one for the same issue.
+   it, go into that one (steps 5 and 6) and say where it stands. Never make a second one for the same issue.
 3. **Make it, from the local `main`** (it may have commits that are not pushed, and the item must have them):
 
    ```sh
@@ -102,12 +102,34 @@ item lands.
      `cd <folder> && ...`) and use the full path for every file. Do not rely on an earlier `cd`.
    - Either way, print the line that starts a new session there, for the person who wants one:
      `cd <folder>`, then the agent.
-6. **Say** the folder, the branch, the commit of `main` it starts from, and what each issue says is to be
+6. **Mark the session** with the item, as "The session's mark" says.
+7. **Say** the folder, the branch, the commit of `main` it starts from, and what each issue says is to be
    built. When the item is built, end in the form the global rules give. The
    options: "try it", "review it", "it is done". Once the item was tried or reviewed, one bundle may take
    the place of the step already done: "it is done and release <version>", or in a project with an
    **Install** row or a Space Monkey app "it is done, release <version> and install it" (`dev-done`, "A
    bundle of steps").
+
+## The session's mark
+
+A session is often not in its item's worktree: one that cannot move stays in the main checkout, in a tab
+called after the repo. So the session itself says what it holds, in the label `dev.items` on its terminal.
+Jackrabbit's list and the planner read it. Without it they show the item as one nobody is on.
+
+Only where there is an `hc` and `$HC_TERMINAL_ID` is set. Anywhere else, or when `hc` fails, go on without
+it. Either way say nothing about it to the person.
+
+```sh
+hc get "$HC_TERMINAL_ID" --json                       # labels: dev.items, when it holds something already
+hc label "$HC_TERMINAL_ID" dev.items=<repo>/<slug>    # replaces the whole value
+```
+
+- `<repo>` is the name of `<main>`'s folder, and `<slug>` the name of the worktree's folder.
+- **It lists everything the session holds**, apart by commas with no spaces, the one it started on first:
+  `dev.items=daemon/75-first-reply,daemon/80-quiet-hours`. The label is replaced and not added to, so
+  write the ones already there too, each once. Leave out one whose worktree is gone.
+- **Never write `dev.item`.** That label says a session was dispatched. A dispatched session has both.
+- `dev-done` takes the item off again.
 
 ## An issue in another repo ("work on tofu issue 12")
 
@@ -129,6 +151,8 @@ item, with its own issue, and nothing here ties the two together but the link be
 3. **Say** that it is taken on here, beside which issues, and what it says is to be built.
 4. **Its commits name it** (`Refs #<n>`): that is how `dev-done` and `dev-status` know the worktree
    holds it.
+5. **Mark the session** ("The session's mark") when it does not have this worktree yet. The mark names
+   the worktree, so a second issue in it changes nothing.
 
 ## While working on it
 

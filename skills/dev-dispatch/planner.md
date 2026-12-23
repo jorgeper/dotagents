@@ -35,12 +35,14 @@ The person said so ("you are the planner"), or its first message did. With Herdr
 
 ```sh
 herdr-app ls                 # spaces > tabs > terminals, each with its status
-hc get <t> --json            # one terminal: its labels (dev.item), its status, the folder it is in
+hc get <t> --json            # one terminal: its labels (dev.item, dev.items), its status, its folder
 hc read <t> --lines 0        # its screen, as it is now
 ```
 
-A session belongs to an item when its terminal has the label `dev.item` (`<repo>/<slug>`), when its tab is
-called after a worktree, or when its folder is in one.
+A session belongs to an item when its terminal's labels name it: `dev.item` (`<repo>/<slug>`), written by
+the dispatch, or `dev.items`, a list with commas that the session writes itself. With no label that names an
+open worktree, it belongs to the one its tab is called after, or the one its folder is in. A session in a
+main checkout may well hold an item: read its labels before saying that an item has no session.
 
 | Its status | Said to the person |
 |---|---|

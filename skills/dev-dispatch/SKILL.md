@@ -56,8 +56,9 @@ be named ("with codex").
    The one the person named; with none named, the one this session runs in.
 
    `herdr-app ls` lists the spaces, their tabs, and each tab's terminals with their status. A session is
-   "in" a worktree when its tab is called after the worktree, or its terminal's folder
-   (`hc get <t> --json`, `foreground.cwd`) is under it. The new tab goes in the repo's space: the one
+   "in" a worktree when its terminal's labels name it (`hc get <t> --json`: `dev.item`, or the list in
+   `dev.items`), when its tab is called after the worktree, or when its terminal's folder
+   (`foreground.cwd`) is under it. The new tab goes in the repo's space: the one
    called after the repo, on this computer. The tab is called `<slug>`, and `--focus false` keeps the
    screen where it was:
 

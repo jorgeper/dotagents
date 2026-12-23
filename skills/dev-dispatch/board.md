@@ -101,15 +101,14 @@ Picked 2026-12-22 21:40: "A and B"
 - [ ] install main: street (once A lands)
 ```
 
-- **Write it before the first step starts**, and again whenever something changes. A step the planner runs
-  itself is marked `(running)` before it is begun. The steps a session was given are all marked
+- **Write it before the first step starts**, and again whenever something changes. The steps a session was given are all marked
   `(with its session)` when they are sent: which of them it is at is read from its status, the markers on
   the issue and git, not from the file. A releaser's steps are marked `(with its releaser)` before it is
   opened, and checked as `planner.md` says before they are run again: its tab may have closed by itself. A lane is `running`, `waiting for <letter>`,
   `stopped: <at what, and what it needs>` or `ended`.
 - **The file says what was agreed to; the sessions and git say what happened.** A step is ticked once it
-  was checked, not because the file or a report says so. A step marked `(running)` may have finished:
-  check before running it again.
+  was checked, not because the file or a report says so. A step given to a session or a releaser
+  may have finished: check before giving it again.
 - **Read it at the start of every answer.** A new planner that finds one says what is running, then goes
   on with it: the steps left were agreed to. When it was last changed on an earlier day, ask once first.
 - **A pick while a board runs** adds its lanes and its words to the file. When every lane has ended, tell

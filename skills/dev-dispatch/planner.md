@@ -140,7 +140,7 @@ only, and a part with nothing to say is left out.
 | | Part | What it holds |
 |---|---|---|
 | First | 💬 **Answer:** or **Result:** | as the global rules say, whenever the person asked something |
-| The plan | 📋 **Board:** | every lane that was picked and has not ended, as a table (`board.md`, "The table"). In every answer while a board runs |
+| The plan | 📋 **Board:** | every lane that was picked and has not ended, and once more each one that ended since the last answer. A table (`board.md`, "The table"), in every answer while a board runs |
 | | 👉 **The planner asks:** | the questions only the planner has |
 | | ℹ️ **Nothing needed from you.** | in the place of 👉, when the planner asks nothing and no session needs the person. With no board running, the same line says what is running, or that nothing is |
 | | 💡 **You could start:** | the lanes offered new, as a table (`board.md`, "The table"), or another offer under 💡 **You could:** |
@@ -204,7 +204,7 @@ A whole answer, with every part:
 > | | Repo | Lane | Steps | State |
 > |---|---|---|---|---|
 > | **A** | **street** | the upload page `#12` | review ✓ → fix → land | 🟠 needs you |
-> | **B** | **all apps** | installs from main | Gargoyle ✓ → Pasta → Street | 🔵 in progress |
+> | **B** | **all apps** | installs from main | Gargoyle ✓ → Pasta → Street (once A lands) | 🔵 in progress |
 >
 > 👉 **The planner asks:**
 > - Lane B reaches Street's install before lane A can land. Say "hold it" or "install it without A".

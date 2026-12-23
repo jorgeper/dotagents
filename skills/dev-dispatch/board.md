@@ -23,8 +23,9 @@ A row for each lane, always these five columns:
   (`#12`), because the column before it says the repo. When that column names no single repo, and
   everywhere outside the table, it is `street #12`.
 - **Steps:** a word or two each, joined with →, in the order they run. A step that is finished has ✓ after
-  it; the first one without ✓ is where the lane is. A step that waits for another lane says so:
-  "Street (once A lands)".
+  it; the first one without ✓ is where the lane is. A later step that waits for another lane says so in
+  brackets: "Street (once A lands)". When it is the lane's next step that waits, the State says it, and
+  the brackets are left out.
 - **State:** a dot and its words, one of these four and no other:
 
   | State | When | In the file |
@@ -32,13 +33,12 @@ A row for each lane, always these five columns:
   | 🟠 needs you | it goes no further until the person answers, or its steps are done and its item is not landed | `stopped` |
   | 🔵 in progress | a step is running | `running` |
   | 🟣 waits for A | its next step waits for something else: another lane, by its letter, or a release, in a few words | `waiting for` |
-  | 🟢 done | it has ended: shown so in the first answer after it, then left off | `ended` |
+  | 🟢 done | it has ended. Its row is shown once more, in the first answer after, and then left off | `ended` |
 
 - **Keep a row short:** a few words for the lane, a word or two for a step. The terminal draws the table
   in boxes as wide as its longest row, and folds a row that does not fit.
 
-What a 🟠 lane needs is not in its row. It is said once: under 🟠 **These sessions need you:** when its
-session asks, and under 👉 **The planner asks:** when none does (`planner.md`, "The parts of an answer").
+What a 🟠 lane needs is not in its row: it is said once, further down the answer ("When a lane stops").
 
 Lanes that are only offered are not on the board. They are a table of the same form under 💡, with no
 State column, and nothing waits for a pick:
@@ -50,6 +50,9 @@ State column, and nothing waits for a pick:
 > | **D** | **tofu** | the shell bug `#8` | start → review → fix → stop for you |
 >
 > I recommend D: nothing else touches Tofu. "Go" runs D only.
+
+The line under the table always has that form: the letters recommended, why in a few words, then what
+"Go" runs. With several: `I recommend D and E: <why>. "Go" runs D and E only.`
 
 ## Offering one
 
@@ -121,7 +124,7 @@ Picked 2026-12-22 21:40: "A and B"
   given are all marked `(with its session)` when they are sent: which of them it is at is read from its
   status, the markers on the issue and git, not from the file. A releaser's steps are marked
   `(with its releaser)` before it is opened, and checked as `planner.md` says before they are run again: its
-  tab may have closed by itself. A lane is `running`, `waiting for <letter>`,
+  tab may have closed by itself. A lane is `running`, `waiting for <a lane's letter, or what else>`,
   `stopped: <at what, and what it needs>` or `ended`. At "stop for you" it is `stopped: its item is not
   landed`.
 - **The file says what was agreed to; the sessions and git say what happened.** A step is ticked once it
@@ -129,8 +132,8 @@ Picked 2026-12-22 21:40: "A and B"
   may have finished: check before giving it again.
 - **Read it at the start of every answer.** A new planner that finds one says what is running, then goes
   on with it: the steps left were agreed to. When it was last changed on an earlier day, ask once first.
-- **A pick while a board runs** adds its lanes and its words to the file. When every lane has ended, tell
-  the person, then delete the file.
+- **A pick while a board runs** adds its lanes and its words to the file. When every lane has ended, show
+  the board once more, with their rows 🟢, tell the person, then delete the file.
 
 ## Running a lane
 

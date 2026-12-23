@@ -43,6 +43,33 @@ It never makes a second worktree, never takes on an issue that has nothing to do
 dispatches a session itself. "Issue 5 too" from the person, for an issue that belongs with the item, is
 still taken on here, as `dev-start` says.
 
+## A lane
+
+The planner's message may give several steps at once: "From the person, who picked this lane: review it,
+fix the clear findings, land it". The person picked those steps, so they are asked for, each of them and
+nothing else. "Land it" there is their "it is done".
+
+- **Each step is run by its own skill, in order, with every check it makes**, and the next one is started
+  without waiting: where `dev-start`, `dev-review` or `dev-address` would stop and offer what comes next,
+  go on when the lane names it.
+- **A review's findings:** fix the clear ones, as `dev-address` says, and go on. A finding that it would
+  ask the person about (it changes how something behaves, or needs a choice) stops the lane once the
+  others are fixed: nothing lands with one still open.
+- **Stop** there, at a step that fails, at anything else that needs the person, and at the lane's end. Say
+  so here, with what is needed and what to say to go on, and report one line to the planner:
+
+  ```sh
+  hc send <planner> "<repo> <slug> stopped at <the step>: <what it needs, in a few words>. Done: <steps>. Left: <steps>."
+  hc send <planner> "<repo> <slug> lane finished, not landed: <steps done>. Review: <findings fixed, left alone>."
+  ```
+
+  A lane that ends with landing reports as "Ending" says, and only that.
+- **The person's answer sets it going again**, said here or passed on by the planner: run the steps that
+  are left, with no second question for the ones they already picked.
+
+A session that was not dispatched can be given a lane too. This part then holds for it, and its planner is
+the session in the tab called `planner`.
+
 ## Ending: when its item is landed
 
 After `dev-done` has landed the item, in place of that skill's closing options:

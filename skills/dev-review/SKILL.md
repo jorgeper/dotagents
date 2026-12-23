@@ -46,7 +46,8 @@ The issue is the record. The person reads the review in the conversation, never 
 - **Nothing is changed.** No file is edited, nothing is committed, landed or pushed. The one thing written
   is the comment on the issue, and calling this skill is the yes for it.
 - **The findings are his skill's.** Add none of your own and drop none without saying so.
-- **Ask nothing.** Review, write, show, stop.
+- **Ask nothing.** Review, write, show, stop. In a lane the person picked that names the next step, go on
+  to that step in place of stopping (`dispatched.md` in the `dev-dispatch` skill's folder, "A lane").
 
 ## The review
 

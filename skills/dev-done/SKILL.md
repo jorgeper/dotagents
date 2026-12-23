@@ -164,7 +164,9 @@ hc label "$HC_TERMINAL_ID" dev.items=                 # when none is left: remov
 
 An option that runs several steps the person usually asks for one after another: "it is done and release",
 "it is done, release and install", "cut 0.3.0 and install it". The skill that writes the list of options
-offers it; this is what holds for all of them.
+offers it; this is what holds for all of them. A lane the person picked from the planner's board
+(`board.md` in the `dev-dispatch` skill's folder) is a bundle too: everything here holds for it but the
+first point of "Offering one". In a lane, a review that comes before the release counts as reviewed.
 
 **Offering one**
 

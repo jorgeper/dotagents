@@ -1,6 +1,6 @@
 ---
 name: dev-dispatch
-description: Use when the person asks for an item to get a session of its own ("start gargoyle 5", "start 5 with codex", "dispatch 22", "open a session for the themes page"), tells a session it is the planner ("you are the planner", "be the planner"), or asks the planner about the sessions ("what is waiting on me", "tell daemon 385 it is done"). Also for a session that was dispatched, when dev-start or dev-done sends it here. Not for working on an issue in the session that was asked ("work on 22" is dev-start).
+description: Use when the person asks for an item to get a session of its own ("start gargoyle 5", "start 5 with codex", "dispatch 22", "open a session for the themes page"), tells a session it is the planner ("you are the planner", "be the planner"), or asks the planner about the sessions ("what is waiting on me", "tell daemon 385 it is done") or picks from its board of lanes ("go", "go all", "A and C", "D, and land it too"). Also for a session whose message says it is in a lane. Also for a session that was dispatched, when dev-start or dev-done sends it here. Not for working on an issue in the session that was asked ("work on 22" is dev-start).
 ---
 
 # A session for each item
@@ -18,7 +18,8 @@ depend on the one that started it.
 |---|---|
 | was asked to start an item's session | "Starting a session", below |
 | is the planner, or was told to be | `planner.md`, beside this file, then "Starting a session" when it starts one |
-| was dispatched (`dev-start` and `dev-done` say how it knows) | `dispatched.md`, beside this file, and nothing below |
+| is the planner, and offers a board or was told "go" or a lane's letter | `board.md`, beside this file |
+| was dispatched (`dev-start` and `dev-done` say how it knows), or was given a lane | `dispatched.md`, beside this file, and nothing below |
 
 ## Starting a session
 
@@ -73,6 +74,9 @@ be named ("with codex").
    > Work on issue #\<n>, as the dev-start skill says. Its worktree is already made and this session is in
    > it: \<folder>, on the branch work/\<slug>. It is new: run this repo's "After making a worktree" step if
    > it has one.
+
+   For an item in a lane the person picked, the lane's steps are added to it (`board.md`, "Running a
+   lane").
 
    For a worktree that had no session ("go back"):
 

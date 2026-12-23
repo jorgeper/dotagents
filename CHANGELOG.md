@@ -4,6 +4,11 @@ What changed for the people who use dotagents, newest first.
 
 ## Unreleased
 
+### Added
+
+- The planner now ends with a board: up to five lanes that run at the same time, each a row of steps that run one after another, such as "review again, fix the clear findings, land" or a series of installs. Say "go" for the ones it recommends, "go all", "A and C", or change one as you pick it ("D, and land it too", "C, stop after Gargoyle"). Picking a lane is your yes for every step it shows, landing included, and for nothing else.
+- A lane stops when a step fails or a review finds something that is yours to decide, and the others go on. The planner says which lanes are held up and what to say, and one answer sets them going again. What you picked and how far it is are written down on the machine, so a new planner can take over a running board.
+
 ## 0.14.0 - 2026-12-22
 
 ### Fixed

@@ -61,12 +61,12 @@ nothing else. "Land it" there is their "it is done".
 
   ```sh
   hc send <planner> "<repo> <slug> stopped at <the step>: <what it needs, in a few words>. Done: <steps>. Left: <steps>."
-  hc send <planner> "<repo> <slug> lane finished, not landed: <steps done>. Review: <how many fixed; each one left alone, and why>."
+  hc send <planner> "<repo> <slug> lane finished, not landed: <steps done>. Decided on the way: <choices, or nothing>. Review: <how many fixed; each one left alone, and why>."
   ```
 
   A lane that ends with landing reports as "Ending" says, and only that, with the same "Review:" part at
   the end of the line when it had a review. The planner tells the person which findings were left alone,
-  and why: they can overrule it.
+  and why: they can overrule it. "Decided on the way" is explained there too.
 - **The person's answer sets it going again**, said here or passed on by the planner: run the steps that
   are left, with no second question for the ones they already picked.
 
@@ -81,8 +81,11 @@ After `dev-done` has landed the item, in place of that skill's closing options:
 1. **Report one line to the planner:** what landed, and anything filed on the way.
 
    ```sh
-   hc send <planner> "<repo> <slug> landed: <the issues, a few words each>, on main and pushed. Filed on the way: <issues, or nothing>."
+   hc send <planner> "<repo> <slug> landed: <the issues, a few words each>, on main and pushed. Filed on the way: <issues, or nothing>. Decided on the way: <choices, or nothing>."
    ```
+
+   "Decided on the way" is each choice the session made that the issue did not settle, a few words each.
+   One the person made is not listed.
 
    `hc send` refuses a planner that is waiting on the person. Do not force it: say that the report was
    not delivered.

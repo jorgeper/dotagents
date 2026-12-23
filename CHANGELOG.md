@@ -10,6 +10,7 @@ What changed for the people who use dotagents, newest first.
 - While lanes run, the board shows where each one is, and what is offered new comes after them, marked as new. "Go" then starts only the new ones.
 - "Start jackrabbit 7", said to the planner while a board runs, becomes a lane of that board.
 - Picking a lane is your yes for every step it shows, landing included, and for nothing else. It stops when a step fails or something is yours to decide, while the other lanes go on.
+- When an item lands, the planner tells you what its session decided where the issue did not say.
 - What you picked and how far it is are written down on the machine, so a new planner can take over a running board.
 
 ## 0.14.0 - 2026-12-22

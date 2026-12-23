@@ -98,5 +98,5 @@ uncommitted changes: that is work in progress, running where the app is really u
 - **A releaser** (its first message said so, or its terminal has the label `dev.run`) ends as `releaser.md`
   in the `dev-dispatch` skill's folder says, with no options.
 - **Report** what ran before and what runs now, every line that is not a plain success, and anything the
-  person must now do. End in the form the global rules give. The options: after a try, "it is done"
+  person must now do. Any session but a releaser ends in the form the global rules give. The options: after a try, "it is done"
   or "install main", and one bundle beside them, "it is done, release <version> and install it"; after a release is installed, "work on <n>" or "file an issue for …".

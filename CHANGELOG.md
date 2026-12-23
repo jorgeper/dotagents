@@ -4,6 +4,8 @@ What changed for the people who use dotagents, newest first.
 
 ## Unreleased
 
+## 0.17.0 - 2026-12-22
+
 ### Changed
 
 - An answer at the end of a step now has the same parts every time, in one order: 💬 **Answer** or **Result** (what you asked for), 📣 **News** (what happened that you did not ask about), 🚧 **Still open**, 🏷️ **Issues**, then 💡 **You could** or 👉 **Next**. Your move is always the last part, where the screen ends. Nothing is said outside a part, and nothing twice.

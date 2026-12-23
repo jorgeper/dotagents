@@ -71,6 +71,8 @@ dispatched: ..."): it is how a session knows that it holds an item.
 
 - **Each step is run by its own skill, in order, with every check it makes:** `dev-release`, then
   `dev-install` or `spacemonkey-install`. The steps in the first message are asked for, and no other is.
+  They count as a bundle the person picked, also when there is one: when the version works out as the one
+  named, say it and why, and go on without waiting for a yes.
 - **It changes nothing but the release.** Its one commit is the release commit. A check that fails, or
   anything else that needs a change, is an item for a session of its own: say what it would be, and that
   the planner can start it. It starts no item and opens no session.

@@ -33,7 +33,7 @@ A row for each lane, always these five columns:
   | 🟠 needs you | it goes no further until the person answers, or its steps are done and its item is not landed | `stopped` |
   | 🔵 in progress | a step is running | `running` |
   | 🟣 waits for A | its next step waits for something else: another lane, by its letter, or a release, in a few words | `waiting for` |
-  | 🟢 done | it has ended. Its row is shown once more, in the first answer after, and then left off | `ended` |
+  | 🟢 done | it has ended. Its row stays in every answer to a session's message, and in the next answer to the person, which is its last | `ended` |
 
 - **Keep a row short:** a few words for the lane, a word or two for a step. The terminal draws the table
   in boxes as wide as its longest row, and folds a row that does not fit.
@@ -64,6 +64,8 @@ Read what is true first: the board already running (below), the sessions, and gi
   Each session uses the weekly limit and brings its own questions. One lane is a board too.
 - **Lanes have letters**, so a bare number keeps its meaning. A lane added while others run takes the next
   letter: a letter is not used twice on one board.
+- **A lane on offer keeps its letter, its words and its steps** from one answer to the next, until it is
+  picked or is no longer on offer. Its letter is then not given to another lane of this board.
 - **Every step is named**, and the version a release would get ("release 0.34.0"). "fix" is always the
   clear findings of the review before it, and no others. "Land" is shown when
   the lane lands the item. A lane with an item it does not land ends in "stop for you".
@@ -159,6 +161,7 @@ Picked 2026-12-22 21:40: "A and B"
    from the markers on the issue (`dev-done`, step 2). Then tick the
    steps and start what is due: the lane's next step, and the steps in other lanes that waited for it.
    The report itself is no yes. The pick was, and it still holds for a lane that stopped and went on.
+   The answer that follows is written as `planner.md` says ("An answer to a session's message").
 4. **A report can go missing**: `hc send` refuses a planner that is `blocked`. So before every
    answer read the session of every lane that has not ended, and take up what it did. That includes a lane
    the file has as `stopped`: the person may have answered in the session's own tab. A session that waits

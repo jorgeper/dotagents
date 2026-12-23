@@ -4,6 +4,11 @@ What changed for the people who use dotagents, newest first.
 
 ## Unreleased
 
+### Changed
+
+- When a session reports to the planner while you are reading, its new answer is the one before brought up to date. The answer to your last question is said again, as 💬 **Answer, from before**. The news holds everything since you last spoke, with 🆕 on the new lines. What is still open keeps its words and its place.
+- What a lane decided and landed without stopping for you now stays in the planner's news until you say "got it" or say what to change. It is written down in `~/.config/dev/told.md`, so a new planner still tells you.
+
 ## 0.18.0 - 2026-12-23
 
 ### Changed

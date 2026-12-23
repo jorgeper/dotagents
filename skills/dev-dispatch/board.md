@@ -139,7 +139,8 @@ Picked 2026-12-22 21:40: "A and B"
    The report itself is no yes. The pick was, and it still holds for a lane that stopped and went on.
 4. **A report can go missing**: `hc send` refuses a planner that is `blocked`. So before every
    answer read the session of every lane that has not ended, and take up what it did. That includes a lane
-   the file has as `stopped`: the person may have answered in the session's own tab.
+   the file has as `stopped`: the person may have answered in the session's own tab. A session that waits
+   to land for a releaser is told when it can (`releaser.md`, "The repo while a releaser is there").
 
 ## When a lane stops
 

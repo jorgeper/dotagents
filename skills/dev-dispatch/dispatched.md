@@ -53,6 +53,11 @@ nothing else. "Land it" there is their "it is done".
 - **Each step is run by its own skill, in order, with every check it makes**, and the next one is started
   without waiting: where `dev-start`, `dev-review` or `dev-address` would stop and offer what comes next,
   go on when the lane names it.
+- **Before landing, look for a releaser at work in this repo**: a terminal whose label `dev.run` starts with
+  `<repo>/`, and that holds the repo as `releaser.md`, beside this file, says ("The repo while a releaser
+  is there"). With one, do not land: end the turn with a line saying so, with no 👉, and report
+  `<repo> <slug> waits to land: a releaser is at work`. The planner's word that it no longer holds the repo
+  is enough to go on: the person already picked the landing.
 - **A review's findings:** fix the clear ones, as `dev-address` says, and go on. A finding that it would
   ask the person about (it changes how something behaves, or needs a choice) stops the lane once the
   others are fixed: nothing lands with one still open.

@@ -45,6 +45,14 @@ A releaser **holds its repo** while it is at work, and no landing is started the
 step is to land there waits, and so does "it is done" for an item there: say that the release is running,
 and pass the word on once it has ended. An item may be started and built meanwhile.
 
+An item's session may have been given "land" with its other steps before the releaser was opened. It looks
+for itself before it lands (`dispatched.md`, "A lane"), and reports that it waits. Once the releaser has
+ended, or stopped in a way that leaves the repo free, tell it, and nothing waits on the person:
+
+```sh
+hc send <t> "The releaser of <repo> no longer holds it: land, as the person picked."
+```
+
 | The releaser | Its repo |
 |---|---|
 | is at work (its status is `working`, or `blocked` at a question of its harness) | held |

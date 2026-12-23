@@ -10,11 +10,26 @@ only with Herdr: without it no session can be told its steps or report back, so 
 >
 > I recommend A and B: they finish round 1. "Go" runs those two.
 
+That is a fresh board. Later, with A and B picked and running, the same board is shown as it stands, and
+what is offered new comes after it:
+
+> **A. Street** `street #12`, the upload page: stopped at the fixes, one finding is yours to decide
+> **B. App installs from main:** Gargoyle and Pasta done, Street waits for A
+> **C. Kit** `spacemonkey #31`, the port bug: running, at the review
+>
+> **New:**
+> **D. Tofu** `tofu #8`, the shell bug: start → review → fix the clear findings → stop for you
+>
+> I recommend D: nothing else touches Tofu. "Go" runs D only.
+
 ## Offering one
 
 Read what is true first: the board already running (below), the sessions, and git.
 
-- **At most five lanes**, the ones running included, and about three recommended, with why in a few words.
+- **With a board running, show it first:** every lane that has not ended, with its state: running and the
+  step it is at, waiting for which lane, or stopped and at what. The lanes offered new come after them,
+  under the next letters, marked **New**. With nothing new to offer, show the running lanes alone.
+- **At most five lanes**, the ones that have not ended included, and about three recommended, with why in a few words.
   Each session uses the weekly limit and brings its own questions. One lane is a board too.
 - **Lanes have letters**, so a bare number keeps its meaning. A lane added while others run takes the next
   letter: a letter is not used twice on one board.
@@ -25,20 +40,22 @@ Read what is true first: the board already running (below), the sessions, and gi
   repo that another lane lands in.
 - **What a bundle may never hold, a lane may not either** (`dev-done`, "A bundle of steps", which
   also says when one may release). Read that list before offering a lane.
-- Sessions waiting on the person, and lanes that stopped, come before the board.
+- Sessions waiting on the person, and what a stopped lane needs, are said before the board.
 
 ## Picking
 
 | Said | Run |
 |---|---|
-| "go" | the recommended lanes |
-| "go all" | every lane offered |
+| "go" | the recommended lanes, of the new ones only |
+| "go all" | every new lane |
 | "A and C" | those lanes |
 | "C, and land it too" | C, made longer |
 | "B, stop after Gargoyle" | B, made shorter |
 
 - **The pick is the person's word for every step the lane shows, and for no other.** "Land" in a picked
   lane is their "it is done" for that item. A release or an install runs only when the lane names it.
+- **A lane that was picked is not picked again.** "Go" never starts one over, and is no answer to what a
+  stopped one needs.
 - They mean the board last shown. When the planner asked something else since, and "go" could be the
   answer to that, ask which.
 - **Say each lane back** in one line, as it will run, and start. Ask nothing, unless a change they made is

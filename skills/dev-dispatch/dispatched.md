@@ -61,10 +61,12 @@ nothing else. "Land it" there is their "it is done".
 
   ```sh
   hc send <planner> "<repo> <slug> stopped at <the step>: <what it needs, in a few words>. Done: <steps>. Left: <steps>."
-  hc send <planner> "<repo> <slug> lane finished, not landed: <steps done>. Review: <findings fixed, left alone>."
+  hc send <planner> "<repo> <slug> lane finished, not landed: <steps done>. Review: <how many fixed; each one left alone, and why>."
   ```
 
-  A lane that ends with landing reports as "Ending" says, and only that.
+  A lane that ends with landing reports as "Ending" says, and only that, with the same "Review:" part at
+  the end of the line when it had a review. The planner tells the person which findings were left alone,
+  and why: they can overrule it.
 - **The person's answer sets it going again**, said here or passed on by the planner: run the steps that
   are left, with no second question for the ones they already picked.
 

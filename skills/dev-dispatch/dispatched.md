@@ -67,7 +67,8 @@ nothing else. "Land it" there is their "it is done".
 
   A lane that ends with landing reports as "Ending" says, and only that, with the same "Review:" part at
   the end of the line when it had a review. The planner tells the person which findings were left alone,
-  and why: they can overrule it. "Decided on the way" is explained there too.
+  and why: they can overrule it. "Decided on the way" is explained there too, and written on the issue
+  before the report, as "Ending" says.
 - **The person's answer sets it going again**, said here or passed on by the planner: run the steps that
   are left, with no second question for the ones they already picked.
 
@@ -86,7 +87,9 @@ After `dev-done` has landed the item, in place of that skill's closing options:
    ```
 
    "Decided on the way" is each choice the session made that the issue did not settle, a few words each.
-   One the person made is not listed.
+   One the person made is not listed. **Write them on the item's issue first**, as one comment headed
+   "Decided on the way" (`gh issue comment <n>`), when there are any: the planner tells the person a long
+   list in short, and says the rest is there.
 
    `hc send` refuses a planner that is `blocked`. Do not force it: say that the report was
    not delivered.
@@ -104,7 +107,7 @@ After `dev-done` has landed the item, in place of that skill's closing options:
    It ends this session at once, so everything else is said first. Without Herdr, say that the terminal
    can be closed.
 
-The 🚧 and 🏷️ lines of the global rules are kept.
+The other parts of the global rules are kept, in their order.
 
 **The item did not land** (a check failed, the person gave it up, the chain stopped): the session is not
 over. Say where it stopped, as `dev-done` does, and report that to the planner in one line.

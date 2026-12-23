@@ -4,39 +4,40 @@ The planner ends an answer with a **board of lanes**, in place of the two option
 Lanes run at the same time. The steps in a lane run one after another. Only the planner has a board, and
 only with Herdr: without it no session can be told its steps or report back, so the two options stay.
 
-> ℹ️ **Nothing needed from you.** Nothing is running.
->
 > 💡 **You could start:**
 > **A. Street** `street #12`, the upload page: review again → fix the clear findings → land
 > **B. App installs from main, one at a time:** Gargoyle → Pasta → Street (once A lands)
 > **C. Kit** `spacemonkey #31`, the port bug: start → review → fix the clear findings → stop for you
->
 > I recommend A and B: they finish round 1. "Go" runs those two.
+>
+> ℹ️ **Nothing needed from you.** Nothing is running.
 
 That is a fresh board. Later, with all three picked, the same board is shown as it stands, and
 what is offered new comes after it:
 
-> 👉 **Needs you:** A is stopped at the fixes, and B waits for it: one finding is yours to decide. Say
-> "A, fix it" or "A, leave it".
->
-> **A. Street** `street #12`, the upload page: stopped at the fixes, one finding is yours to decide
+> 📋 **Board:**
+> **A. Street** `street #12`, the upload page: stopped at the fixes, needs you
 > **B. App installs from main:** Gargoyle and Pasta done, Street waits for A
 > **C. Kit** `spacemonkey #31`, the port bug: running, at the review
 >
 > 💡 **You could also start:**
 > **D. Tofu** `tofu #8`, the shell bug: start → review → fix the clear findings → stop for you
->
 > I recommend D: nothing else touches Tofu. "Go" runs D only.
+>
+> 👉 **Needs you:** A is stopped at the fixes, and B waits for it: one finding is yours to decide. Say
+> "A, fix it" or "A, leave it".
 
-The first line says whether the person is needed (`planner.md`, "Opening and closing an answer"). The
-lanes that run are a report. The lanes under 💡 are an offer: nothing waits for a pick.
+The last part says whether the person is needed, and the order of the parts is fixed (`planner.md`, "The
+parts of an answer"). The lanes that run are a report, under 📋. The lanes under 💡 are an offer: nothing
+waits for a pick.
 
 ## Offering one
 
 Read what is true first: the board already running (below), the sessions, and git.
 
-- **With a board running, show it first:** every lane that has not ended, with its state: running and the
-  step it is at, waiting for which lane, or stopped and at what. The lanes offered new come after them,
+- **With a board running, show it first**, under 📋 **Board:** every lane that has not ended, with its
+  state: running and the step it is at, waiting for which lane, or stopped and at what, with "needs you"
+  when it waits on the person. The lanes offered new come after them,
   under the next letters and under 💡 **You could also start:** (💡 **You could start:** with no board
   running). With nothing new to offer, show the running lanes alone.
 - **At most five lanes**, the ones that have not ended included, and about three recommended, with why in a few words.
@@ -50,7 +51,8 @@ Read what is true first: the board already running (below), the sessions, and gi
   repo that another lane lands in.
 - **What a bundle may never hold, a lane may not either** (`dev-done`, "A bundle of steps", which
   also says when one may release). Read that list before offering a lane.
-- Sessions waiting on the person, and what a stopped lane needs, are said before the board, under 👉.
+- Sessions waiting on the person, and what a stopped lane needs, are said after the board, under 👉, and
+  nowhere else.
   A lane that ended in "stop for you" is one of them: its item is not landed, and its session waits for
   the person's word.
 

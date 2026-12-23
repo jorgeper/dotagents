@@ -4,6 +4,12 @@ What changed for the people who use dotagents, newest first.
 
 ## Unreleased
 
+### Changed
+
+- An answer at the end of a step now has the same parts every time, in one order: 💬 **Answer** or **Result** (what you asked for), 📣 **News** (what happened that you did not ask about), 🚧 **Still open**, 🏷️ **Issues**, then 💡 **You could** or 👉 **Next**. Your move is always the last part, where the screen ends. Nothing is said outside a part, and nothing twice.
+- The planner's answer has the same order, with 📋 **Board** for the lanes that run, and ends with 👉 **Needs you** or ℹ️ **Nothing needed from you**, which used to open it. What a waiting session needs is said under 👉 only: its lane on the board says just "needs you", and the issues line leaves out what the board already names.
+- A long list is told in short: with more than three entries, you get how many there are, the one you would most likely overrule, and where the rest is. A session now writes what it decided on the way as a comment on its issue, so the rest has a place.
+
 ## 0.16.0 - 2026-12-22
 
 ### Changed

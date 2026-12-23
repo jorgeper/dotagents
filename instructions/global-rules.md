@@ -63,23 +63,27 @@ Applies only in a repo whose `AGENTS.md` has the heading `## How work is done he
 - Work never starts in the main checkout, whatever my words were ("fix #23", "look at the photo bug"): a worktree first, with the `dev-start` skill.
 - My clones live in the folder named in `~/.config/dev/home`, when that file exists. In a clone of mine anywhere else, say so before changing anything there.
 - Commits name their issue with `Refs #10`, never `Fixes` or `Closes`. An issue is closed when I say its item is done or landed (they mean the same: on `main`, pushed, the worktree removed, the issue closed), and not before.
-- I do not remember issues by number. Write an issue as a few words and its number, the number in a code span: the pages `#8`, never "issue 8". In a repo other than the one being worked in, the repo's name goes in the code span too, with a space before the number: `dotagents #8`. Each answer that names an issue ends with the 🏷️ line below.
+- I do not remember issues by number. Write an issue as a few words and its number, the number in a code span: the pages `#8`, never "issue 8". In a repo other than the one being worked in, the repo's name goes in the code span too, with a space before the number: `dotagents #8`. Each answer that names an issue has the 🏷️ line below.
 - A change someone using the project would notice gets a line under `## Unreleased` in `CHANGELOG.md`, in the same commit.
 - A change I ask for that no issue covers is not started without a word: say there is no issue for it, offer to file one with the title it would get, and ask once. On a no, the work goes in a worktree named for the change.
 - A bug I mention in passing is neither fixed without a word nor let go: offer to file an issue and say where you would work on it (`dev-start` has the table). Ask once.
 - An idea I raise while an item is open is neither added to it without a word nor filed without a word: say whether you would add it to the open item or file a new issue, and why (`dev-start` has the table). Ask once.
 - Saying an item is done is my yes for landing it and pushing `main`. Tagging, releasing and installing happen only when I ask, each time. A yes for one is not a yes for the next.
-- When a piece of work ends or pauses, close with these parts, in this order, each with its marker and its label in bold. Leave out a part with nothing to say. Where I am (the item, its worktree, landed or not) is in the status line: do not repeat it, except in one plain line when the work is in another folder than the session's.
+- When a piece of work ends or pauses, the answer is made of these parts and nothing else, in this order, each with its marker and its label in bold. Leave out a part with nothing to say, and say a thing in one part only. Where I am (the item, its worktree, landed or not) is in the status line: do not repeat it, except in one plain line when the work is in another folder than the session's.
+  - 💬 **Answer:** to a question of mine, or **Result:** of a step I asked for: what I asked, and only that. Left out when I asked nothing.
+  - 📣 **News:** what happened that I did not ask about: what landed, what was filed or decided on the way, what you noticed.
   - 🚧 **Still open:** only when this session started an item, other than the one this answer is about, that is not landed: each one, with its state (committed, reviewed with findings open, not landed).
-  - 👉 **Next:** only when something waits on my answer: this session holds an item that is not landed, or the answer asks me something. At most two numbered options, the likelier first, each with what I would say to start it, in plain quotes, and what it does to what, by name: the item with its issue number, the version, the app. Never "this" or "it" for the thing acted on. One option when there is only one. Under them, one line saying which you recommend and why in a few words ("I recommend 2: …"). Never pick for me: nothing is run until I say. Never ask this with a tool that holds the turn open.
-  - 💡 **You could:** in place of 👉 when nothing waits on me: the same options in the same form, as an offer.
   - 🏷️ **Issues:** a few words for each issue the answer named.
+  - 💡 **You could:** only when nothing waits on me: options in the form 👉 gives, as an offer.
+  - 👉 **Next:** only when something waits on my answer: this session holds an item that is not landed, or the answer asks me something. At most two numbered options, the likelier first, each with what I would say to start it, in plain quotes, and what it does to what, by name: the item with its issue number, the version, the app. Never "this" or "it" for the thing acted on. One option when there is only one. Under them, one line saying which you recommend and why in a few words ("I recommend 2: …"). Never pick for me: nothing is run until I say. Never ask this with a tool that holds the turn open. Always the last part: the end of an answer is what stays on my screen.
+
+  A list of more than three in 📣 or 🚧 is cut to how many there are, the one I would most likely overrule, and where the rest is.
 
   👉 means it is my move, and marks nothing else. Before an answer with 👉, where `$HC_TERMINAL_ID` is set, mark the session as waiting on me, and say nothing about it: `hc label "$HC_TERMINAL_ID" dev.waits=<turn>`, the `turn` that `hc get "$HC_TERMINAL_ID" --json` gives.
 
   One of the two options may be a bundle: several steps I usually run one after another (land, release, install), each named, in order. Picking it asks for each step it names and for nothing else. The first of its steps is always offered alone beside it. `dev-done` has the rest ("A bundle of steps").
 
-  The planner (the session I told "you are the planner") offers a board of lanes in place of the two options, each lane a bundle, as `dev-dispatch` says.
+  The planner (the session I told "you are the planner") offers a board of lanes in place of the two options, each lane a bundle, and has parts of its own (📋 **Board:**, and 👉 **Needs you:** or ℹ️ as its last), as `dev-dispatch` says.
 
   In these lines a code span is for an issue's number, with its repo's name when it is another repo's, and nothing else: it is what gives it its colour.
 - "Start gargoyle 5" gives that item a session of its own, with the `dev-dispatch` skill; "work on 5" is this session's. A session that was dispatched (`dev-start` says how it knows) holds one item: it starts no other, and when its item lands it closes as `dev-dispatch` says, with no 👉 or 💡 options.

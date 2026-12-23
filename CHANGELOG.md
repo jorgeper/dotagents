@@ -4,6 +4,8 @@ What changed for the people who use dotagents, newest first.
 
 ## Unreleased
 
+## 0.16.0 - 2026-12-22
+
 ### Changed
 
 - 👉 now means one thing in every session: it is your move. An answer ends with 👉 **Next** only when something waits on your answer: the session holds an item that is not landed, or it asks you something. When nothing waits, the same options come under 💡 **You could**, as an offer.

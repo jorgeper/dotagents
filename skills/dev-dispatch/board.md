@@ -1,60 +1,73 @@
 # The planner's board
 
-The planner ends an answer with a **board of lanes**, in place of the two options of the global rules.
-Lanes run at the same time. The steps in a lane run one after another. Only the planner has a board, and
-only with Herdr: without it no session can be told its steps or report back, so the two options stay.
+The planner's answer opens with a **board of lanes**, and offers new lanes in place of the two options of
+the global rules. Lanes run at the same time. The steps in a lane run one after another. Only the planner
+has a board, and only with Herdr: without it no session can be told its steps or report back, so the two
+options stay.
 
-> 💡 **You could start:**
-> **A. Street** `street #12`, the upload page: review again → fix the clear findings → land
-> **B. App installs from main, one at a time:** Gargoyle → Pasta → Street (once A lands)
-> **C. Kit** `spacemonkey #31`, the port bug: start → review → fix the clear findings → stop for you
-> I recommend A and B: they finish round 1. "Go" runs those two.
->
-> ℹ️ **Nothing needed from you.** Nothing is running.
+## The table
 
-That is a fresh board. Later, with all three picked, the same board is shown as it stands, and
-what is offered new comes after it:
+A row for each lane, always these five columns:
 
 > 📋 **Board:**
-> **A. Street** `street #12`, the upload page: stopped at the fixes, needs you
-> **B. App installs from main:** Gargoyle and Pasta done, Street waits for A
-> **C. Kit** `spacemonkey #31`, the port bug: running, at the review
 >
-> 💡 **You could also start:**
-> **D. Tofu** `tofu #8`, the shell bug: start → review → fix the clear findings → stop for you
-> I recommend D: nothing else touches Tofu. "Go" runs D only.
->
-> 👉 **Needs you:** A is stopped at the fixes, and B waits for it: one finding is yours to decide. Say
-> "A, fix it" or "A, leave it".
+> | | Repo | Lane | Steps | State |
+> |---|---|---|---|---|
+> | **A** | **street** | the upload page `#12` | review ✓ → fix → land | 🟠 needs you |
+> | **B** | **all apps** | installs from main | Gargoyle ✓ → Pasta ✓ → Street | 🟣 waits for A |
+> | **C** | **spacemonkey** | the port bug `#31` | start ✓ → review → fix → stop for you | 🔵 in progress |
 
-The last part says whether the person is needed, and the order of the parts is fixed (`planner.md`, "The
-parts of an answer"). The lanes that run are a report, under 📋. The lanes under 💡 are an offer: nothing
-waits for a pick.
+- **The first column** is the lane's letter, in bold. Its heading is empty.
+- **Repo:** the repo's name in bold, as its folder is called. "all apps" when the lane is about several apps.
+- **Lane:** a few words for the item, then its issue number. The number stands without the repo's name
+  (`#12`), because the column before it says the repo. When that column names no single repo, and
+  everywhere outside the table, it is `street #12`.
+- **Steps:** a word or two each, joined with →, in the order they run. A step that is finished has ✓ after
+  it; the first one without ✓ is where the lane is. A step that waits for another lane says so:
+  "Street (once A lands)".
+- **State:** a dot and its words, one of these four and no other:
+
+  | State | When | In the file |
+  |---|---|---|
+  | 🟠 needs you | it goes no further until the person answers, or its steps are done and its item is not landed | `stopped` |
+  | 🔵 in progress | a step is running | `running` |
+  | 🟣 waits for A | its next step waits for something else: another lane, by its letter, or a release, in a few words | `waiting for` |
+  | 🟢 done | it has ended: shown so in the first answer after it, then left off | `ended` |
+
+What a 🟠 lane needs is not in its row: it is said once, under the 👉 part it belongs to (`planner.md`,
+"The parts of an answer").
+
+Lanes that are only offered are not on the board. They are a table of the same form under 💡, with no
+State column, and nothing waits for a pick:
+
+> 💡 **You could start:**
+>
+> | | Repo | Lane | Steps |
+> |---|---|---|---|
+> | **D** | **tofu** | the shell bug `#8` | start → review → fix → stop for you |
+>
+> I recommend D: nothing else touches Tofu. "Go" runs D only.
 
 ## Offering one
 
 Read what is true first: the board already running (below), the sessions, and git.
 
-- **With a board running, show it first**, under 📋 **Board:** every lane that has not ended, with its
-  state: running and the step it is at, waiting for which lane, or stopped and at what, with "needs you"
-  when it waits on the person. The lanes offered new come after them,
-  under the next letters and under 💡 **You could also start:** (💡 **You could start:** with no board
-  running). With nothing new to offer, show the running lanes alone.
+- **With a board running, show it first**, under 📋 **Board:**. The lanes offered new take the next
+  letters. With nothing new to offer, leave 💡 out.
 - **At most five lanes**, the ones that have not ended included, and about three recommended, with why in a few words.
   Each session uses the weekly limit and brings its own questions. One lane is a board too.
 - **Lanes have letters**, so a bare number keeps its meaning. A lane added while others run takes the next
   letter: a letter is not used twice on one board.
-- **Every step is named**, with what it acts on, and the version a release would get. "Land" is shown when
+- **Every step is named**, and the version a release would get ("release 0.34.0"). "fix" is always the
+  clear findings of the review before it, and no others. "Land" is shown when
   the lane lands the item. A lane with an item it does not land ends in "stop for you".
 - **What must not run together is in one lane**, or waits and says so ("once A lands"): installs that
   depend on each other, two items that change the same files, and a release or an install of `main` of a
   repo that another lane lands in.
 - **What a bundle may never hold, a lane may not either** (`dev-done`, "A bundle of steps", which
   also says when one may release). Read that list before offering a lane.
-- Sessions waiting on the person, and what a stopped lane needs, are said after the board, under 👉, and
-  nowhere else.
-  A lane that ended in "stop for you" is one of them: its item is not landed, and its session waits for
-  the person's word.
+- **A lane at "stop for you" has not ended**: its item is not landed, and its session waits for the
+  person's word. It stays on the board, 🟠, until the item is landed or given up.
 
 ## Picking
 
@@ -106,7 +119,8 @@ Picked 2026-12-22 21:40: "A and B"
   status, the markers on the issue and git, not from the file. A releaser's steps are marked
   `(with its releaser)` before it is opened, and checked as `planner.md` says before they are run again: its
   tab may have closed by itself. A lane is `running`, `waiting for <letter>`,
-  `stopped: <at what, and what it needs>` or `ended`.
+  `stopped: <at what, and what it needs>` or `ended`. At "stop for you" it is `stopped: its item is not
+  landed`.
 - **The file says what was agreed to; the sessions and git say what happened.** A step is ticked once it
   was checked, not because the file or a report says so. A step given to a session or a releaser
   may have finished: check before giving it again.
@@ -144,12 +158,10 @@ Picked 2026-12-22 21:40: "A and B"
 
 ## When a lane stops
 
-A step failed or needs the person. That lane runs no later step; the others go on. Say at once, under
-👉 **Needs you:**
-
-- which lane, at which step, and what it needs, in a few words;
-- **every lane that waits for it**: "A is stopped, and B waits for it: one answer frees both";
-- what to say to go on.
+A step failed or needs the person. That lane runs no later step; the others go on. Say at once, as
+`planner.md` says ("The parts of an answer"), which lane it is, what it needs in a few words, and **every
+lane that waits for it**. It goes under 👉 **These sessions need you:** when its session asks, and under
+👉 **The planner asks:** only when no session does (its session is gone, say).
 
 Their answer goes to the session as their words, or they give it in the session's own tab. The lane then
 goes on to its end with no second question. The planner answers nothing in their place.

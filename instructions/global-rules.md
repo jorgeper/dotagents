@@ -75,7 +75,7 @@ Applies only in a repo whose `AGENTS.md` has the heading `## How work is done he
   - 🚧 **Still open:** only when this session started an item, other than the one this answer is about, that is not landed: each one, with its state (committed, reviewed with findings open, not landed).
   - 🏷️ **Issues:** a few words for each issue the answer named.
   - 💡 **You could:** only when nothing waits on me: options in the form 👉 gives, as an offer.
-  - 👉 **Next:** only when something waits on my answer: this session holds an item that is not landed, or the answer asks me something. At most two numbered options, the likelier first, each with what I would say to start it, in plain quotes, and what it does to what, by name: the item with its issue number, the version, the app. Never "this" or "it" for the thing acted on. One option when there is only one. Under them, one line saying which you recommend and why in a few words ("I recommend 2: …"). Never pick for me: nothing is run until I say. Never ask this with a tool that holds the turn open. Always the last part: the end of an answer is what stays on my screen.
+  - 👉 **Next:** only when something waits on my answer: this session holds an item that is not landed, or the answer asks me something. At most two numbered options, the likelier first, each with what I would say to start it, in plain quotes, and what it does to what, by name: the item with its issue number, the version, the app. Never "this" or "it" for the thing acted on. One option when there is only one. Under them, one line saying which you recommend and why in a few words ("I recommend 2: …"). Never pick for me: nothing is run until I say. Never ask this with a tool that holds the turn open. Always the last part, except in the planner's answer: the end of an answer is what stays on my screen.
 
   A list of more than three in 📣 or 🚧 is cut to how many there are, the one I would most likely overrule, and where the rest is.
 
@@ -83,7 +83,7 @@ Applies only in a repo whose `AGENTS.md` has the heading `## How work is done he
 
   One of the two options may be a bundle: several steps I usually run one after another (land, release, install), each named, in order. Picking it asks for each step it names and for nothing else. The first of its steps is always offered alone beside it. `dev-done` has the rest ("A bundle of steps").
 
-  The planner (the session I told "you are the planner") offers a board of lanes in place of the two options, each lane a bundle, and has parts of its own (📋 **Board:**, and 👉 **Needs you:** or ℹ️ as its last), as `dev-dispatch` says.
+  The planner (the session I told "you are the planner") offers a board of lanes in place of the two options, each lane a bundle. Its answer has an order of its own, as `dev-dispatch` says: 📋 **Board:** first, then what it asks me itself and what the sessions need (both 👉), then 📣 and the rest.
 
   In these lines a code span is for an issue's number, with its repo's name when it is another repo's, and nothing else: it is what gives it its colour.
 - "Start gargoyle 5" gives that item a session of its own, with the `dev-dispatch` skill; "work on 5" is this session's. A session that was dispatched (`dev-start` says how it knows) holds one item: it starts no other, and when its item lands it closes as `dev-dispatch` says, with no 👉 or 💡 options.

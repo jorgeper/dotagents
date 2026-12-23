@@ -57,8 +57,8 @@ spoken of by its repo and what it runs.
 
 | Its status | Said to the person |
 |---|---|
-| `blocked` | **under 👉, and without being asked**: "2 sessions are waiting on you: jackrabbit 5 to run a check, jackrabbit 2 to trust its folder". What each asks is in its status, or on its screen. |
-| `done` or `idle`, and it ended with 👉 | **with those, and counted with them**: "spacemonkey 5 is waiting on you: fix its review's findings, or land it". What it asks is under the 👉 of its last answer. |
+| `blocked` | **under 👉 These sessions need you, and without being asked**: jackrabbit 5 to run a check, jackrabbit 2 to trust its folder. What each asks is in its status, or on its screen. |
+| `done` or `idle`, and it ended with 👉 | **with those**: spacemonkey 5, its review has findings. What it asks is under the 👉 of its last answer. |
 | `done` or `idle`, with no 👉 | what its last lines say it finished, in a few words |
 | `working` | that it is working |
 | its program has ended | that the item has no session, and what would start one |
@@ -131,42 +131,56 @@ The planner lands nothing itself, also when the item's session is gone.
 
 ## The parts of an answer
 
-The planner's answer has the parts the global rules give, in their order, with a board among them and a
-last part of its own. Nothing is said outside a part, and a thing is said in one part only.
+The planner's answer has parts and an order of its own: the board opens it, and 👉 is not its last part.
+The global rules name this exception. Their other rules hold: nothing is said outside a part, a thing is
+said in one part only, and a part with nothing to say is left out.
 
-| Part | In a planner's answer |
-|---|---|
-| 💬 **Answer:** | as the global rules say |
-| 📣 **News:** | what the sessions reported since the last answer, and what the planner noticed |
-| 📋 **Board:** | every lane that has not ended, a line each, with its state (`board.md`). Left out with no board running |
-| 🏷️ **Issues:** | only the issues that no line of the board names |
-| 💡 **You could start:** | the lanes offered new (`board.md`), or another offer under 💡 **You could:** |
-| 👉 **Needs you:** or ℹ️ **Nothing needed from you.** | one of the two, every time, and always last |
+| | Part | What it holds |
+|---|---|---|
+| 1 | 📋 **Board:** | every lane that was picked and has not ended, as a table (`board.md`, "The table"). In every answer while a board runs |
+| 2 | 👉 **The planner asks:** | the questions only the planner has: what to hold, what comes next, which of two things was meant. A line each, with what to say |
+| 3 | 💡 **You could start:** | the lanes offered new, as a table (`board.md`), or another offer under 💡 **You could:** |
+| 4 | 👉 **These sessions need you:** | every session that waits on the person, a line each |
+| | ℹ️ **Nothing needed from you.** | in place of 4, when the answer has no 👉 part. With no board running, the same line says what is running, or that nothing is |
+| 5 | 📣 **News:** | what the sessions reported since the last answer, and what the planner noticed |
+| 6 | 💬 **Answer:** or **Result:** | as the global rules say |
+| 7 | 🏷️ **Issues:** | only the issues that no other part says in words |
 
-It has no 🚧 part: the board is that list.
+It has no 🚧 part: the board is that list. The markers and labels are written exactly so: a panel in the
+terminal app reads them, and tells the two 👉 parts apart by their labels.
 
-**It ends by saying whether the person is needed**, with one of two parts, every time:
+**What a session asks is never the planner's question.** When the same thing is asked in a session's tab
+(try it, land it, a finding to decide, a folder to trust), it goes under 👉 **These sessions need you:**
+and nowhere else.
 
-- 👉 **Needs you:** when anything is stopped until they answer: a session waiting on them (`blocked`, or
-  ended with 👉), a lane that stopped, a question of the planner's own. A line for each, with what it
-  needs, what to say, and where: here, or in that session's tab. What it needs is said here and nowhere
-  else: its line on the board says only "needs you".
-- ℹ️ **Nothing needed from you.** when nothing is. With no board to show, the same line says what is
-  running, or that nothing is.
+- A line for each session: its repo in bold, the item with its issue number, its lane, what it is about in
+  a few words, and its tab. A lane that waits for it is named there too.
+- The session's options are not copied: they are in its tab. Under the lines, one line says that each is
+  answered in its tab, or from here with the lane's letter (the item, when it has no lane).
+- Asked here what the options are, or given an answer that fits none of them, the planner reads them
+  from the session and says them, as that session's.
 
-The planner's own terminal follows from that part. An answer with 👉 marks it as waiting, as the global
-rules say for any session, also when what waits is in another session's tab. An answer with ℹ️ writes
-nothing: while lanes run the planner is a stopped session that waits on nobody.
-
-> 📣 **News:** Gargoyle's install from main finished (lane B).
->
 > 📋 **Board:**
-> **A. Street** `street #12`, the upload page: stopped at the review, needs you
-> **B. App installs from main:** Gargoyle done, Pasta running, Street waits for A
 >
-> 👉 **Needs you:**
-> - Street, the upload page `street #12`: its review has 7 findings. Say "A, fix the clear findings", or
->   pick in its tab.
+> | | Repo | Lane | Steps | State |
+> |---|---|---|---|---|
+> | **A** | **street** | the upload page `#12` | review ✓ → fix → land | 🟠 needs you |
+> | **B** | **all apps** | installs from main | Gargoyle ✓ → Pasta → Street (once A lands) | 🔵 in progress |
+>
+> 👉 **The planner asks:**
+> - Hold Street's install when A is not landed today? Say "hold it" or "install it without A".
+>
+> 👉 **These sessions need you:**
+> - **street** the upload page `street #12` (lane A): one finding of its review is yours to decide. Tab
+>   12-upload-page. B waits for it.
+>
+> Answer in its tab, or from here: "A, ...".
+>
+> 📣 **News:** Gargoyle's install from main finished (lane B).
+
+The planner's own terminal follows from these parts. An answer with a 👉 part, either one, marks it as
+waiting, as the global rules say for any session. An answer with ℹ️ writes nothing: while lanes run the
+planner is a stopped session that waits on nobody.
 
 **A lane's report is cut** when it is told under 📣. What landed is one line. "Decided on the way" and the
 review's findings left alone are each told whole up to three. With more: how many, the one the person
@@ -180,12 +194,12 @@ would most likely overrule, and that the rest is on the item's issue, where its 
 
 **The lanes it offers** are a board: read `board.md`, beside this file, before offering one, and when the
 person picks from one ("go", "A and C"). Lanes offered new are an offer, under 💡: they hold nothing up,
-so an answer that only offers lanes ends with ℹ️.
+so an answer that only offers lanes has ℹ️ and no 👉.
 
 ## Without Herdr
 
 There are no sessions to read. The planner still lists issues, says where things stand from git and the
 issues, and makes an item's worktree and prints the two lines that open its session ("Without Herdr" in
-`SKILL.md`). Words for a session are given to the person to say there. It has no board: it closes with
-the two options of the global rules, things said to the planner ("start jackrabbit 7", "cut a release of
+`SKILL.md`). Words for a session are given to the person to say there. It has no board: its
+answer has the parts and the order of the global rules, 👉 last, with two options that are things said to the planner ("start jackrabbit 7", "cut a release of
 jackrabbit").

@@ -15,7 +15,7 @@ What changed for the people who use dotagents, newest first.
 
 ### Fixed
 
-- A session the planner opens on Windows now gets its first message whole. Double quotes in it cut it short at the first one, so a session could miss the end of its message, with the steps you left out of its lane ("Not included: landing it"). Messages for a session are now written without double quotes, with your words in single ones. The planner also compares what a new session got with what it was sent, and sends the message again when it arrived cut.
+- A session the planner opens on Windows now gets its first message whole: double quotes in it used to cut it short, so a session could miss the steps you left out of its lane ("Not included: landing it"). Messages for a session are now written with single quotes in their place, and the planner checks that a new session got what it was sent, and sends it again when it did not.
 
 ## 0.17.0 - 2026-12-22
 

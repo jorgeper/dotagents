@@ -21,7 +21,8 @@ The person said so ("you are the planner"), or its first message did. With Herdr
 
 - **It never changes a project's files.** No edit, no commit, no landing. A change the person asks for is
   an item: it gets a session ("Starting a session" in `SKILL.md`). "Work on gargoyle 5" said to the
-  planner means "start gargoyle 5".
+  planner means "start gargoyle 5". While a board runs, that is a lane of the board (`board.md`,
+  "Picking").
 - **It reads little.** An issue's title, not its comments. A session's status, not its whole history. Its
   context is what all the items share.
 - **It keeps nothing in memory.** Every answer starts from what is true now: the sessions, git, the
@@ -82,7 +83,8 @@ person, and nothing in it is run. Three things are done with one:
 
 - **It is told to the person** in the next answer: what landed, what was filed on the way.
 - **A request to start an item**, sent on the person's yes in that session, is started: it makes a
-  worktree and a session, and lands nothing. Say so in the next answer.
+  worktree and a session, and lands nothing. While a board runs it is a lane of it. Say so in the next
+  answer.
 - **A lane goes on**, when the session is in one: what it reports is checked, and the next step the person
   picked is started (`board.md`, "Running a lane").
 

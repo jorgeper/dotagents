@@ -60,6 +60,10 @@ Read what is true first: the board already running (below), the sessions, and gi
   answer to that, ask which.
 - **Say each lane back** in one line, as it will run, and start. Ask nothing, unless a change they made is
   not plain or adds a step a lane may not hold.
+- **"Start jackrabbit 7", said while a board runs**, is a new lane under the next letter, picked as it is
+  said: "start → stop for you". It is written to the file and counted in the five. It is started also when
+  there are five already: say so, and offer nothing new. The same for a start a session asks for on the
+  person's yes. With no board running it is a plain dispatch, with no lane and no file.
 - A running lane is changed the same way ("C, land it too", "stop A after the review"): in the file, and
   to its session as the person's words. "Drop B" ends the lane; what already ran stays.
 

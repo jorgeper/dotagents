@@ -8,6 +8,7 @@ What changed for the people who use dotagents, newest first.
 
 - The planner now ends with a board: up to five lanes that run at the same time, each a row of steps such as "review again, fix the clear findings, land". Say "go", "go all" or "A and C", or change a lane as you pick it ("C, and land it too").
 - While lanes run, the board shows where each one is, and what is offered new comes after them, marked as new. "Go" then starts only the new ones.
+- "Start jackrabbit 7", said to the planner while a board runs, becomes a lane of that board.
 - Picking a lane is your yes for every step it shows, landing included, and for nothing else. It stops when a step fails or something is yours to decide, while the other lanes go on.
 - What you picked and how far it is are written down on the machine, so a new planner can take over a running board.
 

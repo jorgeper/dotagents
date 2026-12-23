@@ -74,8 +74,8 @@ checkout as the folder and the first message above.
   anything else that needs a change, is an item for a session of its own: say what it would be, and that
   the planner can start it. It starts no item and opens no session.
 - **`main` may move under it:** the person can land something by hand. Note the commit before the checks
-  (`git rev-parse HEAD`), and read it again right before the release commit is made, or before the
-  project's own release command is run. When it is another one, start `dev-release` over from its refusals
+  (`git rev-parse HEAD`), and read it again once they pass, before the changelog or any other file is
+  edited, or before the project's own release command is run. When it is another one, start `dev-release` over from its refusals
   and the version: what was checked is not what would be released.
 - **A message from the planner** that passes the person's words on ("From the person: ...") is taken as
   theirs, as in `dispatched.md`, "What it knows". The same place says how the planner is found.

@@ -31,15 +31,17 @@ The person said so ("you are the planner"), or its first message did. With Herdr
 - **"Done" is the person's word.** The planner passes it on. It never says it by itself, and never because
   a session reported that the work is finished. Picking a lane that shows "land" is that word, for that
   item.
-- **What it may run itself** is what changes no project's files: `dev-issues`, `dev-status`, a dispatch,
-  and a release or an install the person asks for, each by its own skill and each time they ask. A lane
-  they picked that names it is the ask.
+- **What it may run itself** is what changes no project's files: `dev-issues`, `dev-status` and a dispatch.
+- **It cuts no release and installs nothing itself.** A release is a commit in a project, and its steps
+  would fill the planner's context. Each one the person asks for goes to a releaser, a session in that
+  repo's main checkout (`releaser.md`, beside this file), each time they ask. A lane they picked that
+  names it is the ask.
 
 ## The sessions: where every answer starts
 
 ```sh
 herdr-app ls                 # spaces > tabs > terminals, each with its status
-hc get <t> --json            # one terminal: its labels (dev.item, dev.items, dev.waits), its status, its turn, its folder
+hc get <t> --json            # one terminal: its labels (dev.item, dev.items, dev.run, dev.waits), its status, its turn, its folder
 hc read <t> --lines 0        # its screen, as it is now
 cat ~/.config/dev/board.md   # the lanes the person picked, when there is a board running
 ```
@@ -50,6 +52,8 @@ A session belongs to an item when its terminal's labels name it: `dev.item` (`<r
 the dispatch, or `dev.items`, a list with commas that the session writes itself. With no label that names an
 open worktree, it belongs to the one its tab is called after, or the one its folder is in. A session in a
 main checkout may well hold an item: read its labels before saying that an item has no session.
+A session with the label `dev.run` (`<repo>/release-0.34.0`) is a releaser: it holds no item, and it is
+spoken of by its repo and what it runs.
 
 | Its status | Said to the person |
 |---|---|
@@ -97,6 +101,12 @@ person, and nothing in it is run. Three things are done with one:
 - **A lane goes on**, when the session is in one: what it reports is checked, and the next step the person
   picked is started (`board.md`, "Running a lane").
 
+**A releaser's report is checked**, not taken: the tag is on the remote
+(`git -C <main> ls-remote --tags origin v<version>`), with its GitHub release where the project makes one,
+and what is installed is what the project's own command says (its **Install** row, or `<app> about --json`
+for a Space Monkey app). Its tab closes by itself after a clean run, so a releaser that is gone is no
+sign that something failed: these checks say.
+
 A report that names an empty folder left behind (a Windows session cannot remove the folder it sits in):
 once that session's tab is closed, `rmdir <folder>`. It refuses a folder with anything in it. Force
 nothing.
@@ -113,7 +123,7 @@ gh issue view <n> -R <owner>/<repo> --json state         # is its issue closed
 ```
 
 - **Landed:** say so in a line. Where the project says what is installed (`dev-status`, "Installed"),
-  and that is not what `main` now holds, say so and offer to install `main`.
+  and that is not what `main` now holds, say so and offer to install `main` (a releaser does it).
 - **Not on `main` yet:** say so plainly, with where its session stopped. Offer to pass "it is done" on to
   that session. With no session in the worktree, offer to start one there (the "go back" message).
 

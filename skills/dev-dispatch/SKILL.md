@@ -1,6 +1,6 @@
 ---
 name: dev-dispatch
-description: Use when the person asks for an item to get a session of its own ("start gargoyle 5", "start 5 with codex", "dispatch 22", "open a session for the themes page"), tells a session it is the planner ("you are the planner", "be the planner"), or asks the planner about the sessions ("what is waiting on me", "tell daemon 385 it is done") or picks from its board of lanes ("go", "go all", "A and C", "D, and land it too"). Also for a session whose message says it is in a lane. Also for a session that was dispatched, when dev-start or dev-done sends it here. Not for working on an issue in the session that was asked ("work on 22" is dev-start).
+description: Use when the person asks for an item to get a session of its own ("start gargoyle 5", "start 5 with codex", "dispatch 22", "open a session for the themes page"), tells a session it is the planner ("you are the planner", "be the planner"), or asks the planner about the sessions ("what is waiting on me", "tell daemon 385 it is done") or picks from its board of lanes ("go", "go all", "A and C", "D, and land it too"). Also for a session whose message says it is in a lane or is a releaser, and for a release or an install asked of the planner. Also for a session that was dispatched, when dev-start or dev-done sends it here. Not for working on an issue in the session that was asked ("work on 22" is dev-start).
 ---
 
 # A session for each item
@@ -19,6 +19,8 @@ depend on the one that started it.
 | was asked to start an item's session | "Starting a session", below |
 | is the planner, or was told to be | `planner.md`, beside this file, then "Starting a session" when it starts one |
 | is the planner, and offers a board or was told "go" or a lane's letter | `board.md`, beside this file |
+| is the planner, and a release or an install is due | `releaser.md`, beside this file, "Opening one" |
+| was told it is a releaser, or its terminal has the label `dev.run` | `releaser.md`, beside this file, from "What the releaser does", and nothing below |
 | was dispatched (`dev-start` and `dev-done` say how it knows), or was given a lane | `dispatched.md`, beside this file, and nothing below |
 
 ## Starting a session

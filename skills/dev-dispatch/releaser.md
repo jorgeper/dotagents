@@ -1,0 +1,95 @@
+# A releaser
+
+A session the planner opened in a repo's **main checkout** to run one thing the person picked: a release,
+an install, or a release and then its install. It reports to the planner, and then its tab goes. It holds
+no item and no worktree.
+
+The first part is for the session that opens one. The rest is for the releaser itself.
+
+## Opening one
+
+Only the planner opens one: for a lane's step (`board.md`, "Running a lane"), or when the person asks the
+planner for a release, an install or a roll back with no board. Asked of any other session, that session
+runs it itself, by `dev-release`, `dev-install` or `spacemonkey-install`.
+
+1. **One in a repo at a time, and not while an item lands there.** Look for a terminal whose label
+   `dev.run` starts with `<repo>/`, and for a session of that repo that is at its landing. Either one: wait
+   for it, and say so.
+2. **What goes in one.** A release and the install of it, in one repo, are one releaser. An install alone
+   is one too. Installs of several apps are a releaser each: the next is opened only when the last one's
+   install was checked.
+3. **Open it** in the main checkout, as `SKILL.md`, "Starting a session", step 5 opens a tab, with no
+   worktree made. The tab is called `release-<version>` (`release` when no version was named), or
+   `install-<version>`, `install-release` or `install-main` for an install alone, or `rollback`. The first
+   message:
+
+   > You are a releaser, as releaser.md of the dev-dispatch skill says: read it first. This session is in
+   > the main checkout of \<repo>, \<folder>. From the person, who picked these steps: \<release 0.34.0,
+   > then install that release>, in that order. Not included: \<an install, or anything else that might be
+   > taken for granted>.
+
+   When the person named no version, the message says so: the releaser works it out and asks.
+4. **Mark it**, and never with `dev.item`, which says that a session holds a worktree:
+
+   ```sh
+   hc label <terminal> dev.run=<repo>/<the tab's name> dev.planner=<the planner's address>
+   ```
+5. **Check that it started** (`SKILL.md`, "Starting a session", step 7), and say so in a line.
+
+**While it runs, no landing is started in that repo.** A lane whose next step is to land there waits, and
+so does "it is done" for an item there: say that the release is running, and pass the word on once it has
+ended. An item may be started and built meanwhile.
+
+**Without Herdr**, print the two lines for the person, as `SKILL.md`, "Without Herdr" does, with the main
+checkout as the folder and the first message above.
+
+## What the releaser does
+
+- **Each step is run by its own skill, in order, with every check it makes:** `dev-release`, then
+  `dev-install` or `spacemonkey-install`. The steps in the first message are asked for, and no other is.
+- **It changes nothing but the release.** Its one commit is the release commit. A check that fails, or
+  anything else that needs a change, is an item for a session of its own: say what it would be, and that
+  the planner can start it. It starts no item and opens no session.
+- **`main` may move under it:** the person can land something by hand. Note the commit before the checks
+  (`git rev-parse HEAD`), and read it again right before the release commit is made, or before the
+  project's own release command is run. When it is another one, start `dev-release` over from its refusals
+  and the version: what was checked is not what would be released.
+- **A message from the planner** that passes the person's words on ("From the person: ...") is taken as
+  theirs, as in `dispatched.md`, "What it knows". The same place says how the planner is found.
+
+## What stops it
+
+- a check that fails, or a refusal of the skill or of the project's command;
+- no version named, or one that works out different from the one picked;
+- a push that is refused, or a step after the tag that fails;
+- an install's plan that shows a first install, a change to the data's tables, or anything else the skill
+  asks about; a roll back, which always asks.
+
+No later step is run. Say here, under 👉 **Next:**, what is needed and what to say to go on, and report:
+
+```sh
+hc send <planner> "<repo> <the tab's name> stopped at <the step>: <what it needs, in a few words>. Done: <steps>. Left: <steps>."
+```
+
+The person's answer, here or passed on, sets it going again to the end of the steps, with no second
+question for the ones they picked.
+
+## Ending
+
+1. **Report one line to the planner**, with the parts that apply:
+
+   ```sh
+   hc send <planner> "<repo> <the tab's name> finished: released <version>, <the link>. Installed: <what is now>, before it <what was>. Noticed: <every line that was not a plain success, or nothing>."
+   ```
+2. **Say the same here**, in the parts of the global rules, with no 👉 or 💡 options.
+3. **Close its own tab, without asking, after a clean run**: every step done, nothing stopped it on the
+   way, nothing to put under "Noticed", and `hc send` took the report. The tab is the one whose terminal
+   is `$HC_TERMINAL_ID` in `herdr-app ls`, and only when that is the tab's one terminal:
+
+   ```sh
+   herdr-app do tab.close --id <the tab's id> --confirmed true
+   ```
+
+   This ends the session at once, so it is the last thing done.
+4. **In any other case the tab stays.** Say why in a line (the report was not delivered, say), and offer
+   to close it.

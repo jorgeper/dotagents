@@ -4,6 +4,11 @@ What changed for the people who use dotagents, newest first.
 
 ## Unreleased
 
+### Changed
+
+- The planner no longer cuts releases or installs anything itself. Each one you pick runs in a session of its own, a releaser, in that repo's main checkout, in a tab called `release-0.34.0` or `install-main`. A release and its install are one session; installs of several apps are one each, one after another. A release asked for in any other session still runs in that session.
+- A releaser stops and asks you when a check fails, the version is not the one you picked, a push is refused, or an install would change the data's tables. After a clean run that the planner has heard about, it closes its own tab without asking.
+
 ## 0.17.0 - 2026-12-22
 
 ### Changed

@@ -104,7 +104,8 @@ Picked 2026-12-22 21:40: "A and B"
 - **Write it before the first step starts**, and again whenever something changes. A step the planner runs
   itself is marked `(running)` before it is begun. The steps a session was given are all marked
   `(with its session)` when they are sent: which of them it is at is read from its status, the markers on
-  the issue and git, not from the file. A lane is `running`, `waiting for <letter>`,
+  the issue and git, not from the file. A releaser's steps are marked `(with its releaser)` before it is
+  opened, and checked as `planner.md` says before they are run again: its tab may have closed by itself. A lane is `running`, `waiting for <letter>`,
   `stopped: <at what, and what it needs>` or `ended`.
 - **The file says what was agreed to; the sessions and git say what happened.** A step is ticked once it
   was checked, not because the file or a report says so. A step marked `(running)` may have finished:
@@ -119,7 +120,7 @@ Picked 2026-12-22 21:40: "A and B"
 | The step | Who runs it |
 |---|---|
 | start, build, review, fix, land | the item's session, all in one message |
-| release, install | the planner, by `dev-release`, `dev-install` or `spacemonkey-install`, one at a time |
+| release, install | a releaser: a session in the repo's main checkout, opened when the step is due (`releaser.md`, "Opening one"). A release and its install in one repo are one releaser; installs of several apps are one each, one at a time |
 
 1. **Give the item's session all of its steps at once.** No session yet: dispatch it ("Starting a
    session" in `SKILL.md`), with this added to its first message. A session is there: `hc send` it.
@@ -132,7 +133,8 @@ Picked 2026-12-22 21:40: "A and B"
 2. **Check that it started** (`SKILL.md`, "Starting a session", step 7), also after an `hc send`. A session
    that waits at "Trust this folder?" or refused the message has not started: the lane is `stopped`.
 3. **When a session reports**, check it: landed is read from the repo (`planner.md`, "'It is done' or 'it
-   landed'"), a review and its fixes from the markers on the issue (`dev-done`, step 2). Then tick the
+   landed'"), a release or an install as "What a session sends back" there says, a review and its fixes
+   from the markers on the issue (`dev-done`, step 2). Then tick the
    steps and start what is due: the lane's next step, and the steps in other lanes that waited for it.
    The report itself is no yes. The pick was, and it still holds for a lane that stopped and went on.
 4. **A report can go missing**: `hc send` refuses a planner that is `blocked`. So before every

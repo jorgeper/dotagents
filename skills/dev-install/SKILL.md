@@ -86,7 +86,9 @@ progress on the machine the person really uses.
   the ask; its plan is still read first (`dev-done`, "A bundle of steps").
 - **The row's command does all of it.** Nothing is copied into place or put back by hand. When the
   command fails, report its words and the choices.
-- **End in the form the global rules give.** The options: after a try, "it is done" or "roll back", and
+- **A releaser** (its first message said so, or its terminal has the label `dev.run`) ends as `releaser.md`
+  in the `dev-dispatch` skill's folder says, with no options.
+- **Any other session ends in the form the global rules give.** The options: after a try, "it is done" or "roll back", and
   one bundle in place of the second once the item was tried or reviewed, "it is done, release <version>
   and install it"; after a release is installed, "work on <n>" or "file an issue for …".
 

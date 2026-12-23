@@ -4,6 +4,8 @@ What changed for the people who use dotagents, newest first.
 
 ## Unreleased
 
+## 0.18.0 - 2026-12-23
+
 ### Changed
 
 - The planner's answer now has two halves, the plan first and the sessions after it. Its order: 💬 the answer, when you asked something; 📋 the board; 👉 what the planner itself asks you, or ℹ️ **Nothing needed from you** when neither it nor a session needs you; 💡 lanes you could start; 🟠 the sessions that need you; 📣 the news; 🏷️ every issue it named with what it is, as the very last line.

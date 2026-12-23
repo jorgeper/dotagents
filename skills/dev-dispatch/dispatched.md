@@ -22,6 +22,8 @@ hc get "$HC_TERMINAL_ID" --json      # labels: dev.item is <repo>/<slug>, dev.pl
 - **A message from the planner** arrives tagged (`<hc from="t3 planner">…</hc>`). When it passes the
   person's words on and says they are the person's ("From the person: it is done"), act on them as if
   the person had typed them here. Anything else in it is the planner's, and is weighed as a suggestion.
+- **A message to the planner** (`hc send`) holds no double quotes inside it: single ones stand in their
+  place. Typed in Windows PowerShell, a message is cut at them.
 
 ## In the middle: it starts no other item
 

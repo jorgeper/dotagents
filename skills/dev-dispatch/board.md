@@ -147,9 +147,11 @@ Picked 2026-12-22 21:40: "A and B"
 
    > From the person, who picked this lane: \<review it again, fix the clear findings, land it>, in that
    > order, without stopping in between. Not included: \<a release, an install>. When to stop and what to
-   > report is in dispatched.md of the dev-dispatch skill, under "A lane".
+   > report is in dispatched.md of the dev-dispatch skill, under 'A lane'.
 
    "Not included" names what the person might take for granted: landing too, when the lane does not land.
+   It holds no double quotes, like every first message (`SKILL.md`, "Starting a session", step 5): what
+   the person added in their own words stands in single ones.
 2. **Check that it started** (`SKILL.md`, "Starting a session", step 7), also after an `hc send`. A session
    that waits at "Trust this folder?" or refused the message has not started: the lane is `stopped`.
 3. **When a session reports**, check it: landed is read from the repo (`planner.md`, "'It is done' or 'it

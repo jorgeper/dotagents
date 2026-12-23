@@ -74,7 +74,7 @@ be named ("with codex").
    The first message, for a new item:
 
    > Work on issue #\<n>, as the dev-start skill says. Its worktree is already made and this session is in
-   > it: \<folder>, on the branch work/\<slug>. It is new: run this repo's "After making a worktree" step if
+   > it: \<folder>, on the branch work/\<slug>. It is new: run this repo's 'After making a worktree' step if
    > it has one.
 
    For a worktree that had no session ("go back"):
@@ -84,6 +84,12 @@ be named ("with codex").
 
    For an item in a lane the person picked, the lane's steps are added to either message (`board.md`,
    "Running a lane"), and "Change nothing yet." is left out of the second.
+
+   **No first message holds a double quote**, on any machine. On Windows the session is started through
+   Windows PowerShell 5.1, which cuts a message at each one: the session gets the part before the first,
+   and works from that. What would stand in double quotes, a name or the person's words, stands in single
+   ones ('it is done'), and a double quote inside their words becomes a single one. Apostrophes and every
+   other sign arrive whole. Only a backslash is never the message's last character.
 6. **Mark it as dispatched.** The command printed the new terminal's address. Put the item on it, and the
    planner's address when there is a planner: this session when it is the planner, else the session in a
    tab called `planner`.
@@ -98,6 +104,18 @@ be named ("with codex").
    - `blocked`, or a question on its screen ("Trust this folder?", a sign-in): the first message was not
      read yet. Say which tab waits, and what it asks. The answer is the person's: send no key.
    - Its program has ended: say so, with the last lines of its screen.
+
+   **And that it got its message whole.** In the same JSON, `foreground.argv` is what the harness was
+   started with, and its last entry is the first message, as it arrived.
+   - The same as what was sent: it is whole.
+   - Shorter, or in several entries: it was cut, and the session works from a part. Send it again at once,
+     and tell the person, also when the send is refused:
+
+     ```sh
+     hc send <terminal> "The first message of this session arrived cut short. Whole, it reads: <the first message>"
+     ```
+   - No message in it (the harness is not yet the program in front, or is started another way): it cannot
+     be told. Say nothing.
 8. **Say** one or two lines: the item with its issue number, the tab and the space it is in, the harness,
    and whether it started. Then go on with what this session was doing. The item is the new session's
    from here: do not read its issue, and do not work on it.

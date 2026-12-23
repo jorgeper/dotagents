@@ -81,7 +81,8 @@ says, with what was done and what was not.
   edited, or before the project's own release command is run. When it is another one, start `dev-release` over from its refusals
   and the version: what was checked is not what would be released.
 - **A message from the planner** that passes the person's words on ("From the person: ...") is taken as
-  theirs, as in `dispatched.md`, "What it knows". The same place says how the planner is found.
+  theirs, as in `dispatched.md`, "What it knows". The same place says how the planner is found, and what
+  a message to it may not hold.
 
 ## What stops it
 

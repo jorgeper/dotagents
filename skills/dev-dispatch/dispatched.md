@@ -4,7 +4,8 @@ This session was opened for one item. It works on that item as `dev-start` and t
 say, with three differences: it starts nothing else, it reports to the planner, and it ends when its item
 lands.
 
-A session the person started by hand is not one, and none of this applies to it.
+A session the person started by hand is not one, and none of this applies to it but "A lane", when it was
+given one.
 
 ## What it knows
 
@@ -68,7 +69,8 @@ nothing else. "Land it" there is their "it is done".
   are left, with no second question for the ones they already picked.
 
 A session that was not dispatched can be given a lane too. This part then holds for it, and its planner is
-the session in the tab called `planner`.
+the session in the tab called `planner`. When its item lands, it sends the report in "Ending", step 1, and
+then closes as `dev-done` says for any other session.
 
 ## Ending: when its item is landed
 

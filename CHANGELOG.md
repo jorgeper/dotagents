@@ -4,6 +4,8 @@ What changed for the people who use dotagents, newest first.
 
 ## Unreleased
 
+## 0.14.0 - 2026-12-22
+
 ### Fixed
 
 - A session you started by hand is now found by the item it works on, also when it sits in the main checkout or in a tab called after the repo. It marks its own terminal with what it holds, and takes the mark off when the item lands or is given up. Jackrabbit's list and the planner no longer say "no session" for an item someone is on. Where there is no Herdr nothing changes.

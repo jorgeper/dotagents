@@ -58,16 +58,18 @@ Picked 2026-12-22 21:40: "A and B"
 
 ## A. Street: running
 - [x] review again: street/12-upload-page
-- [ ] fix the clear findings: street/12-upload-page (running)
-- [ ] land: street/12-upload-page
+- [ ] fix the clear findings: street/12-upload-page (with its session)
+- [ ] land: street/12-upload-page (with its session)
 
 ## B. App installs from main: waiting for A
 - [x] install main: gargoyle
 - [ ] install main: street (once A lands)
 ```
 
-- **Write it before the first step starts**, and again before and after every step: a step is marked
-  `(running)` before it is begun. A lane is `running`, `waiting for <letter>`,
+- **Write it before the first step starts**, and again whenever something changes. A step the planner runs
+  itself is marked `(running)` before it is begun. The steps a session was given are all marked
+  `(with its session)` when they are sent: which of them it is at is read from its status, the markers on
+  the issue and git, not from the file. A lane is `running`, `waiting for <letter>`,
   `stopped: <at what, and what it needs>` or `ended`.
 - **The file says what was agreed to; the sessions and git say what happened.** A step is ticked once it
   was checked, not because the file or a report says so. A step marked `(running)` may have finished:

@@ -76,9 +76,11 @@ nothing else. "Land it" there is their "it is done".
   ```
 
   A lane that ends with landing reports as "Ending" says, and only that, with the same "Review:" part at
-  the end of the line when it had a review. The planner tells the person which findings were left alone,
-  and why: they can overrule it. "Decided on the way" is explained there too, and written on the issue
-  before the report, as "Ending" says.
+  the end of the line when it had a review. The planner tells the person none of it at length. What was
+  left alone is on the issue, where `dev-address` wrote it, and "Decided on the way" is written there
+  before the report, as "Ending" says. A lane that stops for the person says both in its own answer,
+  here, where they can overrule it. Of a lane that landed, the planner says how many there are and the
+  issue to read them on.
 - **The person's answer sets it going again**, said here or passed on by the planner: run the steps that
   are left, with no second question for the ones they already picked.
 
@@ -98,8 +100,8 @@ After `dev-done` has landed the item, in place of that skill's closing options:
 
    "Decided on the way" is each choice the session made that the issue did not settle, a few words each.
    One the person made is not listed. **Write them on the item's issue first**, as one comment headed
-   "Decided on the way" (`gh issue comment <n>`), when there are any: the planner tells the person a long
-   list in short, and says the rest is there.
+   "Decided on the way" (`gh issue comment <n>`), when there are any: the planner tells the person only
+   how many there are, and that they are there.
 
    `hc send` refuses a planner that is `blocked`. Do not force it: say that the report was
    not delivered.

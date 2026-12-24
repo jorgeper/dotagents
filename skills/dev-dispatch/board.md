@@ -9,7 +9,7 @@ so the two options stay.
 
 A row for each lane, always these five columns:
 
-> 📋 **Board:**
+> 📋 **Planning:**
 >
 > | | Repo | Lane | Steps | State |
 > |---|---|---|---|---|
@@ -40,33 +40,45 @@ A row for each lane, always these five columns:
 
 What a 🟠 lane needs is not in its row: it is said once, further down the answer ("When a lane stops").
 
-Lanes that are only offered are not on the board. They are a table of the same form under 💡, with no
-State column, and nothing waits for a pick. 💡 comes after 🟠 and 👀: a lane on offer is worth a look, and
-is counted so in the answer's last line (`planner.md`, "The parts of an answer"):
+Lanes that are only offered are not on the board. They are a table under 💡, and nothing waits for a
+pick. It has no State column, and two of its own, which say where a lane comes from and why it is
+offered now. 💡 is the last part of planning, before the other sessions, and what is on offer is counted
+in the answer's last line (`planner.md`, "The parts of an answer"):
 
 > 💡 **You could start:**
 >
-> | | Repo | Lane | Steps |
-> |---|---|---|---|
-> | **D** | **tofu** | the shell bug `#8` | start → review → fix → stop for you |
+> | | Repo | Lane | Steps | From | Why now |
+> |---|---|---|---|---|---|
+> | **D** | **tofu** | the shell bug | start → review → fix → stop for you | `tofu #8` | Nothing else touches Tofu. |
+> | **E** | **librarian** | the whole screen, to try with your own library | install main | `librarian #7`, on main and not installed here | Lets you try the new layout with your real library. |
 >
-> I recommend D: nothing else touches Tofu. "Go" runs D only.
+> I recommend D. "Go" runs D only.
 
-The line under the table always has that form: the letters recommended, why in a few words, then what
-"Go" runs. With several: `I recommend D and E: <why>. "Go" runs D and E only.`
+- **Lane** is a few words for the item, with no issue number: "From" has it.
+- **From** is the issue by its number alone, with the repo's name in the code span and no title: the 🏷️
+  line has the title. A few words may follow it ("on main and not installed here"). Where there is no
+  issue, a few words alone ("what is on main since 0.4.0").
+- **Why now** is one short sentence for that lane.
+- **The line under the table** always has that form: the letters recommended, then what "Go" runs, and
+  no reason, since "Why now" has it. With several: `I recommend D and E. "Go" runs D and E only.`
+
+Once a lane is picked, its row on the board is as every row there: the issue's number is back in
+"Lane", and "From" and "Why now" are gone.
 
 ## Offering one
 
 Read what is true first: the board already running (below), the sessions, and git.
 
-- **With a board running, show it**, under 📋 **Board:**. The lanes offered new take the next letters.
+- **With a board running, show it**, under 📋 **Planning:**. The lanes offered new take the next letters.
   With nothing new to offer, leave 💡 out.
-- **At most five lanes**, the ones that have not ended included, and about three recommended, with why in a few words.
+- **At most five lanes**, the ones that have not ended included, and about three recommended.
   Each session uses the weekly limit and brings its own questions. One lane is a board too.
 - **Lanes have letters**, so a bare number keeps its meaning. A lane added while others run takes the next
   letter: a letter is not used twice on one board.
-- **A lane on offer keeps its letter, its words and its steps** from one answer to the next, until it is
-  picked or is no longer on offer. Its letter is then not given to another lane of this board.
+- **A lane's item has its issue before the lane is offered**, so that "From" can name it: where an item
+  has none, file it first (`dev-issues`). A lane with no item, such as an install, has none to file.
+- **A lane on offer keeps its letter, its words and its steps** from one answer to the next, with where
+  it comes from and why now, until it is picked or is no longer on offer. Its letter is then not given to another lane of this board.
 - **Every step is named**, and the version a release would get ("release 0.34.0"). "fix" is always the
   clear findings of the review before it, and no others. "Land" is shown when
   the lane lands the item. A lane with an item it does not land ends in "stop for you".
@@ -179,12 +191,13 @@ Picked 2026-12-22 21:40: "A and B"
 A step failed or needs the person. That lane runs no later step; the others go on. Its row is 🟠, and
 what it needs is said at once, in the part it belongs to (`planner.md`, "The parts of an answer"):
 
-- under 🟠 **These sessions need you:** when its session asks, which is nearly always;
+- under 🟠 **Other sessions:** when its session asks, which is nearly always;
 - under 👉 **The planner asks:** only when no session does: its session is gone, or a releaser could not
   be opened.
 
-Either way the line says where the lane's item stands, then `**It asks:**` and what is needed, and names
-**every lane that waits for it**.
+Either way the line says where the lane's item stands, then `**It asks:**` and what is needed. A lane
+that waits for it says so in its own row ("🟣 waits for A"), and a question of the planner's own names
+every such lane too.
 
-Their answer goes to the session as their words, or they give it in the session's own tab. The lane then
-goes on to its end with no second question. The planner answers nothing in their place.
+They answer a session in its own tab, and the planner here. The lane then goes on to its end with no
+second question. The planner answers nothing in their place.

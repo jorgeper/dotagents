@@ -15,6 +15,8 @@ What changed for the people who use dotagents, newest first.
 - The planner now sorts what it noticed in two. What you could tell it to do, an issue to file too, is under 💡 **You could add**, with the words that do it. What happened in a session is a line with 👀 under 🟠 **Other sessions**, at that session. What the planner itself asks is now headed 👉 **You decide**. A lane on offer has its issues beside its title and no longer a column "From".
 - The planner's answer no longer lists your open goals. "Show me the goals" gives them, and when everything under a goal is done the planner says so under "You could add", with what to say.
 - The planner's board file has a new form, version 2, with the lanes' numbers and the lines about sessions, and without the goals. A terminal app's panel that reads the file has to know that form.
+- An issue that serves a goal now goes straight under the goal, and never under one of its items, so how far a goal is counts all of it. A session that finds one under an item says so and offers to move it, and a goal with something open there is not called done.
+- You can also say that a goal is reached by pressing "It is reached" in jackrabbit's list: a session takes that as your word, and tells you the goal is closed when you say it again.
 
 ## 1.2.0 - 2026-12-24
 

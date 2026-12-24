@@ -42,7 +42,7 @@ Short, in this order, leaving out every part with nothing in it:
 1. **A clone in an unusual place**, and where the usual one is.
 2. **Goals**: one line per goal, as `dev-goals` writes one: its short name, its issue and how far it
    is ("**search** `pasta #12`: 2 of 5 done."), then which of its items is in progress here, by number.
-   A goal whose items are all closed, and that has at least one, says in that same line what to say:
+   A goal under which everything is done (`dev-goals` says when that is) says in that same line what to say:
    "say 'the search goal is reached' when it is". It is not said again under "Left lying".
 3. **In progress**: one line per item: its name, what its issues are in a few words, how many commits, and
    whether it has changes not committed. An item under a goal names it, by its short name.

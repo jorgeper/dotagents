@@ -12,7 +12,7 @@ as with no goal. Nothing here starts, lands or closes an item.
 | | |
 |---|---|
 | A goal | a GitHub issue with the label `goal`, in the repo most of its work is in |
-| Its items | its sub-issues, in whatever repo each belongs to |
+| Its items | its own sub-issues, in whatever repo each belongs to. An issue under one of those is not an item |
 | How far it is | how many of its sub-issues are closed |
 | The order of its items | "blocked by", between the items |
 | Its short name | one or two words ("search", "kit"): how it is spoken of ("the search goal") |
@@ -33,13 +33,16 @@ query($q:String!){search(query:$q,type:ISSUE,first:30){nodes{... on Issue{
   number title url body repository{nameWithOwner}
   subIssuesSummary{total completed}
   subIssues(first:50){nodes{number title state repository{name}
+    subIssuesSummary{total completed}
     blockedBy(first:10){nodes{number state repository{name}}}}}}}}}' --jq '
 .data.search.nodes[] | {goal: "\(.repository.nameWithOwner) #\(.number)", title, url,
   name: ([.body | split("\n")[] | select(startswith("Short name:")) | ltrimstr("Short name:") | gsub("^\\s+|\\s+$";"")][0]),
   run: ([.body | split("\n")[] | select(startswith("Run:")) | ltrimstr("Run:") | gsub("^\\s+|\\s+$";"")][0]),
   done: .subIssuesSummary.completed, of: .subIssuesSummary.total,
   open: [.subIssues.nodes[] | select(.state=="OPEN") | {item: "\(.repository.name) #\(.number)", title,
-    waits_for: [.blockedBy.nodes[] | select(.state=="OPEN") | "\(.repository.name) #\(.number)"]}]}'
+    waits_for: [.blockedBy.nodes[] | select(.state=="OPEN") | "\(.repository.name) #\(.number)"]}],
+  below: [.subIssues.nodes[] | {item: "\(.repository.name) #\(.number)",
+    open: (.subIssuesSummary.total - .subIssuesSummary.completed)} | select(.open > 0)]}'
 ```
 
 - **`<owner>`** is the account `gh` is signed in as (`gh api user --jq .login`): the person's goals are
@@ -48,6 +51,10 @@ query($q:String!){search(query:$q,type:ISSUE,first:30){nodes{... on Issue{
   for that owner too.
 - **`name`** is the goal's short name. A goal with none is spoken of by its title, cut to a few words.
 - **`open`** is what is left under it. An item with nothing in `waits_for` can be started now.
+- **`below`** names each item, open or closed, that has open issues under it, and how many. It is empty
+  where the rule was kept ("Putting an issue under a goal"). Where it is not: "An issue found under a
+  goal's item".
+- **Everything under a goal is done** when `done` is `of`, `of` is not 0, and `below` is empty.
 - No goal comes back: the person has none open. Say so in a line where goals were asked for, and nothing
   where they were not: an issue is then filed as ever, with no word about goals.
 - A goal filed a moment ago may not be found yet: GitHub's search runs a little behind.
@@ -59,6 +66,7 @@ A goal is said in one line: its short name in bold, its issue, then how far it i
 ```
 - **search** `pasta #12`: 2 of 5 done.
 - **kit** `spacemonkey #40`: nothing under it yet.
+- **sync** `tofu #31`: 6 of 6 done, 1 open below `tofu #28`.
 ```
 
 "Show me the search goal": `gh issue view <the goal's url> --json title,body,subIssues`, and say its
@@ -125,6 +133,11 @@ another short name. Say what changed.
 
 ## Putting an issue under a goal
 
+**It goes straight under the goal, never under one of the goal's items**, when it is filed and when it is
+there already. GitHub, the list in jackrabbit and the planner count a goal's own sub-issues and nothing
+deeper: the goal would read "6 of 6" with that issue still being built. What ties it to an item is said in
+words in the issue ("Found while building `tofu #28`"), or with "blocked by" where it really has to wait.
+
 **When an issue is filed** (`dev-issues`, "Filing one"): read the open goals first.
 
 - **It plainly serves one:** file it as that goal's sub-issue, and say so in one line ("Filed under the
@@ -147,7 +160,13 @@ search goal"). A thinker asked to tidy offers it first, issue by issue.
 gh issue edit <n> -R <owner>/<repo> --parent <the goal's url>
 ```
 
-An issue has one parent. When it is under another issue already, say which, and ask before moving it.
+An issue has one parent, and this command replaces it. When it is under another issue already, say which,
+and ask before moving it.
+
+**An issue found under a goal's item** (`below`, in the call above) is said in a line, wherever that goal
+is said, with the offer to move it straight under the goal. `gh issue view <the item's number> -R
+<owner>/<repo> --json subIssues` names it. It is moved on the person's word, with the same command. When
+nothing in it says what ties it to the item, a comment on it then does: the move takes that link away.
 
 **The order** is "blocked by". Set it when an item cannot be built before another one is landed, and the
 person said so or the two issues plainly say so. Never guess it: an item that only seems to come later
@@ -168,17 +187,29 @@ gh issue edit <n> -R <owner>/<repo> --remove-parent
 
 ## Reached
 
-"The search goal is reached" is the person's word, and theirs alone. No session says it, offers to close
-a goal because its items are closed, or checks the "done when" list in their place. When the last item
-under a goal lands, the session that landed it says so in a line, and what to say when it is reached.
+That a goal is reached is the person's word, and theirs alone. They give it in one of two ways:
 
-1. **Find it** among the open goals, by its short name. Two that could be meant: ask which.
-2. **Name what is still open under it**, before anything else: each item, a few words and its number.
+- **They say it to a session**: "the search goal is reached". The steps below are for that.
+- **They press "It is reached" in jackrabbit's list**, in its Goals view. The list then closes the goal's
+  issue itself, with the comment of step 3, and nothing is left for a session to do.
+
+No session says it, offers to close a goal because its items are closed, or checks the "done when" list in
+their place. That the list offers it ("Reached?", once everything under the goal is done) is the list's, and
+no reason for a session to. When the last item under a goal lands, the session that landed it says so in a
+line, and what to say when it is reached.
+
+1. **Find it** among the open goals, by its short name. Two that could be meant: ask which. None: it may be
+   closed already, from the list. `gh search issues --owner <owner> --label goal --state closed --json
+   repository,number,title,body,closedAt` has those. Then say that it is, and since when, and change nothing.
+2. **Name what is still open under it**, before anything else: each item, a few words and its number, and
+   what is open below an item (`below`).
 3. **Close it**, with a comment:
 
    ```sh
    gh issue close <n> -R <owner>/<repo> --comment "Reached, on the person's word. Still open under it: <the items, or nothing>."
    ```
+
+   The items are written as the list writes them: `pasta #18, tofu #28 (1 open below)`.
 4. **Say** that it is closed, and of what is still open under it, that each stays open as it is. The
    person may say "close them too" or "take them out": each on that word, for the ones they name.
 

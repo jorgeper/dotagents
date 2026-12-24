@@ -265,9 +265,10 @@ is not filed, or another offer, each with the words that act on it. Something th
 with nothing to tell the planner about it, is a note of that session (👀, below). `board.md` has the one
 rule that parts the two ("`notes` or `could`").
 
-A goal whose items are all closed, and that has at least one, is a line here too: "Everything under the
+A goal under which everything is done (`dev-goals` says when that is) is a line here too: "Everything under the
 search goal `pasta #12` is done, 5 of 5. Say "the search goal is reached" when it is." The planner never
-closes it by itself.
+closes it by itself. An issue found under a goal's item is a line here as well, with the offer to move it
+straight under the goal (`dev-goals`, "Putting an issue under a goal").
 
 > 💡 **You could add:**
 > - Tofu's demo page: its header is cut off on a phone. It was so before. Not filed. Say "file it".

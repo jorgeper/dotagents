@@ -70,8 +70,9 @@ Asking for an issue is the yes for filing it. A bug only mentioned in passing is
    - the body: what happens and what should, how to see it, and every decision already made about it in
      this conversation. Leave out how to build it unless that was decided.
    - the label `bug` for something that goes wrong, when the repo has that label.
-3. **Look at the open goals**, in one call, and file the issue under the one it plainly serves, as
-   `dev-goals` says ("Putting an issue under a goal"): it has the rule for "plainly".
+3. **Look at the open goals**, in one call, and file the issue straight under the one it plainly serves,
+   never under an item of that goal, as `dev-goals` says ("Putting an issue under a goal"): it has the
+   rule for "plainly".
 4. **Read it for secrets and personal data** before it leaves, as the global rules say, then
    `gh issue create --title "<title>" --body-file <a file in the scratch folder>`.
 5. **Say** its number as a link and what it is, then, when a goal is open, in one line the goal it was

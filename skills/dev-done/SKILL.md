@@ -123,8 +123,8 @@ is done. Landing one alone means splitting its commits out, and only when they a
    ```
 
    With the label `goal`, say the goal in one line of the closing answer, under 📣, as `dev-goals`
-   writes one ("**search** `pasta #12`: 3 of 5 done."). When every item under it is now closed, add
-   what to say: "the search goal is reached". The goal itself is never closed here: that is the
+   writes one ("**search** `pasta #12`: 3 of 5 done."). When everything under it is now done
+   (`dev-goals`, "The goals, and how far each is", says when that is), add what to say: "the search goal is reached". The goal itself is never closed here: that is the
    person's word (`dev-goals`, "Reached").
 9. **Stop what the item started**: servers and anything else run for a try, and their throwaway folders.
    When this worktree is what is installed on this machine (the **Install** row's command says what

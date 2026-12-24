@@ -4,6 +4,8 @@ What changed for the people who use dotagents, newest first.
 
 ## Unreleased
 
+## 0.20.0 - 2026-12-23
+
 ### Changed
 
 - The planner's answer now goes from what needs you most to what needs you least, in three levels. What waits for you: 👉 what the planner asks and 🟠 the sessions that need you. What is worth a look, where nothing stops but a decision is yours if you want it: a new part, 👀 **Worth a look**, and 💡 the lanes you could start, which now come after 🟠. What is only to know: 📣 the news and 🏷️ the issues.

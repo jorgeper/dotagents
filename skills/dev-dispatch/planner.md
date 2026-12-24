@@ -280,11 +280,12 @@ terminal app's panel included.
 - **Their answer is said again.** The 💬 part of the last answer to the person comes first, whole and word
   for word, with `, from before` in its label: `💬 **Answer, from before:**`, `💬 **Result, from before:**`.
 - **The news holds what was told since the person last spoke to the planner**, the newest first, and
-  **one line for each item**, which says where it is now. "One line for an item", below, says what
-  becomes of a line that a newer one overtakes.
+  **one line for each thing it is about**, which says where that is now. "One line for an item", below,
+  says what becomes of a line that a newer one overtakes.
 - **🆕 begins each line the answer before did not have, or had in other words.** There is at least one:
   what that session reported.
-- **The news names what changed elsewhere in the answer** and no report says, in a few words each: a lane
+- **The news names what changed elsewhere in the answer** and no report says, in a few words each, in
+  the line of the item it is about when the news has one, and as a line of its own when not: a lane
   that began to need the person ("lane O stopped at the build and needs you"), one that no longer does
   ("lane I was answered in its tab"), a question the planner no longer asks, and why, a lane that is no
   longer on offer, and why. What a session asks is still said under 🟠 and nowhere else.
@@ -300,15 +301,20 @@ Several sessions report in a row, and one session several times. News that kept 
 say that a lane needs the person, that it no longer does, and that its item landed, one under the other,
 and most of it would no longer be true.
 
-- **A newer line on the same item takes the older one's place.** An item is a lane, or a session in no
-  lane. Its line is rewritten to where the item is now, and moves to the top with 🆕: "is fixing its
-  review's findings" becomes "its findings are fixed", and "built, not landed" becomes "landed".
-- **What the person may still want to act on stays under that line**, whatever happened since, each as
-  a line of its own in the words it was first told in: what was decided without them, the findings left
-  alone, what was filed on the way, what was noticed and not filed, and an offer with words to say.
-  Such a line goes only when a newer one says the same thing anew, as a second review's count does.
-- **A line that only says that a lane began or stopped needing the person** is gone at that lane's next
-  change, and leaves nothing: the board's row says it.
+- **A newer line on the same thing takes the older one's place.** The thing is an item, with its issue
+  number, or what a releaser runs for one app: a lane of installs has a line for each app, as it has a
+  step for each. The line is rewritten to where that is now, and moves to the top with 🆕: "is fixing
+  its review's findings" becomes "its findings are fixed", and "built, not landed" becomes "landed".
+- **What the person may still want to act on stays under that line**, whatever a later report says,
+  each as a line of its own in the words it was first told in: what was decided without them, the
+  findings left alone, what was filed on the way, what was noticed and not filed, and an offer with
+  words to say, which is said here because it belongs to that report. Such a line goes when a newer one
+  says the same thing anew, as a second review's count does, and with the plain news when the person
+  speaks.
+- **That a lane began or stopped needing the person is never a second line.** It is said in the item's
+  line ("It is not landed", "stopped at the build and needs you"), or is the lane's one line when the
+  news has no other on it. At that lane's next change it is gone, and leaves nothing: the board's row
+  says it.
 - **Lines that wait for "got it"** are as they are written in `~/.config/dev/told.md`, and no newer line
   changes them.
 

@@ -4,6 +4,8 @@ What changed for the people who use dotagents, newest first.
 
 ## Unreleased
 
+## 1.1.0 - 2026-12-24
+
 ### Added
 
 - A review by a session that did not write the code. Say "review it with codex", "review it with opus" or "have another session review it" to an item's session, and a tab called `review-…` opens in the item's worktree, on the harness or model you named, or the session's own when you named none. That reviewer changes nothing, writes its findings on the item's issue as every review does, tells the item's session, and closes its own tab. The item's session then shows you the findings, and "address" works as before. A lane can hold it as the step "review by another" or "review with codex": say "C, reviewed by another" when you pick. A plain "review it" is still the item's own session. Without Herdr, the session prints the two lines that start a reviewer by hand.

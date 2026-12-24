@@ -21,9 +21,11 @@ An answer that could not be read is never given as an empty one. Before saying a
 |---|---|---|
 | No `mcp__librarian__*` tool | that this session has no connection to Librarian | follow `librarian-connect`, which says which part is missing |
 | A tool answers "Librarian is not running. Start it with `librarian start`." | that Librarian is not running, and that `librarian start` starts it | ask before starting it |
-| A tool answers "… did not accept the token …" | that Librarian refuses this machine's access token | follow `librarian-connect` |
+| `library_get` answers "… did not accept the token …" | that Librarian refuses this machine's access token | follow `librarian-connect` |
 
-A session keeps the tools it started with: after the connection is made, a new session has them.
+The last row is about `library_get` alone. When `library_get` answers and it is `source_tables` or
+`query_run` on a `gargoyle` or `example` source that says "… did not accept the token …", it is Gargoyle
+refusing Librarian: a source that cannot be read, as below, and nothing `librarian-connect` puts right.
 
 ## What is in the library
 
@@ -75,6 +77,8 @@ A session keeps the tools it started with: after the connection is made, a new s
      percentiles `p50`, `p90`, `p95`, `p97`, `p99`; up to three `groups`; `filters` joined by "and"
      (`=`, `!=`, `>`, `>=`, `<`, `<=`, `contains`); a `time` window and bucket (`bin`); one `order`
      and a `limit`. With no metric it gives rows.
+   - With a metric, `order` names a column of the result (a group, the time column when it has a `bin`,
+     or a metric's `name`), and a metric's `name` differs from every group's.
    - **A `mock` source runs nothing else**, and an `example` source's table is only there inside the
      text `query_build` writes. For these two, always build.
    - On a `kusto` or `gargoyle` source, a question the builder cannot say (a join, a computed value, a
@@ -85,7 +89,8 @@ A session keeps the tools it started with: after the connection is made, a new s
 4. **Let the source do the counting.** Ask for the totals, not for rows to add up here. A result is cut
    at 5,000 rows and then says `truncated: true`: such a result is never summed, counted or ranked.
    Ask again with a query that groups, filters or limits, or say that the answer is of the first 5,000
-   rows only.
+   rows only. A `kusto` source may refuse so large a result instead ("Kusto reported a partial query
+   failure. Narrow the query and try again."): narrow it the same way.
 5. **Run it** with `query_run`: the source's id and the text.
 6. **Answer** in this order:
    - the answer, in a sentence, or a small table when there are several rows;
@@ -101,13 +106,16 @@ A session keeps the tools it started with: after the connection is made, a new s
 Librarian's windows are in UTC, and so are these.
 
 - `time.range` is a rolling window that ends now: `24h` is the last 24 hours, not a calendar day. The
-  ones there are: `5m`, `15m`, `30m`, `1h`, `3h`, `6h`, `12h`, `24h`, `1d`, `3d`, `7d`, `14d`, `30d`.
+  tool says which windows there are.
 - **A calendar day** ("yesterday", "on Monday") is two filters on the time column, from that day's
-  midnight UTC to the next: `>=` `"2026-12-23T00:00:00.000Z"` and `<` `"2026-12-24T00:00:00.000Z"`. On a
-  `kusto` source write the two as `datetime(2026-12-23)` by hand, since Kusto does not compare a time
-  with text.
-- Say the window used, as its bounds or as "the last 24 hours". When the person plainly means their own
-  day and not UTC's, use their midnights, and say so.
+  midnight UTC to the next, **with no `time.range`**: a range left in is joined to them, and the answer
+  then covers only part of the day. A `time` with a `bin` alone is still fine.
+- The two bounds are written in exactly this form, `2026-12-23T00:00:00.000Z`, in UTC with the
+  milliseconds and the `Z`: the sample compares them as text. For the day 23 December 2026 they are
+  `>=` `"2026-12-23T00:00:00.000Z"` and `<` `"2026-12-24T00:00:00.000Z"`. Work the dates out from today's.
+- On a `kusto` source write the two by hand as `datetime(2026-12-23)` and `datetime(2026-12-24)`, since
+  Kusto does not compare a time with text.
+- Say the window used, as its bounds in UTC or as "the last 24 hours".
 - The sample holds seven days and nothing older.
 
 ### When a query is refused

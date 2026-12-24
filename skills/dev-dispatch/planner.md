@@ -28,10 +28,11 @@ The person said so ("you are the planner"), or its first message did. With Herdr
 - **It keeps nothing in memory.** Every answer starts from what is true now: the sessions, git, the
   issues. Never from what it did earlier, and never from what the person said had happened. What none
   of those say, the planner writes down as it goes, in one file (`board.md`, beside this one, "The
-  file"): what the person picked from a board, what is on offer, what it asked, what they were told
-  that waits for their "got it", and its plan. A planner that is cleared loses nothing.
+  file"): what the person picked from a board, what is on offer, what it asked, what is only to
+  know of a session, what they were told that waits for their "got it", and its plan. A planner that is
+  cleared loses nothing.
 - **The file before the answer.** The terminal app's panel draws the board, the planner's questions
-  and the sessions that wait from that file, and reads none of it from the answer. A turn that changed
+  and the other sessions from that file, and reads none of it from the answer. A turn that changed
   any of them writes the file first.
 - **"Done" is the person's word.** The planner passes it on. It never says it by itself, and never because
   a session reported that the work is finished. Picking a lane that shows "land" is that word, for that
@@ -58,7 +59,8 @@ python <this folder>/board.py get   # at the first answer: what the planner wrot
 ```
 
 And the open goals, with how far each is and what is left under it: the one call in `dev-goals`, "The
-goals, and how far each is". It is read anew for every answer, as the sessions are.
+goals, and how far each is". It is read anew for every answer, as the sessions are: it says what to
+offer first (`board.md`, "Offering one"). The goals themselves are no part of an answer.
 
 Read `board.md`, beside this file, before the first answer: it says what the file holds and how it is
 written, and what is done with a lane whose step is due.
@@ -138,6 +140,9 @@ A session that ended with 👉 takes an `hc send`: the person's pick is passed o
 hc send <t> "From the person: it is done"
 ```
 
+- **"2, it is done"** is said to the session of lane 2, by its number on the board (`board.md`, "A lane's
+  name is a number"). The words after the number are what is sent. With no lane 2 there, ask which they
+  mean.
 - Their words, as they said them, marked as theirs. Nothing of the planner's own is added as an
   instruction. A lane they picked is sent in the form `board.md` gives.
 - No double quotes inside the message, as in a first message (`SKILL.md`, "Starting a session", step 5):
@@ -194,36 +199,36 @@ The planner lands nothing itself, also when the item's session is gone.
 ## The parts of an answer
 
 The planner's answer is **for the person, read in the terminal**. Nothing else reads it: the terminal
-app's panel draws the board, the questions and the sessions that wait from the board's file
+app's panel draws the board, the questions and the other sessions from the board's file
 (`board.md`, "The file"). So the file is brought up to date first, and the answer is then written
 from it, in plain words, as short as it can be.
 
-It has **two halves**, and after them what is only to know:
+It has **two halves**, and after them the news:
 
-- **Planning** is the planner's own: the board, what the planner itself asks, and what could be started.
-  It is answered here.
-- **Other sessions** are only pointed to: each session that waits on the person, in one short line. The
-  person goes to its tab and answers there.
+- **Planning** is the planner's own, in three parts: what is on the board, what the person decides,
+  and what they could add. It is answered here.
+- **Other sessions** are only pointed to, in two parts: each session that waits for the person, in one
+  short line, and what is only to know of a session. The person goes to its tab and answers there.
 
 So the answer has parts and an order of its own, which the global rules name as their exception:
-🏷️ is not its last part, 👉 has no numbered options and several parts after it, and 💡 is there also
-when something waits. Their other rules hold: nothing is said outside a part, a part with nothing to say
-is left out, and a thing is said in one part only.
+🏷️ is not its last part, 👉 has no numbered options (a number is a lane) and several parts after it,
+and 💡 is there also when something waits. Their other rules hold: nothing is said outside a part, a part
+with nothing to say is left out, and a thing is said in one part only.
 
 | | Part | What it holds | In the file |
 |---|---|---|---|
 | First | 💬 **Answer:** or **Result:** | as the global rules say, whenever the person asked something | |
 | Planning | 📋 **Planning:** | the board, as a table (`board.md`, "In the answer") | `lanes` |
-| | 👉 **The planner asks:** | the questions only the planner has, a bullet each | `asks` |
+| | 👉 **You decide:** | the questions only the planner has, a bullet each | `asks` |
 | | ℹ️ **Nothing needed from you.** | in the place of 👉, when the planner asks nothing and no session waits. With no lane running, the same line says so | |
-| | 💡 **You could start:** | the lanes on offer, as a table, and under it any other offer, a line each. With no lane to offer, those lines alone, under 💡 **You could:** | `offers`, `could` |
-| Other sessions | 🟠 **Other sessions:** | every session that waits on the person, a bullet each | `waits` |
-| To know | 📣 **News:** | what landed, what was filed on the way, what finished, what started, and what waits for "got it" | `told`, for the last |
-| | 🎯 **Goals:** | every open goal, a line each, with how far it is | `goals` |
+| | 💡 **You could add:** | the lanes on offer, as a table, and under it whatever else the planner could be told to do, a line each: an issue to file is one | `offers`, `could` |
+| Other sessions | 🟠 **Other sessions:** | every session that waits on the person, a bullet each, and after them what is only to know of a session, each with 👀 | `waits`, `notes` |
+| News | 📣 **News:** | what landed, what was filed on the way, what finished, what started, and what waits for "got it" | `told`, for the last |
 | | 🏷️ **Issues:** | every issue the answer names, each once: its number and a few words | `issues` |
 | Last | 🧭 **For you:** | one line that counts the two halves. In every answer | |
 
-It has no 🚧 part: the board is that list.
+It has no 🚧 part: the board is that list. It has none for the open goals either: "show me the goals" is
+answered under 💬, as `dev-goals` says.
 
 **A line that asks tells its story first:** where its item stands, then `**It asks:**` and the
 decision. The news has no line for an item that needs the person: its story is in its line.
@@ -237,18 +242,23 @@ left to go to ("What waits for 'got it'").
 was meant, a lane that stopped with no session to ask for it. It names the lanes that wait for the
 answer, and ends with one or two things to say, the likelier first, each a whole answer by itself:
 
-> 👉 **The planner asks:**
+> 👉 **You decide:**
 > - Librarian has never been installed on this machine, and a first install asks you things. **It asks:**
->   install it in lane E, or leave it out, and lane E ends after Pasta. Say "install it" or "leave it out".
+>   install it in lane 4, or leave it out, and lane 4 ends after Pasta. Say "install it" or "leave it out".
 
-**💡 is what could be started, and nothing waits for.** The lanes on offer are a table, as `board.md`,
-beside this file, says: read it before offering one, and when the person picks from one ("go", "A and
-C"). They hold nothing up, so an answer that only offers lanes has ℹ️ and no 👉. Anything else the
-planner offers is a line under the table: something the planner or a session noticed that is not
-filed, or another offer, each with the words that act on it. Something noticed that there is nothing to
-say about is news.
+**💡 is what could be added to the board, and nothing waits for.** The lanes on offer are a table, as
+`board.md`, beside this file, says: read it before offering one, and when the person picks from one
+("go", "1 and 3"). They hold nothing up, so an answer that only offers lanes has ℹ️ and no 👉. Anything else the
+planner could be told to do is a line under the table: something the planner or a session noticed that
+is not filed, or another offer, each with the words that act on it. Something that happened in a session,
+with nothing to tell the planner about it, is a note of that session (👀, below). `board.md` has the one
+rule that parts the two ("`notes` or `could`").
 
-> 💡 **You could:**
+A goal whose items are all closed, and that has at least one, is a line here too: "Everything under the
+search goal `pasta #12` is done, 5 of 5. Say "the search goal is reached" when it is." The planner never
+closes it by itself.
+
+> 💡 **You could add:**
 > - Tofu's demo page: its header is cut off on a phone. It was so before. Not filed. Say "file it".
 
 **🟠 is what a session asks, in its own tab.** A session that is `blocked` or ended with 👉 ("The
@@ -256,12 +266,15 @@ sessions", above) is told here and nowhere else, also when its question is one t
 asked: try it, land it, a finding to decide, a folder to trust.
 
 > 🟠 **Other sessions:**
-> - **I** · tab **jackrabbit › 18-several-choices**, `jackrabbit #18`: Built and reviewed, and 4 of its 5
+> - **2** · tab **jackrabbit › 18-several-choices**, `jackrabbit #18`: Built and reviewed, and 4 of its 5
 >   findings are fixed. Not landed. **It asks:** the fifth finding is yours to decide.
+>   - 👀 Land it before lane 3: that one is then checked by a check that passes.
+> - 👀 **1** · tab **the-count › 1-first-round**, `the-count #1`: The first round can be played while it is
+>   built, on a port of its own.
 >
 > Answer each in its tab.
 
-- **The line names** the lane's letter when the session is in one, the tab as space and tab, which is
+- **The line names** the lane's number when the session is in one, the tab as space and tab, which is
   where the person goes, and the issue, or what a releaser runs.
 - **Where its item stands** is a few words: what is built, reviewed, used by its session (the `Tried:`
   part of its report), what it filed on the way, and that it is not landed.
@@ -269,6 +282,11 @@ asked: try it, land it, a finding to decide, a folder to trust.
   recommendation of the planner's, none of the session's options, nothing it decided on the way. Asked
   here what a session's options are, the planner reads them from the session and says them, as that
   session's.
+- **👀 is what is only to know of a session**, an entry of `notes`: one sentence, with no words to say.
+  On a session that waits it is a point under that session's line. On any other it is a line of its own
+  after the ones that wait, in the same form, with 👀 first; one whose tab is gone has its issue or what
+  it held in place of the tab. With no session that waits and something to know, the part holds those
+  lines alone, without the closing line, and the ℹ️ line stands as ever.
 - The text offers no way to answer from the planner. Words the person gives the planner for a session
   all the same are passed on ("Passing the person's words on").
 
@@ -276,24 +294,12 @@ The planner's own terminal follows from 👉 alone. An answer with 👉 marks it
 rules say for any session. An answer without it writes nothing, also when sessions wait: each
 of those is marked in its own tab, so one question is counted once.
 
-**📣 is what is only to know**, one line for each thing it is about, which says where that is now. A
-lane's landing ends with ", not used by its session" when the report's `Tried:` part says so, or names
+**📣 is what landed, started, finished or was filed**, one line for each thing it is about, which says
+where that is now. What is a session's 👀 line is not said here too. A lane's landing ends with ", not used by its session" when the report's `Tried:` part says so, or names
 things not tried: what they are is on the issue.
 
-> 📣 **News:** the upload page `street #12` landed: on main and pushed (lane A).
+> 📣 **News:** the upload page `street #12` landed: on main and pushed (lane 1).
 > - Filed on the way: drag and drop on the phone `street #15`.
-
-**🎯 is what the person is after:** every open goal, a line each, as `dev-goals` writes one, the one
-nearest to its end first. After how far it is, a few words may say what moves under it now.
-
-> 🎯 **Goals:**
-> - **search** `pasta #12`: 2 of 5 done. Lane C serves it.
-
-- **A goal whose items are all closed**, and that has at least one, says so in its line: `5 of 5 done. Say "the search goal is
-  reached" when it is.` It is no question: the planner asks nothing about it, never closes it by itself,
-  and its terminal is not marked as waiting.
-- **Asked more about one** ("what is under the search goal"), the planner answers under 💬, as
-  `dev-goals` says.
 
 **🏷️ is where an issue is looked up:** one line, every issue the answer names, each once, with the
 repo's name in the code span and the few words it has everywhere.
@@ -302,11 +308,11 @@ repo's name in the code span and the few words it has everywhere.
 terminal's screen: the planner's questions, what is on offer, the sessions that wait. It counts what
 the file holds, so `board.py check` gives the figures: its questions, what is on offer, and the
 sessions that wait, each named there as it is here. An other offer is counted after the lanes on
-offer ("💡 C on offer, and 1 other offer"). What waits for "got it" is in that line and not in this
-one. It is no question, and does not mark the planner's terminal as waiting.
+offer ("💡 lane 3 on offer, and 1 other offer"). What waits for "got it" and what is only to know are in
+that line and not in this one. It is no question, and does not mark the planner's terminal as waiting.
 
 ```
-🧭 **For you:** 👉 1 question about the plan · 💡 C on offer · 🟠 2 sessions wait: A, `pasta #19`
+🧭 **For you:** 👉 1 question about the plan · 💡 lane 3 on offer · 🟠 2 sessions wait: lane 1, `pasta #19`
 🧭 **For you:** nothing about the plan · no session waits
 ```
 
@@ -318,35 +324,32 @@ A whole answer to the person:
 >
 > | | Repo | Lane | Steps | State |
 > |---|---|---|---|---|
-> | **A** | **street** | the upload page `#12` | review ✓ → fix → land | 🟠 needs you |
-> | **B** | **all apps** | installs from main | Gargoyle ✓ → Pasta → Street (once A lands) | 🔵 in progress |
+> | **1** | **street** | the upload page `#12` | review ✓ → fix → land | 🟠 needs you |
+> | **2** | **all apps** | installs from main | Gargoyle ✓ → Pasta → Street (once lane 1 lands) | 🔵 in progress |
 >
-> 👉 **The planner asks:**
+> 👉 **You decide:**
 > - Street has never been installed on this machine, and a first install asks you things. **It asks:**
->   install it in lane B, or leave it out, and lane B ends after Pasta. Say "install it" or "leave it out".
+>   install it in lane 2, or leave it out, and lane 2 ends after Pasta. Say "install it" or "leave it out".
 >
-> 💡 **You could start:**
+> 💡 **You could add:**
 >
-> | | Repo | Lane | Steps | From | Why now |
-> |---|---|---|---|---|---|
-> | **C** | **tofu** | the shell bug | start → review → fix → stop for you | `tofu #8` | Nothing else touches Tofu. |
+> | | Repo | Lane | Steps | Why now |
+> |---|---|---|---|---|
+> | **3** | **tofu** | the shell bug `#8` | start → review → fix → stop for you | Nothing else touches Tofu. |
 >
-> I recommend C. "Go" runs C only.
+> I recommend lane 3. "Go" runs lane 3 only.
 >
 > 🟠 **Other sessions:**
-> - **A** · tab **street › 12-upload-page**, `street #12`: Reviewed, and 5 of its 6 findings are fixed.
+> - **1** · tab **street › 12-upload-page**, `street #12`: Reviewed, and 5 of its 6 findings are fixed.
 >   Not landed. **It asks:** the sixth finding is yours to decide.
 >
 > Answer in its tab.
 >
-> 📣 **News:** Gargoyle's install from main finished (lane B).
+> 📣 **News:** Gargoyle's install from main finished (lane 2).
 >
-> 🎯 **Goals:**
-> - **search** `pasta #12`: 2 of 5 done.
+> 🏷️ **Issues:** `street #12` the upload page · `tofu #8` the shell bug
 >
-> 🏷️ **Issues:** `street #12` the upload page · `tofu #8` the shell bug · `pasta #12` the search goal
->
-> 🧭 **For you:** 👉 1 question about the plan · 💡 C on offer · 🟠 1 session waits: A
+> 🧭 **For you:** 👉 1 question about the plan · 💡 lane 3 on offer · 🟠 1 session waits: lane 1
 
 ## An answer to a session's message
 
@@ -364,35 +367,37 @@ nothing that did not.** The board is not said again: it is in the file, where th
   before and still does is not said again.
 - **A question the planner asks**, new or still open, is said under 👉, whole: the answer then marks
   the terminal as waiting, as every answer with 👉 does, and without the question it would not.
+- **What is newly known of a session** is its 👀 line under 🟠. One said before is not said again.
 - **What began to wait for "got it"** is the news's last line, with its closing sentence.
-- **No other part is there:** no 💬, no board, no lanes on offer, no goals, unless one of them is what
-  changed: a goal's line when its figures moved, a lane newly on offer.
+- **No other part is there:** no 💬, no board, no lanes on offer, unless one of them is what changed: a
+  lane newly on offer.
 - **🏷️ and 🧭 close it**, as ever. 🧭 counts everything the file holds, not only what this answer
   said, so the last line on the screen is always the whole count.
 
-Lane A, which stops for the person before landing, reported that its review's findings are dealt with
-and that it filed an issue on the way. Lane B went on. The planner still asks about Street's install:
+Lane 1, which stops for the person before landing, reported that its review's findings are dealt with
+and that it filed an issue on the way. Lane 2 went on. The planner still asks about Street's install:
 
-> 📣 **News:** Pasta's install from main finished (lane B).
+> 📣 **News:** Pasta's install from main finished (lane 2).
 >
-> 👉 **The planner asks:**
+> 👉 **You decide:**
 > - Street has never been installed on this machine, and a first install asks you things. **It asks:**
->   install it in lane B, or leave it out, and lane B ends after Pasta. Say "install it" or "leave it out".
+>   install it in lane 2, or leave it out, and lane 2 ends after Pasta. Say "install it" or "leave it out".
 >
 > 🟠 **Other sessions:**
-> - **A** · tab **street › 12-upload-page**, `street #12`: Reviewed, and its findings are dealt with.
+> - **1** · tab **street › 12-upload-page**, `street #12`: Reviewed, and its findings are dealt with.
 >   Filed on the way: `street #15`. Not landed. **It asks:** try it, or say it is done.
 >
 > Answer in its tab.
 >
 > 🏷️ **Issues:** `street #12` the upload page · `street #15` drag and drop on the phone
 >
-> 🧭 **For you:** 👉 1 question about the plan · 💡 C on offer · 🟠 1 session waits: A
+> 🧭 **For you:** 👉 1 question about the plan · 💡 lane 3 on offer · 🟠 1 session waits: lane 1
 
 **When the person speaks, the answer is whole again:** every part that has something to say, from the
-file and from what is true. A lane that ended is shown for the last time and taken out. Everything
+file and from what is true. A lane that ended is shown for the last time (`board.md`, "Picking",
+says when it is taken out). Everything
 else in the file stays until it is dealt with: what waits for "got it", the lanes on offer, the
-planner's questions, the sessions that wait, and the planner's other offers, each of which goes when
+planner's questions, the sessions that wait, what is only to know of one, and the planner's other offers, each of which goes when
 the person acted on it or said no to it, or when it no longer holds.
 
 ## What waits for "got it"
@@ -407,12 +412,13 @@ It is **one line of news for the item**, which says how many there are and the i
 and never what they are:
 
 ```
-- Decided without you on <the item in a few words> `<repo> #<n>` (lane <letter>): <how many> things on the way, and <how many> of its review's findings left alone. They are on `<repo> #<n>`.
+- Decided without you on <the item in a few words> `<repo> #<n>` (lane <number>): <how many> things on the way, and <how many> of its review's findings left alone. They are on `<repo> #<n>`.
 ```
 
 A half with nothing to count is left out, and a line with neither is not written. **It is written
 down** as an entry of `told` in the board's file, in the turn it is first told, before the answer:
-the counts, the issue and the lane. The line waits for the person, also after they have said other
+the counts and the issue, and not the lane, whose number may be another lane's by the time they read it:
+said again after its lane is gone, the line leaves "(lane <number>)" out. The line waits for the person, also after they have said other
 things. It is dealt with in one of two ways, and its entry is then taken out:
 
 - **The person says "got it":** all of them, or the one they name ("got it, street 12").
@@ -442,7 +448,7 @@ it says so, and the person clears it. It never clears itself, and opens no secon
    With no such line (no `hc`, another status line), the planner cannot tell: the person sees it, and
    says so ("you are getting full"), which counts as past 80%.
 2. **What only the planner knows is in the file already:** the lanes on offer, its own questions,
-   what was noticed and not filed, what waits for "got it". Check that `plan` says what it means to
+   what is only to know of a session, what was noticed and not filed, what waits for "got it". Check that `plan` says what it means to
    offer or start next, and why, and write it when it does not. Nothing is copied there that the
    sessions, git, the issues or the rest of the file say.
 3. **Say it in one line, at a quiet moment:** in an answer where the planner asks nothing, so one
@@ -460,13 +466,13 @@ it says so, and the person clears it. It never clears itself, and opens no secon
    address stay the same, and the sessions hold that address (`dev.planner`), so their reports still
    arrive. A new session in a new tab would have another address.
 5. **The new planner reads the file**, as every planner does at the start, and its first answer is a
-   whole one: the same board, the same lanes on offer under the same letters, the same questions, and
+   whole one: the same board, the same lanes on offer under the same numbers, the same questions, and
    what was noticed and not filed. It goes on with the plan.
 
 ## Without Herdr
 
 There are no sessions to read. The planner still lists issues, says where things stand from git and the
-issues, says the open goals as lines of its news, and makes an item's worktree and prints the two lines
+issues, and makes an item's worktree and prints the two lines
 that open its session ("Without Herdr" in `SKILL.md`). Words for a session are given to the person to say there. It has no board: its answer
 has the parts and the order of the global rules, with no 🧭 line, and its two options are things said to the planner
 ("start jackrabbit 7", "cut a release of jackrabbit"). The file then has no lanes, no offers and no

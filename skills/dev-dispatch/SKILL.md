@@ -1,6 +1,6 @@
 ---
 name: dev-dispatch
-description: Use when the person asks for an item to get a session of its own ("start gargoyle 5", "start 5 with codex", "dispatch 22", "open a session for the themes page"), tells a session it is the planner ("you are the planner"), asks the planner about the sessions ("what is waiting on me", "tell daemon 385 it is done") or picks from its board of lanes ("go", "A and C", "D, and land it too"), asks for a review by a session that did not write the item ("review it with codex", "have another session review it"), or asks for a session to think with and no issue ("brainstorm jackrabbit", "look into the panel error in jackrabbit", "what next in jackrabbit", "you are a thinker"). Also for a session whose message says it is in a lane, is a releaser, is a reviewer or is a thinker, for a release or an install asked of the planner, and for a dispatched session, when dev-start or dev-done sends it here. Not for working on an issue in the session that was asked ("work on 22" is dev-start).
+description: Use when the person asks for an item to get a session of its own ("start gargoyle 5", "start 5 with codex", "dispatch 22", "open a session for the themes page"), tells a session it is the planner ("you are the planner"), asks the planner about the sessions ("what is waiting on me", "tell daemon 385 it is done") or picks from its board of lanes ("go", "1 and 3", "3, and land it too"), asks for a review by a session that did not write the item ("review it with codex", "have another session review it"), or asks for a session to think with and no issue ("brainstorm jackrabbit", "look into the panel error in jackrabbit", "what next in jackrabbit", "you are a thinker"). Also for a session whose message says it is in a lane, is a releaser, is a reviewer or is a thinker, for a release or an install asked of the planner, and for a dispatched session, when dev-start or dev-done sends it here. Not for working on an issue in the session that was asked ("work on 22" is dev-start).
 ---
 
 # A session for each item
@@ -18,7 +18,7 @@ depend on the one that started it.
 |---|---|
 | was asked to start an item's session | "Starting a session", below |
 | is the planner, or was told to be | `planner.md`, beside this file, then "Starting a session" when it starts one |
-| is the planner, and offers a board or was told "go" or a lane's letter | `board.md`, beside this file |
+| is the planner, and offers a board or was told "go" or a lane's number | `board.md`, beside this file |
 | is the planner, and a release or an install is due | `releaser.md`, beside this file, "Opening one" |
 | was told it is a releaser, or its terminal has the label `dev.run` | `releaser.md`, beside this file, from "What the releaser does", and nothing below |
 | was asked for a session to think with, with no issue named ("brainstorm jackrabbit") | `thinker.md`, beside this file, "Opening one" |

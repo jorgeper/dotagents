@@ -12,19 +12,23 @@ change that fails the check leaves the file as it was.
                                                   all of them are written, or none
     python board.py add <path> <value>            add a value to the list at a path
     python board.py del <path>                    take away what is at a path
-    python board.py pick <letter> <words>         a lane on offer becomes a picked one, in one
+    python board.py pick <number> <words>         a lane on offer becomes a picked one, in one
                                                   change: <words> is what the person said
     python board.py write                         the whole file, read from the input
     python board.py fields                        what the file may hold
 
-A path is names with dots between them: lanes.A.steps.0.done. In a list, a number counts from 0,
-and anything else is the item with that letter, id, terminal or name. A value is JSON when it reads
-as JSON (true, 3, {"letter": "C", ...}) and plain text when it does not (ended). A value of - is
+A path is names with dots between them: lanes.2.steps.0.done. In lanes and in offers a number is the
+lane with that number. In any other list it counts from 0, and anything else is the item with that
+id or terminal. A value is JSON when it reads as JSON (true, 3, {"number": 3, ...}) and plain text
+when it does not (ended), so a lane given as a value is its number alone (3). A value of - is
 read from the input, and @<file> from a file: the way to give anything with quotes in it. A value
 that starts with = is the text after it, whatever it reads as: =12 is the text 12, not a number.
 
 A lane's state set to another one drops what only the old one had (waits_for, needs): give the new
-one's in the same set, as in  set lanes.A.state stopped lanes.A.needs "at the review: a finding".
+one's in the same set, as in  set lanes.2.state stopped lanes.2.needs "at the review: a finding".
+
+A file of version 1, whose lanes have letters, is read as version 2, with numbers in their place.
+The first change writes it so.
 
 The file is $DEV_BOARD when that is set, for a try that must not touch the real one.
 
@@ -37,50 +41,49 @@ import sys
 import tempfile
 import time
 
-VERSION = 1
+VERSION = 2
 STATES = ("running", "waiting", "stopped", "ended")
 BY = ("session", "releaser", "planner")
-LETTER = re.compile(r"^[A-Z]{1,2}$")
+# So many lanes are on the board at most, the ones on offer included. One more is there only when the
+# person started it by name.
+MOST_LANES = 5
 # The field only one state has, which says what the lane waits for or needs.
 STATE_FIELD = (("waits_for", "waiting"), ("needs", "stopped"))
 # What an item of a list is found by in a path, and called in a message.
-NAMED_BY = ("letter", "id", "terminal", "name")
-PARTS = ("lanes", "offers", "asks", "waits", "could", "told", "goals", "issues", "plan")
-
-
-def is_letter(v):
-    return isinstance(v, str) and bool(LETTER.match(v))
+NAMED_BY = ("id", "terminal")
+PARTS = ("lanes", "offers", "asks", "waits", "notes", "could", "told", "issues", "plan")
 
 FIELDS = """\
-version   1. Written by this script.
+version   2. Written by this script.
 written   when the file was last written, UTC. Written by this script.
 planner   the planner's terminal ($HC_TERMINAL_ID), or null. Written by this script.
-last_letter  the last letter a lane was ever given here, also one that is gone. Written by this
-          script: the line it prints after a change says which letter is next.
+
+A lane is named by its number, and nothing else on the board has one. Where a field names a lane it
+holds the number alone (2). In words it is always "lane 2", also in a list ("lane 2 and lane 3").
 
 lanes     the lanes the person picked. Each:
-  letter    "A". One or two capitals, used once among lanes and offers.
+  number    2. The lowest number no other lane has, among lanes and offers: the line this script
+            prints after a change says which that is.
   repo      "street", or "all apps".
   title     a few words for the item, with no issue number.
   issues    [{"repo": "street", "number": 12}]. May be empty: an install has none.
   picked    the pick it came from:
     at        when, in this machine's time: "2026-12-22 21:40".
-    words     what the person said: "A and B".
+    words     what the person said: "1 and 2".
   steps     in the order they run, at least one. Each:
     name      "review", "fix", "land", "release 0.34.0", "install main: pasta", "stop for you".
     done      true once it was checked. Never because a report says so.
     by        "session", "releaser" or "planner": who runs it.
     given     true once it was sent to its session or its releaser. Left out before.
-    after     what it waits for: a lane's letter ("A"), or a few words. Left out when nothing.
+    after     what it waits for: a lane's number (1), or a few words. Left out when nothing.
   state     "running", "waiting", "stopped" or "ended".
-  waits_for with "waiting": a lane's letter, or a few words.
+  waits_for with "waiting": a lane's number, or a few words.
   needs     with "stopped": at what, and what it needs.
   note      a few words more, when there are any ("landed on the person's word").
   terminal  its session's address, when it has one.
 
-offers    the lanes on offer and not picked. Each has letter, repo, title, issues and steps as a
+offers    the lanes on offer and not picked. Each has number, repo, title, issues and steps as a
           lane has them, a step with its name, and by and after when they are known, and:
-  from      a few words on where it comes from, beside its issues. Left out when the issues say it.
   why       one short sentence: why now.
   recommended  true or false.
 
@@ -89,39 +92,40 @@ asks      the planner's own questions, not answered yet. Each:
   story     where things stand. Left out when there is no story to tell.
   ask       the decision.
   say       one or two answers, the likelier first, each a whole answer by itself.
-  lanes     the letters of the lanes that wait for the answer. May be empty.
+  lanes     the numbers of the lanes that wait for the answer. May be empty.
 
 waits     the sessions that wait on the person. Each:
   terminal  its address ("t7").
   space     the space its tab is in, as herdr-app ls has it.
   tab       its tab's name: where the person goes.
-  lane      its lane's letter. Left out for a session in no lane.
+  lane      its lane's number. Left out for a session in no lane.
   issues    as for a lane.
   holds     what it holds, in a few words, for a session in no lane.
   story     where its item stands.
   ask       what it asks, one sentence, as the session asks it.
 
-could     what else the planner offers, or noticed and did not file. Each:
+notes     what happened in a session and is only to know: nothing is asked and nothing could be
+          said to the planner about it. Each:
+  id        a word of its own ("count-port").
+  text      what happened, one sentence.
+  terminal, space, tab, lane, issues, holds
+            which session it is about, as for waits. The first three are there together, or not at
+            all once the session is gone: then its issues or holds say what it was.
+
+could     what else the planner could be told to do: an offer that is no lane, an issue to file.
+          Each:
   id        a word of its own.
   about     what it is about, in a few words.
   text      what was noticed, or what is offered.
-  say       the words that act on it. One, or left out.
+  say       the words that act on it: one. With none to give, it is no line of this part.
 
 told      what the person was told that waits for their "got it". Each:
   id        a word of its own ("street-12").
   title     the item in a few words.
   issue     {"repo": "street", "number": 12}: where it is written.
-  lane      the letter of the lane that landed it.
   decided   how many things were decided on the way.
   left      how many of the review's findings were left alone. One of the two is more than 0.
   at        when it was first told, in this machine's time.
-
-goals     the open goals. Each:
-  name      its short name ("search").
-  issue     {"repo": "pasta", "number": 12}.
-  done      how many of its items are closed.
-  total     how many items it has.
-  note      what moves under it now. Left out when nothing does.
 
 issues    every issue another part names, each once. One that is named and not here is refused. Each:
   repo      "street".
@@ -161,6 +165,90 @@ def load(path):
     if not isinstance(board, dict):
         raise Refused(["%s does not hold an object" % path])
     return board
+
+
+# ---- a file from before lanes had numbers ----
+
+OLD_LANE = re.compile(r"\b([Ll]ane) ([A-Z]{1,2})\b")
+
+
+def upgrade(board):
+    """A board of version 1 made one of version 2, in place. Gives the lanes' numbers by the letters
+    they had, or None for a board that is not of version 1.
+
+    The lanes that were picked get theirs first, then the ones on offer, each in its order."""
+    if board.get("version") != 1:
+        return None
+
+    def items(at, key):
+        v = at.get(key) if isinstance(at, dict) else None
+        return [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
+
+    now = {}
+    every = items(board, "lanes") + items(board, "offers")
+    for lane in every:
+        if isinstance(lane.get("letter"), str):
+            now.setdefault(lane["letter"], len(now) + 1)
+
+    def number(v):
+        return now.get(v, v) if isinstance(v, str) else v
+
+    def words(at, *keys):
+        for k in keys:
+            if isinstance(at.get(k), str):
+                at[k] = OLD_LANE.sub(lambda m: "%s %s" % (m.group(1), now.get(m.group(2), m.group(2))), at[k])
+
+    for lane in every:
+        if "letter" in lane:
+            # The number stands first, where the letter did.
+            rest = dict(lane)
+            lane.clear()
+            lane["number"] = number(rest.pop("letter"))
+            lane.update(rest)
+        lane.pop("from", None)
+        for at in [lane] + items(lane, "steps"):
+            for k in ("waits_for", "after"):
+                if k in at:
+                    at[k] = number(at[k])
+            words(at, "waits_for", "after", "needs", "note", "why")
+    for ask in items(board, "asks"):
+        if isinstance(ask.get("lanes"), list):
+            ask["lanes"] = [number(v) for v in ask["lanes"]]
+        words(ask, "story", "ask")
+        if isinstance(ask.get("say"), list):
+            for i in range(len(ask["say"])):
+                one = {"say": ask["say"][i]}
+                words(one, "say")
+                ask["say"][i] = one["say"]
+    for wait in items(board, "waits"):
+        if "lane" in wait:
+            wait["lane"] = number(wait["lane"])
+        words(wait, "story", "ask")
+    for told in items(board, "told"):
+        told.pop("lane", None)
+    plan = [{"text": line} for line in board["plan"]] if isinstance(board.get("plan"), list) else []
+    for offer in items(board, "could"):
+        words(offer, "about", "text")
+        # What had no words to act on it is no offer any more: it is kept as the planner's own note.
+        if "say" not in offer:
+            board["could"].remove(offer)
+            plan.append({"text": "Noticed before: %s: %s" % (offer.get("about"), offer.get("text"))})
+    for line in plan:
+        words(line, "text")
+    if plan:
+        board["plan"] = [line["text"] for line in plan]
+    for gone in ("goals", "last_letter"):
+        board.pop(gone, None)
+    board.setdefault("notes", [])
+    board["version"] = VERSION
+    return now
+
+
+def renumbered(now):
+    """What to say of a file whose lanes had letters."""
+    return ("Its lanes had letters, and have numbers now: %s. Tell the person once. Where its words "
+            "still name a lane by its letter, put them right."
+            % (", ".join("%s is lane %d" % pair for pair in now.items()) or "it held none"))
 
 
 class Refused(Exception):
@@ -243,19 +331,37 @@ def _ids(errs, where, items, key):
     return seen
 
 
+def _lane_or_words(errs, where, v):
+    # A number is a lane. The same number as text would be drawn as words, and followed by nobody.
+    if not _whole(v, 1) and (not isinstance(v, str) or not v.strip() or v.strip().isdigit()):
+        errs.append("%s: must be a lane's number (2, not \"2\"), or a few words" % where)
+
+
+def _session(errs, where, d, known):
+    """What says which session an entry is about."""
+    for k in ("terminal", "space", "tab", "holds"):
+        if k in d:
+            _text(errs, "%s.%s" % (where, k), d[k])
+    if "issues" in d:
+        _issues(errs, where + ".issues", d["issues"])
+    if "lane" in d:
+        if not _whole(d["lane"], 1):
+            errs.append("%s.lane: must be a lane's number" % where)
+        known(where + ".lane", d["lane"])
+
+
 def _lane(errs, where, lane, offered):
-    needed = ("letter", "repo", "title", "issues", "steps")
+    needed = ("number", "repo", "title", "issues", "steps")
     if offered:
         needed += ("why", "recommended")
-        optional = ("from",)
+        optional = ()
     else:
         needed += ("picked", "state")
         optional = ("waits_for", "needs", "note", "terminal")
     if not _keys(errs, where, lane, needed, optional):
         return
-    letter = lane.get("letter")
-    if "letter" in lane and not is_letter(letter):
-        errs.append("%s.letter: must be one or two capitals" % where)
+    if "number" in lane and not _whole(lane["number"], 1):
+        errs.append("%s.number: must be a lane's number, 1 or more" % where)
     for k in ("repo", "title"):
         if k in lane:
             _text(errs, "%s.%s" % (where, k), lane[k])
@@ -280,11 +386,9 @@ def _lane(errs, where, lane, offered):
         if "by" in step and step["by"] not in BY:
             errs.append("%s.by: must be one of %s" % (w, ", ".join(BY)))
         if "after" in step:
-            _text(errs, w + ".after", step["after"])
+            _lane_or_words(errs, w + ".after", step["after"])
     if offered:
         _text(errs, where + ".why", lane.get("why"), optional="why" not in lane)
-        if "from" in lane:
-            _text(errs, where + ".from", lane["from"])
         if "recommended" in lane and not isinstance(lane["recommended"], bool):
             errs.append("%s.recommended: must be true or false" % where)
         return
@@ -298,7 +402,7 @@ def _lane(errs, where, lane, offered):
         errs.append("%s.state: must be one of %s" % (where, ", ".join(STATES)))
     for k, when in STATE_FIELD:
         if k in lane:
-            _text(errs, "%s.%s" % (where, k), lane[k])
+            (_lane_or_words if k == "waits_for" else _text)(errs, "%s.%s" % (where, k), lane[k])
             if state in STATES and state != when:
                 errs.append("%s.%s: is for a lane that is %s, and this one is %s" % (where, k, when, state))
         elif state == when:
@@ -311,7 +415,7 @@ def _lane(errs, where, lane, offered):
 def check(board):
     """Every reason the board is not in order, as lines. An empty list when it is."""
     errs = []
-    if not _keys(errs, "the board", board, ("version",) + PARTS, ("written", "planner", "last_letter")):
+    if not _keys(errs, "the board", board, ("version",) + PARTS, ("written", "planner")):
         return errs
     if board.get("version") != VERSION:
         errs.append("version: must be %d" % VERSION)
@@ -321,17 +425,21 @@ def check(board):
         _lane(errs, "lanes.%s" % _name(lane, i), lane, offered=False)
     for i, lane in enumerate(got["offers"]):
         _lane(errs, "offers.%s" % _name(lane, i), lane, offered=True)
-    letters = _ids(errs, "lanes and offers", got["lanes"] + got["offers"], "letter")
+    numbers = set()
+    for number in _numbers(board):
+        if number in numbers:
+            errs.append("lanes and offers: number %d is there twice" % number)
+        numbers.add(number)
 
-    def known(where, letter):
-        if is_letter(letter) and letter not in letters:
-            errs.append("%s: there is no lane %s" % (where, letter))
+    def known(where, number):
+        if _whole(number, 1) and number not in numbers:
+            errs.append("%s: there is no lane %d" % (where, number))
 
     for lane in got["lanes"]:
         if isinstance(lane, dict):
-            w = "lanes.%s" % lane.get("letter")
+            w = "lanes.%s" % lane.get("number")
             known(w + ".waits_for", lane.get("waits_for"))
-            if lane.get("waits_for") == lane.get("letter") and lane.get("letter"):
+            if _whole(lane.get("number"), 1) and lane.get("waits_for") == lane["number"]:
                 errs.append("%s.waits_for: a lane does not wait for itself" % w)
             for i, step in enumerate(lane.get("steps") or []):
                 if isinstance(step, dict):
@@ -348,30 +456,39 @@ def check(board):
             _text(errs, w + ".story", ask["story"])
         if "say" in ask:
             _say(errs, w + ".say", ask["say"], 2)
-        for letter in _list(errs, w + ".lanes", ask.get("lanes", [])):
-            if not is_letter(letter):
-                errs.append("%s.lanes: holds lanes' letters" % w)
-            known(w + ".lanes", letter)
+        for number in _list(errs, w + ".lanes", ask.get("lanes", [])):
+            if not _whole(number, 1):
+                errs.append("%s.lanes: holds lanes' numbers" % w)
+            known(w + ".lanes", number)
     _ids(errs, "asks", got["asks"], "id")
 
     for i, wait in enumerate(got["waits"]):
         w = "waits.%s" % _name(wait, i)
         if not _keys(errs, w, wait, ("terminal", "space", "tab", "issues", "story", "ask"), ("lane", "holds")):
             continue
-        for k in ("terminal", "space", "tab", "story", "ask", "holds"):
+        for k in ("story", "ask"):
             if k in wait:
                 _text(errs, "%s.%s" % (w, k), wait[k])
-        if "issues" in wait:
-            _issues(errs, w + ".issues", wait["issues"])
-        if "lane" in wait:
-            if not is_letter(wait["lane"]):
-                errs.append("%s.lane: must be a lane's letter" % w)
-            known(w + ".lane", wait["lane"])
+        _session(errs, w, wait, known)
     _ids(errs, "waits", got["waits"], "terminal")
+
+    for i, note in enumerate(got["notes"]):
+        w = "notes.%s" % _name(note, i)
+        if not _keys(errs, w, note, ("id", "text"), ("terminal", "space", "tab", "lane", "issues", "holds")):
+            continue
+        for k in ("id", "text"):
+            if k in note:
+                _text(errs, "%s.%s" % (w, k), note[k])
+        _session(errs, w, note, known)
+        if 0 < sum(k in note for k in ("terminal", "space", "tab")) < 3:
+            errs.append("%s: terminal, space and tab are there together, or not at all" % w)
+        if not (note.get("terminal") or note.get("issues") or note.get("holds")):
+            errs.append("%s: says of no session: give its terminal, space and tab, or its issues or holds once it is gone" % w)
+    _ids(errs, "notes", got["notes"], "id")
 
     for i, offer in enumerate(got["could"]):
         w = "could.%s" % _name(offer, i)
-        if not _keys(errs, w, offer, ("id", "about", "text"), ("say",)):
+        if not _keys(errs, w, offer, ("id", "about", "text", "say")):
             continue
         for k in ("id", "about", "text"):
             if k in offer:
@@ -382,7 +499,7 @@ def check(board):
 
     for i, told in enumerate(got["told"]):
         w = "told.%s" % _name(told, i)
-        if not _keys(errs, w, told, ("id", "title", "issue", "decided", "left", "at"), ("lane",)):
+        if not _keys(errs, w, told, ("id", "title", "issue", "decided", "left", "at")):
             continue
         for k in ("id", "title", "at"):
             if k in told:
@@ -392,23 +509,7 @@ def check(board):
         counts = [_count(errs, "%s.%s" % (w, k), told[k]) for k in ("decided", "left") if k in told]
         if len(counts) == 2 and all(counts) and told["decided"] + told["left"] == 0:
             errs.append("%s: nothing was decided and nothing left alone, so there is nothing to tell" % w)
-        if "lane" in told and not is_letter(told["lane"]):
-            errs.append("%s.lane: must be a lane's letter" % w)
     _ids(errs, "told", got["told"], "id")
-
-    for i, goal in enumerate(got["goals"]):
-        w = "goals.%s" % _name(goal, i)
-        if not _keys(errs, w, goal, ("name", "issue", "done", "total"), ("note",)):
-            continue
-        _text(errs, w + ".name", goal.get("name"), optional="name" not in goal)
-        if "issue" in goal:
-            _issue(errs, w + ".issue", goal["issue"])
-        counts = [_count(errs, "%s.%s" % (w, k), goal[k]) for k in ("done", "total") if k in goal]
-        if len(counts) == 2 and all(counts) and goal["done"] > goal["total"]:
-            errs.append("%s: more done than there are" % w)
-        if "note" in goal:
-            _text(errs, w + ".note", goal["note"])
-    _ids(errs, "goals", got["goals"], "name")
 
     seen = set()
     for i, issue in enumerate(got["issues"]):
@@ -432,31 +533,25 @@ def check(board):
     for k in ("written", "planner"):
         if board.get(k) is not None:
             _text(errs, k, board[k])
-    if "last_letter" in board and not is_letter(board["last_letter"]):
-        errs.append("last_letter: must be one or two capitals")
     return errs
 
 
-def _letters(board):
-    """Every letter the board holds or remembers, the last one given last."""
-    found = [board.get("last_letter")]
+def _numbers(board):
+    """The number of every lane on the board, picked or on offer."""
+    found = []
     for part in ("lanes", "offers"):
         items = board.get(part)
-        found += [item.get("letter") for item in items if isinstance(item, dict)] if isinstance(items, list) else []
-    told = board.get("told")
-    found += [item.get("lane") for item in told if isinstance(item, dict)] if isinstance(told, list) else []
-    return sorted((l for l in found if is_letter(l)), key=lambda l: (len(l), l))
+        found += [item.get("number") for item in items if isinstance(item, dict)] if isinstance(items, list) else []
+    return [n for n in found if _whole(n, 1)]
 
 
-def next_letter(last):
-    """A, B ... Z, AA, AB ... ZZ. None after ZZ."""
-    if not last:
-        return "A"
-    if last[-1] != "Z":
-        return last[:-1] + chr(ord(last[-1]) + 1)
-    if len(last) == 1:
-        return "AA"
-    return None if last[0] == "Z" else chr(ord(last[0]) + 1) + "A"
+def next_number(board):
+    """The lowest number no lane has."""
+    taken = set(_numbers(board))
+    n = 1
+    while n in taken:
+        n += 1
+    return n
 
 
 def _issue_key(issue):
@@ -468,20 +563,21 @@ def _issue_key(issue):
 
 def _named_issues(got):
     """Every issue a part other than issues names, with where."""
-    for part in ("lanes", "offers", "waits"):
+    for part in ("lanes", "offers", "waits", "notes"):
         for i, item in enumerate(got[part]):
             if isinstance(item, dict) and isinstance(item.get("issues"), list):
                 for issue in item["issues"]:
                     yield "%s.%s" % (part, _name(item, i)), issue
-    for part in ("told", "goals"):
-        for i, item in enumerate(got[part]):
-            if isinstance(item, dict):
-                yield "%s.%s" % (part, _name(item, i)), item.get("issue")
+    for i, item in enumerate(got["told"]):
+        if isinstance(item, dict):
+            yield "told.%s" % _name(item, i), item.get("issue")
 
 
 def _name(item, i):
-    """What an item is called in a message: its letter, id, terminal or name, else its place."""
+    """What an item is called in a message: its number, id or terminal, else its place."""
     if isinstance(item, dict):
+        if _whole(item.get("number"), 1):
+            return str(item["number"])
         for key in NAMED_BY:
             if isinstance(item.get(key), str) and item[key]:
                 return item[key]
@@ -490,7 +586,13 @@ def _name(item, i):
 
 # ---- paths ----
 
-def _index(items, seg, path):
+def _index(items, seg, path, lanes):
+    """Where in a list the item is that a path names. `lanes`: the list is one of lanes."""
+    if lanes:
+        hits = [i for i, item in enumerate(items) if isinstance(item, dict) and str(item.get("number")) == seg]
+        if len(hits) != 1:
+            raise Refused(["%s: there is %s %s there. A lane is found by its number" % (path, "no lane" if not hits else "more than one lane", seg)])
+        return hits[0]
     if re.match(r"^\d+$", seg):
         i = int(seg)
         if i >= len(items):
@@ -503,11 +605,15 @@ def _index(items, seg, path):
     return hits[0]
 
 
+def _of_lanes(board, at):
+    return at is board.get("lanes") or at is board.get("offers")
+
+
 def _walk(board, segs, path):
     at = board
     for seg in segs:
         if isinstance(at, list):
-            at = at[_index(at, seg, path)]
+            at = at[_index(at, seg, path, _of_lanes(board, at))]
         elif isinstance(at, dict):
             if seg not in at:
                 raise Refused(["%s: there is no %s" % (path, seg)])
@@ -520,7 +626,7 @@ def _walk(board, segs, path):
 def _split(path):
     segs = path.split(".")
     if not path or any(not s for s in segs):
-        raise Refused(["'%s' is no path: names with dots between them, as in lanes.A.state" % path])
+        raise Refused(["'%s' is no path: names with dots between them, as in lanes.2.state" % path])
     return segs
 
 
@@ -533,7 +639,7 @@ def put(board, path, value):
     parent = _walk(board, segs[:-1], path)
     last = segs[-1]
     if isinstance(parent, list):
-        parent[_index(parent, last, path)] = value
+        parent[_index(parent, last, path, _of_lanes(board, parent))] = value
     elif isinstance(parent, dict):
         parent[last] = value
         if last == "state":
@@ -556,7 +662,7 @@ def take(board, path):
     parent = _walk(board, segs[:-1], path)
     last = segs[-1]
     if isinstance(parent, list):
-        del parent[_index(parent, last, path)]
+        del parent[_index(parent, last, path, _of_lanes(board, parent))]
     elif isinstance(parent, dict):
         if last not in parent:
             raise Refused(["%s: there is no %s" % (path, last)])
@@ -565,14 +671,14 @@ def take(board, path):
         raise Refused(["%s: %s is inside a plain value" % (path, last)])
 
 
-def pick(board, letter, words, at):
-    """The lane on offer with that letter becomes a picked one, with the person's words."""
+def pick(board, number, words, at):
+    """The lane on offer with that number becomes a picked one, with the person's words."""
     offers = board.get("offers")
-    hits = [o for o in offers if isinstance(o, dict) and o.get("letter") == letter] if isinstance(offers, list) else []
+    hits = [o for o in offers if isinstance(o, dict) and str(o.get("number")) == str(number)] if isinstance(offers, list) else []
     if len(hits) != 1 or not isinstance(board.get("lanes"), list):
-        raise Refused(["there is no lane %s on offer" % letter])
+        raise Refused(["there is no lane %s on offer" % number])
     offer = hits[0]
-    lane = {k: offer[k] for k in ("letter", "repo", "title", "issues") if k in offer}
+    lane = {k: offer[k] for k in ("number", "repo", "title", "issues") if k in offer}
     lane["picked"] = {"at": at, "words": words}
     lane["steps"] = []
     for step in offer.get("steps") or []:
@@ -616,9 +722,6 @@ def save(board, path):
     board["version"] = VERSION
     board["written"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     board["planner"] = os.environ.get("HC_TERMINAL_ID") or None
-    letters = _letters(board)
-    if letters:
-        board["last_letter"] = letters[-1]
     errs = check(board)
     if errs:
         raise Refused(errs)
@@ -657,22 +760,31 @@ def summary(board):
     def many(n, one, more):
         return "%d %s" % (n, one if n == 1 else more)
 
-    lanes = ["%s %s" % (l["letter"], l["state"]) for l in board["lanes"]]
+    lanes = ["%d %s" % (l["number"], l["state"]) for l in board["lanes"]]
     parts = [many(len(lanes), "lane", "lanes") + (": " + ", ".join(lanes) if lanes else "")]
-    offers = [l["letter"] for l in board["offers"]]
+    offers = [str(l["number"]) for l in board["offers"]]
     parts.append("%d on offer" % len(offers) + (": " + ", ".join(offers) if offers else ""))
     parts.append(many(len(board["asks"]), "question", "questions") + " of the planner's")
-    waits = [w.get("lane") or ("%s #%d" % (w["issues"][0]["repo"], w["issues"][0]["number"]) if w["issues"] else w["tab"])
+    waits = ["lane %d" % w["lane"] if "lane" in w else ("%s #%d" % (w["issues"][0]["repo"], w["issues"][0]["number"]) if w["issues"] else w["tab"])
              for w in board["waits"]]
     parts.append(many(len(waits), "session waits", "sessions wait") + (": " + ", ".join(waits) if waits else ""))
     if board["could"]:
         parts.append(many(len(board["could"]), "other offer", "other offers"))
     if board["told"]:
         parts.append('%d told, waiting for "got it"' % len(board["told"]))
-    following = next_letter(board.get("last_letter"))
-    if following:
-        parts.append("the next lane is %s" % following)
+    if board["notes"]:
+        parts.append("%d only to know" % len(board["notes"]))
+    parts.append("the next lane is %d" % next_number(board))
+    if len(lanes) + len(offers) >= MOST_LANES:
+        parts.append("offer no more: %d lanes are on the board" % (len(lanes) + len(offers)))
     return " · ".join(parts)
+
+
+def said(done, board, now):
+    """What a command says at its end. `now`: upgrade's, for a file whose lanes had letters."""
+    out(done + ": " + summary(board))
+    if now is not None:
+        out(renumbered(now))
 
 
 def out(text):
@@ -701,12 +813,14 @@ def main(argv, stdin=None):
             board = value_of("-", stdin)
             if not isinstance(board, dict):
                 raise Refused(["the input does not hold an object"])
+            now = upgrade(board)
             for k, v in empty().items():
                 board.setdefault(k, v)
             save(board, path)
-            out("Written: " + summary(board))
+            said("Written", board, now)
             return 0
         board = load(path)
+        now = upgrade(board)
         if cmd == "check":
             if not os.path.exists(path):
                 out("There is no board: %s is not there." % path)
@@ -714,7 +828,7 @@ def main(argv, stdin=None):
             errs = check(board)
             if errs:
                 raise Refused(errs)
-            out("In order: " + summary(board))
+            said("In order", board, now)
             return 0
         if cmd == "get":
             part = get(board, args[0]) if args else board
@@ -730,7 +844,7 @@ def main(argv, stdin=None):
             for where, arg in zip(args[0::2], args[1::2]):
                 put(board, where, value_of(arg, stdin))
         save(board, path)
-        out("Written: " + summary(board))
+        said("Written", board, now)
         return 0
     except Refused as e:
         out("Refused, and the file is as it was:")

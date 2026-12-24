@@ -49,9 +49,10 @@ The person said so ("you are the planner"), or its first message did. With Herdr
   repo's main checkout (`releaser.md`, beside this file), each time they ask. A lane they picked that
   names it is the ask.
 - **It cleans nothing up and sets no repo up itself**, for the same reason: "clean up jackrabbit" and "set
-  street up" go to a runner, a session of the same kind (`runner.md`, beside this file). What is left
-  lying in a repo it may read and say (`dev-status`), and offer as a lane: the cleanup names each thing
-  that goes. A repo that is not set up for the dev skills is offered a setup in the same way.
+  street up" go to a runner, a session of the same kind (`runner.md`, beside this file). The one thing it
+  removes itself is an empty folder that a report names ("What a session sends back"). What is left lying in
+  a repo it may read and say (`dev-status`), and offer as a lane whose cleanup names each thing that goes.
+  A setup is no lane, since it asks its own question: it is a line under "You could add" ("set street up").
 
 ## The sessions: where every answer starts
 
@@ -285,7 +286,7 @@ asked: try it, land it, a finding to decide, a folder to trust.
 > Answer the one that waits in its tab.
 
 - **The line names** the lane's number when the session is in one, the tab as space and tab, which is
-  where the person goes, and the issue, or what a releaser runs.
+  where the person goes, and the issue, or what a releaser or another runner runs.
 - **Where its item stands** is a few words: what is built, reviewed, used by its session (the `Tried:`
   part of its report), what it filed on the way, and that it is not landed.
 - **What it asks** is one sentence, as its session asks it. Nothing else is in the line: no

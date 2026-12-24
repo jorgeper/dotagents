@@ -6,7 +6,7 @@ What changed for the people who use dotagents, newest first.
 
 ### Added
 
-- Say "clean up jackrabbit" or "set street up" to the planner, and a session of its own does it in that repo, as a release already has one: a runner. A cleanup removes the landed worktrees, their empty folders and the branches you were told of and picked, and asks once about everything else. It never removes a worktree or a branch with commits that are not on `main`, or one a session is in. A setup shows you what it would write before it writes. Either tells the planner what it did, and closes its tab after a clean run. No item lands in the repo while one is at work.
+- Say "clean up jackrabbit" or "set street up" to the planner, and a session of its own does it there, reports to the planner and closes its tab, as a releaser does. A cleanup removes only what you named or said yes to, and never work that is not on `main` or a worktree a session is in.
 
 ### Changed
 

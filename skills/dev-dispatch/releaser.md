@@ -57,7 +57,7 @@ for itself before it lands (`dispatched.md`, "A lane"), and reports that it wait
 ended, or stopped in a way that leaves the repo free, tell it, and nothing waits on the person:
 
 ```sh
-hc send <t> "The releaser of <repo> no longer holds it: land, as the person picked."
+hc send <t> "Nothing holds <repo> any more: land, as the person picked."
 ```
 
 | The releaser | Its repo |

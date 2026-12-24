@@ -16,12 +16,15 @@ The first part is for the session that opens one. The rest is for the runner its
 
 ## Opening one
 
-Only the planner opens one: for a lane's step (`board.md`, "Running a lane"), or when the person asks the
-planner for a cleanup or a setup with no board ("clean up jackrabbit", "set street up"). Asked of any
-other session, that session runs it itself, by `dev-status` or `dev-setup`.
+Only the planner opens one: when the person asks it for a cleanup or a setup ("clean up jackrabbit", "set
+street up"), or for a lane's step (`board.md`, "Running a lane"). Asked of any other session, that session
+runs it itself, by `dev-status` or `dev-setup`.
 
-Open it as `releaser.md`, "Opening one", says, steps 1, 3, 4 and 5: the same look for one that is at work
-or stopped, whatever its chore, and for an item that is landing. What is different:
+**In a lane, only a cleanup that names each thing that goes.** A setup always asks its own question, and so
+does a cleanup with nothing named: each is opened by itself, with no lane, when the person asks for it.
+
+Open it as `releaser.md`, "Opening one", says: one in a repo at a time and not while an item lands there,
+whatever the chore of the other one, then opened, marked and checked as a releaser is. What is different:
 
 - **The tab** is called `cleanup` or `setup`, and the label is `dev.run=<repo>/cleanup` or
   `dev.run=<repo>/setup`.
@@ -51,6 +54,7 @@ no landing is started there, and what waited is told when it can go on. One that
 | a cleanup that stopped | free: each thing it does is whole by itself |
 | a setup that stopped, with its files written in the main checkout and not committed | held: a landing could meet those files half way |
 | a setup that stopped anywhere else, also with its commit made and not pushed | free. That commit is whole, and the next landing pushes it |
+| any that ended | free, as `dev.ran` says. Where a setup left files that are not committed, because the person wanted it so, git refuses a landing that would write over them (`dev-done`) |
 
 ## What every runner does
 
@@ -71,16 +75,21 @@ no landing is started there, and what waited is told when it can go on. One that
 
    | Of | It is asked about when |
    |---|---|
-   | a worktree | it has commits that are not on `main` (`git -C <main> log --oneline main..<branch>`), or changes not committed; its issue is still open, since an item that was only just started has no commits either; a session is in it (`SKILL.md`, "Starting a session", step 5, says how that is read); or it holds an ignored file that no command makes again, such as an `.env` |
+   | a worktree | it has commits that are not on `main` (`git -C <main> log --oneline main..<branch>`), or changes not committed; its issue is still open, since an item that was only just started has no commits either; or it holds an ignored file that no command makes again, such as an `.env` (`git -C <its folder> status --short --ignored`) |
    | a branch | it has commits that are not on `main`, pushed or not; a worktree holds it; or its issue is still open |
    | a folder with no worktree | it is not empty: say what is in it. Only `rmdir` removes one |
 
-3. **What was not named is never removed**, however clear it looks: it is in the list that is asked about.
-4. **Force nothing**, also on a yes: `git worktree remove` and `git branch -d` refuse what would be lost.
-   Commits that are not on `main` are an unfinished item: the choices are to leave it, to go back to it
-   with a session of its own, or to give it up ("drop 19-themes", which is `dev-done`, "Giving an item
-   up", and that skill's own question). Never offer to delete it as part of the cleanup.
-5. **On Windows a folder with a terminal in it stays**, empty: name it in the report, with `rmdir
+3. **What was not named is never removed** without that question, however clear it looks: it is in the list.
+4. **A worktree that a session is in is left**, also when it was named, and is not asked about: `SKILL.md`,
+   "Starting a session", step 5, says how that is read. The report says which tab is to be closed first.
+5. **Unfinished work is never removed here**, also on a yes: a worktree or a branch with commits that are
+   not on `main`, or changes not committed. The choices are to leave it, to go back to it with a session of
+   its own, or to give it up ("drop 19-themes", which is `dev-done`, "Giving an item up", with that
+   skill's own question).
+6. **Force nothing, and do not count on git to refuse:** `git worktree remove` deletes ignored files without
+   a word, and `git branch -d` takes a branch that is on its remote and not on `main`. The table above is
+   what keeps them.
+7. **On Windows a folder with a terminal in it stays**, empty: name it in the report, with `rmdir
    <folder>` for once that tab is closed.
 
 ## A setup
@@ -93,6 +102,9 @@ It is `dev-setup`, whole, with its questions. It works in the main checkout, on 
 - **It stops at least once**, to show what it would write (`dev-setup`, "Show it, then write"). The likelier option
   is then "write it and commit it", which is the yes for both of that skill's questions; the other is
   "write it", or what to change.
+- **With its files written and not committed, it does not end by itself:** the options are "commit it" and
+  "take it back", which undoes what this session wrote and nothing else. When the person wants the files
+  left as they are, it ends, and the report names them.
 - **It pushes nothing.** The report says that the commit is on the local `main`.
 
 ## What stops it
@@ -109,12 +121,20 @@ hc send <planner> "<repo> <cleanup or setup> stopped: <what it needs, in a few w
 It keeps its label `dev.run` while it is stopped. The person's answer, here or passed on, sets it going
 again. "Leave it" is an answer too: the chore is then over, and it ends.
 
+**Before it goes on, it looks again**, since its repo may have been free meanwhile: for another one at work
+and for an item landing (`releaser.md`, "Opening one"; one there: say so, and wait for the planner's word), and
+at what it is about to change. A cleanup reads what is there anew. A setup looks at the main checkout again
+as at its start, and when `main` moved and what it would write is no longer what it showed, it shows that first.
+
 ## Ending
 
 As `releaser.md`, "Ending", says, all of it: the report, the label moved to `dev.ran`, the same said here
-with no 👉 or 💡 options, and its own tab closed after a clean run. The report is one of:
+with no 👉 or 💡 options, and its own tab closed after a clean run. A question that belongs to the chore,
+the setup's own and a cleanup's one list, is not something that stopped it: answered, the run is as clean
+as one that asked nothing. The report is one of:
 
 ```sh
 hc send <planner> "<repo> cleanup finished: removed <each thing>. Left: <each thing, and why, or nothing>. Noticed: <every line that was not a plain success, or nothing>."
 hc send <planner> "<repo> setup finished: the section is in AGENTS.md, commit <short>, on the local main and not pushed. Noticed: <each row that could not be worked out, or nothing>."
+hc send <planner> "<repo> setup ended with nothing committed: <taken back, or never written, or left in the main checkout: which files>."
 ```

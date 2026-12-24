@@ -4,6 +4,14 @@ What changed for the people who use dotagents, newest first.
 
 ## Unreleased
 
+### Changed
+
+- The planner's answer now goes from what needs you most to what needs you least, in three levels. What waits for you: 👉 what the planner asks and 🟠 the sessions that need you. What is worth a look, where nothing stops but a decision is yours if you want it: a new part, 👀 **Worth a look**, and 💡 the lanes you could start, which now come after 🟠. What is only to know: 📣 the news and 🏷️ the issues.
+- 👀 **Worth a look** holds what used to sit in the news and was easy to miss: what a session decided without you, a review's finding it left alone, something noticed and not filed, an offer with words to say. Each line names its item and its lane, so it reads alone. What waits for your "got it" is there too, and the sentence about "got it" now ends that part.
+- A line that asks you something now tells its story first: where its item stands, then **It asks:** and the decision. What is worth a look about that same item is set in under it, with 👀. The news no longer has a line for an item that needs you.
+- When the planner says an answer again after a session's report, the label names the question it answers, cut to about a dozen words: 💬 **Result, from before**, to "start jackrabbit 25…".
+- Every answer of the planner now ends with a line that counts, 🧭 **For you**: how many wait and which, and how many are worth a look and which. It is what stays on the screen.
+
 ## 0.19.0 - 2026-12-23
 
 ### Changed

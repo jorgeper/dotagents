@@ -41,7 +41,8 @@ A row for each lane, always these five columns:
 What a 🟠 lane needs is not in its row: it is said once, further down the answer ("When a lane stops").
 
 Lanes that are only offered are not on the board. They are a table of the same form under 💡, with no
-State column, and nothing waits for a pick:
+State column, and nothing waits for a pick. 💡 comes after 🟠 and 👀: a lane on offer is worth a look, and
+is counted so in the answer's last line (`planner.md`, "The parts of an answer"):
 
 > 💡 **You could start:**
 >
@@ -182,7 +183,8 @@ what it needs is said at once, in the part it belongs to (`planner.md`, "The par
 - under 👉 **The planner asks:** only when no session does: its session is gone, or a releaser could not
   be opened.
 
-Either way the line names **every lane that waits for it**.
+Either way the line says where the lane's item stands, then `**It asks:**` and what is needed, and names
+**every lane that waits for it**.
 
 Their answer goes to the session as their words, or they give it in the session's own tab. The lane then
 goes on to its end with no second question. The planner answers nothing in their place.

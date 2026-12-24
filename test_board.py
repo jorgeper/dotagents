@@ -578,13 +578,13 @@ class Commands(unittest.TestCase):
         self.assertEqual([l["number"] for l in self.read()["lanes"]], [1, 2])
         self.assertEqual([l["number"] for l in self.read()["offers"]], [3, 4])
 
-    def test_a_board_of_five_says_to_offer_no_more(self):
+    def test_a_board_of_five_says_to_offer_no_more_lanes(self):
         b = whole()
         self.assertNotIn("offer no more", self.run_it("write", stdin=json.dumps(b))[1])
         for number in (4, 5):
             b["offers"].append(dict(b["offers"][0], number=number))
         said = self.run_it("write", stdin=json.dumps(b))[1]
-        self.assertIn("the next lane is 6 · offer no more: 5 lanes are on the board", said)
+        self.assertIn("the next lane is 6 · offer no more lanes: 5 are on the board", said)
 
     def test_a_lane_as_a_value_is_its_number(self):
         self.run_it("write", stdin=json.dumps(whole()))

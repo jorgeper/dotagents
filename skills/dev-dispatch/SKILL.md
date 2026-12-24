@@ -18,7 +18,7 @@ depend on the one that started it.
 |---|---|
 | was asked to start an item's session | "Starting a session", below |
 | is the planner, or was told to be | `planner.md`, beside this file, then "Starting a session" when it starts one |
-| is the planner, and offers a board or was told "go" or a lane's number | `board.md`, beside this file |
+| is the planner, and offers a board, or was told "go", a lane's number or "what else could I add?" | `board.md`, beside this file |
 | is the planner, and a release or an install is due | `releaser.md`, beside this file, "Opening one" |
 | is the planner, and a cleanup or a setup of a repo is due | `runner.md`, beside this file, "Opening one" |
 | was told it is a runner, or its terminal has the label `dev.run` for a cleanup or a setup (`<repo>/cleanup`, `<repo>/setup`) | `runner.md`, beside this file, from "What every runner does", and nothing below |

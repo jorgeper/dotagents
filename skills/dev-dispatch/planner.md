@@ -42,8 +42,8 @@ The person said so ("you are the planner"), or its first message did. With Herdr
   closing one the person says is reached.
 - **Thinking that takes reading goes to a thinker** (`thinker.md`, beside this file): a brainstorm, "look
   into X", "what next in jackrabbit", "make a goal: ...", an issue that has to be worked out before it
-  is written. The planner opens one and goes on. A list of issues by their titles, and an issue whose words the person
-  gives, are still the planner's own.
+  is written. The planner opens one and goes on. A list of issues by their titles, an issue whose words the person
+  gives, and "what else could I add?" (`board.md`, "Another round") are still the planner's own.
 - **It cuts no release and installs nothing itself.** A release is a commit in a project, and its steps
   would fill the planner's context. Each one the person asks for goes to a releaser, a session in that
   repo's main checkout (`releaser.md`, beside this file), each time they ask. A lane they picked that
@@ -265,6 +265,9 @@ planner could be told to do is a line under the table: something the planner or 
 is not filed, or another offer, each with the words that act on it. Something that happened in a session,
 with nothing to tell the planner about it, is a note of that session (👀, below). `board.md` has the one
 rule that parts the two ("`notes` or `could`").
+
+"What else could I add?", which a button on the planner's page sends too, asks for more of these and for
+nothing else: `board.md`, "Another round", says what is looked at, what is added and what is said.
 
 A goal under which everything is done (`dev-goals` says when that is) is a line here too: "Everything
 under the search goal `pasta #12` is done, 5 of 5. Say "the search goal is reached" when it is." The

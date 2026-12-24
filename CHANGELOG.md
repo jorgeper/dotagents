@@ -7,6 +7,7 @@ What changed for the people who use dotagents, newest first.
 ### Added
 
 - Say "clean up jackrabbit" or "set street up" to the planner, and a session of its own does it there, reports to the planner and closes its tab, as a releaser does. A cleanup removes only what you named or said yes to, and never work that is not on `main` or a worktree a session is in.
+- Ask the planner "what else could I add?", or press "What else?" on its page in jackrabbit, and it looks again at the open issues, the open goals and what is in progress, and adds up to five things to what is on offer. What was on offer stays, under the same numbers, and nothing is started. With five lanes on the board already, what it finds is a line with the words that start it ("start pasta 18"). When it finds nothing more, it says so and what it looked at. Ask again for another round.
 
 ### Changed
 

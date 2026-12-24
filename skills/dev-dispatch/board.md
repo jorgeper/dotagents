@@ -16,7 +16,7 @@ lane and nothing else**.
 
 - **A new lane takes the lowest number that is free**, among the lanes picked and on offer together. The
   line the script prints after every change, and for `check`, says which ("the next lane is 3"). So the
-  numbers are 1 to 5; a 6 is there only when the person started one lane more by name ("Picking").
+  numbers are 1 to 5; a higher one is there only when the person started more lanes by name ("Picking").
 - **A number is free once its lane is out of the file.** A lane that ended is taken out only after its row
   was shown as ended ("Picking"), so its number may be given again in the same turn. That of a lane on
   offer that is taken back may not, since the person last saw it on offer: whatever the script's line
@@ -135,9 +135,9 @@ What it holds, with one of each:
 | `asks` | the planner's own questions | when it asks | when the person answered |
 | `waits` | the sessions that wait on the person | when one is seen to wait | when it no longer does |
 | `notes` | what happened in a session, only to know | when it is told | when it no longer holds. One that will always hold: at the person's next words after a whole answer said it |
-| `could` | what else the planner could be told to do, an issue to file too | when it is told | when the person acted on it or said no to it, or it no longer holds |
+| `could` | what else the planner could be told to do, an issue to file too, or one to start that has no place as a lane | when it is told | when the person acted on it or said no to it, or it no longer holds |
 | `told` | what waits for "got it" (`planner.md`) | in the turn it is first told | when the person dealt with it |
-| `issues` | every issue another part names, with its few words | with the part that names it | when no part names it |
+| `issues` | every issue another part names, with its few words, also one that a line of `could` names in its words | with the part that names it | when no part names it |
 | `plan` | what the planner means to offer or start next, and why | when it changes | when it is done, or no longer the plan |
 
 - **The file is brought up to date before the answer is written**, in every turn where something it
@@ -237,7 +237,7 @@ is left under each (`dev-goals`, "The goals, and how far each is").
   short name: "Serves the search goal. Nothing else touches Pasta." That is for the answer: the
   file's `why` leaves the goal out, since the panel finds it from the lane's issues and shows it.
 - **At most five lanes are on the board**, the ones on offer included, and about three recommended. At
-  five the script's line says to offer no more. Each session uses the weekly limit and brings its own
+  five the script's line says to offer no more lanes. Each session uses the weekly limit and brings its own
   questions. One lane is a board too.
 - **A lane's item has its issue before the lane is offered:** where an item has none, file it first
   (`dev-issues`). A lane with no item, such as an install, has none to file.
@@ -256,6 +256,62 @@ is left under each (`dev-goals`, "The goals, and how far each is").
 - **A lane at "stop for you" has not ended**: its item is not landed, and its session waits for the
   person's word. It stays on the board, `stopped` with `needs` "its item is not landed", until the
   item is landed or given up.
+
+## Another round: "what else could I add?"
+
+The person wants more to pick from: they say it, or press "What else?" on the planner's page, which sends
+those words. **A round starts nothing, files nothing and opens no thinker.** What it finds is on offer,
+beside what was on offer already.
+
+1. **Look again**, at more than "Offering one" reads: also at the open issues of every repo, by their
+   titles, and at the open worktrees of every clone (`dev-status`, "Everywhere").
+
+   ```sh
+   # <owner> as in the call for the goals (dev-goals)
+   gh search issues --owner <owner> --state open --archived=false --sort updated --limit 100 --json repository,number,title,labels \
+     --jq '.[] | select([.labels[].name] | index("goal") | not) | "\(.repository.name) #\(.number) \(.title)"'
+   ```
+
+   - Not a find: what a lane, an offer or a line of `could` has already, an item a session is on, and an
+     issue of a repo that is not in the clones folder or not set up for the dev skills, since no session
+     can be started for it.
+   - A find like any other: an item whose worktree has no session, what `plan` holds that can start by now,
+     a release of what landed, a cleanup.
+2. **Add the best of it, five things at most**, in the order "Offering one" gives:
+
+   | What was found | Goes in |
+   |---|---|
+   | work, and there are fewer than five lanes | `offers`, as a lane, with `recommended` false: to tick it or not is the person's, and "go" still runs what it ran before |
+   | work, and there are five lanes | `could`, as a line with the words that start it |
+   | something that has no issue | `could`, as a line with the words that file it |
+
+   - The words of a line name its thing ("start pasta 18", "file the port warning"), since several lines
+     may stand there and the words can arrive alone.
+   - A line that offers an issue has its repo and number in `text`, and the issue is in `issues`:
+
+     ```json
+     {"id": "pasta-18", "about": "Pasta", "text": "Search by date, pasta #18. Five lanes are on the board, so it has none.", "say": ["start pasta 18"]}
+     ```
+   - Never in `plan` alone: the page does not draw it, so the person would not see that it was found.
+3. **Leave what was there as it is.** A lane on offer keeps its number, its issues, its steps and whether
+   it is recommended, and a line of `could` its `id` and its words: the page finds what the person ticked by
+   them. A line does not become a lane in a round, also when a place is free. Only what no longer holds is
+   taken out. The lanes that were picked are brought up to date, as in every turn, and no more.
+4. **Answer whole, and say under 💬 what the round came to.** The page draws 💡 from the file, so anything
+   else about the round is seen there only under 💬: what was added, why something is a line and no lane,
+   and how many open issues are left that were not offered.
+
+   > 💬 **Answer:** Three more: lane 5, and two lines under it, since five lanes are on the board now. 14
+   > open issues are left: ask again for more.
+
+   With no lane recommended, the line under the table says so, and which numbers to say.
+5. **Nothing more was found:** say that, and what was looked at, so that the person knows it was. When the
+   call gave 100 issues, read the rest first (`--limit 1000`).
+
+   > 💬 **Answer:** Nothing more. I looked at the 9 open issues, the 2 open goals and what is in progress:
+   > each is on the board, on offer or being worked on, or its repo is not set up.
+
+Asked again, it is another round, from step 1. What the last one added is then what was there.
 
 ## Picking
 
@@ -282,7 +338,7 @@ is left under each (`dev-goals`, "The goals, and how far each is").
   not plain or adds a step a lane may not hold.
 - **"Start jackrabbit 7", said while a board runs**, is a new lane with the lowest free number, picked as it
   is said: "start → stop for you". It is written to the file and counted in the five. It is started also
-  when there are five already, as lane 6: say so, and offer nothing new. The same for a start a session asks for on the
+  when there are five already, as lane 6 or the next: say so, and offer no new lane. The same for a start a session asks for on the
   person's yes. With no lane in the file it is a plain dispatch, with no lane.
 - A running lane is changed the same way ("3, land it too", "stop 1 after the review"): in the file, and
   to its session as the person's words. "Drop 2" ends the lane; what already ran stays `done`, and

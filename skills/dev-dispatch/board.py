@@ -44,8 +44,8 @@ import time
 VERSION = 2
 STATES = ("running", "waiting", "stopped", "ended")
 BY = ("session", "releaser", "runner", "planner")
-# So many lanes are on the board at most, the ones on offer included. One more is there only when the
-# person started it by name.
+# So many lanes are on the board at most, the ones on offer included. More are there only when the
+# person started them by name.
 MOST_LANES = 5
 # The field only one state has, which says what the lane waits for or needs.
 STATE_FIELD = (("waits_for", "waiting"), ("needs", "stopped"))
@@ -117,11 +117,12 @@ notes     what happened in a session and is only to know: nothing is asked and n
             which session it is about, as for waits. The first three are there together, or not at
             all once the session is gone: then its issues or holds say what it was.
 
-could     what else the planner could be told to do: an offer that is no lane, an issue to file.
+could     what else the planner could be told to do: an offer that is no lane, an issue to file, one
+          to start when five lanes are there.
           Each:
   id        a word of its own.
   about     what it is about, in a few words.
-  text      what was noticed, or what is offered.
+  text      what was noticed, or what is offered. An issue it names ("pasta #18") is in issues too.
   say       the words that act on it: one. With none to give, it is no line of this part.
 
 told      what the person was told that waits for their "got it". Each:
@@ -825,7 +826,7 @@ def summary(board):
         parts.append("%d only to know" % len(board["notes"]))
     parts.append("the next lane is %d" % next_number(board))
     if len(lanes) + len(offers) >= MOST_LANES:
-        parts.append("offer no more: %d lanes are on the board" % (len(lanes) + len(offers)))
+        parts.append("offer no more lanes: %d are on the board" % (len(lanes) + len(offers)))
     return " · ".join(parts)
 
 

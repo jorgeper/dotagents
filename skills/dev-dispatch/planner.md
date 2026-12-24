@@ -309,7 +309,7 @@ by issue number, and nothing else.
 
 - **It is in every answer while a goal is open**, also one to a session's message, where a line changes
   only when its figures or what moves under it did. With no open goal the part is left out.
-- **A goal with nothing left open under it** says so in its line: `5 of 5 done. Say "the search goal is
+- **A goal whose items are all closed**, and that has at least one, says so in its line: `5 of 5 done. Say "the search goal is
   reached" when it is.` It is no question: the planner asks nothing about it, never closes it by itself,
   and its terminal is not marked as waiting.
 - **It is not counted** in the answer's last line, and no line of it has 🆕.

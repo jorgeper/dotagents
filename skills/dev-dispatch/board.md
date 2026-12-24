@@ -72,9 +72,10 @@ Read what is true first: the board already running (below), the sessions, git, a
 what is left under each (`dev-goals`, "The goals, and how far each is").
 
 - **What serves a goal is offered first:** an item that is open, under a goal, with no session, and
-  that no open issue blocks. Then what serves none. An item that an open issue blocks is not offered
-  before that one has landed, unless both are in one lane, in that order. This sets what is offered and
-  recommended first, and holds nothing back: the person may start anything.
+  that no open issue blocks (`waits_for` is empty). Then what serves none. An item under a goal that
+  an open issue blocks comes after both, and its "Why now" says what it waits for. What blocks an item
+  under no goal is not read. This sets the order of what is offered and recommended, and holds nothing
+  back: the person may start anything.
 
 - **With a board running, show it**, under 📋 **Planning:**. The lanes offered new take the next letters.
   With no lane to offer, 💡 has no table: it holds the planner's other offers alone, or is left out when

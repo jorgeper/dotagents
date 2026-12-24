@@ -105,11 +105,17 @@ is done. Landing one alone means splitting its commits out, and only when they a
    named with its repo (`Refs owner/repo#5`) and closed there only when the person says this item
    finishes it.
 
-   **An issue under a goal** (`gh issue view <n> --json parent`: its parent has the label `goal`) moves
-   that goal on. Say so in one line of the closing answer, under 📣: the goal by its short name and how
-   far it now is ("the search goal `pasta #12`: 3 of 5 done"). When nothing is left open under it, say
-   that, and what to say: "the search goal is reached". The goal itself is never closed here: that is
-   the person's word (`dev-goals`, "Reached").
+   **An issue under a goal** moves that goal on. `gh issue view <n> --json parent` gives its parent's
+   url, when it has one, and nothing that says whether that is a goal. So read the parent:
+
+   ```sh
+   gh issue view <the parent's url> --json labels,body,subIssuesSummary
+   ```
+
+   With the label `goal`, say the goal in one line of the closing answer, under 📣, as `dev-goals`
+   writes one ("**search** `pasta #12`: 3 of 5 done."). When every item under it is now closed, add
+   what to say: "the search goal is reached". The goal itself is never closed here: that is the
+   person's word (`dev-goals`, "Reached").
 9. **Stop what the item started**: servers and anything else run for a try, and their throwaway folders.
    When this worktree is what is installed on this machine (the **Install** row's command says what
    is; for a Space Monkey app, `spacemonkey-install`), say so and offer to put `main` there: the

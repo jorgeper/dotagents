@@ -107,9 +107,8 @@ never dispatches a session itself.
   out with them. Read the repo and its open issues first, so that the list is about the thing as it is.
 - **"What next in \<repo>."** Read the open issues whole, with their comments, what is in progress
   (`dev-status`) and the open goals (`dev-goals`). Give a short order with a reason for each, and say
-  which ones go together in one worktree. An issue under a goal, that no open issue blocks, comes
-  before one that serves none, and its reason names the goal. The order is the person's to take to the
-  planner: nothing is labelled, and nothing is sent.
+  which ones go together in one worktree. The reason for an issue under a goal names the goal. The
+  order is the person's to take to the planner: nothing is labelled, and nothing is sent.
 - **Tidying the issues.** Doubles, ones that were done, ones that are two things, ones that plainly
   serve an open goal and are not under it, and ones under a goal that serve nothing there (`dev-goals`,
   "Putting an issue under a goal"). Each change to an issue is offered first, and closing one is the

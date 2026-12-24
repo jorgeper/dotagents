@@ -42,13 +42,17 @@ query($q:String!){search(query:$q,type:ISSUE,first:30){nodes{... on Issue{
     waits_for: [.blockedBy.nodes[] | select(.state=="OPEN") | "\(.repository.name) #\(.number)"]}]}'
 ```
 
-- **`<owner>`** is the owner of the repo at hand (`gh repo view --json owner --jq .owner.login`). In no
-  repo, as the planner is, it is the account `gh` is signed in as (`gh api user --jq .login`).
+- **`<owner>`** is the account `gh` is signed in as (`gh api user --jq .login`): the person's goals are
+  in their own repos. When the repo at hand has another owner
+  (`gh repo view --json owner --jq .owner.login`), as a fork's or an organisation's has, run the call
+  for that owner too.
 - **`name`** is the goal's short name. A goal with none is spoken of by its title, cut to a few words.
 - **`open`** is what is left under it. An item with nothing in `waits_for` can be started now.
 - No goal comes back: the person has none open. Say so in a line where goals were asked for, and nothing
-  where they were not.
+  where they were not: an issue is then filed as ever, with no word about goals.
 - A goal filed a moment ago may not be found yet: GitHub's search runs a little behind.
+- It reads at most 30 goals, and 50 items of each. `done` and `of` count them all: a goal with more
+  than 50 items has some that `open` does not show, and that is said when its items are listed.
 
 A goal is said in one line: its short name in bold, its issue, then how far it is.
 
@@ -57,8 +61,10 @@ A goal is said in one line: its short name in bold, its issue, then how far it i
 - **kit** `spacemonkey #40`: nothing under it yet.
 ```
 
-"Show me the search goal": `gh issue view <n> -R <owner>/<repo>`, and say its "done when" list as it is
-written, then its items, a line each: the issue, a few words, and closed, open, or what it waits for.
+"Show me the search goal": `gh issue view <the goal's url> --json title,body,subIssues`, and say its
+"done when" list as it is written, then its items, a line each: the issue, a few words, and closed
+or open (`subIssues` has each one's `state`). An open one that waits says for what, from `waits_for`
+in the call above.
 
 ## Making one
 
@@ -102,7 +108,8 @@ Any session the person asks may make one. The planner opens a thinker for it (`t
    - `Run:` is always `by hand`. Running a goal by the agents is not built yet: a person who asks for it
      is told so, and the line stays.
    - The title is what the person is after, in a few words, as they would say it.
-   - The label is made where the repo does not have it. That it is already there is no error:
+   - The label is made where the repo does not have it. Where it has, the command fails with "already
+     exists": that is as it should be, so go on. Never with `--force`, which would overwrite the label:
 
      ```sh
      gh label create goal -R <owner>/<repo> --color ff6fb5 --description "What the person is after. Its items are its sub-issues."
@@ -126,7 +133,8 @@ another short name. Say what changed.
   ```sh
   gh issue create ... --parent <the goal's url>
   ```
-- **It serves none:** file it as ever, and say that in one line ("It serves no open goal.").
+- **It serves none** of the goals that are open: file it as ever, and say that in one line ("It serves
+  no open goal.").
 - **Never force one.** An issue plainly serves a goal when a line of its "done when" list cannot be true
   without it. In the same repo, or about the same part of the app, is not enough. When it could serve
   one and that is not plain, file it under none and say which goal it might belong to: the person says.

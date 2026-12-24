@@ -23,6 +23,8 @@ python <this folder>/board.py set lanes.A.steps.0.done true      # put a value a
 python <this folder>/board.py set lanes.A.state stopped lanes.A.needs "at the review: a finding is the person's"
 python <this folder>/board.py add lanes @<a file with the lane>  # add to a list. - in place of @<file> reads the input
 python <this folder>/board.py del offers.C                       # take away
+python <this folder>/board.py pick C "A and C"                   # the lane C on offer becomes a picked one: the person's words
+python <this folder>/board.py write < <a file with the whole board>   # all of it at once: for carrying over an older planner's files
 python <this folder>/board.py fields                             # every field, and what it holds
 ```
 
@@ -31,9 +33,14 @@ python <this folder>/board.py fields                             # every field, 
   `waits.t7`.
 - **A value** is JSON when it reads as JSON (`true`, `3`, an object) and plain text when not
   (`ended`). Anything with double quotes in it, a lane or a question, is given from a file (`@<file>`,
-  written in the session's scratch folder) or on the input (`-`), not on the command line.
+  written in the session's scratch folder) or on the input (`-`), not on the command line. Text that
+  would read as something else has `=` before it: `=12` for a tab called 12, `=true`, `=@home`.
 - **Several `set` in one call are one change:** all are written, or none. A lane's `state` set anew
   drops `waits_for` and `needs`: the new state's own is given in the same call.
+- **What names a thing goes before it, and comes after it:** an issue is added to `issues` before
+  the lane, the session or the goal that names it. A lane is taken out after everything that names
+  its letter: its entry in `waits`, a question's `lanes`, another lane's `waits_for`, a step's
+  `after`. The script refuses the other order, and says what still names it.
 - **Refused:** the lines say what is wrong and where. Put it right and run it again. Never write the
   file another way.
 - `board.py fields` is where a field is looked up. Read it once, before the first change.
@@ -81,7 +88,8 @@ What it holds, with one of each:
      "decided": 4, "left": 3, "at": "2026-12-23 14:20"}
   ],
   "goals": [{"name": "search", "issue": {"repo": "pasta", "number": 12}, "done": 2, "total": 5, "note": "Lane C serves it."}],
-  "issues": [{"repo": "street", "number": 12, "title": "the upload page"}, {"repo": "tofu", "number": 8, "title": "the shell bug"}],
+  "issues": [{"repo": "street", "number": 12, "title": "the upload page"}, {"repo": "tofu", "number": 8, "title": "the shell bug"},
+             {"repo": "street", "number": 9, "title": "the phone page"}, {"repo": "pasta", "number": 12, "title": "the search goal"}],
   "plan": ["Once A lands: offer the release of Street 0.9.0, then its install in lane B."]
 }
 ```
@@ -94,7 +102,7 @@ What it holds, with one of each:
 | `offers` | the lanes on offer | when one is offered | when it is picked (it becomes a lane) or no longer on offer |
 | `asks` | the planner's own questions | when it asks | when the person answered |
 | `waits` | the sessions that wait on the person | when one is seen to wait | when it no longer does |
-| `could` | the planner's other offers, and what was noticed and not filed | when it is told | when the person acted on it, or next speaks to the planner |
+| `could` | the planner's other offers, and what was noticed and not filed | when it is told | when the person acted on it or said no to it, or it no longer holds |
 | `told` | what waits for "got it" (`planner.md`) | in the turn it is first told | when the person dealt with it |
 | `goals` | the open goals, as read for the answer | when a figure or a note changed | when the goal is closed |
 | `issues` | every issue another part names, with its few words | with the part that names it | when no part names it |
@@ -108,9 +116,12 @@ What it holds, with one of each:
   that was `given` to a session or a releaser may have finished: check before giving it again.
 - **Words in the file are plain:** no markers, no bold, no code spans, no issue numbers inside a
   title. An issue is in `issues`, as its repo and its number.
-- **Read it at the start of every answer** (`board.py get`). A new planner that finds lanes says what
-  is running, then goes on with it: the steps left were agreed to. When `written` is an earlier day,
-  ask once first. That is for lanes: offers, questions and the plan are taken up as they are.
+- **Read it whole once** (`board.py get`): at the planner's first answer, also after it was cleared.
+  Only the planner writes it, so after that it reads the part it is about to change
+  (`board.py get lanes.A`), and `board.py check` for the line that counts what the file holds. A new
+  planner that finds lanes says what is running, then goes on with it: the steps left were agreed to.
+  When `written` is an earlier day, ask once first. That is for lanes: offers, questions and the plan
+  are taken up as they are.
 - **A file that is not in order** (`board.py check` says so: someone wrote it by hand) is not written
   over. Say what the check said, and ask.
 
@@ -158,7 +169,7 @@ Read what is true first: the board already running, the sessions, git, and the o
 is left under each (`dev-goals`, "The goals, and how far each is").
 
 - **What serves a goal is offered first:** an item that is open, under a goal, with no session, and
-  that no open issue blocks (`waits_for` is empty). Then what serves none. An item under a goal that
+  that no open issue blocks (`dev-goals` says which). Then what serves none. An item under a goal that
   an open issue blocks comes after both, and its `why` says what it waits for. What blocks an item
   under no goal is not read. This sets the order of what is offered and recommended, and holds nothing
   back: the person may start anything.
@@ -204,8 +215,9 @@ is left under each (`dev-goals`, "The goals, and how far each is").
   stopped one needs.
 - They mean the offers as the file has them. When the planner asked something else since, and "go"
   could be the answer to that, ask which.
-- **A picked lane moves from `offers` to `lanes`**, with the person's words in `picked`, before its
-  first step starts.
+- **A picked lane moves from `offers` to `lanes`** before its first step starts: `board.py pick
+  <letter> "<the person's words>"`, one call for each lane. It is then `running`, with no step done. A
+  lane they made longer or shorter is changed on offer first, then picked.
 - **Say each lane back** in one line, as it will run, and start. Ask nothing, unless a change they made is
   not plain or adds a step a lane may not hold.
 - **"Start jackrabbit 7", said while a board runs**, is a new lane under the next letter, picked as it is
@@ -213,7 +225,9 @@ is left under each (`dev-goals`, "The goals, and how far each is").
   there are five already: say so, and offer nothing new. The same for a start a session asks for on the
   person's yes. With no lane in the file it is a plain dispatch, with no lane.
 - A running lane is changed the same way ("C, land it too", "stop A after the review"): in the file, and
-  to its session as the person's words. "Drop B" ends the lane; what already ran stays.
+  to its session as the person's words. "Drop B" ends the lane; what already ran stays `done`, and
+  the steps that did not run stay as they are. A step taken off the end of a lane is taken out of
+  `steps`.
 - **When a lane has ended**, its row is shown once more to the person, 🟢, and it is then taken out of
   the file.
 

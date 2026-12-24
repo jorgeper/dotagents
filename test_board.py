@@ -58,7 +58,9 @@ def whole():
         "goals": [{"name": "search", "issue": {"repo": "pasta", "number": 12}, "done": 2, "total": 5,
                    "note": "Lane C serves it."}],
         "issues": [{"repo": "street", "number": 12, "title": "the upload page"},
-                   {"repo": "tofu", "number": 8, "title": "the shell bug"}],
+                   {"repo": "tofu", "number": 8, "title": "the shell bug"},
+                   {"repo": "street", "number": 9, "title": "the phone page"},
+                   {"repo": "pasta", "number": 12, "title": "the search goal"}],
         "plan": ["Once A lands: offer the release of Street 0.9.0."],
     }
 
@@ -143,8 +145,25 @@ class Check(unittest.TestCase):
         self.refused(lambda b: b["told"][0].update(decided=True), "whole number")
 
     def test_told_may_name_a_lane_that_is_gone(self):
-        self.assertEqual(whole()["told"][0]["lane"], "Z")
-        self.assertEqual(board.check(whole()), [])
+        b = whole()
+        b["told"][0]["lane"] = "QQ"
+        self.assertEqual(board.check(b), [])
+
+    def test_an_ended_lane_may_keep_a_step_that_never_ran(self):
+        b = whole()
+        b["lanes"][1].pop("waits_for")
+        b["lanes"][1]["state"] = "ended"
+        b["asks"], b["waits"] = [], []
+        self.assertEqual(board.check(b), [])
+
+    def test_an_issue_that_is_named_is_in_issues(self):
+        self.refused(lambda b: b["issues"].pop(0), "lanes.A: names street #12, which is not in issues")
+        self.refused(lambda b: b["issues"].pop(), "goals.search: names pasta #12")
+        self.refused(lambda b: b["issues"].pop(2), "told.street-9: names street #9")
+
+    def test_an_issue_that_is_no_issue_is_refused_and_does_not_crash(self):
+        self.refused(lambda b: b["issues"].append({"repo": [], "number": 1, "title": "x"}), "issues.4.repo")
+        self.refused(lambda b: b["issues"].append({"repo": "x", "number": {}, "title": "x"}), "an issue's number")
 
     def test_a_goal_has_no_more_done_than_there_are(self):
         self.refused(lambda b: b["goals"][0].update(done=6), "more done than there are")
@@ -172,8 +191,9 @@ class Check(unittest.TestCase):
 
         walk(whole())
         names.update(["written", "planner", "from", "holds", "note"])
+        # Each has a line of its own, which starts with its name.
         for name in sorted(names):
-            self.assertRegex(board.FIELDS, r"\b%s\b" % name, name)
+            self.assertRegex(board.FIELDS, r"(?m)^ *%s\b" % name, name)
 
     def test_the_example_in_the_rules_is_in_order(self):
         text = (SCRIPT.parent / "board.md").read_text(encoding="utf-8")
@@ -215,6 +235,27 @@ class Paths(unittest.TestCase):
         with self.assertRaises(board.Refused):
             board.take(b, "lanes.A.terminal")
 
+    def test_pick_moves_an_offer_to_the_lanes(self):
+        b = whole()
+        board.pick(b, "C", "go", "2026-12-24 10:00")
+        self.assertEqual(b["offers"], [])
+        lane = b["lanes"][-1]
+        self.assertEqual(lane["picked"], {"at": "2026-12-24 10:00", "words": "go"})
+        self.assertEqual(lane["state"], "running")
+        self.assertEqual(lane["steps"][0], {"name": "start", "done": False, "by": "session"})
+        self.assertNotIn("why", lane)
+        self.assertEqual(board.check(b), [])
+        with self.assertRaises(board.Refused):
+            board.pick(b, "C", "go", "x")
+        with self.assertRaises(board.Refused):
+            board.pick(b, "A", "go", "x")
+
+    def test_pick_keeps_who_runs_a_step_and_what_it_waits_for(self):
+        b = whole()
+        b["offers"][0]["steps"] = [{"name": "install main: tofu", "by": "releaser", "after": "A"}]
+        board.pick(b, "C", "C", "x")
+        self.assertEqual(b["lanes"][-1]["steps"], [{"name": "install main: tofu", "done": False, "by": "releaser", "after": "A"}])
+
     def test_a_new_state_drops_what_only_the_old_one_had(self):
         b = whole()
         board.put(b, "lanes.A.state", "running")
@@ -235,6 +276,18 @@ class Values(unittest.TestCase):
         self.assertEqual(board.value_of("ended", none), "ended")
         self.assertEqual(board.value_of("at the review: a finding", none), "at the review: a finding")
         self.assertEqual(board.value_of('{"a": 1}', none), {"a": 1})
+
+    def test_a_value_after_an_equals_sign_is_text(self):
+        none = lambda: ""
+        self.assertEqual(board.value_of("=12", none), "12")
+        self.assertEqual(board.value_of("=true", none), "true")
+        self.assertEqual(board.value_of("=@someone said so", none), "@someone said so")
+        self.assertEqual(board.value_of("==", none), "=")
+
+    def test_a_file_that_is_not_there_is_refused(self):
+        with self.assertRaises(board.Refused) as e:
+            board.value_of("@someone said so", lambda: "")
+        self.assertIn("=@someone said so", str(e.exception))
 
     def test_a_value_from_the_input(self):
         self.assertEqual(board.value_of("-", lambda: '{"a": "é"}\n'), {"a": "é"})
@@ -276,6 +329,11 @@ class Commands(unittest.TestCase):
         self.assertIn("2 lanes: A stopped, B waiting", said)
         self.assertIn("1 on offer: C", said)
         self.assertIn("1 session waits: A", said)
+        b = whole()
+        b["waits"][0].pop("lane")
+        self.assertIn("1 session waits: street #12", self.run_it("write", stdin=json.dumps(b))[1])
+        b["waits"][0]["issues"] = []
+        self.assertIn("1 session waits: 12-upload-page", self.run_it("write", stdin=json.dumps(b))[1])
 
     def test_write_fills_in_the_lists_that_were_left_out(self):
         status, said = self.run_it("write", stdin='{"plan": ["Start Tofu next."]}')
@@ -308,6 +366,37 @@ class Commands(unittest.TestCase):
         status, said = self.run_it("set", "lanes.A.steps.1.done", "true", "lanes.A.state", "nonsense")
         self.assertEqual(status, 1)
         self.assertEqual(self.path.read_bytes(), before)
+
+    def test_pick_as_a_command(self):
+        self.run_it("write", stdin=json.dumps(whole()))
+        status, said = self.run_it("pick", "C", "go")
+        self.assertEqual(status, 0, said)
+        b = self.read()
+        self.assertEqual([l["letter"] for l in b["lanes"]], ["A", "B", "C"])
+        self.assertRegex(b["lanes"][2]["picked"]["at"], r"^\d{4}-\d\d-\d\d \d\d:\d\d$")
+        self.assertEqual(self.run_it("pick", "C", "go")[0], 1)
+
+    def test_many_sets_in_one_call(self):
+        self.run_it("write", stdin=json.dumps(whole()))
+        args = ["plan.0", "=again"] * 60
+        self.assertEqual(self.run_it("set", *args)[0], 0)
+
+    def test_a_file_held_open_is_tried_again_then_refused(self):
+        self.run_it("write", stdin=json.dumps(whole()))
+        before = self.path.read_bytes()
+        calls = []
+
+        def held(tmp, path):
+            calls.append(1)
+            raise PermissionError("held")
+
+        with patch.object(board.os, "replace", held), patch.object(board.time, "sleep", lambda s: None):
+            status, said = self.run_it("add", "plan", "x")
+        self.assertEqual(status, 1)
+        self.assertIn("something holds it open", said)
+        self.assertEqual(len(calls), 20)
+        self.assertEqual(self.path.read_bytes(), before)
+        self.assertEqual([p.name for p in self.path.parent.iterdir()], ["board.json"])
 
     def test_set_needs_pairs(self):
         self.assertEqual(self.run_it("set", "lanes.A.state")[0], 2)

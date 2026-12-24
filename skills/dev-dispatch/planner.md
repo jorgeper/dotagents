@@ -54,7 +54,7 @@ The person said so ("you are the planner"), or its first message did. With Herdr
 herdr-app ls                 # spaces > tabs > terminals, each with its status
 hc get <t> --json            # one terminal: its labels (dev.item, dev.items, dev.run, dev.think, dev.review, dev.waits), its status, its turn, its folder
 hc read <t> --lines 0        # its screen, as it is now
-python <this folder>/board.py get   # what the planner wrote down: the lanes picked and on offer, its questions, what waits for "got it", its plan
+python <this folder>/board.py get   # at the first answer: what the planner wrote down. After that, board.py check, for what it counts
 ```
 
 And the open goals, with how far each is and what is left under it: the one call in `dev-goals`, "The
@@ -300,8 +300,9 @@ repo's name in the code span and the few words it has everywhere.
 
 **🧭 counts the two halves, in the answer's last line**, since the end of an answer is what stays on the
 terminal's screen: the planner's questions, what is on offer, the sessions that wait. It counts what
-the file holds, so `board.py check` gives the figures. It is no question, and does not mark the
-planner's terminal as waiting.
+the file holds, so `board.py check` gives the figures: its questions, what is on offer, and the
+sessions that wait, each named there as it is here. What waits for "got it" is in that line and not
+in this one. It is no question, and does not mark the planner's terminal as waiting.
 
 ```
 🧭 **For you:** 👉 1 question about the plan · 💡 C on offer · 🟠 2 sessions wait: A, `pasta #19`
@@ -388,10 +389,10 @@ and that it filed an issue on the way. Lane B went on. The planner still asks ab
 > 🧭 **For you:** 👉 1 question about the plan · 💡 C on offer · 🟠 1 session waits: A
 
 **When the person speaks, the answer is whole again:** every part that has something to say, from the
-file and from what is true. The planner's other offers (`could`) are told once more only when they are
-what the person asked about, and are then taken out of the file; a lane that ended is shown for the
-last time and taken out. What waits for "got it", the lanes on offer, the planner's questions and the
-sessions that wait stay until they are dealt with.
+file and from what is true. A lane that ended is shown for the last time and taken out. Everything
+else in the file stays until it is dealt with: what waits for "got it", the lanes on offer, the
+planner's questions, the sessions that wait, and the planner's other offers, each of which goes when
+the person acted on it or said no to it, or when it no longer holds.
 
 ## What waits for "got it"
 
@@ -467,4 +468,5 @@ There are no sessions to read. The planner still lists issues, says where things
 issues, says the open goals as lines of its news, and makes an item's worktree and prints the two lines
 that open its session ("Without Herdr" in `SKILL.md`). Words for a session are given to the person to say there. It has no board: its answer
 has the parts and the order of the global rules, with no 🧭 line, and its two options are things said to the planner
-("start jackrabbit 7", "cut a release of jackrabbit"). It writes no file.
+("start jackrabbit 7", "cut a release of jackrabbit"). The file then has no lanes, no offers and no
+sessions that wait: it holds what the planner asked, what it noticed and did not file, and its plan.

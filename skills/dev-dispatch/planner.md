@@ -152,7 +152,7 @@ is left out, and a thing is said in one part only. 🏷️ alone says again what
 | | ℹ️ **Nothing needed from you.** | in the place of 👉, when the planner asks nothing and no session needs the person. With no board running, the same line says what is running, or that nothing is |
 | | 💡 **You could start:** | the lanes offered new, as a table (`board.md`, "The table"), or another offer under 💡 **You could:** |
 | The sessions | 🟠 **These sessions need you:** | every session that waits on the person, a line each |
-| | 📣 **News:** | what the sessions reported and what the planner noticed, since the person last spoke, and what waits for their "got it" |
+| | 📣 **News:** | where each item is now, from what the sessions reported and what the planner noticed since the person last spoke, and what waits for their "got it" |
 | Last | 🏷️ **Issues:** | every issue the answer names, each once: its number and a few words |
 
 It has no 🚧 part: the board is that list. A panel in the terminal app reads this text: the markers and
@@ -278,8 +278,11 @@ terminal app's panel included.
   recommends. A lane's row changes only in the step and the state that moved.
 - **Their answer is said again.** The 💬 part of the last answer to the person comes first, whole and word
   for word, with `, from before` in its label: `💬 **Answer, from before:**`, `💬 **Result, from before:**`.
-- **The news holds every line told since the person last spoke to the planner**, the newest first. Each
-  line the answer before did not have begins with 🆕. There is at least one: what that session reported.
+- **The news holds what was told since the person last spoke to the planner**, the newest first, and
+  **one line for each item**, which says where it is now. "One line for an item", below, says what
+  becomes of a line that a newer one overtakes.
+- **🆕 begins each line the answer before did not have, or had in other words.** There is at least one:
+  what that session reported.
 - **The news names what changed elsewhere in the answer** and no report says, in a few words each: a lane
   that began to need the person ("lane O stopped at the build and needs you"), one that no longer does
   ("lane I was answered in its tab"), a question the planner no longer asks, and why, a lane that is no
@@ -288,6 +291,37 @@ terminal app's panel included.
   answer to the next.
 - **With no answer before it to go by** (a new planner, or one whose context ran out), it is written as
   any answer, from what is true and from `~/.config/dev/told.md`.
+
+### One line for an item
+
+Several sessions report in a row, and one session several times. News that kept every line would soon
+say that a lane needs the person, that it no longer does, and that its item landed, one under the other,
+and most of it would no longer be true.
+
+- **A newer line on the same item takes the older one's place.** An item is a lane, or a session in no
+  lane. Its line is rewritten to where the item is now, and moves to the top with 🆕: "is fixing its
+  review's findings" becomes "its findings are fixed", and "built, not landed" becomes "landed".
+- **What the person may still want to act on stays under that line**, whatever happened since, each as
+  a line of its own in the words it was first told in: what was decided without them, the findings left
+  alone, what was filed on the way, what was noticed and not filed, and an offer with words to say.
+  Such a line goes only when a newer one says the same thing anew, as a second review's count does.
+- **A line that only says that a lane began or stopped needing the person** is gone at that lane's next
+  change, and leaves nothing: the board's row says it.
+- **Lines that wait for "got it"** are as they are written in `~/.config/dev/told.md`, and no newer line
+  changes them.
+
+Lane A, which stops for the person before landing, reported three times since they last spoke: its
+review found six things, then it filed an issue while fixing them, then five are fixed and one is left
+alone. Lane D stopped at its build, and was answered in its tab. The news of the third answer:
+
+> 📣 **News:**
+> - 🆕 The upload page `street #12` is reviewed and its findings are fixed. It is not landed (lane A).
+>   - Review: 5 fixed, 1 left alone: it is taste (the wording on the progress bar).
+>   - Filed on the way: drag and drop on the phone `street #15`.
+> - Lane D was answered in its tab.
+
+Not there: that the review found six things, that A was fixing them, and that D stopped and needed the
+person.
 
 **When the person speaks, the slate is theirs.** The answer to what they say has a 💬 of its own, and its
 news starts anew: the answer from before and the plain news are gone. What waits for "got it" stays.

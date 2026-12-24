@@ -69,11 +69,12 @@ nothing else. "Land it" there is their "it is done".
   the person with the item built. A step that fails before anything is built has nothing to use. A try
   that shows something the session cannot fix stops the lane, like a step that fails: nothing lands with
   "Does not work" on the issue.
-- **Before landing, look for a releaser at work in this repo**: a terminal whose label `dev.run` starts with
-  `<repo>/`, and that holds the repo as `releaser.md`, beside this file, says ("The repo while a releaser
-  is there"). With one, do not land: end the turn with a line saying so, with no 👉, and report
-  `<repo> <slug> waits to land: a releaser is at work`. The planner's word that it no longer holds the repo
-  is enough to go on: the person already picked the landing.
+- **Before landing, look for a releaser or another runner at work in this repo**: a terminal whose label
+  `dev.run` starts with `<repo>/`, and that holds the repo as `releaser.md`, beside this file, says ("The
+  repo while a releaser is there"), or for a cleanup or a setup `runner.md`. With one, do not land: end
+  the turn with a line saying so, with no 👉, and report `<repo> <slug> waits to land: a releaser is at
+  work` (or `a cleanup`, `a setup`). The planner's word that it no longer holds the repo is enough to go
+  on: the person already picked the landing.
 - **A review's findings:** fix the clear ones, as `dev-address` says, and go on. A finding that it would
   ask the person about (it changes how something behaves, or needs a choice) stops the lane once the
   others are fixed: nothing lands with one still open.

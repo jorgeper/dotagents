@@ -1,6 +1,6 @@
 ---
 name: dev-dispatch
-description: Use when the person asks for an item to get a session of its own ("start gargoyle 5", "start 5 with codex", "dispatch 22", "open a session for the themes page"), tells a session it is the planner ("you are the planner"), asks the planner about the sessions ("what is waiting on me", "tell daemon 385 it is done") or picks from its board of lanes ("go", "1 and 3", "3, and land it too"), asks for a review by a session that did not write the item ("review it with codex", "have another session review it"), or asks for a session to think with and no issue ("brainstorm jackrabbit", "look into the panel error in jackrabbit", "what next in jackrabbit", "you are a thinker"). Also for a session whose message says it is in a lane, is a releaser, is a reviewer or is a thinker, for a release or an install asked of the planner, and for a dispatched session, when dev-start or dev-done sends it here. Not for working on an issue in the session that was asked ("work on 22" is dev-start).
+description: Use when the person asks for an item to get a session of its own ("start gargoyle 5", "start 5 with codex", "dispatch 22", "open a session for the themes page"), tells a session it is the planner ("you are the planner"), asks the planner about the sessions ("what is waiting on me", "tell daemon 385 it is done") or picks from its board of lanes ("go", "1 and 3", "3, and land it too"), asks for a review by a session that did not write the item ("review it with codex", "have another session review it"), or asks for a session to think with and no issue ("brainstorm jackrabbit", "look into the panel error in jackrabbit", "what next in jackrabbit", "you are a thinker"). Also for a session whose message says it is in a lane, or is a releaser, runner, reviewer or thinker, for a release, install, cleanup or setup asked of the planner, and for a dispatched session, when dev-start or dev-done sends it here. Not for working on an issue in the session that was asked ("work on 22" is dev-start).
 ---
 
 # A session for each item
@@ -20,7 +20,9 @@ depend on the one that started it.
 | is the planner, or was told to be | `planner.md`, beside this file, then "Starting a session" when it starts one |
 | is the planner, and offers a board or was told "go" or a lane's number | `board.md`, beside this file |
 | is the planner, and a release or an install is due | `releaser.md`, beside this file, "Opening one" |
-| was told it is a releaser, or its terminal has the label `dev.run` | `releaser.md`, beside this file, from "What the releaser does", and nothing below |
+| is the planner, and a cleanup or a setup of a repo is due | `runner.md`, beside this file, "Opening one" |
+| was told it is a runner, or its terminal has the label `dev.run` for a cleanup or a setup (`<repo>/cleanup`, `<repo>/setup`) | `runner.md`, beside this file, from "What every runner does", and nothing below |
+| was told it is a releaser, or its terminal has the label `dev.run` for anything else | `releaser.md`, beside this file, from "What the releaser does", and nothing below |
 | was asked for a session to think with, with no issue named ("brainstorm jackrabbit") | `thinker.md`, beside this file, "Opening one" |
 | was told it is a thinker, or its terminal has the label `dev.think` | `thinker.md`, beside this file, from "What a thinker does", and nothing below |
 | was asked for a review by a session that did not write the item ("review it with codex", "have another session review it") | `reviewer.md`, beside this file, "Opening one" |
@@ -71,7 +73,7 @@ be named ("with codex").
      anything else is a model.
    - It is Claude Code's only. Codex and Copilot CLI get no model and no effort from here: when one is
      named for them, say that it was not passed on.
-   - A releaser holds no item: it is opened with `["claude"]` and has the machine's default.
+   - A releaser or another runner holds no item: it is opened with `["claude"]` and has the machine's default.
    - A thinker (`thinker.md`, beside this file) holds no item either, and is opened with
      `["claude","--model","claude-fable-5-2","--effort","high"]`: thinking is what it is for. A model or
      an effort the person names stands in its place, as for an item.

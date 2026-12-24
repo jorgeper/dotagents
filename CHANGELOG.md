@@ -4,8 +4,13 @@ What changed for the people who use dotagents, newest first.
 
 ## Unreleased
 
+### Added
+
+- Say "clean up jackrabbit" or "set street up" to the planner, and a session of its own does it in that repo, as a release already has one: a runner. A cleanup removes the landed worktrees, their empty folders and the branches you were told of and picked, and asks once about everything else. It never removes a worktree or a branch with commits that are not on `main`, or one a session is in. A setup shows you what it would write before it writes. Either tells the planner what it did, and closes its tab after a clean run. No item lands in the repo while one is at work.
+
 ### Changed
 
+- A releaser that has ended now says so in its label, `dev.ran`, and says what it ran. A terminal app's list can then tell it from one that stopped half way, and offer to close it.
 - The planner names its lanes by number, 1 to 5, in place of letters. You answer a lane with its number: "2, it is done", "go", "1 and 3". A new lane takes the lowest number that is free, and a number is free once its lane was shown to you as ended. A bare number said to the planner means a lane and nothing else: it numbers no options, and an issue always has its `#` or its repo. A board whose lanes still have letters gets numbers at the planner's next answer, which says once which letter is which number.
 - The planner now sorts what it noticed in two. What you could tell it to do, an issue to file too, is under 💡 **You could add**, with the words that do it. What happened in a session is a line with 👀 under 🟠 **Other sessions**, at that session. What the planner itself asks is now headed 👉 **You decide**. A lane on offer has its issues beside its title and no longer a column "From".
 - The planner's answer no longer lists your open goals. "Show me the goals" gives them, and when everything under a goal is done the planner says so under "You could add", with what to say.

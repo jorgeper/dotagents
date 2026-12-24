@@ -98,5 +98,9 @@ Each thing by name, on a yes for that thing, after showing what goes:
 | "push the branch" | the same reading, then `git push origin <branch>` |
 | "close it" of an issue | `gh issue close <n>` with a comment naming the commits on `main` |
 
+**A runner** (its first message said so, or its terminal has the label `dev.run` for a cleanup) takes the
+things its first message names as the yes, asks about more than this table does, and ends as `runner.md` in
+the `dev-dispatch` skill's folder says.
+
 A worktree or branch with commits that are on no remote and not on `main` is unfinished work: it is
 finished with `dev-done` or given up there, never removed here. Force nothing.

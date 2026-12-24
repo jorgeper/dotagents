@@ -145,7 +145,7 @@ What it holds, with one of each:
   nothing.
 - **The file says what was agreed to and what the planner knows; the sessions and git say what
   happened.** A step is `done` once it was checked, not because the file or a report says so. A step
-  that was `given` to a session or a releaser may have finished: check before giving it again.
+  that was `given` to a session, a releaser or a runner may have finished: check before giving it again.
 - **`notes` or `could`: one rule.** What the person could tell the planner to do goes in `could`, under
   "You could add", with the words that act on it. What happened in a session goes in `notes`, with that
   session. The panel cannot tell the two apart, so the planner does, for every line it writes:
@@ -299,6 +299,7 @@ is left under each (`dev-goals`, "The goals, and how far each is").
 | start, build, review, fix, land | the item's session, all in one message | `session` |
 | review by another, review with codex | a reviewer, which the item's session opens when the step is due, and waits for (`reviewer.md`, beside this file). The step is sent to the item's session with the others | `session` |
 | release, install | a releaser: a session in the repo's main checkout, opened when the step is due (`releaser.md`, "Opening one"). A release and its install in one repo are one releaser; installs of several apps are one each, one at a time | `releaser` |
+| cleanup, setup | a runner: the same kind of session for a chore, opened when the step is due (`runner.md`, "Opening one"). One for each repo | `runner` |
 | filing an issue, or anything else the planner does itself | the planner | `planner` |
 
 1. **Give the item's session all of its steps at once.** No session yet: dispatch it ("Starting a
@@ -315,13 +316,13 @@ is left under each (`dev-goals`, "The goals, and how far each is").
    Its steps are then all `given`, and the lane has its `terminal`. "start" is `done` once the
    session was seen to work (step 2), and "stop for you" never is: the lane ends when its item is
    landed or given up. Which step the session is at is
-   read from its status, the markers on the issue and git, not from the file. A releaser's steps are
+   read from its status, the markers on the issue and git, not from the file. A releaser's steps, and a runner's, are
    `given` before it is opened, and checked as `planner.md` says before they are run again: its tab may
    have closed by itself.
 2. **Check that it started** (`SKILL.md`, "Starting a session", step 7), also after an `hc send`. A session
    that waits at "Trust this folder?" or refused the message has not started: the lane is `stopped`.
 3. **When a session reports**, check it: landed is read from the repo (`planner.md`, "'It is done' or 'it
-   landed'"), a release or an install as "What a session sends back" there says, a review and its fixes,
+   landed'"), a release, an install, a cleanup or a setup as "What a session sends back" there says, a review and its fixes,
    and whether the session used the item, from the markers on the issue (`dev-done`, step 2). Then mark
    the steps `done` and start what is due: the lane's next step, and the steps in other lanes that
    waited for it (their `after` is taken out).
@@ -329,7 +330,8 @@ is left under each (`dev-goals`, "The goals, and how far each is").
 4. **A report can go missing**: `hc send` refuses a planner that is `blocked`. So before every
    answer read the session of every lane that has not ended, and take up what it did. That includes a lane
    the file has as `stopped`: the person may have answered in the session's own tab. A session that waits
-   to land for a releaser is told when it can (`releaser.md`, "The repo while a releaser is there").
+   to land for a releaser or a runner is told when it can (`releaser.md`, "The repo while a releaser is
+   there").
 
 ## When a lane stops
 
@@ -339,7 +341,7 @@ answer"):
 
 - under 🟠 **Other sessions:**, and in `waits`, when its session asks, which is nearly always;
 - under 👉 **You decide:**, and in `asks`, only when no session does: its session is gone, or a
-  releaser could not be opened.
+  releaser or a runner could not be opened.
 
 A lane that waits for it is `waiting`, with its number in `waits_for`, and a question of the planner's
 own names every such lane in `lanes`.

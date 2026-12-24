@@ -12,7 +12,7 @@ The first part is for the session that opens one. The rest is for the thinker it
 ## Opening one
 
 Any session may open one, the planner most often. Nothing is checked first: a thinker holds nothing, so a
-repo may have several, beside its items and a releaser.
+repo may have several, beside its items and a releaser or another runner.
 
 | The person says | It is about |
 |---|---|

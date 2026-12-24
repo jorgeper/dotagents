@@ -48,12 +48,16 @@ The person said so ("you are the planner"), or its first message did. With Herdr
   would fill the planner's context. Each one the person asks for goes to a releaser, a session in that
   repo's main checkout (`releaser.md`, beside this file), each time they ask. A lane they picked that
   names it is the ask.
+- **It cleans nothing up and sets no repo up itself**, for the same reason: "clean up jackrabbit" and "set
+  street up" go to a runner, a session of the same kind (`runner.md`, beside this file). What is left
+  lying in a repo it may read and say (`dev-status`), and offer as a lane: the cleanup names each thing
+  that goes. A repo that is not set up for the dev skills is offered a setup in the same way.
 
 ## The sessions: where every answer starts
 
 ```sh
 herdr-app ls                 # spaces > tabs > terminals, each with its status
-hc get <t> --json            # one terminal: its labels (dev.item, dev.items, dev.run, dev.think, dev.review, dev.waits), its status, its turn, its folder
+hc get <t> --json            # one terminal: its labels (dev.item, dev.items, dev.run, dev.ran, dev.think, dev.review, dev.waits), its status, its turn, its folder
 hc read <t> --lines 0        # its screen, as it is now
 python <this folder>/board.py get   # at the first answer: what the planner wrote down. After that, board.py check, for what it counts
 ```
@@ -69,8 +73,10 @@ A session belongs to an item when its terminal's labels name it: `dev.item` (`<r
 the dispatch, or `dev.items`, a list with commas that the session writes itself. With no label that names an
 open worktree, it belongs to the one its tab is called after, or the one its folder is in. A session in a
 main checkout may well hold an item: read its labels before saying that an item has no session.
-A session with the label `dev.run` (`<repo>/release-0.34.0`) is a releaser: it holds no item, and it is
-spoken of by its repo and what it runs.
+A session with the label `dev.run` (`<repo>/release-0.34.0`) is a releaser, or for `<repo>/cleanup` and
+`<repo>/setup` another runner: it holds no item, and it is spoken of by its repo and what it runs. With
+`dev.ran` in its place it has ended, and only its tab is left: it is at work on nothing, holds no repo, and
+is never said to wait.
 
 A session with the label `dev.think` (`jackrabbit`, or `-` for no repo) is a thinker. The planner knows
 it is there and does not track it: it is in no part of an answer and in no count, it is never said to
@@ -173,6 +179,10 @@ person, and nothing in it is run. Three things are done with one:
 and what is installed is what the project's own command says (its **Install** row, or `<app> about --json`
 for a Space Monkey app). Its tab closes by itself after a clean run, so a releaser that is gone is no
 sign that something failed: these checks say.
+
+**A runner's report is checked** the same way. A cleanup: what it says it removed is in neither `git -C <main>
+worktree list` nor `git -C <main> branch`. A setup: `git -C <main> show main:AGENTS.md` has the section. What a
+cleanup left, and why, is a line of the news, or a lane to offer. A setup's commit is not pushed: say so.
 
 A report that names an empty folder left behind (a Windows session cannot remove the folder it sits in):
 once that session's tab is closed, `rmdir <folder>`. It refuses a folder with anything in it. Force

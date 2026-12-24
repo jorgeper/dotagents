@@ -2,7 +2,8 @@
 
 A session the planner opened in a repo's **main checkout** to run one thing the person picked: a release,
 an install, or a release and then its install. It reports to the planner, and then its tab goes. It holds
-no item and no worktree.
+no item and no worktree. It is one kind of **runner**: the others run a cleanup or a setup, and
+`runner.md`, beside this file, has them.
 
 The first part is for the session that opens one. The rest is for the releaser itself.
 
@@ -15,8 +16,8 @@ runs it itself, by `dev-release`, `dev-install` or `spacemonkey-install`.
 1. **One in a repo at a time, and not while an item lands there.** Look for a terminal whose label
    `dev.run` starts with `<repo>/` (`hc get <t> --json` for each one in `herdr-app ls`), and for a session
    of that repo that is at its landing.
-   - A releaser at work, or an item landing: wait for it, and say so.
-   - A releaser that stopped: open no second one. What it needs is the person's to answer, or to drop ("The
+   - A releaser or another runner at work, or an item landing: wait for it, and say so.
+   - One that stopped: open no second one. What it needs is the person's to answer, or to drop ("The
      repo while a releaser is there", below).
 2. **What goes in one.** A release and the install of it, in one repo, are one releaser. An install alone
    is one too. Installs of several apps are a releaser each: the next is opened only when the last one's
@@ -64,7 +65,7 @@ hc send <t> "The releaser of <repo> no longer holds it: land, as the person pick
 | is at work (its status is `working`, or `blocked` at a question of its harness) | held |
 | stopped, with its release commit on the local `main` and not pushed (`git -C <main> log origin/main..main`) | held: a landing would push half a release |
 | stopped anywhere else, at a check that failed, say | free: the fix can land. Then it is told to go on, on the person's word, and starts over from the checks |
-| ended, with its tab still open | free: it took its label `dev.run` off |
+| ended, with its tab still open | free: its label is `dev.ran`, and no longer `dev.run` |
 
 **The person drops what a stopped one has left** ("forget the release"): pass that on. It ends as "Ending"
 says, with what was done and what was not.
@@ -114,8 +115,16 @@ starts `dev-release` over. When they drop the steps that are left, go to "Ending
    ```sh
    hc send <planner> "<repo> <the tab's name> finished: released <version>, <the link>. Installed: <what is now>, before it <what was>. Noticed: <every line that was not a plain success, or nothing>."
    ```
-2. **Take the mark off:** `hc label "$HC_TERMINAL_ID" dev.run=`. A tab that stays open is then not taken for
-   a releaser at work. One that stopped keeps the mark: it still has steps to do.
+2. **Move the mark**, in one call, with what `dev.run` said:
+
+   ```sh
+   hc label "$HC_TERMINAL_ID" dev.run= dev.ran=<repo>/<the tab's name>
+   ```
+
+   A tab that stays open is then not taken for one at work, and still says what it was: jackrabbit's list
+   gives it a Close button by that label. One that stopped keeps `dev.run`, and has no such button: it
+   still has steps to do, and may hold a half-made release. When the person drops those steps, it has
+   ended, and moves the mark.
 3. **Say the same here**, in the parts of the global rules, with no 👉 or 💡 options.
 4. **Close its own tab, without asking, after a clean run**: every step done, nothing stopped it on the
    way, nothing to put under "Noticed", and `hc send` took the report. The tab is the one whose terminal
@@ -128,3 +137,7 @@ starts `dev-release` over. When they drop the steps that are left, go to "Ending
    This ends the session at once, so it is the last thing done.
 5. **In any other case the tab stays.** Say why in a line (the report was not delivered, say), and offer
    to close it.
+
+**Asked for more in a tab that has ended** ("install it too"): it is at work again. Look first for another
+one in this repo, and for an item landing ("Opening one", step 1), then move the mark back before anything
+is run: `hc label "$HC_TERMINAL_ID" dev.ran= dev.run=<repo>/<the tab's name>`.

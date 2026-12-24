@@ -193,6 +193,13 @@ class Check(unittest.TestCase):
     def test_done_is_true_or_false(self):
         self.refused(lambda b: b["lanes"][0]["steps"][0].update(done="yes"), "must be true or false")
 
+    def test_a_step_says_who_runs_it(self):
+        for by in ("session", "releaser", "runner", "planner"):
+            b = whole()
+            b["lanes"][1]["steps"][0]["by"] = by
+            self.assertEqual(board.check(b), [], by)
+        self.refused(lambda b: b["lanes"][1]["steps"][0].update(by="reviewer"), "by: must be one of session")
+
     def test_an_offer_has_no_state(self):
         self.refused(lambda b: b["offers"][0].update(state="running"), "state is not a field here")
 

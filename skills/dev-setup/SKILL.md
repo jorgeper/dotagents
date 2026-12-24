@@ -116,6 +116,9 @@ section in a worktree until it is committed.
   `CHANGELOG.md`, say so and offer that as a piece of work of its own.
 - Each row you could not work out, and what you wrote there meanwhile.
 
+**A runner** (its first message said so, or its terminal has the label `dev.run` for a setup) says this in its
+report, and stops and ends as `runner.md` in the `dev-dispatch` skill's folder says.
+
 ## Run again ("update this project's setup")
 
 Compare the section with the repo as it is now and with the rows above. Propose each change with the old and

@@ -43,7 +43,7 @@ import time
 
 VERSION = 2
 STATES = ("running", "waiting", "stopped", "ended")
-BY = ("session", "releaser", "planner")
+BY = ("session", "releaser", "runner", "planner")
 # So many lanes are on the board at most, the ones on offer included. One more is there only when the
 # person started it by name.
 MOST_LANES = 5
@@ -78,8 +78,8 @@ lanes     the lanes the person picked. Each:
   steps     in the order they run, at least one. Each:
     name      "review", "fix", "land", "release 0.34.0", "install main: pasta", "stop for you".
     done      true once it was checked. Never because a report says so.
-    by        "session", "releaser" or "planner": who runs it.
-    given     true once it was sent to its session or its releaser. Left out before.
+    by        "session", "releaser", "runner" or "planner": who runs it.
+    given     true once it was sent to its session, its releaser or its runner. Left out before.
     after     what it waits for: a lane's number (1), or a few words. Left out when nothing.
   state     "running", "waiting", "stopped" or "ended".
   waits_for with "waiting": a lane's number, or a few words.

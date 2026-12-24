@@ -58,12 +58,20 @@ is done. Landing one alone means splitting its commits out, and only when they a
    commits name:
 
    ```sh
-   gh issue view <n> --json comments --jq '.comments[].body' | grep -oE '<!-- (dev|spacemonkey)-(review|address) [^>]*-->'
+   gh issue view <n> --json comments --jq '.comments[].body' | grep -oE '<!-- (dev|spacemonkey)-(review|address|prove) [^>]*-->'
    ```
 
    One of: never reviewed; reviewed, with how many findings are still `open` in the last answer to the
    last review; reviewed and fully answered. This is said in the report and asks nothing: a review is
    never required.
+
+   **And the try**, from the last `<!-- dev-prove commit=… seen=… not=… broken=… -->` (`dev-prove` writes
+   it), with `git rev-parse HEAD` in the worktree. One of: never used by its session; used, with how
+   many things were seen and how many could not be tried; used at an earlier commit, with how many
+   commits came after it (`git rev-list --count <commit>..HEAD`). A `broken` that is not 0 is said first
+   in the report. This is said and asks nothing too: landing does not wait for a try. A session in a
+   lane tries the item before it gets here (`dispatched.md` in the `dev-dispatch` skill's folder, "A
+   lane").
 3. **Take in what GitHub and `main` have.** `git -C <main> fetch origin`. When `origin/main` has commits
    the local `main` lacks, `git -C <main> merge --ff-only origin/main`; when that refuses, the two have
    parted: stop and say. Then `git rebase main` in the worktree. A conflict under `## Unreleased` in
@@ -93,8 +101,9 @@ is done. Landing one alone means splitting its commits out, and only when they a
    committed: stop, say which files, and leave both as they are. A refused push stops the chain with the
    item on the local `main` only: say so, and what refused it. A `main` with no upstream is landed and
    not pushed: say so and go on.
-8. **Close each issue the commits name**, with a comment: what was built for it, how it was checked, what
-   was left out on purpose, and its own commits.
+8. **Close each issue the commits name**, with a comment: what was built for it, how it was checked,
+   whether its session used it (the try line from step 2), what was left out on purpose, and its own
+   commits.
 
    ```sh
    gh issue close <n> --comment "<the comment>"
@@ -141,7 +150,7 @@ is done. Landing one alone means splitting its commits out, and only when they a
     - the commits now on `main` and that they are pushed (or why not), and any earlier commits that went
       with them;
     - the issues closed, and any left open;
-    - what was checked and what it showed, and the review line from step 2;
+    - what was checked and what it showed, and the review line and the try line from step 2;
     - what else is in progress (`git worktree list`).
 
     **A dispatched session ends here, and offers none of the options below.** A session is one when its

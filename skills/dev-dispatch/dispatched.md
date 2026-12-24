@@ -58,6 +58,11 @@ nothing else. "Land it" there is their "it is done".
 - **Each step is run by its own skill, in order, with every check it makes**, and the next one is started
   without waiting: where `dev-start`, `dev-review` or `dev-address` would stop and offer what comes next,
   go on when the lane names it.
+- **The item is used before the lane gives it back**, as `dev-prove` says, with no step of the lane
+  naming it: once, after the last step that changes the item, and before the lane lands it or stops for
+  the person with the item built. A step that fails before anything is built has nothing to use. A try
+  that shows something the session cannot fix stops the lane, like a step that fails: nothing lands with
+  "Does not work" on the issue.
 - **Before landing, look for a releaser at work in this repo**: a terminal whose label `dev.run` starts with
   `<repo>/`, and that holds the repo as `releaser.md`, beside this file, says ("The repo while a releaser
   is there"). With one, do not land: end the turn with a line saying so, with no 👉, and report
@@ -72,11 +77,14 @@ nothing else. "Land it" there is their "it is done".
 
   ```sh
   hc send <planner> "<repo> <slug> stopped at <the step>: <what it needs, in a few words>. Done: <steps>. Left: <steps>."
-  hc send <planner> "<repo> <slug> lane finished, not landed: <steps done>. Decided on the way: <how many, or nothing>. Review: <how many fixed, how many left alone>."
+  hc send <planner> "<repo> <slug> lane finished, not landed: <steps done>. Decided on the way: <how many, or nothing>. Review: <how many fixed, how many left alone>. Tried: <how many seen, how many not tried>."
   ```
 
+  "Tried:" is from the marker of the comment `dev-prove` wrote, or `Tried: not used, <why>`. A lane that
+  stopped says it too, after "Left:", when the item was used.
+
   A lane that ends with landing reports as "Ending" says, and only that, with the same "Review:" part at
-  the end of the line when it had a review. The planner tells the person none of it at length, so it
+  the end of the line when it had a review, and the "Tried:" part after it. The planner tells the person none of it at length, so it
   is sent only how many. **Both are on the issue before either report is sent**, whether the lane landed
   or stopped: what was left alone where `dev-address` wrote it, and what was decided on the way as the
   comment "Ending" gives, step 1. A lane that stops for the person says both in this session's answer

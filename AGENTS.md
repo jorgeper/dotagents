@@ -56,7 +56,7 @@ When adding or renaming a skill:
 
 ## How work is done here
 
-This project follows the `dev-*` skills (dev-start, dev-dispatch, dev-review, dev-address, dev-done, dev-issues, dev-status, dev-release, dev-install).
+This project follows the `dev-*` skills (dev-start, dev-dispatch, dev-review, dev-address, dev-prove, dev-done, dev-issues, dev-status, dev-release, dev-install).
 They read this table. `dev-setup` wrote it; change a row by hand when it is wrong.
 
 | | |
@@ -64,6 +64,7 @@ They read this table. `dev-setup` wrote it; change a row by hand when it is wron
 | Worktrees | `../dotagents-work/<slug>` (beside the main checkout), on the branch `work/<slug>` |
 | Check before landing | `bash -n install.sh`, then `bash test_install.sh`, then a whole install into a throwaway home: `HOME="$(mktemp -d)" bash install.sh` must end with status 0 |
 | Try a change | `bash install.sh --plan` in the worktree, then `bash install.sh`: this machine's agents then have the worktree's rules and skills, in sessions started after it. When the try is over, `bash install.sh --rollback` in the main checkout puts back what was installed before it, and `--release` the newest release |
+| Prove a change | `HOME="$(mktemp -d)" bash install.sh` in the worktree, then look at what is in that home: the rules file at each agent's path, the changed skill's folder, the status line. A changed skill or rule is also followed once, by a session that has not seen the work, given the file from the worktree and a situation the change is about, in a throwaway repo. A changed status line is run on a made-up session (`python statusline/statusline.py`, with the JSON an agent gives it on its input) |
 | Install | `bash install.sh --release` for the newest release, `--release <version>` for one, `--main` for `main`, no flag for the checkout it is run in. `--plan` with any of them shows what would change and changes nothing. `--installed` says what is installed, from `~/.config/dotagents/install.json`. `--rollback` puts back what was installed before the last install. In Git Bash on Windows. What comes after an install is in "Installing it on a machine, and after every change" |
 | Version is kept in | the tag |
 | Release | push the tag, then make the GitHub release for it with that version's section of `CHANGELOG.md` as its notes (`gh release create <tag> --title "dotagents <version>" --notes-file <the section>`). Nothing is built; the release has no files |

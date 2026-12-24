@@ -185,8 +185,8 @@ Picked 2026-12-22 21:40: "A and B"
 2. **Check that it started** (`SKILL.md`, "Starting a session", step 7), also after an `hc send`. A session
    that waits at "Trust this folder?" or refused the message has not started: the lane is `stopped`.
 3. **When a session reports**, check it: landed is read from the repo (`planner.md`, "'It is done' or 'it
-   landed'"), a release or an install as "What a session sends back" there says, a review and its fixes
-   from the markers on the issue (`dev-done`, step 2). Then tick the
+   landed'"), a release or an install as "What a session sends back" there says, a review and its fixes,
+   and whether the session used the item, from the markers on the issue (`dev-done`, step 2). Then tick the
    steps and start what is due: the lane's next step, and the steps in other lanes that waited for it.
    The report itself is no yes. The pick was, and it still holds for a lane that stopped and went on.
    The answer that follows is written as `planner.md` says ("An answer to a session's message").

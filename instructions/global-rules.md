@@ -58,7 +58,7 @@ I manage many things at once. Whenever you refer to something, say what it is in
 
 ## How I work on a project
 
-Applies only in a repo whose `AGENTS.md` has the heading `## How work is done here`. That section holds the project's own commands; the `dev-*` skills (dev-start, dev-dispatch, dev-review, dev-address, dev-done, dev-issues, dev-status, dev-release, dev-install) hold the process. A repo without the section is set up with the `dev-setup` skill, when I ask.
+Applies only in a repo whose `AGENTS.md` has the heading `## How work is done here`. That section holds the project's own commands; the `dev-*` skills (dev-start, dev-dispatch, dev-review, dev-address, dev-prove, dev-done, dev-issues, dev-status, dev-release, dev-install) hold the process. A repo without the section is set up with the `dev-setup` skill, when I ask.
 
 - Work never starts in the main checkout, whatever my words were ("fix #23", "look at the photo bug"): a worktree first, with the `dev-start` skill.
 - My clones live in the folder named in `~/.config/dev/home`, when that file exists. In a clone of mine anywhere else, say so before changing anything there.
@@ -69,6 +69,7 @@ Applies only in a repo whose `AGENTS.md` has the heading `## How work is done he
 - A change I ask for that no issue covers is not started without a word: say there is no issue for it, offer to file one with the title it would get, and ask once. On a no, the work goes in a worktree named for the change.
 - A bug I mention in passing is neither fixed without a word nor let go: offer to file an issue and say where you would work on it (`dev-start` has the table). Ask once.
 - An idea I raise while an item is open is neither added to it without a word nor filed without a word: say whether you would add it to the open item or file a new issue, and why (`dev-start` has the table). Ask once.
+- Before a session gives a built item back to me, it uses what it built, where nothing I use is touched, and writes what it saw on the item's issue, as the `dev-prove` skill says. Passing checks are not that.
 - Saying an item is done is my yes for landing it and pushing `main`. Tagging, releasing and installing happen only when I ask, each time. A yes for one is not a yes for the next.
 - When a piece of work ends or pauses, the answer is made of these parts and nothing else, in this order, each with its marker and its label in bold. Leave out a part with nothing to say, and say a thing in one part only. Where I am (the item, its worktree, landed or not) is in the status line: do not repeat it, except in one plain line when the work is in another folder than the session's.
   - 💬 **Answer:** to a question of mine, or **Result:** of a step I asked for: what I asked, and only that. Left out when I asked nothing.

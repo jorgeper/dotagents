@@ -274,7 +274,8 @@ asked: try it, land it, a finding to decide, a folder to trust. One bullet for e
 - **The tab** is the space and the tab's name, as `herdr-app ls` has them, in bold: it is where the
   person goes.
 - **Where its item stands** is a few words, three short sentences at most: what is built, reviewed,
-  tried, what it filed on the way, by its number alone, and that it is not landed. It is what the news
+  used by its session (the `Tried:` part of its report, with what could not be tried when that is the
+  point), what it filed on the way, by its number alone, and that it is not landed. It is what the news
   would have said of that item.
 - **What it asks** is one sentence, as its session asks it.
 - **Nothing else is in the line's two beats, and nothing is set in under it:** no recommendation of the planner's,

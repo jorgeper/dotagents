@@ -104,7 +104,8 @@ item lands.
      `cd <folder>`, then the agent.
 6. **Mark the session** with the item, as "The session's mark" says.
 7. **Say** the folder, the branch, the commit of `main` it starts from, and what each issue says is to be
-   built. When the item is built, end in the form the global rules give. The
+   built. When the item is built, use it and write what was seen on its issue, as `dev-prove` says, and
+   then end in the form the global rules give. The
    options: "try it", "review it", "it is done". Once the item was tried or reviewed, one bundle may take
    the place of the step already done: "it is done and release <version>", or in a project with an
    **Install** row or a Space Monkey app "it is done, release <version> and install it" (`dev-done`, "A
@@ -176,6 +177,9 @@ item, with its own issue, and nothing here ties the two together but the link be
   `spacemonkey-install` has the rules. Anything else is run on a port nothing listens on and in a
   throwaway folder of its own, the person is given what they need to look at it, and it is stopped and its
   folder removed when the try is over. Work in progress never goes where other people use the project.
+- **Using it yourself** is `dev-prove`: before the item comes back to the person, its session uses what
+  it built, where nothing of the person's is touched, and writes what it saw on the issue. The person's
+  own try, above, is not replaced by it.
 - **A review before it lands** is `dev-review`, and `dev-address` for what it finds, each
   when the person asks.
 - **`main` moved?** Leave it until `dev-done`, unless the item needs what landed: then `git rebase main`.

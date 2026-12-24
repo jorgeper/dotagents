@@ -5,7 +5,9 @@
 Claude Code and Codex load a skill whose frontmatter is not valid YAML; Copilot CLI drops the skill
 without a word. So the check is stricter than YAML, and needs no YAML parser: the frontmatter is one
 `key: value` line for each key, and a value is plain text that YAML cannot read as anything else, or
-is quoted whole. It ends with status 1 when a skill fails, with a line for each thing that is wrong.
+is quoted whole. Copilot CLI also drops a skill whose description is over 1024 characters, and Copilot CLI
+and Codex one whose name is over 64. It ends with status 1 when a skill fails, with a line for each thing
+that is wrong.
 """
 from pathlib import Path
 import re
@@ -16,6 +18,7 @@ KEY = re.compile(r"([A-Za-z][A-Za-z0-9_-]*):(?: (.*))?$")
 NAME = re.compile(r"[a-z][a-z0-9]*(-[a-z0-9]+)*$")
 NOT_PLAIN_START = "-?:,[]{}#&*!|>'\"%@`=<"   # kept wider than YAML's own rule
 NOT_TEXT = {"null", "true", "false", "yes", "no", "on", "off", "y", "n"}   # YAML 1.1 reads these as no string
+LONGEST = {"name": 64, "description": 1024}   # what Copilot CLI 1.0.129 and Codex load: probed, see #50
 QUOTE_IT = "put single quotes around the whole value, and write a ' inside it as ''"
 
 
@@ -52,6 +55,11 @@ def yaml_value(text):
                             or not any(c.isalpha() for c in text)):
         raise ValueError(f"is read by YAML as a number, a date, a yes or no, or nothing, not as text: {QUOTE_IT}")
     return text
+
+
+def length(text):
+    """How long Copilot CLI finds a text: it counts as JavaScript does, a character past U+FFFF as two."""
+    return len(text.encode("utf-16-le")) // 2
 
 
 def skill_files(root):
@@ -101,6 +109,9 @@ def check(path):
             wrong.append(f"{key}: missing")
         elif fields[key] == "":
             wrong.append(f"{key}: empty")
+        elif fields[key] and length(fields[key]) > LONGEST[key]:
+            wrong.append(f"{key}: {length(fields[key])} characters, and {LONGEST[key]} is the most an agent loads: "
+                         f"{length(fields[key]) - LONGEST[key]} too many")
     name = fields.get("name")
     if name and not NAME.match(name):
         wrong.append(f"name: {name!r} is not kebab-case")
@@ -121,7 +132,7 @@ def main(root):
         print(f"CHECK      no skills in {root}")
         return 1
     if not failed:
-        print(f"ok         {len(paths)} skills: the frontmatter of each is YAML every agent reads")
+        print(f"ok         {len(paths)} skills: the frontmatter of each is YAML every agent reads, and short enough")
     return 1 if failed else 0
 
 

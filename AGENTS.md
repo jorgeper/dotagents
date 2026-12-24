@@ -8,7 +8,7 @@ dotagents is the person's global agent setup: the rules every agent follows on e
 - `skills/` — one folder per skill, each with a `SKILL.md`. `install.sh` copies each one into the agents' skill folders.
 - `statusline/` — `statusline.py`, the status line Claude Code and Copilot CLI run, copied to each. `configure.py` turns it on in each agent's own settings file and picks Codex's footer items to match; `install.sh` runs it, and it is not copied to a machine.
 - `install.sh` — makes every copy, and remembers what it copied and what it installed. The README lists what goes where. `test_install.sh` tests its sources, its plan, its record and its roll back, in a throwaway clone and home.
-- `check_skills.py` — checks that every skill's frontmatter is YAML each agent reads, without a YAML parser. `test_skills.py` tests it.
+- `check_skills.py` — checks that every skill's frontmatter is YAML each agent reads, without a YAML parser, and that its name and description are not longer than an agent loads. `test_skills.py` tests it.
 - `doctor.py` — asks each installed agent which skills it sees; `install.sh --doctor` runs it. `test_doctor.py` tests it.
 - `skills/dev-dispatch/board.py` — keeps the planner's board as data in `~/.config/dev/board.json`: it checks every change and writes the file whole. It is installed with its skill, so it follows the status line's rules: Python 3.7, the standard library only, UTF-8 bytes. The terminal app's panel (jackrabbit) reads the file: a field that is added, renamed or dropped changes `FIELDS` in the script, the example in `board.md`, and the panel. `test_board.py` tests it.
 - `skills/librarian-connect/connect.py` — looks at Claude Code's connection to Librarian and makes what is missing. It is installed with its skill, so it follows the status line's rules too. It never prints the access token. `test_connect.py` tests it.
@@ -46,6 +46,7 @@ When adding or renaming a skill:
 
 - Add or update its row in the skills table in `README.md`.
 - Its frontmatter is one `key: value` line for each key, with nothing else between the two `---`. A value YAML would not read as that text is put in single quotes whole, with a `'` inside it written `''`: one that holds a colon followed by a space or a space followed by `#`, ends with a colon, starts with a mark such as `[`, `>` or `"`, or is a number or a word like `yes`. Copilot CLI drops a skill whose frontmatter is not valid YAML, and the other agents do not. `python check_skills.py` says which value and why.
+- Its description is 1024 characters at most, and its name 64. Copilot CLI drops a skill over either, and Codex one whose name is longer. The same check says by how many it is over. A description that covers more kinds of session loses an example, not a kind.
 - To try it, run `bash install.sh` in the worktree, so the new folder is copied into place on this machine.
 - Keep per-machine details, such as local paths, out of the skill. Have it read them from an environment variable or a config file, as the `brain-*` skills do.
 

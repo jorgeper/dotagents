@@ -9,6 +9,14 @@ What changed for the people who use dotagents, newest first.
 - Ask Claude Code what is in Librarian, or a simple question of its data. "What dashboards are in Librarian?" gives them by name, and so do the charts, the sources and a source's tables. "How many requests per service yesterday?" gives the answer, the window it covers and the query that ran. When the data asked for is in no table, the answer says so and names the tables that are there. When Librarian is not running, or the session has no connection to it, the answer says which and what to do, and never "nothing is there". It saves nothing in Librarian.
 - Charts and dashboards in Librarian, from Claude Code. Say "chart p95 latency by region" and the chart is in Librarian, on the dashboard you named if you named one. Say "create me a dashboard called X that shows interesting statistics about Y" and Claude looks at what the sources hold, picks the charts itself, runs each query before saving it, and tells you what it put on the dashboard and why. A query is written so that it stays "In sync" in Librarian's editor where that is possible. When the data you asked for is in no source, it says so, names the tables that are there, and saves nothing. A chart or a dashboard that is there already is never replaced without your word, and nothing is deleted.
 
+### Changed
+
+- The check of the skills now refuses a description over 1024 characters and a name over 64, and says by how many it is over. A skill that Copilot CLI or Codex would drop for its length no longer lands.
+
+### Fixed
+
+- Copilot CLI loads `dev-dispatch` again. Its description had grown past the 1024 characters Copilot CLI takes, so the skill was dropped there without a word. It still names every kind of session the skill is for.
+
 ## 1.1.0 - 2026-12-24
 
 ### Added

@@ -381,6 +381,15 @@ class Upgrade(unittest.TestCase):
             self.assertEqual(b[part], want[part], part)
         self.assertEqual(b["notes"], [])
         self.assertNotIn("goals", b)
+        # The goal's own issue was named by the goals alone.
+        self.assertEqual([(i["repo"], i["number"]) for i in b["issues"]], [("street", 12), ("tofu", 8), ("street", 9)])
+
+    def test_a_goals_issue_that_a_lane_names_too_is_kept(self):
+        b = lettered()
+        b["offers"][0]["issues"].append({"repo": "pasta", "number": 12})
+        board.upgrade(b)
+        self.assertIn({"repo": "pasta", "number": 12, "title": "the search goal"}, b["issues"])
+        self.assertEqual(board.check(b), [])
 
     def test_two_letters_and_what_only_the_old_form_had(self):
         b = lettered()

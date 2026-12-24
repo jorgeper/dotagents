@@ -252,9 +252,15 @@ def upgrade(board):
             board["plan"].append("%s%s: %s" % (TO_SORT, offer.get("about"), offer.get("text")))
     each_text(board, lambda where, text: OLD_LANE.sub(
         lambda m: "%s %s" % (m.group(1), now.get(m.group(2), m.group(2))), text))
+    # An issue that only the goals named is named by nothing now.
+    goals = [_issue_key(goal.get("issue")) for goal in items(board, "goals")]
     for gone in ("goals", "last_letter"):
         board.pop(gone, None)
     board.setdefault("notes", [])
+    named = [_issue_key(issue) for _, issue in _named_issues(board)]
+    for issue in items(board, "issues"):
+        if _issue_key(issue) in goals and _issue_key(issue) not in named:
+            board["issues"].remove(issue)
     board["version"] = VERSION
     return now
 
@@ -262,7 +268,7 @@ def upgrade(board):
 def renumbered(now, board):
     """What to say of a file whose lanes had letters."""
     lines = ["Its lanes had letters, and have numbers now: %s. Tell the person once. Where its words "
-             "still name a lane by its letter, put them right."
+             "still name a lane by its letter, put them right, but for what the person said (picked)."
              % (", ".join("%s is lane %d" % pair for pair in now.items()) or "it held none")]
     left = sum(line.startswith(TO_SORT) for line in board["plan"])
     if left:
@@ -597,12 +603,15 @@ def _issue_key(issue):
 
 def _named_issues(got):
     """Every issue a part other than issues names, with where."""
+    def part_of(part):
+        return enumerate(got[part] if isinstance(got.get(part), list) else [])
+
     for part in ("lanes", "offers", "waits", "notes"):
-        for i, item in enumerate(got[part]):
+        for i, item in part_of(part):
             if isinstance(item, dict) and isinstance(item.get("issues"), list):
                 for issue in item["issues"]:
                     yield "%s.%s" % (part, _name(item, i)), issue
-    for i, item in enumerate(got["told"]):
+    for i, item in part_of("told"):
         if isinstance(item, dict):
             yield "told.%s" % _name(item, i), item.get("issue")
 

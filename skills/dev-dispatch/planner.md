@@ -221,7 +221,7 @@ with nothing to say is left out, and a thing is said in one part only.
 | Planning | 📋 **Planning:** | the board, as a table (`board.md`, "In the answer") | `lanes` |
 | | 👉 **You decide:** | the questions only the planner has, a bullet each | `asks` |
 | | ℹ️ **Nothing needed from you.** | in the place of 👉, when the planner asks nothing and no session waits. With no lane running, the same line says so | |
-| | 💡 **You could add:** | the lanes on offer, as a table, and under it whatever else the planner could be told to do, a line each: an issue to file is one | `offers`, `could` |
+| | 💡 **You could add:** | the lanes on offer, as a table, and under it whatever else the planner could be told to do, a line each: an issue to file is one. With no lane to offer, those lines alone | `offers`, `could` |
 | Other sessions | 🟠 **Other sessions:** | every session that waits on the person, a bullet each, and after them what is only to know of a session, each with 👀 | `waits`, `notes` |
 | News | 📣 **News:** | what landed, what was filed on the way, what finished, what started, and what waits for "got it" | `told`, for the last |
 | | 🏷️ **Issues:** | every issue the answer names, each once: its number and a few words | `issues` |
@@ -272,7 +272,7 @@ asked: try it, land it, a finding to decide, a folder to trust.
 > - 👀 **1** · tab **the-count › 1-first-round**, `the-count #1`: The first round can be played while it is
 >   built, on a port of its own.
 >
-> Answer each in its tab.
+> Answer the one that waits in its tab.
 
 - **The line names** the lane's number when the session is in one, the tab as space and tab, which is
   where the person goes, and the issue, or what a releaser runs.
@@ -308,7 +308,7 @@ repo's name in the code span and the few words it has everywhere.
 terminal's screen: the planner's questions, what is on offer, the sessions that wait. It counts what
 the file holds, so `board.py check` gives the figures: its questions, what is on offer, and the
 sessions that wait, each named there as it is here. An other offer is counted after the lanes on
-offer ("💡 lane 3 on offer, and 1 other offer"). What waits for "got it" and what is only to know are in
+offer ("💡 lane 3 on offer, and 1 other offer"), and with no lane on offer alone ("💡 1 other offer"). What waits for "got it" and what is only to know are in
 that line and not in this one. It is no question, and does not mark the planner's terminal as waiting.
 
 ```
@@ -343,7 +343,7 @@ A whole answer to the person:
 > - **1** · tab **street › 12-upload-page**, `street #12`: Reviewed, and 5 of its 6 findings are fixed.
 >   Not landed. **It asks:** the sixth finding is yours to decide.
 >
-> Answer in its tab.
+> Answer the one that waits in its tab.
 >
 > 📣 **News:** Gargoyle's install from main finished (lane 2).
 >
@@ -387,7 +387,7 @@ and that it filed an issue on the way. Lane 2 went on. The planner still asks ab
 > - **1** · tab **street › 12-upload-page**, `street #12`: Reviewed, and its findings are dealt with.
 >   Filed on the way: `street #15`. Not landed. **It asks:** try it, or say it is done.
 >
-> Answer in its tab.
+> Answer the one that waits in its tab.
 >
 > 🏷️ **Issues:** `street #12` the upload page · `street #15` drag and drop on the phone
 >

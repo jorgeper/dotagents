@@ -66,7 +66,8 @@ python <this folder>/board.py fields                             # every field, 
   the lane or the session that names it. A lane is taken out after everything that names its
   number: its entries in `waits` and `notes`, a question's `lanes`, another lane's `waits_for`, a
   step's `after`, on offer too, and any words that say "lane 3": its number will be another lane's, so
-  they name the item in place of the lane, or go. The script refuses the other order, and says what
+  they name the item in place of the lane, or go. What the person said (`picked.words`) stays as they
+  said it. The script refuses the other order, and says what
   still names it.
 - **Refused:** the lines say what is wrong and where. Put it right and run it again. Never write the
   file another way.

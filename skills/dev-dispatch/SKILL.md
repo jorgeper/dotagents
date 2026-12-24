@@ -58,12 +58,15 @@ be named ("with codex").
 
    The one the person named; with none named, the one this session runs in.
 
-   **An item's session in Claude Code runs Claude Fable 5.2 at medium effort**, in every repo, whatever
-   this machine's default is: a `/model` typed in one session would otherwise be the next one's. This
-   table is the one place that says which, and the place to change when a newer model comes. A model or
-   an effort the person names ("start 5 with opus", "start 5 at high effort") stands in its place in the
-   `argv`, for that item only. A session that holds no item, a releaser, is opened with `["claude"]`
-   and has the machine's default.
+   **An item's session in Claude Code is given its model and its effort**, in every repo, whatever this
+   machine's default is: a `/model` typed in one session would otherwise be the next one's. Which they
+   are is said in this table and nowhere else: it is the place to change when a newer model comes.
+   - A model or an effort the person names stands in its place in the `argv`, for that item only: "start
+     5 with opus", "start 5 at high effort". After "with", the name of a harness is a harness, and
+     anything else is a model.
+   - It is Claude Code's only. Codex and Copilot CLI get no model and no effort from here: when one is
+     named for them, say that it was not passed on.
+   - A session that holds no item, a releaser, is opened with `["claude"]` and has the machine's default.
 
    `herdr-app ls` lists the spaces, their tabs, and each tab's terminals with their status. A session is
    "in" a worktree when its terminal's labels name it (`hc get <t> --json`: `dev.item`, or the list in
@@ -137,11 +140,12 @@ session, for the person to run in a terminal of their own:
 
 ```sh
 cd <folder>
-claude --model claude-fable-5-2 --effort medium "<first message> You were dispatched: when the item lands, end as the dev-dispatch skill says."
+<harness> "<first message> You were dispatched: when the item lands, end as the dev-dispatch skill says."
 ```
 
-The harness and what follows it are the `argv` of "Starting a session", step 5, for the harness they
-named: go by that table when the two differ. Nothing can be checked from here: say so.
+`<harness>` is `claude` with the model and the effort that the table of "Starting a session", step 5,
+gives it, written as a command (`claude --model … --effort …`). Another harness is its name alone,
+`codex` or `copilot`. Nothing can be checked from here: say so.
 
 ## Left for later
 

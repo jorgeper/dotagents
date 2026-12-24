@@ -119,13 +119,20 @@ is done. Landing one alone means splitting its commits out, and only when they a
    url, when it has one, and nothing that says whether that is a goal. So read the parent:
 
    ```sh
-   gh issue view <the parent's url> --json labels,body,subIssuesSummary
+   gh issue view <the parent's url> --json labels,body,subIssuesSummary,parent
    ```
 
    With the label `goal`, say the goal in one line of the closing answer, under 📣, as `dev-goals`
-   writes one ("**search** `pasta #12`: 3 of 5 done."). When everything under it is now done
-   (`dev-goals`, "The goals, and how far each is", says when that is), add what to say: "the search goal is reached". The goal itself is never closed here: that is the
-   person's word (`dev-goals`, "Reached").
+   writes one ("**search** `pasta #12`: 3 of 5 done."). When all of its items
+   are now closed, run the call in `dev-goals`, "The goals, and how far each is", which also shows what is
+   open below an item. With everything done, as that part says it, add what to say: "the search goal is
+   reached". With something open below, say that in its place. The goal itself is never closed here: that
+   is the person's word (`dev-goals`, "Reached").
+
+   Without the label, and with a parent of its own that has it (`gh issue view <that one's url> --json
+   labels,body`), the issue is under a goal's item, where the goal does not count it. Say so in a line
+   under 📣, with what to say to have it moved straight under the goal (`dev-goals`, "Putting an issue under
+   a goal").
 9. **Stop what the item started**: servers and anything else run for a try, and their throwaway folders.
    When this worktree is what is installed on this machine (the **Install** row's command says what
    is; for a Space Monkey app, `spacemonkey-install`), say so and offer to put `main` there: the

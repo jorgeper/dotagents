@@ -32,16 +32,16 @@ gh api graphql -f q="owner:<owner> label:goal is:issue is:open" -f query='
 query($q:String!){search(query:$q,type:ISSUE,first:30){nodes{... on Issue{
   number title url body repository{nameWithOwner}
   subIssuesSummary{total completed}
-  subIssues(first:50){nodes{number title state repository{name}
+  subIssues(first:50){nodes{number title url state repository{name}
     subIssuesSummary{total completed}
     blockedBy(first:10){nodes{number state repository{name}}}}}}}}}' --jq '
 .data.search.nodes[] | {goal: "\(.repository.nameWithOwner) #\(.number)", title, url,
   name: ([.body | split("\n")[] | select(startswith("Short name:")) | ltrimstr("Short name:") | gsub("^\\s+|\\s+$";"")][0]),
   run: ([.body | split("\n")[] | select(startswith("Run:")) | ltrimstr("Run:") | gsub("^\\s+|\\s+$";"")][0]),
   done: .subIssuesSummary.completed, of: .subIssuesSummary.total,
-  open: [.subIssues.nodes[] | select(.state=="OPEN") | {item: "\(.repository.name) #\(.number)", title,
+  open: [.subIssues.nodes[] | select(.state=="OPEN") | {item: "\(.repository.name) #\(.number)", title, url,
     waits_for: [.blockedBy.nodes[] | select(.state=="OPEN") | "\(.repository.name) #\(.number)"]}],
-  below: [.subIssues.nodes[] | {item: "\(.repository.name) #\(.number)",
+  below: [.subIssues.nodes[] | {item: "\(.repository.name) #\(.number)", url,
     open: (.subIssuesSummary.total - .subIssuesSummary.completed)} | select(.open > 0)]}'
 ```
 
@@ -59,7 +59,8 @@ query($q:String!){search(query:$q,type:ISSUE,first:30){nodes{... on Issue{
   where they were not: an issue is then filed as ever, with no word about goals.
 - A goal filed a moment ago may not be found yet: GitHub's search runs a little behind.
 - It reads at most 30 goals, and 50 items of each. `done` and `of` count them all: a goal with more
-  than 50 items has some that `open` does not show, and that is said when its items are listed.
+  than 50 items has some that `open` and `below` do not show. That is said when its items are listed,
+  and when everything under it seems done.
 
 A goal is said in one line: its short name in bold, its issue, then how far it is.
 
@@ -164,9 +165,9 @@ An issue has one parent, and this command replaces it. When it is under another 
 and ask before moving it.
 
 **An issue found under a goal's item** (`below`, in the call above) is said in a line, wherever that goal
-is said, with the offer to move it straight under the goal. `gh issue view <the item's number> -R
-<owner>/<repo> --json subIssues` names it. It is moved on the person's word, with the same command. When
-nothing in it says what ties it to the item, a comment on it then does: the move takes that link away.
+is said, with the offer to move it straight under the goal. `gh issue view <the item's url> --json
+subIssues` names it. It is moved on the person's word, with the same command. When nothing in it says what
+ties it to the item, a comment on it then does: the move takes that link away.
 
 **The order** is "blocked by". Set it when an item cannot be built before another one is landed, and the
 person said so or the two issues plainly say so. Never guess it: an item that only seems to come later
@@ -199,8 +200,11 @@ no reason for a session to. When the last item under a goal lands, the session t
 line, and what to say when it is reached.
 
 1. **Find it** among the open goals, by its short name. Two that could be meant: ask which. None: it may be
-   closed already, from the list. `gh search issues --owner <owner> --label goal --state closed --json
-   repository,number,title,body,closedAt` has those. Then say that it is, and since when, and change nothing.
+   closed as reached already, from the list. Then say that it is, and since when, and change nothing:
+
+   ```sh
+   gh search issues "reason:completed" --owner <owner> --label goal --state closed --json repository,number,title,body,closedAt
+   ```
 2. **Name what is still open under it**, before anything else: each item, a few words and its number, and
    what is open below an item (`below`).
 3. **Close it**, with a comment:
@@ -209,7 +213,9 @@ line, and what to say when it is reached.
    gh issue close <n> -R <owner>/<repo> --comment "Reached, on the person's word. Still open under it: <the items, or nothing>."
    ```
 
-   The items are written as the list writes them: `pasta #18, tofu #28 (1 open below)`.
+   The items are written as the list writes them: `pasta #18, tofu #28 (1 open below)`. One of another
+   owner than the goal's has that owner first (`someone/tofu #28`, from its `url`), and `, 3 more` at the
+   end stands for the open ones that the call did not show.
 4. **Say** that it is closed, and of what is still open under it, that each stays open as it is. The
    person may say "close them too" or "take them out": each on that word, for the ones they name.
 

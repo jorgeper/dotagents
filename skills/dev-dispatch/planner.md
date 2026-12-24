@@ -169,22 +169,25 @@ It has no 🚧 part: the board is that list. A panel in the terminal app reads t
 the labels are written exactly so, and the lines under 👉, 🟠, 👀, 🏷️ and 🧭 exactly in the forms given
 below.
 
-**A line that asks has two beats, always in this order:** where its item stands, then `**It asks:**` and
-the decision. The person reads the story before the question, and needs no other part to follow it. So
-the news has no line for an item that needs the person: its story is the first beat of its line.
+**A line that asks has two beats, in this order:** where its item stands, then `**It asks:**` and the
+decision. The person reads the story before the question, and needs no other part to follow it. So the
+news has no line for an item that needs the person: its story is the first beat of its line. A session's
+line (🟠) always has both. A question of the planner's own (👉) has both when there is a story to tell.
 
 **👉 is the planner's own question, and no session's:** what to hold, what comes next, which of two things
 was meant, a lane that stopped with no session to ask for it. A bullet for each, which says why it is
 asked before it asks:
 
 ```
-- <why it is asked, a sentence or two>. **It asks:** <the decision>. Say "<an answer>" or "<another>".
+- <where things stand, a sentence or two>. **It asks:** <the decision>. Say "<an answer>" or "<another>".
+  - 👀 <what is worth a look about that same item>
 - <what is asked, a sentence>. Say "<an answer>" or "<another>".
 ```
 
-The second form is for a question with no story to tell. The lane is named when the question is about one
-("lane E"). After `Say` come one or two things to say, the likelier first, each in straight double quotes
-and each a whole answer by itself.
+The second form is for a question with no story to tell. The line set in under the first is as under 🟠,
+below, and is there only when the question is about an item that has something worth a look. The lane
+is named when the question is about one ("lane E"). After `Say` come one or two things to say, the
+likelier first, each in straight double quotes and each a whole answer by itself.
 
 > 👉 **The planner asks:**
 > - Librarian has never been installed on this machine, and a first install asks you things. **It asks:**
@@ -196,14 +199,17 @@ asked: try it, land it, a finding to decide, a folder to trust. A bullet for eac
 
 ```
 - **<letter>** · tab **<space> › <tab>**: <where its item stands>. **It asks:** <the decision>
+  - 👀 <what is worth a look about that same item>
 - tab **<space> › <tab>**, <what it holds>: <where its item stands>. **It asks:** <the decision>
   - 👀 <what is worth a look about that same item>
 ```
 
+The line set in is there under either form, once for each such thing, and left out when there is none.
+
 > 🟠 **These sessions need you:**
 > - **I** · tab **jackrabbit › 18-several-choices**: built and reviewed, and 4 of its 5 findings are
 >   fixed. Not landed. **It asks:** the fifth finding is yours to decide. J waits for it.
->   - 👀 3 things were decided on the way. The one to look at: a pick is kept when the answer changes. The
+>   - 👀 5 things were decided on the way. The one to look at: a pick is kept when the answer changes. The
 >     rest is on `jackrabbit #18`.
 > - tab **pasta › 19-line-breaks**, the paste that loses its line breaks `pasta #19`: its session has not
 >   started. **It asks:** to trust its folder.
@@ -227,7 +233,7 @@ asked: try it, land it, a finding to decide, a folder to trust. A bullet for eac
   👀: what its session decided on the way, the findings it left alone. It is said there and not in the 👀
   part. When that session no longer waits, what is still worth a look moves to the 👀 part, in that
   part's form.
-- **The last line**, after an empty one, starts with `Answer` and says how: `Answer in its tab, or here:
+- **The part's closing line**, after an empty one, starts with `Answer` and says how: `Answer in its tab, or here:
   "A, …".`, with "each in its tab" when there are several. An answer given here starts with the lane's
   letter. For a session in no lane it starts with the repo and the issue's number, or the tab's name. It
   is passed on as the person's words ("Passing the person's words on").
@@ -236,10 +242,12 @@ The planner's own terminal follows from 👉 alone. An answer with 👉 marks it
 rules say for any session. An answer without it writes nothing, also when sessions need the person: each
 of those is marked in its own tab, so one question is counted once.
 
-**👀 is what the person may want to decide, and nothing waits for.** A bullet for each, in one form:
+**👀 is what the person may want to decide, and nothing waits for.** A bullet for each. Its form, whole,
+and with the pieces left out that a line may lack:
 
 ```
-- <the item in a few words> `<repo> #<n>` (lane <letter>): <what is worth a look>. Say "<what to say>".
+- <the item in a few words> `<repo> #<n>` (lane <letter>), <which of its things>: <what is worth a look>. Say "<what to say>".
+- <what it is about, in a few words>: <what is worth a look>.
 ```
 
 > 👀 **Worth a look:**
@@ -253,7 +261,8 @@ of those is marked in its own tab, so one question is counted once.
   it left alone and why, something the planner or a session noticed that is not filed, and an offer with
   words to say. What was filed on the way is news.
 - **A line can be read alone.** It names its item with its issue number, and its lane when it is in one.
-  What has no issue is named in a few words ("Tofu's demo page").
+  What has no issue is named in a few words ("Tofu's demo page"). `, <which of its things>` is there
+  only when an item has several lines, to tell them apart: ", its review".
 - **`Say` and what follows are there only when there are words that act on the line**, in straight double
   quotes, as under 👉.
 - **A long list is cut.** "Decided on the way" and the findings left alone are each told whole up to
@@ -261,7 +270,7 @@ of those is marked in its own tab, so one question is counted once.
   that the rest is on the item's issue, where its session wrote them.
 - **The newest is first.** A line stays in the words it was first told in, and carries no mark.
 - **An item that needs the person has no line here:** what is worth a look about it is under its line
-  (🟠, above).
+  (🟠 and 👉, above).
 - **From a lane that landed its item itself**, what was decided and what was left alone wait for the
   person, and the part ends with a sentence about it ("What waits for 'got it'").
 
@@ -289,7 +298,8 @@ the few words it has everywhere. Two issues are apart by ` · `.
 
 **🧭 counts, in the answer's last line**, since the end of an answer is what stays on the terminal's
 screen. Two halves, apart by ` · `: how many wait and which, then how many are worth a look and which, in
-a few words each.
+a few words each. A half with nothing to count says so in words. With nothing in either, the line is
+exactly the last of these four, with its comma and its full stop.
 
 ```
 🧭 **For you:** 🟠 2 wait: AD, AA · 👀 5 to look at: AF and AG on offer, what was decided on `jackrabbit #24`, Tofu's demo page, Street's release
@@ -505,6 +515,7 @@ included `land`. The answer to that message:
 >   stop at 200 MB, a limit the issue did not give. The rest is on `street #12`.
 > - The upload page `street #12` (lane A), its review: 5 fixed, 3 left alone: 2 were not real, 1 is taste
 >   (the wording on the progress bar).
+> - Pasta (lane B): its install prints a warning about its port on every start. Not filed. Say "file it".
 >
 > Say "got it" once you have seen what was decided without you, or say what to change.
 >
@@ -523,14 +534,15 @@ included `land`. The answer to that message:
 >
 > 🏷️ **Issues:** `street #12` the upload page · `tofu #8` the shell bug · `street #15` drag and drop on the phone
 >
-> 🧭 **For you:** 🟠 1 waits: the planner's question · 👀 3 to look at: what was decided on `street #12`, what its review left alone, C on offer
+> 🧭 **For you:** 🟠 1 waits: the planner's question · 👀 4 to look at: what was decided on `street #12`, what its review left alone, Pasta's warning, C on offer
 
 The question and the offer are word for word as before. Lane B's row lost "(once A lands)", because A
-landed. Gargoyle's line was in the answer before, so it has no mark. The lines under 👀 are new, and
-carry none.
+landed. Gargoyle's line was in the answer before, so it has no mark. The two lines on `street #12` under
+👀 are new, and carry none. Pasta's line is as before, under them: the newest is first.
 
 The person then says "install it". They spoke, so their old answer and the plain news are gone, and lane
-A's row is shown for the last time. What was decided without them is still there, in the same words:
+A's row is shown for the last time. Pasta's line under 👀 was plain, and is gone too. What was decided
+without them is still there, in the same words:
 
 > 💬 **Result:** Street's install stays in lane B, after Pasta.
 >
@@ -634,5 +646,5 @@ itself, and opens no second planner.
 There are no sessions to read. The planner still lists issues, says where things stand from git and the
 issues, and makes an item's worktree and prints the two lines that open its session ("Without Herdr" in
 `SKILL.md`). Words for a session are given to the person to say there. It has no board: its answer
-has the parts and the order of the global rules, and its two options are things said to the planner
+has the parts and the order of the global rules, with no 👀 part and no 🧭 line, and its two options are things said to the planner
 ("start jackrabbit 7", "cut a release of jackrabbit").

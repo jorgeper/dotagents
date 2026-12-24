@@ -131,6 +131,22 @@ Connect each CLI to the `street` MCP server using **Manage apps > Copy MCP confi
 in Street. Authorize `artifact_list` and/or `artifact_add` for the intended space.
 Installing the skills doesn't grant access.
 
+
+### Extra setup for the `librarian-*` skills
+
+Claude Code reaches [Librarian](https://github.com/jorgeper/librarian) through an MCP connection
+named `librarian`. With Librarian installed and running on the machine, say "connect Librarian" in
+Claude Code, or run:
+
+```bash
+python ~/.claude/skills/librarian-connect/connect.py setup
+```
+
+It makes an access token in Librarian, keeps it in the `.env` of Librarian's home (`~/.librarian`)
+and adds the connection to Claude Code for every project. Claude Code's settings hold no token.
+Sessions started after it have Librarian's tools. `connect.py check` says which part is missing when
+they do not. Each machine makes its own token. Installing the skills doesn't grant access.
+
 ## Update
 
 The copies do not follow the clone by themselves. Tell an agent "refresh dotagents" (the `dotagents-refresh` skill), or:
@@ -170,6 +186,7 @@ bash ~/src/dotagents/install.sh --release
 | [`dev-status`](skills/dev-status/SKILL.md) | Says where a repo stands, or every clone when asked ("what did I forget"): the open goals and how far each is, what is in progress, what was left lying (a `main` not pushed, a landed worktree still there, an issue still open), what is released, and the one next step. Read-only unless I ask for a cleanup. |
 | [`dotagents-refresh`](skills/dotagents-refresh/SKILL.md) | Brings this machine up to date with this repo: pulls the clone, copies the rules and skills again, and says what changed. Stops and asks when a copy was edited on the machine. |
 | [`herdr-update`](skills/herdr-update/SKILL.md) | Updates a [Herdr](https://herdr.dev) layout's GitHub repo from the layout and mods I develop locally, or publishes it the first time. It also pulls a layout's repo into a Mac's Herdr, and describes the safe edit-and-test loop for Herdr mods. |
+| [`librarian-connect`](skills/librarian-connect/SKILL.md) | Connects Claude Code to Librarian, my dashboards app, over its MCP: says which part is missing (Librarian not running, no access token, a token it refuses, no connection in Claude Code) and makes it, with the token kept in Librarian's own `.env` and never in Claude Code's settings. |
 | [`spacemonkey-doctor`](skills/spacemonkey-doctor/SKILL.md) | Checks this machine and its Space Monkey apps without changing anything: the tools, whether each installed app runs and can be reached, and where an app's code departs from the standard. |
 | [`spacemonkey-iconography`](skills/spacemonkey-iconography/SKILL.md) | Designs app icons from the approved color and monochrome sheets. Keeps the same character recognizable on the home screen and in the tray or menu bar. |
 | [`spacemonkey-install`](skills/spacemonkey-install/SKILL.md) | Runs a Space Monkey app's own commands for how it runs on a machine: the first install, a worktree, `main` or a release, roll back, the network, start at sign-in, and what is running. Asks only what the person alone can answer. |

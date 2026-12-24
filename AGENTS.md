@@ -11,6 +11,7 @@ dotagents is the person's global agent setup: the rules every agent follows on e
 - `check_skills.py` — checks that every skill's frontmatter is YAML each agent reads, without a YAML parser. `test_skills.py` tests it.
 - `doctor.py` — asks each installed agent which skills it sees; `install.sh --doctor` runs it. `test_doctor.py` tests it.
 - `skills/dev-dispatch/board.py` — keeps the planner's board as data in `~/.config/dev/board.json`: it checks every change and writes the file whole. It is installed with its skill, so it follows the status line's rules: Python 3.7, the standard library only, UTF-8 bytes. The terminal app's panel (jackrabbit) reads the file: a field that is added, renamed or dropped changes `FIELDS` in the script, the example in `board.md`, and the panel. `test_board.py` tests it.
+- `skills/librarian-connect/connect.py` — looks at Claude Code's connection to Librarian and makes what is missing. It is installed with its skill, so it follows the status line's rules too. It never prints the access token. `test_connect.py` tests it.
 
 ## Installing it on a machine, and after every change
 
@@ -34,6 +35,7 @@ Skills have no namespaces, so the name does the grouping. When a new skill belon
 - `brain-add`, `brain-ask` — the skills for the brain vault
 - `dev-start`, `dev-done` — the skills for how work is done in every project
 - `spacemonkey-new`, `spacemonkey-install` — the skills that only make sense for a Space Monkey app
+- `librarian-connect` — the skills for Librarian, the dashboards app, which work through its MCP connection
 - `dotagents-refresh` — the skills for this repo itself
 - `ai-game-cozy-assets`, `ai-game-photo-prep` — the skills for making AI game assets
 - a third vault skill would be `brain-tidy`, not `tidy-brain` or `vault-cleanup`

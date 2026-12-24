@@ -67,7 +67,7 @@ thinker is a session of its own.
   One the thinker thinks of is offered first, with the title it would get.
 - **It talks.** No summary is owed and nothing has to come out of it. Its answers are a conversation, not
   the parts the global rules give: of those it keeps 🏷️ **Issues:**, for an answer that names one. It
-  never ends with 👉 and never writes `dev.waits`: it is not a session that waits for the person.
+  never has a 👉 part and never writes `dev.waits`: it is not a session that waits for the person.
 
 ## What is not a thinker's
 

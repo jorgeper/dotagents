@@ -109,9 +109,9 @@ After `dev-done` has landed the item, in place of that skill's closing options:
 2. **Tell the person** it is finished here, and that the next thing is said to the planner. With no
    planner: in a new session, or one in the main checkout.
 3. **Offer to close its own tab, and offer nothing else.** Never "work on \<n>", "cut a release" or
-   "install" in this session: no 👉 or 💡 options. The offer is a plain line. Nothing waits on the
-   answer, so the session is not marked as waiting. On a yes, the tab is the one whose terminal is
-   `$HC_TERMINAL_ID` in `herdr-app ls`:
+   "install" in this session: no 👉 or 💡 options. The offer is a plain line, before 🏷️ **Issues:** when
+   the answer has that part. Nothing waits on the answer, so the session is not marked as waiting. On a
+   yes, the tab is the one whose terminal is `$HC_TERMINAL_ID` in `herdr-app ls`:
 
    ```sh
    herdr-app do tab.close --id <the tab's id> --confirmed true

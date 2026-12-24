@@ -73,7 +73,7 @@ start an item, as from any session.
 |---|---|
 | `blocked` | **under 🟠 Other sessions, and without being asked.** What it asks is in its status, or on its screen. |
 | `done` or `idle`, and it ended with 👉 | **under 🟠 too.** What it asks is under the 👉 of its last answer. |
-| `done` or `idle`, with no 👉 | what its last lines say it finished, in a few words |
+| `done` or `idle`, with no 👉 | what its last answer says it finished, in a few words |
 | `working` | that it is working |
 | its program has ended | that the item has no session, and what would start one |
 
@@ -160,9 +160,9 @@ The planner's answer has **two halves**, and after them what is only to know:
   person goes to its tab and answers there.
 
 So the answer has parts, an order and forms of its own, which the global rules name as their exception:
-🏷️ is not its last part, 👉 is not beside its end and has no numbered options, and 💡 is there also when
-something waits. Their other rules hold: nothing is said outside a part, a part with nothing to say is
-left out, and a thing is said in one part only. 🏷️ and 🧭 alone say again what other parts named.
+🏷️ is not its last part, 👉 has no numbered options and several parts after it, and 💡 is there also
+when something waits. Their other rules hold: nothing is said outside a part, a part with nothing to say
+is left out, and a thing is said in one part only. 🏷️ and 🧭 alone say again what other parts named.
 
 | | Part | What it holds |
 |---|---|---|

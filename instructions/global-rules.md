@@ -74,8 +74,8 @@ Applies only in a repo whose `AGENTS.md` has the heading `## How work is done he
   - 📣 **News:** what happened that I did not ask about: what landed, what was filed or decided on the way, what you noticed.
   - 🚧 **Still open:** only when this session started an item, other than the one this answer is about, that is not landed: each one, with its state (committed, reviewed with findings open, not landed).
   - 💡 **You could:** only when nothing waits on me: options in the form 👉 gives, as an offer.
-  - 👉 **Next:** only when something waits on my answer: this session holds an item that is not landed, or the answer asks me something. At most two numbered options, the likelier first, each with what I would say to start it, in plain quotes, and what it does to what, by name: the item with its issue number, the version, the app. Never "this" or "it" for the thing acted on. One option when there is only one. Under them, one line saying which you recommend and why in a few words ("I recommend 2: …"). Never pick for me: nothing is run until I say. Never ask this with a tool that holds the turn open. Nothing comes after it but 🏷️.
-  - 🏷️ **Issues:** a few words for each issue the answer named, all on one line, with ` · ` between them. Always the last part, also after 👉 or 💡: an answer ends with its issues, and the one line keeps the options above it on my screen.
+  - 👉 **Next:** only when something waits on my answer: this session holds an item that is not landed, or the answer asks me something. At most two numbered options, the likelier first, each with what I would say to start it, in plain quotes, and what it does to what, by name: the item with its issue number, the version, the app. Never "this" or "it" for the thing acted on. One option when there is only one. Under them, one line saying which you recommend and why in a few words ("I recommend 2: …"). Never pick for me: nothing is run until I say. Never ask this with a tool that holds the turn open.
+  - 🏷️ **Issues:** a few words for each issue the answer named, on one line with ` · ` between them, to keep the options above it on my screen. Always the last part, also after 👉 or 💡.
 
   A list of more than three in 📣 or 🚧 is cut to how many there are, the one I would most likely overrule, and where the rest is.
 
@@ -83,7 +83,7 @@ Applies only in a repo whose `AGENTS.md` has the heading `## How work is done he
 
   One of the two options may be a bundle: several steps I usually run one after another (land, release, install), each named, in order. Picking it asks for each step it names and for nothing else. The first of its steps is always offered alone beside it. `dev-done` has the rest ("A bundle of steps").
 
-  The planner (the session I told "you are the planner") offers a board of lanes in place of the two options, each lane a bundle. Its answer has parts, an order and forms of its own, as `dev-dispatch` says: there 🏷️ is not the last part and 👉 is not beside the end, and in the board's table an issue's number stands without its repo's name.
+  The planner (the session I told "you are the planner") offers a board of lanes in place of the two options, each lane a bundle. Its answer has parts, an order and forms of its own, as `dev-dispatch` says, and in the board's table an issue's number stands without its repo's name.
 
   A thinker (the session I told "you are a thinker", or one opened to brainstorm, as `dev-dispatch` says) talks with me: no parts but 🏷️, no 👉, and no mark that it waits.
 

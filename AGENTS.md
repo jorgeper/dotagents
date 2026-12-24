@@ -35,7 +35,7 @@ Skills have no namespaces, so the name does the grouping. When a new skill belon
 - `brain-add`, `brain-ask` — the skills for the brain vault
 - `dev-start`, `dev-done` — the skills for how work is done in every project
 - `spacemonkey-new`, `spacemonkey-install` — the skills that only make sense for a Space Monkey app
-- `librarian-connect` — the skills for Librarian, the dashboards app, which work through its MCP connection
+- `librarian-connect`, `librarian-ask` — the skills for Librarian, the dashboards app, which work through its MCP connection
 - `dotagents-refresh` — the skills for this repo itself
 - `ai-game-cozy-assets`, `ai-game-photo-prep` — the skills for making AI game assets
 - a third vault skill would be `brain-tidy`, not `tidy-brain` or `vault-cleanup`

@@ -291,7 +291,9 @@ rules say for any session. An answer without it writes nothing, also when sessio
 of those is marked in its own tab, so one question is counted once.
 
 **📣 is what is only to know:** what landed, what was filed on the way, what finished, what started, and
-something noticed that there is nothing to say about. A lane's landing is one line.
+something noticed that there is nothing to say about. A lane's landing is one line. It ends with
+", not used by its session" when the report's `Tried:` part says so, or names things not tried: what
+they are is on the issue.
 
 > 📣 **News:** the upload page `street #12` landed: on main and pushed (lane A).
 > - Filed on the way: drag and drop on the phone `street #15`.

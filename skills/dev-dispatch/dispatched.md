@@ -84,10 +84,11 @@ nothing else. "Land it" there is their "it is done".
   stopped says it too, after "Left:", when the item was used.
 
   A lane that ends with landing reports as "Ending" says, and only that, with the same "Review:" part at
-  the end of the line when it had a review, and the "Tried:" part after it. The planner tells the person none of it at length, so it
-  is sent only how many. **Both are on the issue before either report is sent**, whether the lane landed
-  or stopped: what was left alone where `dev-address` wrote it, and what was decided on the way as the
-  comment "Ending" gives, step 1. A lane that stops for the person says both in this session's answer
+  the end of the line when it had a review, and the "Tried:" part after it. The planner tells the person
+  none of it at length, so it is sent only how many. **All of it is on the issue before either report is
+  sent**, whether the lane landed or stopped: what was left alone where `dev-address` wrote it, what was
+  decided on the way as the comment "Ending" gives, step 1, and what was seen where `dev-prove` wrote
+  it. A lane that stops for the person says both in this session's answer
   too, under 📣 **News:**, where they can overrule it. Of a lane that landed, the planner says how many
   there are and the issue to read them on.
 - **The person's answer sets it going again**, said here or passed on by the planner: run the steps that
@@ -106,6 +107,8 @@ After `dev-done` has landed the item, in place of that skill's closing options:
    ```sh
    hc send <planner> "<repo> <slug> landed: <the issues, a few words each>, on main and pushed. Filed on the way: <issues, or nothing>. Decided on the way: <how many, or nothing>."
    ```
+
+   A lane's landing adds the "Review:" and "Tried:" parts at the end, as "A lane" gives them.
 
    "Decided on the way" is how many choices the session made that the issue did not settle.
    One the person made is not counted. **Write them on the item's issue first**, a few words each, as one comment headed

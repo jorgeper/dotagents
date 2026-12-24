@@ -102,9 +102,8 @@ you.
    The marker is the first line, exactly in that form, with every finding of the review in it: `fixed`
    (also for one a later commit had fixed), `left`, or `open`. A second answer to the same review repeats
    the findings settled before, so the newest answer says where every finding stands.
-2. **Use it again**, as `dev-prove` says, when a fix changed more than words. Not in a lane the person
-   picked: there the item is used once, where `dispatched.md` in the `dev-dispatch` skill's folder says
-   ("A lane").
+2. **Use it again**, when `dev-prove` says so ("When"): a fix changed more than words, and the session is
+   in no lane.
 3. **To the person**, the same list, one line per finding, and what the checks showed. Then one line: they
    can ask for another review, or say the item is done. In a lane the person picked that names the next
    step, go on to that step in place of this line, unless a finding is `open` (`dispatched.md` in the

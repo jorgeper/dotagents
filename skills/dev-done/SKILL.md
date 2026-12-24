@@ -65,11 +65,12 @@ is done. Landing one alone means splitting its commits out, and only when they a
    last review; reviewed and fully answered. This is said in the report and asks nothing: a review is
    never required.
 
-   **And the try**, from the last `<!-- dev-prove commit=… seen=… not=… broken=… -->` (`dev-prove` writes
-   it), with `git rev-parse HEAD` in the worktree. One of: never used by its session; used, with how
-   many things were seen and how many could not be tried; used at an earlier commit, with how many
-   commits came after it (`git rev-list --count <commit>..HEAD`). A `broken` that is not 0 is said first
-   in the report. This is said and asks nothing too: landing does not wait for a try. A session in a
+   **And the try**, from the last `<!-- dev-prove commit=… seen=… not=… broken=… -->` on any of those
+   issues: `dev-prove` writes it on one of them, and it counts for the whole item. With
+   `git rev-parse HEAD` in the worktree, one of: never used by its session; used, with how many things
+   were seen and how many could not be tried; nothing in it to use (`seen=0 not=0`); used at another
+   commit than the one that lands, when the marker's commit is not `HEAD`. A `broken` that is not 0 is
+   said first in the report. This is said and asks nothing too: landing does not wait for a try. A session in a
    lane tries the item before it gets here (`dispatched.md` in the `dev-dispatch` skill's folder, "A
    lane").
 3. **Take in what GitHub and `main` have.** `git -C <main> fetch origin`. When `origin/main` has commits
@@ -168,7 +169,7 @@ is done. Landing one alone means splitting its commits out, and only when they a
       (`git describe --tags --abbrev=0`, then the lines under `## Unreleased`), and "cut a release".
       People get the change only once a release is cut;
     - where this machine still has the worktree's install: "install main";
-    - one bundle in place of the least likely of these, when the item was tried or reviewed, in a
+    - one bundle in place of the least likely of these, when the person tried the item or it was reviewed, in a
       project with an **Install** row or a Space Monkey app: "cut <version> and install it".
 
 ## Taking the mark off
@@ -201,7 +202,8 @@ first point of "Offering one". In a lane, a review that comes before the release
 - At most one in a list. It counts as one of the two options, and the first of its steps is always
   offered alone beside it.
 - It names every step, in order, and the version a release would get.
-- One that releases is offered only for an item that was tried or reviewed. Otherwise leave it out.
+- One that releases is offered only for an item that the person tried or that was reviewed. Its
+  session having used it (`dev-prove`) is neither. Otherwise leave it out.
 - Never in a bundle: a roll back, an install whose plan shows the data's tables would change, a first
   install, giving an item up, or anything else that asks its own question.
 

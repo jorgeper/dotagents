@@ -24,22 +24,24 @@ The issue is the record. The person reads what was seen in the conversation, nev
    git worktree list --porcelain | head -1       # <main>, the main checkout: always the first entry
    ```
 
-   The item is the worktree the session is in, or the one named. It is used from there.
+   The item is the worktree the session is in, or the one named. It is used from there. In the main
+   checkout with none named, ask which item; with no worktree at all, say there is nothing to use.
 
 ## When
 
 | The session | Tries the item |
 |---|---|
-| built it, and is about to end its answer with the options "try it", "review it", "it is done" | before that answer |
-| fixed a review's findings (`dev-address`), and the fixes changed more than words | before the answer that follows |
+| built it, in no lane, and is about to end its answer with the options "try it", "review it", "it is done" | before that answer |
+| fixed a review's findings (`dev-address`), in no lane, and the fixes changed more than words | before the answer that follows |
 | is in a lane the person picked | once: after the lane's last step that changes the item, before the lane stops for the person or lands (`dispatched.md` in the `dev-dispatch` skill's folder, "A lane") |
 | is asked by the person | then |
 
 It is tried once for a commit. When the newest "Tried" comment on the issue is of the worktree's `HEAD`
 (its marker says which commit), nothing is tried again: say what that comment says.
 
-A change nothing can use is not tried and gets no comment: a comment in the code, a test alone, a
-changelog line. Say so in one line.
+A change nothing can use is not tried: a comment in the code, a test alone, a changelog line. It gets
+the comment all the same, with `seen=0 not=0 broken=0` and the one line "Nothing in it to use:" and
+why, so that it is known the question was asked.
 
 ## Rules
 
@@ -50,7 +52,7 @@ changelog line. Say so in one line.
   folder, with data made for the try. This holds also when the **Try a change** row installs the worktree
   on this machine: that row is the person's.
 - **Nothing leaves this machine but the comment.** No message is sent, nothing is published or pushed,
-  no issue is written but the one comment. What the item would send is pointed at something made for the
+  and nothing is written on an issue but the "Tried" comment, one for each commit that was tried. What the item would send is pointed at something made for the
   try, or not tried.
 - **Ask nothing.** What needs the person (a sign-in, a device, their own data, their eyes on an
   animation) is written under "Not tried", with why.
@@ -85,10 +87,14 @@ The first of these that the project has:
   comment, since the picture itself is not on the issue. A picture that shows a secret, a private
   address or another person's data is deleted, and what it showed is said without it.
 - **A session that follows a skill** shows that the words can be followed, not that an agent picks the
-  skill by itself: write that under "Not tried" unless the session found the skill unaided.
+  skill by itself: write that under "Not tried" unless the session found the skill unaided. It also has
+  this machine's installed rules and skills, from before the change. Tell it that the file from the
+  worktree is the one to follow where an installed one has the same name, and say in the comment that
+  the installed ones were there too.
 
 **Something does not work.** It is the item's own bug: fix it in the worktree, commit it as `dev-start`
-says, run the **Check a change** row, and try again from the top. The comment is of the commit that was
+says, run the **Check a change** row (**Check before landing** when there is none), and try again from
+the top. The comment is of the commit that was
 tried last, and says in one line what the first try showed and which commit fixed it. What cannot be
 fixed without the person is written under "Does not work", first in the comment, and first in the answer.
 
@@ -106,7 +112,7 @@ shows. Never commit one to the repo.
 
 ## The comment
 
-One comment, on the issue with the lowest number of those the item's commits name
+One comment for a try, on the issue with the lowest number of those the item's commits name
 (`git log --format=%B main..HEAD | grep -oE "Refs #[0-9]+" | sort -u`). Read it before it is sent, as the
 global rules say: output is cut to the lines that matter, and holds no token, no address of a private
 machine and no name that is not already in the repo.

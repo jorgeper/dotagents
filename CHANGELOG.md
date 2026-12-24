@@ -4,6 +4,8 @@ What changed for the people who use dotagents, newest first.
 
 ## Unreleased
 
+## 1.2.0 - 2026-12-24
+
 ### Added
 
 - Ask Claude Code what is in Librarian, or a simple question of its data. "What dashboards are in Librarian?" gives them by name, and so do the charts, the sources and a source's tables. "How many requests per service yesterday?" gives the answer, the window it covers and the query that ran. When the data asked for is in no table, the answer says so and names the tables that are there. When Librarian is not running, or the session has no connection to it, the answer says which and what to do, and never "nothing is there". It saves nothing in Librarian.

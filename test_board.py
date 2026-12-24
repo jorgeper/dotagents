@@ -137,7 +137,7 @@ class Check(unittest.TestCase):
     def test_a_lanes_number_as_text_is_refused_where_a_lane_is_named(self):
         self.refused(lambda b: b["lanes"][1].update(waits_for="1"), 'must be a lane\'s number (2, not "2")')
         self.refused(lambda b: b["lanes"][1]["steps"][1].update(after="1"), "must be a lane's number")
-        self.refused(lambda b: b["asks"][0].update(lanes=["2"]), "holds lanes' numbers")
+        self.refused(lambda b: b["asks"][0].update(lanes=["2"]), "must be a lane's number")
         self.refused(lambda b: b["waits"][0].update(lane="1"), "must be a lane's number")
         self.refused(lambda b: b["notes"][0].update(lane="1"), "must be a lane's number")
 
@@ -160,6 +160,21 @@ class Check(unittest.TestCase):
         self.refused(lambda b: b["lanes"][1]["steps"][1].update(after=7), "there is no lane 7")
         self.refused(lambda b: b["waits"][0].update(lane=7), "there is no lane 7")
         self.refused(lambda b: b["notes"][0].update(lane=7), "there is no lane 7")
+
+    def test_a_lane_on_offer_names_a_lane_that_is_there(self):
+        self.refused(lambda b: b["offers"][0]["steps"][0].update(after=7), "offers.3.steps.0.after: there is no lane 7")
+        self.refused(lambda b: b["offers"][0]["steps"][0].update(after=3), "offers.3.steps.0.after: a lane does not wait for itself")
+
+    def test_words_name_no_lane_that_is_gone(self):
+        # Its number will be another lane's.
+        for change in (lambda b: b["plan"].append("Then lane 7."), lambda b: b["notes"][0].update(text="Land it before lane 7."),
+                       lambda b: b["asks"][0].update(say=["wait for lane 7"]), lambda b: b["offers"][0].update(why="Lane 7 is done."),
+                       lambda b: b["lanes"][1]["steps"][1].update(after="once lane 7 lands"),
+                       lambda b: b["could"][0].update(about="Pasta (lane 7)"), lambda b: b["waits"][0].update(story="After lane 7.")):
+            self.refused(change, "which is not there. Name its item")
+        b = whole()
+        b["lanes"][0]["picked"]["words"] = "lane 7"
+        self.assertEqual(board.check(b), [])
 
     def test_a_lane_may_wait_for_words(self):
         b = whole()
@@ -382,7 +397,7 @@ class Upgrade(unittest.TestCase):
         self.assertEqual(b["lanes"][1]["note"], "after lane 1, not lane ZZ")
         self.assertEqual(b["asks"][0]["say"], ["wait for lane 1", "leave it out"])
         self.assertEqual(len(b["could"]), 1)
-        self.assertEqual(b["plan"][-1], "Noticed before: Tofu: its bar is tall, by lane 3")
+        self.assertEqual(b["plan"][-1], "To sort: Tofu: its bar is tall, by lane 3")
 
     def test_a_board_of_this_version_is_left_as_it_is(self):
         b = whole()
@@ -535,7 +550,7 @@ class Commands(unittest.TestCase):
         b["lanes"][1].update(state="running")
         b["lanes"][1].pop("waits_for")
         b["lanes"][1]["steps"][1].pop("after")
-        b["waits"], b["notes"] = [], []
+        b["waits"], b["notes"], b["plan"] = [], [], []
         self.assertIn("the next lane is 1", self.run_it("write", stdin=json.dumps(b))[1])
         self.assertIn("the next lane is 1", self.run_it("write", stdin="{}")[1])
 
@@ -582,6 +597,22 @@ class Commands(unittest.TestCase):
         self.assertEqual((b["version"], b["lanes"][0]["number"]), (2, 1))
         self.assertNotIn("letter", self.path.read_text(encoding="utf-8"))
         self.assertNotIn("A is lane 1", self.run_it("check")[1])
+
+    def test_a_noticed_line_with_no_words_to_act_on_it_is_said_to_be_sorted(self):
+        b = lettered()
+        self.path.parent.mkdir(parents=True)
+        self.path.write_text(json.dumps(b), encoding="utf-8")
+        self.assertNotIn("To sort", self.run_it("check")[1])
+        b["could"][0].pop("say")
+        self.path.write_text(json.dumps(b), encoding="utf-8")
+        self.assertIn('start with "To sort:": 1.', self.run_it("check")[1])
+
+    def test_a_lane_that_words_still_name_is_not_taken_out(self):
+        self.run_it("write", stdin=json.dumps(whole()))
+        self.run_it("set", "plan.0", "Once lane 3 is picked: Tofu's release.")
+        status, said = self.run_it("del", "offers.3")
+        self.assertEqual(status, 1)
+        self.assertIn("plan.0: says lane 3, which is not there", said)
 
     def test_check_says_when_there_is_no_file_and_when_one_is_broken(self):
         status, said = self.run_it("check")

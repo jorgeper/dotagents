@@ -17,9 +17,11 @@ lane and nothing else**.
 - **A new lane takes the lowest number that is free**, among the lanes picked and on offer together. The
   line the script prints after every change, and for `check`, says which ("the next lane is 3"). So the
   numbers are 1 to 5; a 6 is there only when the person started one lane more by name ("Picking").
-- **A number is free once its lane is out of the file**, and one that ended is taken out only after its
-  row was shown as ended. A number that got free in a turn, as when a lane is no longer on offer, is
-  given to no other lane in that same turn: the person may be answering what they last saw.
+- **A number is free once its lane is out of the file.** A lane that ended is taken out only after its row
+  was shown as ended ("Picking"), so its number may be given again in the same turn. That of a lane on
+  offer that is taken back may not, since the person last saw it on offer: whatever the script's line
+  says, no lane gets it before the next turn. With no other number up to 5 free, the new offer waits
+  until then.
 - **The planner numbers nothing else:** no numbered options, no numbered list, also not beside a board.
   An issue always has its `#`, or its repo and its `#`. An answer the planner offers to its own
   question is words, never a number alone.
@@ -63,7 +65,9 @@ python <this folder>/board.py fields                             # every field, 
 - **What names a thing goes before it, and comes after it:** an issue is added to `issues` before
   the lane or the session that names it. A lane is taken out after everything that names its
   number: its entries in `waits` and `notes`, a question's `lanes`, another lane's `waits_for`, a
-  step's `after`. The script refuses the other order, and says what still names it.
+  step's `after`, on offer too, and any words that say "lane 3": its number will be another lane's, so
+  they name the item in place of the lane, or go. The script refuses the other order, and says what
+  still names it.
 - **Refused:** the lines say what is wrong and where. Put it right and run it again. Never write the
   file another way.
 - `board.py fields` is where a field is looked up. Read it once, before the first change.
@@ -176,8 +180,9 @@ notes "For the next planner" as `offers`, `asks`, `could` and `plan`, then delet
 the first turn it reads these rules, the running lanes too: no lane ends or starts over for it, and no
 session is told, since none knows its lane's name. The script does it for a `board.json`: `check` says
 which letter is which number, and the first change writes it so. When there is nothing to change, set
-one value to what it already is. Lanes carried over from a
-`board.md` get theirs from 1 up, the ones not ended first, then the ones on offer. Say it once, in the
+one value to what it already is. A line that was noticed and had no words to act on it is then in `plan`,
+with "To sort:" before it: before the answer, make it a note of its session or an offer in `could`, by
+the rule above, and take it out of `plan`. Lanes carried over from a `board.md` get theirs from 1 up, the ones not ended first, then the ones on offer. Say it once, in the
 news, for every lane the person last saw by a letter: "Lanes have numbers now: CW is lane 1, CY is lane
 2." A letter they still say means the lane it was; say its number back.
 
@@ -230,7 +235,8 @@ is left under each (`dev-goals`, "The goals, and how far each is").
   short name: "Serves the search goal. Nothing else touches Pasta." That is for the answer: the
   file's `why` leaves the goal out, since the panel finds it from the lane's issues and shows it.
 - **At most five lanes are on the board**, the ones on offer included, and about three recommended. At
-  five the script's line says to offer no more. Each session uses the weekly limit and brings its own questions. One lane is a board too.
+  five the script's line says to offer no more. Each session uses the weekly limit and brings its own
+  questions. One lane is a board too.
 - **A lane's item has its issue before the lane is offered:** where an item has none, file it first
   (`dev-issues`). A lane with no item, such as an install, has none to file.
 - **A lane on offer keeps its number and its steps** until it is picked or is no longer on offer.
@@ -272,7 +278,7 @@ is left under each (`dev-goals`, "The goals, and how far each is").
   lane they made longer or shorter is changed on offer first, then picked.
 - **Say each lane back** in one line, as it will run, and start. Ask nothing, unless a change they made is
   not plain or adds a step a lane may not hold.
-- **"Start jackrabbit 7", said while a board runs**, is a new lane with the next number, picked as it
+- **"Start jackrabbit 7", said while a board runs**, is a new lane with the lowest free number, picked as it
   is said: "start → stop for you". It is written to the file and counted in the five. It is started also
   when there are five already, as lane 6: say so, and offer nothing new. The same for a start a session asks for on the
   person's yes. With no lane in the file it is a plain dispatch, with no lane.

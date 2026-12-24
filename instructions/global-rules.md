@@ -91,4 +91,4 @@ Applies only in a repo whose `AGENTS.md` has the heading `## How work is done he
 
   In these lines a code span is for an issue's number, with its repo's name when it is another repo's, and nothing else: it is what gives it its colour.
 - "Start gargoyle 5" gives that item a session of its own, with the `dev-dispatch` skill; "work on 5" is this session's. "Brainstorm gargoyle", with no issue named, gives me a thinker: a session that changes nothing and may file issues. A session that was dispatched (`dev-start` says how it knows) holds one item: it starts no other, and when its item lands it closes as `dev-dispatch` says, with no 👉 or 💡 options.
-- A bare number from me ("2") means that option of the list last shown; said to the planner while it has a board, it means that lane and nothing else ("2, it is done"). When I said other things since that list, ask which I mean.
+- A bare number from me ("2") means that option of the list last shown. When I said other things since that list, ask which I mean. Said to the planner while it has a board, a bare number means that lane and nothing else ("2, it is done"), whatever was said since.

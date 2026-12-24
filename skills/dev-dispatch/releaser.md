@@ -22,7 +22,8 @@ runs it itself, by `dev-release`, `dev-install` or `spacemonkey-install`.
    is one too. Installs of several apps are a releaser each: the next is opened only when the last one's
    install was checked.
 3. **Open it** in the main checkout, as `SKILL.md`, "Starting a session", step 5 opens a tab, with no
-   worktree made. The tab is called `release-<version>` (`release` when no version was named), or
+   worktree made. In Claude Code its `argv` is `["claude"]`: the model and the effort that table gives are
+   for an item's session. The tab is called `release-<version>` (`release` when no version was named), or
    `install-<version>`, `install-release` or `install-main` for an install alone, or `rollback`. The first
    message:
 
@@ -41,8 +42,8 @@ runs it itself, by `dev-release`, `dev-install` or `spacemonkey-install`.
    steps 7 and 8), and say so in a line.
 
 **Without Herdr**, print the two lines for the person, as `SKILL.md`, "Without Herdr" does, with the main
-checkout as the folder and the first message above. Leave out that template's last sentence ("You were
-dispatched: ..."): it is how a session knows that it holds an item.
+checkout as the folder and the first message above. Leave out the model and the effort, and that
+template's last sentence ("You were dispatched: ..."): it is how a session knows that it holds an item.
 
 ## The repo while a releaser is there
 

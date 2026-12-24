@@ -75,8 +75,9 @@ says, with what was done and what was not.
   `dev-install` or `spacemonkey-install`. The steps in the first message are asked for, and no other is.
   They count as a bundle the person picked, also when there is one: when the version works out as the one
   named, say it and why, and go on without waiting for a yes.
-- **It changes nothing but the release.** Its one commit is the release commit. A check that fails, or
-  anything else that needs a change, is an item for a session of its own: say what it would be, and that
+- **It changes nothing but the release.** Its one commit is the release commit. Bringing the main
+  checkout's packages up to date, as `dev-release` does before the checks, changes no tracked file. A
+  check that fails, or anything else that needs a change, is an item for a session of its own: say what it would be, and that
   the planner can start it. It starts no item and opens no session.
 - **`main` may move under it:** the person can land something by hand. Note the commit before the checks
   (`git rev-parse HEAD`), and read it again once they pass, before the changelog or any other file is
@@ -89,6 +90,8 @@ says, with what was done and what was not.
 ## What stops it
 
 - a check that fails, or a refusal of the skill or of the project's command;
+- the packages of the main checkout: an install that fails or leaves a file behind, or a row that may
+  rewrite the lockfile (`dev-release`, "The main checkout's packages");
 - no version named, or one that works out different from the one picked;
 - a push that is refused, or a step after the tag that fails;
 - an install's plan that shows a first install, a change to the data's tables, or anything else the skill

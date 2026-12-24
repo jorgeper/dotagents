@@ -6,7 +6,7 @@ What changed for the people who use dotagents, newest first.
 
 ### Fixed
 
-- A release's checks no longer fail at first because the main checkout still has older packages than the lockfile says. Before the checks, a release now runs the project's **After making a worktree** command in the main checkout, and says nothing when it worked. When that command fails or changes a tracked file, the release stops and says so. Landing an item does the same in its worktree, when `main` moved under it.
+- A release's checks no longer fail at first because the main checkout still has older packages than the lockfile says. Before the checks, a release now runs the project's **After making a worktree** command in the main checkout, and says nothing when it worked. When that command fails, leaves a file behind, or is an install that may rewrite the lockfile, the release stops and says so. Landing an item does the same in its worktree, when `main` moved under it.
 
 ## 0.20.0 - 2026-12-23
 

@@ -63,7 +63,7 @@ They read this table. `dev-setup` wrote it; change a row by hand when it is wron
 | Row | What goes in it | Leave the row out when |
 |---|---|---|
 | Worktrees | the folder and the branch pattern: `../<the repo's folder>-work/<slug>`, beside the main checkout and written from it, so it is right on every machine | never |
-| After making a worktree | what makes a fresh checkout usable (installing dependencies), in the form that installs what the lockfile says and never rewrites it (`bun install --frozen-lockfile`, `npm ci`). It is run again later, in the main checkout before a release's checks and in a worktree landed after `main` moved, so it must be safe to run twice | nothing is needed |
+| After making a worktree | what makes a fresh checkout usable (installing dependencies), in the form that installs what the lockfile says and never rewrites it (`bun install --frozen-lockfile`, `npm ci`) | nothing is needed |
 | Check a change | the quick check while working | it is the same as the next row |
 | Check before landing | the whole check: typecheck, lint and the whole test suite | never: with none, write `none yet` |
 | Try a change | how work in progress is run on this machine, and any port never to use | there is no way yet |
@@ -71,6 +71,9 @@ They read this table. `dev-setup` wrote it; change a row by hand when it is wron
 | Version is kept in | `the tag`, and each file that holds the number | never |
 | Release | the project's own command, or `push the tag` and what must exist afterwards (the workflow's name, the release's files). With no script and no workflow: `push the tag`, and that nothing builds the release's files yet | never |
 | More | a longer manual (`RELEASE.md`) | there is none |
+
+The **After making a worktree** row is run again later: in the main checkout before a release's checks,
+and in a worktree that lands after `main` moved. So what it holds must be safe to run twice.
 
 A row holds a sentence where a command is not enough. Rules no row can say stay as ordinary sections of the
 project's `AGENTS.md`.

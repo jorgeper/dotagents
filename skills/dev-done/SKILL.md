@@ -71,9 +71,11 @@ is done. Landing one alone means splitting its commits out, and only when they a
    for what both sides meant; when that is not plain, stop and ask.
 4. **Check it, after the rebase:** the **Check before landing** row. When the rebase took in commits from
    `main`, run the **After making a worktree** row in the worktree first, when there is one: the
-   worktree's packages are from before those commits, and one of them may have moved a dependency. Say
-   nothing about it when it worked. A failure of either stops the chain: fix it and check again, or say
-   what failed and leave the item as it is.
+   worktree's packages are from before those commits, and one of them may have moved a dependency. It is
+   run as `dev-release` says ("The main checkout's packages"), with the worktree in the main checkout's
+   place: nothing is said when it worked, and a row that may rewrite the lockfile, a failure, or a file
+   left behind stops the chain, with the files left as they are. A check that fails stops the chain too:
+   fix it and check again, or say what failed and leave the item as it is.
 5. **Check the item against the project's rules:** a changelog line when a person would notice the change,
    and every other section of the project's `AGENTS.md` that applies to what was built.
 6. **Read what will leave**, before anything is on `main`: `git log origin/main..HEAD` and

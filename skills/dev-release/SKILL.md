@@ -63,15 +63,20 @@ then run that command and report what it said. Skip "Cutting it"; the rules abov
 ## The main checkout's packages
 
 Work happens in worktrees, each with packages of its own. So nobody installs them again in the main
-checkout when an item that moves a dependency lands, and its checks then fail on errors that have nothing
-to do with the release.
+checkout when an item that moves a dependency lands, and the release's checks then fail on errors that
+have nothing to do with the release.
 
-Before the checks, when the table has an **After making a worktree** row, run it in the main checkout.
+Before the checks or the project's own command, when the table has an **After making a worktree** row,
+run it in the main checkout.
 
+- **Read the row first.** An install that may rewrite the lockfile (a plain `bun install` or
+  `npm install`, where `bun install --frozen-lockfile` or `npm ci` is meant) is not run: the release
+  stops. Say that the row needs the form that installs what the lockfile says, and never pick that form
+  yourself in its place.
 - **It worked:** say nothing about it, and go on.
-- **It failed, or it changed a tracked file** (`git status --short` shows one, the lockfile most likely):
-  the release stops. Say what the command said or which files changed, and leave them as they are. Never
-  run a form of the command that may rewrite the lockfile in its place.
+- **It failed, or it left something behind** (`git status --short` shows a file, where it showed none
+  before: the lockfile most likely): the release stops. Say what the command said or which files those
+  are, and leave them as they are.
 - **No such row:** the project needs nothing installed. Go on.
 
 ## Cutting it

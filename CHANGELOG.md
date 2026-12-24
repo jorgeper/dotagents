@@ -4,6 +4,8 @@ What changed for the people who use dotagents, newest first.
 
 ## Unreleased
 
+## 1.3.0 - 2026-12-24
+
 ### Added
 
 - Say "clean up jackrabbit" or "set street up" to the planner, and a session of its own does it there, reports to the planner and closes its tab, as a releaser does. A cleanup removes only what you named or said yes to, and never work that is not on `main` or a worktree a session is in.

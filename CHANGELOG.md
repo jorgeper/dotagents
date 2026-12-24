@@ -4,6 +4,8 @@ What changed for the people who use dotagents, newest first.
 
 ## Unreleased
 
+## 0.19.0 - 2026-12-23
+
 ### Changed
 
 - When a session reports to the planner while you are reading, its new answer is the one before brought up to date. The answer to your last question is said again, as 💬 **Answer, from before**. The news has one line for each item, which says where it is now, with 🆕 on the lines that are new or changed: a line that a newer one overtakes is no longer repeated. What you may still want to act on stays under it: what was decided without you, findings left alone, what was filed or noticed. What is still open keeps its words and its place.

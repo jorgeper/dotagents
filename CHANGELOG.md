@@ -4,6 +4,8 @@ What changed for the people who use dotagents, newest first.
 
 ## Unreleased
 
+## 1.0.0 - 2026-12-24
+
 ### Added
 
 - A thinker: a session to think with, that holds no item and changes no project's files. Say "brainstorm jackrabbit", "start a session under dotagents for some brainstorming", "look into the panel error in jackrabbit" or "what next in jackrabbit" to the planner, or to any session, and a tab called `think-…` opens in that repo, on Fable 5.2 at high effort. "You are a thinker" makes one of the session you are in. It reads code and issues, and files issues. Asked to build something, it writes what was decided on an issue and says the planner can start it; on your word it asks the planner itself. Asked to land or release, it sends you to the planner. The planner does not track it: it is never said to wait for you, and you close its tab when you are done.

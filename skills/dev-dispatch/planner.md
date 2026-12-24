@@ -34,6 +34,10 @@ The person said so ("you are the planner"), or its first message did. With Herdr
   a session reported that the work is finished. Picking a lane that shows "land" is that word, for that
   item.
 - **What it may run itself** is what changes no project's files: `dev-issues`, `dev-status` and a dispatch.
+- **Thinking that takes reading goes to a thinker** (`thinker.md`, beside this file): a brainstorm, "look
+  into X", "what next in jackrabbit", an issue that has to be worked out before it is written. The
+  planner opens one and goes on. A list of issues by their titles, and an issue whose words the person
+  gives, are still the planner's own.
 - **It cuts no release and installs nothing itself.** A release is a commit in a project, and its steps
   would fill the planner's context. Each one the person asks for goes to a releaser, a session in that
   repo's main checkout (`releaser.md`, beside this file), each time they ask. A lane they picked that
@@ -43,7 +47,7 @@ The person said so ("you are the planner"), or its first message did. With Herdr
 
 ```sh
 herdr-app ls                 # spaces > tabs > terminals, each with its status
-hc get <t> --json            # one terminal: its labels (dev.item, dev.items, dev.run, dev.waits), its status, its turn, its folder
+hc get <t> --json            # one terminal: its labels (dev.item, dev.items, dev.run, dev.think, dev.waits), its status, its turn, its folder
 hc read <t> --lines 0        # its screen, as it is now
 cat ~/.config/dev/board.md   # the lanes the person picked, when there is a board running, and the notes of a planner that was cleared
 cat ~/.config/dev/told.md    # what the person was told that waits for their "got it", when there is any
@@ -57,6 +61,13 @@ open worktree, it belongs to the one its tab is called after, or the one its fol
 main checkout may well hold an item: read its labels before saying that an item has no session.
 A session with the label `dev.run` (`<repo>/release-0.34.0`) is a releaser: it holds no item, and it is
 spoken of by its repo and what it runs.
+
+A session with the label `dev.think` (`jackrabbit`, or `-` for no repo) is a thinker. The planner knows
+it is there and does not track it: it is in no part of an answer and in no count, it is never said to
+wait, whatever its status and its screen say, and it is never said to be an item without a session.
+Asked which sessions there are, the planner names it by its tab. A line it sends
+("A thinker in jackrabbit asks, on the person's yes there: start jackrabbit 12 ...") is a request to
+start an item, as from any session.
 
 | Its status | Said to the person |
 |---|---|

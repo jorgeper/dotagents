@@ -4,6 +4,10 @@ What changed for the people who use dotagents, newest first.
 
 ## Unreleased
 
+### Added
+
+- A thinker: a session to think with, that holds no item and changes no project's files. Say "brainstorm jackrabbit", "start a session under dotagents for some brainstorming", "look into the panel error in jackrabbit" or "what next in jackrabbit" to the planner, or to any session, and a tab called `think-…` opens in that repo, on Fable 5.2 at high effort. "You are a thinker" makes one of the session you are in. It reads code and issues, and files issues. Asked to build something, it writes what was decided on an issue and says the planner can start it; on your word it asks the planner itself. Asked to land or release, it sends you to the planner. The planner does not track it: it is never said to wait for you, and you close its tab when you are done.
+
 ### Changed
 
 - The planner's answer now has two clear halves. **Planning** is the planner's own: 📋 **Planning** with the board, then 👉 what the planner asks, then 💡 what you could start. **Other sessions** are only pointed to: 🟠 **Other sessions** has one short line for each session that waits, with its lane, its tab, its issue, where it stands and what it asks. You answer each in its tab: the text no longer offers "or here". Jackrabbit's answer panel draws the same two halves.

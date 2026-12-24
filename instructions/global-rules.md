@@ -85,6 +85,8 @@ Applies only in a repo whose `AGENTS.md` has the heading `## How work is done he
 
   The planner (the session I told "you are the planner") offers a board of lanes in place of the two options, each lane a bundle. Its answer has parts, an order and forms of its own, as `dev-dispatch` says: there 👉 is not the last part, and in the board's table an issue's number stands without its repo's name.
 
+  A thinker (the session I told "you are a thinker", or one opened to brainstorm, as `dev-dispatch` says) talks with me: no parts but 🏷️, no 👉, and no mark that it waits.
+
   In these lines a code span is for an issue's number, with its repo's name when it is another repo's, and nothing else: it is what gives it its colour.
-- "Start gargoyle 5" gives that item a session of its own, with the `dev-dispatch` skill; "work on 5" is this session's. A session that was dispatched (`dev-start` says how it knows) holds one item: it starts no other, and when its item lands it closes as `dev-dispatch` says, with no 👉 or 💡 options.
+- "Start gargoyle 5" gives that item a session of its own, with the `dev-dispatch` skill; "work on 5" is this session's. "Brainstorm gargoyle", with no issue named, gives me a thinker: a session that changes nothing and may file issues. A session that was dispatched (`dev-start` says how it knows) holds one item: it starts no other, and when its item lands it closes as `dev-dispatch` says, with no 👉 or 💡 options.
 - A bare number from me ("2") means that option of the list last shown. When I said other things since that list, ask which I mean.

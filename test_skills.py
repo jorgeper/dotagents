@@ -129,21 +129,20 @@ class SkillsTest(unittest.TestCase):
                     self.assertEqual(found, wrong, text)
 
     def test_a_description_or_a_name_too_long_for_an_agent(self):
-        long = "n" * 65
         cases = {
             ("one", "x" * 1024): [],
-            ("one", "x" * 1025): ["description: 1025 characters, and 1024 is the most an agent loads: 1 too many"],
+            ("one", "x" * 1025): ["description: 1025 characters, and 1024 is the most Copilot CLI loads: 1 too many"],
             # Counted as Copilot CLI counts: bytes do not matter, and a character past U+FFFF is two.
             ("one", "x" * 1000 + "\u00e9" * 24): [],
             ("one", "x" * 1016 + "\U0001F600" * 4): [],
-            ("one", "x" * 1018 + "\U0001F600" * 4): ["description: 1026 characters, and 1024 is the most an agent "
+            ("one", "x" * 1018 + "\U0001F600" * 4): ["description: 1026 characters, and 1024 is the most Copilot CLI "
                                                      "loads: 2 too many"],
             # The value is counted, not how it is written: the quotes and a doubled ' are not part of it.
             ("one", "'" + "x" * 1020 + "it''s'"): [],
-            ("one", "'" + "x" * 1021 + "it''s'"): ["description: 1025 characters, and 1024 is the most an agent "
+            ("one", "'" + "x" * 1021 + "it''s'"): ["description: 1025 characters, and 1024 is the most Copilot CLI "
                                                  "loads: 1 too many"],
             ("n" * 64, "x"): [],
-            (long, "x"): ["name: 65 characters, and 64 is the most an agent loads: 1 too many"],
+            ("n" * 65, "x"): ["name: 65 characters, and 64 is the most Copilot CLI and Codex load: 1 too many"],
         }
         with tempfile.TemporaryDirectory() as tmp:
             for (name, description), wrong in cases.items():

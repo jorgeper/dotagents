@@ -74,12 +74,25 @@ start an item, as from any session.
 | `blocked` | **under 🟠 Other sessions, and without being asked.** What it asks is in its status, or on its screen. |
 | `done` or `idle`, and it ended with 👉 | **under 🟠 too.** What it asks is under the 👉 of its last answer. |
 | `done` or `idle`, with no 👉 | what its last answer says it finished, in a few words |
-| `working` | that it is working |
+| `working` | that it is working. With the words "1 shell still running" it has stopped: one of the two rows above, as said below |
 | its program has ended | that the item has no session, and what would start one |
 
-**A session ended with 👉** when its label `dev.waits` is its `turn`, both in `hc get <t> --json`: it
-writes its turn there before such an answer, and the turn moves on when it is answered, so an older
-number means nothing. A session with no such label follows older rules, where 👉 closed every answer: it
+**A session ended with 👉** when it has stopped (`done` or `idle`) and its `turn` is exactly one more
+than its label `dev.waits`, both in `hc get <t> --json`. It writes its turn there before such an answer,
+and Herdr counts a turn when a session stops, not when it is sent to: `dev.waits` 9 with `turn` 10 is a
+session that waits. Answered, it is `working`, still one past its label, and does not wait; once it has
+stopped again it is two past, unless it asked again and wrote the label anew. A stopped session whose
+label is its `turn` itself waits as well: its stop moved no turn. Nobody clears the label, so any other
+number means nothing.
+
+A session whose status is `working` with the words "1 shell still running" has stopped too: Claude Code
+says so for as long as a shell it left in the background runs, and that stop moves no turn. It ended
+with 👉 when its label is its `turn` itself, and finished its answer without one when it is not. Asked
+with a shell running, answered, and stopped with no 👉, such a session still reads as waiting: when the
+numbers say it waits and it holds a shell, its screen decides. Jackrabbit reads the label by the same
+rule (its `waits.js`).
+
+A session with no such label follows older rules, where 👉 closed every answer: it
 ended with 👉 only when its last answer has that line and it holds an item whose worktree is still there.
 Nothing more happens in such a session until the person picks: it is never said to be finished.
 

@@ -495,15 +495,17 @@ itself, and opens no second planner.
      `~/.config/dev/told.md` say. A heading with nothing under it is left out.
    - While it is past 80%, the section is written again whenever what it holds has changed.
 3. **Say it in one line, at a quiet moment:** in an answer where the planner asks nothing, so one
-   without 👉. In one that asks, the line waits for the next. It is the first line of the news, above
-   the newest, in every such answer from then on, with the figure as it is now. 🆕 is on it the first
+   without 👉. In one that asks, the line waits for the next, but only up to 90%: past that it is said
+   whatever the answer holds, since a question may stand for hours. It is the first line of the news, above
+   the newest, in every answer it may be said in from then on, with the figure as it is now. 🆕 is on it the first
    time only: a figure that moved is no change.
 
    ```
    - This planner's context is 82% full, and its notes are written. Type /clear, then say "you are the planner", in this tab.
    ```
 
-   It is news and not a question: no 👉 for it, and the terminal is not marked as waiting. The ℹ️ line,
+   It is news and not a question: it is never a line under 👉, and by itself it does not mark the
+   terminal as waiting. The ℹ️ line,
    when the answer has one, goes on, after what it says about "got it" when it says that too:
    `ℹ️ **Nothing needed from you.** This planner's context is nearly full: the news says what to type.`
 4. **The person clears it**, in the same tab: `/clear`, then "you are the planner". The terminal and its

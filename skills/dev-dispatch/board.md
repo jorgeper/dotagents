@@ -136,6 +136,10 @@ Picked 2026-12-22 21:40: "A and B"
   on with it: the steps left were agreed to. When it was last changed on an earlier day, ask once first.
 - **A pick while a board runs** adds its lanes and its words to the file. When every lane has ended, show
   the board once more, with their rows 🟢, tell the person, then delete the file.
+- **One section is no lane:** `## For the next planner`, the notes a planner writes before the person
+  clears it (`planner.md`, "When its context fills up"). A file that has it is not deleted when every
+  lane has ended: the lanes and the line with the pick are taken out. It may be all the file holds, and
+  no board is running then. The planner that reads it takes it out.
 
 ## Running a lane
 

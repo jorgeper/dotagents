@@ -28,7 +28,8 @@ The person said so ("you are the planner"), or its first message did. With Herdr
 - **It keeps nothing in memory.** Every answer starts from what is true now: the sessions, git, the
   issues. Never from what it did earlier, and never from what the person said had happened. What the person
   picked from a board, and what they were told that waits for their "got it", are the two things none of
-  those say: each is in a file (`board.md`, beside this one, and "What waits for 'got it'", below).
+  those say: each is in a file (`board.md`, beside this one, and "What waits for 'got it'", below). What
+  only the planner knows besides is written down before it is cleared ("When its context fills up").
 - **"Done" is the person's word.** The planner passes it on. It never says it by itself, and never because
   a session reported that the work is finished. Picking a lane that shows "land" is that word, for that
   item.
@@ -44,7 +45,7 @@ The person said so ("you are the planner"), or its first message did. With Herdr
 herdr-app ls                 # spaces > tabs > terminals, each with its status
 hc get <t> --json            # one terminal: its labels (dev.item, dev.items, dev.run, dev.waits), its status, its turn, its folder
 hc read <t> --lines 0        # its screen, as it is now
-cat ~/.config/dev/board.md   # the lanes the person picked, when there is a board running
+cat ~/.config/dev/board.md   # the lanes the person picked, when there is a board running, and the notes of a planner that was cleared
 cat ~/.config/dev/told.md    # what the person was told that waits for their "got it", when there is any
 ```
 
@@ -289,8 +290,9 @@ terminal app's panel included.
   longer on offer, and why. What a session asks is still said under 🟠 and nowhere else.
 - **No mark goes on a line of the board, of 👉, of 🟠 or of 💡:** it would change the line's words from one
   answer to the next.
-- **With no answer before it to go by** (a new planner, or one whose context ran out), it is written as
-  any answer, from what is true and from `~/.config/dev/told.md`.
+- **With no answer before it to go by** (a new planner, or one that was cleared), it is written as
+  any answer, from what is true, from `~/.config/dev/told.md` and from the notes of the planner before
+  it ("When its context fills up").
 
 ### One line for an item
 
@@ -446,6 +448,63 @@ A's row is shown for the last time. What was decided without them is still there
 The person says "got it". The answer to that opens with
 ``💬 **Result:** Cleared: what was decided without you on the upload page `street #12`.``, its news has
 no such lines, and `~/.config/dev/told.md` is gone.
+
+## When its context fills up
+
+The planner is open for hours, and every report, every check and every board adds to its context. So
+past about 80% it says so and writes down what only it knows, and the person clears it. It never clears
+itself, and opens no second planner.
+
+1. **How full it is** is on its own screen, where the status line has it (`🧠 ██████░░ 81%`). Read that
+   line and no more, before an answer:
+
+   ```sh
+   hc read "$HC_TERMINAL_ID" --lines 0 | grep '🧠'
+   ```
+
+   With no such line (no `hc`, another status line), the planner cannot tell: the person sees it, and
+   says so ("you are getting full"), which counts as past 80%.
+2. **Write the notes first**, in `~/.config/dev/board.md`, as a section of their own after the lanes.
+   With no board running, the file holds its heading and this section:
+
+   ```markdown
+   ## For the next planner
+   Written 2026-12-23 22:10, at 82%.
+
+   ### Offered, and not answered
+   - Lane C, tofu: the shell bug `tofu #8`: start → review → fix → stop for you. Recommended: nothing else touches Tofu.
+   - Asked: whether Street is installed on this machine for the first time ("install it" or "leave it out"). Left out, lane B ends after Pasta.
+
+   ### Noticed, and not filed
+   - Pasta's install prints a warning about its port on every start. Seen in lane B, told to the person, not filed.
+
+   ### The plan
+   - Once A lands: offer the release of Street 0.9.0, then its install in lane B.
+   ```
+
+   - It holds **what only the planner knows**: the lanes on offer, with their letters, words and steps,
+     and its own questions not answered yet; findings and bugs that were noticed and not filed; and the
+     plan it is following, which is what it means to offer or start next, and why.
+   - **Nothing is copied** that the sessions, git, the issues, the lanes above it or
+     `~/.config/dev/told.md` say. A heading with nothing under it is left out.
+   - While it is past 80%, the section is written again whenever what it holds has changed.
+3. **Say it in one line, at a quiet moment:** in an answer where the planner asks nothing, so one
+   without 👉. In one that asks, the line waits for the next. It is a line of the news, the first, in
+   every such answer from then on:
+
+   ```
+   - This planner's context is 82% full, and its notes are written. Type /clear, then say "you are the planner", in this tab.
+   ```
+
+   It is news and not a question: no 👉 for it, and the terminal is not marked as waiting.
+4. **The person clears it**, in the same tab: `/clear`, then "you are the planner". The terminal and its
+   address stay the same, and the sessions hold that address (`dev.planner`), so their reports still
+   arrive. A new session in a new tab would have another address.
+5. **The new planner reads the file**, as every planner does at the start, and its first answer is the
+   one the old planner would have given: the same board, the same lanes on offer under the same letters,
+   the same questions under 👉, and what was noticed and not filed under 📣, with an offer to file it. It
+   goes on with the plan. Once that answer is given, it takes the section out of the file, and deletes
+   the file when no lane is left in it.
 
 ## Without Herdr
 

@@ -72,15 +72,16 @@ nothing else. "Land it" there is their "it is done".
 
   ```sh
   hc send <planner> "<repo> <slug> stopped at <the step>: <what it needs, in a few words>. Done: <steps>. Left: <steps>."
-  hc send <planner> "<repo> <slug> lane finished, not landed: <steps done>. Decided on the way: <choices, or nothing>. Review: <how many fixed; each one left alone, and why>."
+  hc send <planner> "<repo> <slug> lane finished, not landed: <steps done>. Decided on the way: <how many, or nothing>. Review: <how many fixed, how many left alone>."
   ```
 
   A lane that ends with landing reports as "Ending" says, and only that, with the same "Review:" part at
-  the end of the line when it had a review. The planner tells the person none of it at length. What was
-  left alone is on the issue, where `dev-address` wrote it, and "Decided on the way" is written there
-  before the report, as "Ending" says. A lane that stops for the person says both in its own answer,
-  here, where they can overrule it. Of a lane that landed, the planner says how many there are and the
-  issue to read them on.
+  the end of the line when it had a review. The planner tells the person none of it at length, so it
+  is sent only how many. **Both are on the issue before either report is sent**, whether the lane landed
+  or stopped: what was left alone where `dev-address` wrote it, and what was decided on the way as the
+  comment "Ending" gives, step 1. A lane that stops for the person says both in this session's answer
+  too, under 📣 **News:**, where they can overrule it. Of a lane that landed, the planner says how many
+  there are and the issue to read them on.
 - **The person's answer sets it going again**, said here or passed on by the planner: run the steps that
   are left, with no second question for the ones they already picked.
 
@@ -95,11 +96,11 @@ After `dev-done` has landed the item, in place of that skill's closing options:
 1. **Report one line to the planner:** what landed, and anything filed on the way.
 
    ```sh
-   hc send <planner> "<repo> <slug> landed: <the issues, a few words each>, on main and pushed. Filed on the way: <issues, or nothing>. Decided on the way: <choices, or nothing>."
+   hc send <planner> "<repo> <slug> landed: <the issues, a few words each>, on main and pushed. Filed on the way: <issues, or nothing>. Decided on the way: <how many, or nothing>."
    ```
 
-   "Decided on the way" is each choice the session made that the issue did not settle, a few words each.
-   One the person made is not listed. **Write them on the item's issue first**, as one comment headed
+   "Decided on the way" is how many choices the session made that the issue did not settle.
+   One the person made is not counted. **Write them on the item's issue first**, a few words each, as one comment headed
    "Decided on the way" (`gh issue comment <n>`), when there are any: the planner tells the person only
    how many there are, and that they are there.
 

@@ -20,8 +20,8 @@ A row for each lane, always these five columns:
 - **The first column** is the lane's letter, in bold. Its heading is empty.
 - **Repo:** the repo's name in bold, as its folder is called. "all apps" when the lane is about several apps.
 - **Lane:** a few words for the item, then its issue number. The number stands without the repo's name
-  (`#12`), because the column before it says the repo. When that column names no single repo, and
-  everywhere outside the table, it is `street #12`.
+  (`#12`), because the column before it says the repo. When that column names no single repo, in the
+  column "From" of the lanes on offer, and everywhere outside the table, it is `street #12`.
 - **Steps:** a word or two each, joined with →, in the order they run. A step that is finished has ✓ after
   it; the first one without ✓ is where the lane is. A later step that waits for another lane says so in
   brackets: "Street (once A lands)". When it is the lane's next step that waits, the State says it, and
@@ -70,7 +70,8 @@ Once a lane is picked, its row on the board is as every row there: the issue's n
 Read what is true first: the board already running (below), the sessions, and git.
 
 - **With a board running, show it**, under 📋 **Planning:**. The lanes offered new take the next letters.
-  With nothing new to offer, leave 💡 out.
+  With no lane to offer, 💡 has no table: it holds the planner's other offers alone, or is left out when
+  there are none (`planner.md`, "The parts of an answer").
 - **At most five lanes**, the ones that have not ended included, and about three recommended.
   Each session uses the weekly limit and brings its own questions. One lane is a board too.
 - **Lanes have letters**, so a bare number keeps its meaning. A lane added while others run takes the next

@@ -196,8 +196,9 @@ say, the likelier first, each in straight double quotes and each a whole answer 
 > - Librarian has never been installed on this machine, and a first install asks you things. **It asks:**
 >   install it in lane E, or leave it out, and lane E ends after Pasta. Say "install it" or "leave it out".
 
-**💡 is what could be started, and nothing waits for.** The lanes offered new are a board: read
-`board.md`, beside this file, before offering one, and when the person picks from one ("go", "A and C").
+**💡 is what could be started, and nothing waits for.** The lanes offered new are a table, as
+`board.md`, beside this file, says: read it before offering one, and when the person picks from one
+("go", "A and C").
 They hold nothing up, so an answer that only offers lanes has ℹ️ and no 👉.
 
 Anything else the planner offers is a bullet under the table and its line, after an empty one, or the
@@ -242,10 +243,11 @@ asked: try it, land it, a finding to decide, a folder to trust. One bullet for e
   number, or what a releaser runs ("the release of Tofu 0.35.0").
 - **The tab** is the space and the tab's name, as `herdr-app ls` has them, in bold: it is where the
   person goes.
-- **Where its item stands** is a few words, two short sentences at most: what is built, reviewed, tried,
-  and that it is not landed. It is what the news would have said of that item.
+- **Where its item stands** is a few words, three short sentences at most: what is built, reviewed,
+  tried, what it filed on the way, by its number alone, and that it is not landed. It is what the news
+  would have said of that item.
 - **What it asks** is one sentence, as its session asks it.
-- **Nothing else is in the line, and nothing is set in under it:** no recommendation of the planner's,
+- **Nothing else is in the line's two beats, and nothing is set in under it:** no recommendation of the planner's,
   none of the session's options, nothing it decided on the way, no finding it left alone. All of that is
   in its tab and on its issue. Asked here what a session's options are, the planner reads them from the
   session and says them, as that session's.
@@ -273,17 +275,18 @@ what is on offer, the sessions that wait.
 
 ```
 🧭 **For you:** 👉 1 question about the plan · 💡 AS on offer · 🟠 2 sessions wait: BA, AR
-🧭 **For you:** 👉 2 questions about the plan · 🟠 1 session waits: pasta 19
+🧭 **For you:** 👉 2 questions about the plan · 🟠 1 session waits: `pasta #19`
 🧭 **For you:** 💡 AS, Street's release on offer · no session waits
 🧭 **For you:** nothing about the plan · no session waits
 ```
 
 - **👉 is how many bullets the planner's own part has.** Left out when it asks nothing.
-- **💡 is what is on offer:** each lane by its letter, and any other offer in a few words. Left out when
-  nothing is.
+- **💡 is what is on offer**, apart by commas: each lane by its letter, and any other offer in a few
+  words. Left out when nothing is.
 - **With neither, the line says `nothing about the plan`** in their place.
-- **🟠 is how many sessions wait, and which:** each by its lane's letter, or by its repo and issue number
-  when it is in no lane. With none it says `no session waits`. This piece is always there.
+- **🟠 is how many sessions wait, and which**, apart by commas: each by its lane's letter. One in no
+  lane is named by its issue, as an issue is written everywhere (`pasta #19`), or by its tab's name when
+  it holds none, as a releaser does. With none it says `no session waits`. This piece is always there.
 - It is in every answer of the planner, also one that has ℹ️. It is no question: it does not mark the
   planner's terminal as waiting.
 

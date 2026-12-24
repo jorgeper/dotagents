@@ -4,6 +4,10 @@ What changed for the people who use dotagents, newest first.
 
 ## Unreleased
 
+### Added
+
+- Ask Claude Code what is in Librarian, or a simple question of its data. "What dashboards are in Librarian?" gives them by name, and so do the charts, the sources and a source's tables. "How many requests per service yesterday?" gives the answer, the window it covers and the query that ran. When the data asked for is in no table, the answer says so and names the tables that are there. When Librarian is not running, or the session has no connection to it, the answer says which and what to do, and never "nothing is there". It saves nothing in Librarian.
+
 ## 1.1.0 - 2026-12-24
 
 ### Added
@@ -16,7 +20,6 @@ What changed for the people who use dotagents, newest first.
 - "The search goal is reached" closes the goal, after naming what is still open under it. That is your word alone: when the last item under a goal lands, you are told so and what to say, and the goal stays open until you say it.
 - An item's session now uses what it built before it gives the item back to you: it opens the page, runs the command, installs into a throwaway home, or has a fresh session follow a changed skill, and never touches what you use. What it saw, and what it could not try and why, is on the item's issue as one comment headed "Tried", and passing tests never count. Landing does not wait for it, and its report says whether the item was used. Say "show me it works" to ask for it, and give a project its own way in a new row of its table, **Prove a change**.
 - Claude Code can reach Librarian. Say "connect Librarian" in Claude Code, once on each machine where Librarian runs: it makes an access token, keeps it in Librarian's own `.env` and adds a connection named `librarian`, so a new session has Librarian's tools (the library, a source's tables, queries, saving a chart or a dashboard). Claude Code's settings hold no token. "Is Librarian connected" says which part is missing when the tools are not there: Librarian not running, no token, a token Librarian refuses, or no connection.
-- Ask Claude Code what is in Librarian, or a simple question of its data. "What dashboards are in Librarian?" gives them by name, and so do the charts, the sources and a source's tables. "How many requests per service yesterday?" gives the answer, the window it covers and the query that ran. When the data asked for is in no table, the answer says so and names the tables that are there. When Librarian is not running, or the session has no connection to it, the answer says which and what to do, and never "nothing is there". It saves nothing in Librarian.
 
 ### Changed
 

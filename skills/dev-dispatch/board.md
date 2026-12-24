@@ -278,7 +278,8 @@ beside what was on offer already.
      can be started for it.
    - A find like any other: an item whose worktree has no session, what `plan` holds that can start by now,
      a release of what landed, a cleanup.
-2. **Add the best of it, five things at most**, in the order "Offering one" gives:
+2. **Add the best of it, five things at most**, in the order "Offering one" gives, then what is not filed,
+   and a repo to set up last:
 
    | What was found | Goes in |
    |---|---|
@@ -301,8 +302,8 @@ beside what was on offer already.
    as in every turn, and no more.
 4. **Answer whole, and say under 💬 what the round came to.** The panel draws 💡 from the file, so
    what the file does not hold reaches it only so: how many things were added and as what, why some are
-   lines and no lanes, and how many open issues are left that were not offered. What each one is stands
-   under 💡, and is not said here too.
+   lines and no lanes, and how many open issues are left that another round could offer. What each one is
+   stands under 💡, and is not said here too.
 
    > 💬 **Answer:** Three more: lane 5, and two lines under it, since five lanes are on the board now. 14
    > open issues are left: ask again for more.

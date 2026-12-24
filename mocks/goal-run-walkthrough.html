@@ -3,19 +3,15 @@
 <head>
 <meta charset="utf-8">
 <title>A goal run by the agents (mock, dotagents #37): one case, step by step</title>
-<!-- A mock, never shown in Herdr. Nothing in it is built. The colours are the two jackrabbit themes' own,
-     and the font is read from jackrabbit's clone on this machine when it is there. Every number, version
-     and issue in it is made up for the example. -->
+<!-- A mock, never shown in Herdr. Nothing in it is built. The colours are the two jackrabbit themes' own.
+     Every number, version and issue in it is made up for the example. -->
 <style>
-  @font-face { font-family: Nunito; font-weight: 400; src: url("file:///Z:/src/jackrabbit/mods/jackrabbit-look/fonts/Nunito-Regular.ttf"); }
-  @font-face { font-family: Nunito; font-weight: 600; src: url("file:///Z:/src/jackrabbit/mods/jackrabbit-look/fonts/Nunito-SemiBold.ttf"); }
-  @font-face { font-family: Nunito; font-weight: 700; src: url("file:///Z:/src/jackrabbit/mods/jackrabbit-look/fonts/Nunito-Bold.ttf"); }
   :root { --chrome:#242426; --canvas:#111113; --surface:#1c1c1e; --raised:#2c2c2e; --hover:#ffffff0d; --selected:#a9c4f529; --border:#ffffff1a;
     --fg:#f2f2f7; --muted:#9a9aa0; --dim:#818186; --accent:#3870d4; --working:#0a84ff; --blocked:#ff9f0a; --done:#30d158; --pink:#ff6fb5; --other:#a78bda; --on-or:#2a1800; --term:#0c0c0e; }
   [data-theme="light"] { --chrome:#f2f2f5; --canvas:#ededed; --surface:#ffffff; --raised:#e9e9eb; --hover:#0000000a; --selected:#2f5fb321; --border:#0000001a;
     --fg:#111113; --muted:#636368; --dim:#828286; --accent:#3a70d2; --working:#007aff; --blocked:#a85500; --done:#1f7a35; --pink:#b0287a; --other:#6d4fb0; --on-or:#ffffff; --term:#fafafa; }
   * { box-sizing: border-box; }
-  body { margin:0; background:var(--canvas); color:var(--fg); font:13px/1.4 Nunito, system-ui, sans-serif; }
+  body { margin:0; background:var(--canvas); color:var(--fg); font:13px/1.4 system-ui, sans-serif; }
   button { font:inherit; }
   .top { position:sticky; top:0; z-index:5; background:var(--surface); border-bottom:1px solid var(--border); padding:9px 18px; display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; }
   .top h1 { margin:0; font-size:15px; font-weight:600; } .top h1 small { font-weight:400; color:var(--muted); font-size:12.5px; }

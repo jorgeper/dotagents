@@ -1,3 +1,4 @@
+import ast
 import importlib.util
 import io
 import json
@@ -66,11 +67,15 @@ class Machine:
         self.calls.append(list(argv))
         if argv[0] == "claude":
             if argv[1:4] == ["mcp", "get", "librarian"]:
+                if getattr(self, "get", None):
+                    return self.get
                 return (0, self.connection, "") if self.connection else (1, "", 'No MCP server named "librarian".')
             if argv[1:3] == ["mcp", "add"]:
                 self.connection = GOT
                 return 0, "Added stdio MCP server librarian", ""
         if argv[:2] == ["librarian", "status"]:
+            if getattr(self, "status", None):
+                return self.status
             return (0, RUNNING, "") if self.running else (1, "", STOPPED)
         if argv[:2] == ["librarian", "mcp"]:
             if self.kept() is None:
@@ -99,6 +104,8 @@ class Base(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.m = Machine(self.tmp.name)
+        self.m.status = None
+        self.m.get = None
         self.out = io.BytesIO()
         fake = type("Out", (), {"buffer": self.out})()
         p = patch.object(connect.sys, "stdout", fake)
@@ -109,7 +116,7 @@ class Base(unittest.TestCase):
         return self.out.getvalue().decode("utf-8")
 
     def look(self):
-        return dict((p[0], p) for p in connect.look(self.m.run, self.m.which, self.m.environ))
+        return dict((p.key, p) for p in connect.look(self.m.run, self.m.which, self.m.environ))
 
     def setup(self, name="claude-code", renew=False):
         return connect.setup(name, renew, self.m.run, self.m.which, self.m.environ)
@@ -149,20 +156,22 @@ class EnvFile(unittest.TestCase):
 
 class Answers(unittest.TestCase):
     def test_a_good_answer_counts_the_tools(self):
-        self.assertEqual(connect.read_answers(0, answers("{}", tools=7), ""), (True, "Librarian accepts the kept token: 7 tools."))
+        self.assertEqual(connect.read_answers(0, answers("{}", tools=7), ""), (True, "Librarian accepts the kept token: 7 tools.", ""))
 
     def test_a_refused_token_is_said_as_that(self):
-        ok, sentence = connect.read_answers(0, answers(REFUSED, True), "")
+        ok, sentence, why = connect.read_answers(0, answers(REFUSED, True), "")
         self.assertFalse(ok)
+        self.assertEqual(why, "refused")
         self.assertIn("refuses the kept token", sentence)
 
     def test_another_refusal_is_given_in_its_own_words(self):
-        ok, sentence = connect.read_answers(0, answers("Librarian is not running.", True), "")
+        ok, sentence, why = connect.read_answers(0, answers("Librarian is not running.", True), "")
         self.assertFalse(ok)
+        self.assertEqual(why, "other")
         self.assertIn("Librarian is not running.", sentence)
 
     def test_no_answer_gives_what_the_command_said(self):
-        ok, sentence = connect.read_answers(1, "", NO_TOKEN + "\n")
+        ok, sentence, why = connect.read_answers(1, "", NO_TOKEN + "\n")
         self.assertFalse(ok)
         self.assertIn("exit 1", sentence)
         self.assertIn("Give the access token", sentence)
@@ -190,44 +199,69 @@ class Look(Base):
         self.m.installed = False
         parts = self.look()
         self.assertEqual(list(parts), ["command"])
-        self.assertFalse(parts["command"][1])
+        self.assertFalse(parts["command"].ok)
         self.assertEqual(self.m.calls, [])
 
     def test_stopped_and_nothing_made(self):
         self.m.running = False
         parts = self.look()
-        self.assertFalse(parts["running"][1])
-        self.assertIn("librarian start", parts["running"][3])
-        self.assertFalse(parts["token"][1])
+        self.assertFalse(parts["running"].ok)
+        self.assertIn("librarian start", parts["running"].todo)
+        self.assertFalse(parts["token"].ok)
         self.assertNotIn("accepted", parts)
-        self.assertFalse(parts["claude"][1])
+        self.assertFalse(parts["claude"].ok)
 
     def test_everything_there(self):
         self.setup()
         parts = self.look()
-        self.assertEqual([k for k, p in parts.items() if not p[1]], [])
+        self.assertEqual([k for k, p in parts.items() if not p.ok], [])
         self.assertEqual(list(parts), ["command", "running", "token", "accepted", "claude"])
 
     def test_a_revoked_token(self):
         self.setup()
         self.m.tokens.clear()
         parts = self.look()
-        self.assertFalse(parts["accepted"][1])
-        self.assertIn("--renew", parts["accepted"][3])
+        self.assertFalse(parts["accepted"].ok)
+        self.assertIn("--renew", parts["accepted"].todo)
 
-    def test_a_token_in_the_environment_counts(self):
+    def test_a_token_in_the_environment_alone_is_not_kept(self):
         self.m.environ["LIBRARIAN_MCP_TOKEN"] = "sm_y"
-        self.assertTrue(connect.token_kept(self.m.environ))
+        token = self.look()["token"]
+        self.assertFalse(token.ok)
+        self.assertIn("this environment only", token.says)
+
+    def test_a_status_that_fails_another_way_is_said_in_its_own_words(self):
+        self.m.status = (1, "", "config.toml cannot be read: line 3.\n")
+        running = self.look()["running"]
+        self.assertFalse(running.ok)
+        self.assertEqual(running.why, "unknown")
+        self.assertIn("config.toml cannot be read", running.says)
+        self.assertNotIn("librarian start", running.todo)
+
+    def test_claude_failing_another_way_is_not_no_connection(self):
+        self.m.get = (1, "", "The settings file cannot be read.\n")
+        claude = self.look()["claude"]
+        self.assertEqual(claude.why, "unknown")
+        self.assertIn("settings file cannot be read", claude.says)
+        self.assertEqual(self.setup(), 1)
+        self.assertFalse([c for c in self.m.calls if c[1:3] == ["mcp", "add"]])
+
+    def test_a_connection_of_one_project_is_said_as_that(self):
+        self.setup()
+        self.m.connection = GOT.replace("User config (available in all your projects)", "Local config (private to you in this project)")
+        claude = self.look()["claude"]
+        self.assertTrue(claude.ok)
+        self.assertIn("in one place only", claude.says)
 
     def test_a_connection_that_launches_something_else(self):
         self.m.connection = "  Type: http\n  URL: http://127.0.0.1:1/mcp\n"
         parts = self.look()
-        self.assertFalse(parts["claude"][1])
-        self.assertIn("left as it is", parts["claude"][3])
+        self.assertFalse(parts["claude"].ok)
+        self.assertIn("left as it is", parts["claude"].todo)
 
     def test_no_claude_command(self):
         self.m.claude = False
-        self.assertFalse(self.look()["claude"][1])
+        self.assertFalse(self.look()["claude"].ok)
 
 
 class Setup(Base):
@@ -275,6 +309,38 @@ class Setup(Base):
         self.assertEqual(self.m.kept(), old)
         self.assertEqual(self.m.made, 1)
 
+    def test_renew_revokes_nothing_when_no_token_is_kept(self):
+        self.m.tokens["claude-code"] = "sm_elsewhere"
+        self.assertEqual(self.setup(renew=True), 1)
+        self.assertEqual(self.m.tokens["claude-code"], "sm_elsewhere")
+        self.assertNotIn(["librarian", "token", "revoke", "claude-code"], self.m.calls)
+
+    def test_a_token_that_cannot_be_written_is_revoked_again(self):
+        with patch.object(connect, "replace", side_effect=PermissionError("held open")):
+            self.assertEqual(self.setup(), 1)
+        self.assertEqual(self.m.tokens, {})
+        self.assertIsNone(self.m.kept())
+        self.assertEqual(os.listdir(self.m.home), [".env"])
+        self.assertIn("revoked again", self.said())
+        self.assertNotIn("sm_", self.said())
+        self.assertEqual(self.setup(), 0)
+
+    def test_a_refused_token_in_the_environment_is_not_renewed(self):
+        self.setup()
+        old = self.m.kept()
+        self.m.tokens.clear()
+        self.m.environ["LIBRARIAN_MCP_TOKEN"] = "sm_y"
+        self.assertEqual(self.setup(renew=True), 1)
+        self.assertEqual(self.m.kept(), old)
+        self.assertIn("Take it out there", self.said())
+
+    def test_a_line_with_a_token_among_words_is_never_said(self):
+        real = self.m.run
+        self.m.run = lambda argv, feed=None: (1, "Token: sm_secret here\n", "It failed.\n") if argv[1:3] == ["token", "create"] else real(argv, feed)
+        self.assertEqual(self.setup(), 1)
+        self.assertNotIn("sm_", self.said())
+        self.assertIn("It failed.", self.said())
+
     def test_renew_puts_a_new_token_in_its_place(self):
         self.setup()
         old = self.m.kept()
@@ -303,8 +369,23 @@ class Setup(Base):
 
 
 class Main(Base):
-    def test_a_name_that_is_not_one(self):
-        self.assertEqual(connect.main(["setup", "--name", "a b; rm"]), 2)
+    def test_a_name_that_is_not_one_by_librarians_rule(self):
+        for name in ("a b; rm", "9lives", "a" * 33, "Upper"):
+            self.assertEqual(connect.main(["setup", "--name", name]), 2)
+        self.assertTrue(connect.A_NAME.match("a" * 32))
+
+    def test_check_takes_no_options(self):
+        self.assertEqual(connect.main(["check", "--name", "laptop"]), 2)
+        self.assertEqual(connect.main(["check", "--renew"]), 2)
+        self.assertIn("connect.py check", self.said())
+
+    def test_the_write_is_tried_again_while_something_holds_the_file(self):
+        with patch.object(connect.os, "replace", side_effect=[PermissionError("held"), None]) as r:
+            connect.replace("a", "b", wait=0)
+        self.assertEqual(r.call_count, 2)
+        with patch.object(connect.os, "replace", side_effect=PermissionError("held")):
+            with self.assertRaises(PermissionError):
+                connect.replace("a", "b", tries=2, wait=0)
 
     def test_no_command_prints_how(self):
         self.assertEqual(connect.main([]), 2)
@@ -312,8 +393,10 @@ class Main(Base):
 
     def test_the_script_is_python_3_7(self):
         source = SCRIPT.read_text(encoding="utf-8")
-        self.assertNotIn(":=", source)
-        self.assertNotIn("removeprefix", source)
+        if sys.version_info >= (3, 8):
+            ast.parse(source, feature_version=(3, 7))   # the grammar: no := and no f"{x=}"
+        for newer in ("removeprefix", "removesuffix", "capture_output", "text=True", "match ", "from typing", "dirs_exist_ok"):
+            self.assertNotIn(newer, source)
 
 
 if __name__ == "__main__":

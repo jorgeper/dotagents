@@ -8,8 +8,8 @@ description: Use when the person asks to connect Claude Code to Librarian or ask
 Librarian is a Space Monkey app that keeps dashboards and charts over data sources. A Claude Code
 session reaches it through the MCP connection named `librarian`: its tools are `mcp__librarian__*`
 (`library_get`, `source_tables`, `query_build`, `query_parse`, `query_run`, `chart_save`,
-`dashboard_save`). The other `librarian-*` skills work through those tools and send here when they
-cannot.
+`dashboard_save`, and `status`, `about` and `me`, which every Space Monkey app has). The other
+`librarian-*` skills work through those tools and send here when they cannot.
 
 The connection has three parts, and `connect.py`, beside this file, looks at each:
 
@@ -60,9 +60,10 @@ Report each line it prints. Done when the last line says Claude Code reaches Lib
 - **Librarian stopped, or not installed:** the script says so and makes nothing. Starting it is
   `librarian start`; installing it is `spacemonkey-install`'s. Ask before either, then run setup again.
 - **The kept token is refused:** `setup --renew` revokes the token named `claude-code` and keeps a
-  new one. Anything else holding the old token stops working, so run it on the person's yes.
-- **The name `claude-code` is taken and its token is kept nowhere:** the script says so. The
-  person picks: another name (`--name <name>`), or `setup --renew`.
+  new one. Anything else holding a token of that name stops working, so run it on the person's yes.
+- **The name `claude-code` is taken and no token is kept:** the script says so, and revokes
+  nothing. The person picks: another name (`setup --name <name>`), or they revoke that token
+  (`librarian token revoke claude-code`) and setup is run again.
 - **A connection named `librarian` that launches something else:** left as it is. Show it
   (`claude mcp get librarian`) and ask.
 

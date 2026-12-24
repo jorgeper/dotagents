@@ -131,7 +131,6 @@ Connect each CLI to the `street` MCP server using **Manage apps > Copy MCP confi
 in Street. Authorize `artifact_list` and/or `artifact_add` for the intended space.
 Installing the skills doesn't grant access.
 
-
 ### Extra setup for the `librarian-*` skills
 
 Claude Code reaches [Librarian](https://github.com/jorgeper/librarian) through an MCP connection

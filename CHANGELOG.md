@@ -4,6 +4,13 @@ What changed for the people who use dotagents, newest first.
 
 ## Unreleased
 
+### Added
+
+- Goals, worked by hand. Say "make a goal: I can find an old paste in Pasta in a few seconds" to the planner or to a thinker, and a thinker writes it with you: your two sentences, a "done when" list you can check by using the thing, what is not included, and a short name of one or two words ("search"). It is filed as an issue with the label `goal`, in the repo most of its work is in, and its items are its sub-issues, in whatever repo they are in. Nothing runs by itself: you pick each item and say "done" as before.
+- An issue that is filed is put under the open goal it plainly serves, and the session says so in one line, or says that it serves none. It is never forced under one. "Put pasta 18 under the search goal" does it for an issue that is there already, and "take 18 out of the search goal" undoes it.
+- The planner's answer has a new part, 🎯 **Goals:**, with one line for each open goal and how far it is ("**search** `pasta #12`: 2 of 5 done."). It offers first what is under a goal and blocked by nothing, and "Why now" of such a lane names the goal. "Where am I" says the goals too, and "show me the search goal" says its "done when" list and its items.
+- "The search goal is reached" closes the goal, after naming what is still open under it. That is your word alone: when the last item under a goal lands, you are told so and what to say, and the goal stays open until you say it.
+
 ## 1.0.0 - 2026-12-24
 
 ### Added

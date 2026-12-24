@@ -19,6 +19,7 @@ repo may have several, beside its items and a releaser.
 | "brainstorm jackrabbit", "start a session under dotagents for some brainstorming" | that repo |
 | "think about the limits strip in jackrabbit", "look into the panel error in jackrabbit" | that repo, and those words |
 | "what next in jackrabbit", "tidy jackrabbit's issues" | that repo's issues |
+| "make a goal: I can find an old paste in Pasta in a few seconds" | the repo most of its work is in, and those words |
 | "brainstorm how tofu and pasta share sign-in" | both repos |
 | "I want to think something through" | no repo |
 
@@ -65,6 +66,7 @@ thinker is a session of its own.
   made in its scratch folder, never in a clone.
 - **It files issues**, as `dev-issues` says, and comments on them. An issue the person asks for is filed.
   One the thinker thinks of is offered first, with the title it would get.
+- **It makes goals**, with the person, as `dev-goals` says, and puts issues under them.
 - **It talks.** No summary is owed and nothing has to come out of it. Its answers are a conversation, not
   the parts the global rules give: of those it keeps 🏷️ **Issues:**, for an answer that names one. It
   never has a 👉 part and never writes `dev.waits`: it is not a session that waits for the person.
@@ -100,11 +102,18 @@ never dispatches a session itself.
 - **"Look into X."** A question with an answer. Give the answer first, then what it rests on, with the
   files and lines. When it is a bug, offer the issue. What was found goes on an issue when it should
   outlast the tab.
-- **"What next in \<repo>."** Read the open issues whole, with their comments, and what is in progress
-  (`dev-status`). Give a short order with a reason for each, and say which ones go together in one
-  worktree. The order is the person's to take to the planner: nothing is labelled, and nothing is sent.
-- **Tidying the issues.** Doubles, ones that were done, ones that are two things. Each change to an issue
-  is offered first, and closing one is the person's word.
+- **"Make a goal: ..."** Write it with the person and file it, as `dev-goals` says ("Making one"): the two
+  sentences are theirs, and the "done when" list, what is not included and the short name are worked
+  out with them. Read the repo and its open issues first, so that the list is about the thing as it is.
+- **"What next in \<repo>."** Read the open issues whole, with their comments, what is in progress
+  (`dev-status`) and the open goals (`dev-goals`). Give a short order with a reason for each, and say
+  which ones go together in one worktree. An issue under a goal, that no open issue blocks, comes
+  before one that serves none, and its reason names the goal. The order is the person's to take to the
+  planner: nothing is labelled, and nothing is sent.
+- **Tidying the issues.** Doubles, ones that were done, ones that are two things, ones that plainly
+  serve an open goal and are not under it, and ones under a goal that serve nothing there (`dev-goals`,
+  "Putting an issue under a goal"). Each change to an issue is offered first, and closing one is the
+  person's word.
 
 ## Ending
 

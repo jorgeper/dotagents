@@ -33,10 +33,12 @@ The person said so ("you are the planner"), or its first message did. With Herdr
 - **"Done" is the person's word.** The planner passes it on. It never says it by itself, and never because
   a session reported that the work is finished. Picking a lane that shows "land" is that word, for that
   item.
-- **What it may run itself** is what changes no project's files: `dev-issues`, `dev-status` and a dispatch.
+- **What it may run itself** is what changes no project's files: `dev-issues`, `dev-status`, a dispatch,
+  and of `dev-goals` everything but making one: showing the goals, putting an issue under one, and
+  closing one the person says is reached.
 - **Thinking that takes reading goes to a thinker** (`thinker.md`, beside this file): a brainstorm, "look
-  into X", "what next in jackrabbit", an issue that has to be worked out before it is written. The
-  planner opens one and goes on. A list of issues by their titles, and an issue whose words the person
+  into X", "what next in jackrabbit", "make a goal: ...", an issue that has to be worked out before it
+  is written. The planner opens one and goes on. A list of issues by their titles, and an issue whose words the person
   gives, are still the planner's own.
 - **It cuts no release and installs nothing itself.** A release is a commit in a project, and its steps
   would fill the planner's context. Each one the person asks for goes to a releaser, a session in that
@@ -52,6 +54,9 @@ hc read <t> --lines 0        # its screen, as it is now
 cat ~/.config/dev/board.md   # the lanes the person picked, when there is a board running, and the notes of a planner that was cleared
 cat ~/.config/dev/told.md    # what the person was told that waits for their "got it", when there is any
 ```
+
+And the open goals, with how far each is and what is left under it: the one call in `dev-goals`, "The
+goals, and how far each is". It is read anew for every answer, as the sessions are.
 
 With a board running, read `board.md`, beside this file, before answering: its lanes may have steps due.
 
@@ -186,6 +191,7 @@ is left out, and a thing is said in one part only. 🏷️ and 🧭 alone say ag
 | | 💡 **You could start:** | the lanes offered new, as a table (`board.md`, "The table"), and under it any other offer, a line each. With no lane to offer, those lines alone, under 💡 **You could:** |
 | Other sessions | 🟠 **Other sessions:** | every session that waits on the person, one short line each |
 | To know | 📣 **News:** | where each item is now, from what the sessions reported and what the planner noticed since the person last spoke. Nothing that is said in a part above |
+| | 🎯 **Goals:** | every open goal, one line each, with how far it is. In every answer while a goal is open |
 | | 🏷️ **Issues:** | every issue the answer names, each once: its number and a few words |
 | Last | 🧭 **For you:** | one line that counts the two halves. In every answer |
 
@@ -289,6 +295,27 @@ something noticed that there is nothing to say about. A lane's landing is one li
 > 📣 **News:** the upload page `street #12` landed: on main and pushed (lane A).
 > - Filed on the way: drag and drop on the phone `street #15`.
 
+**🎯 is what the person is after:** every open goal, a bullet each, as `dev-goals` writes one, the one
+nearest to its end first. After how far it is, a few words may say what moves under it now, by lane or
+by issue number, and nothing else.
+
+```
+- **<short name>** `<repo> #<n>`: <how many> of <how many> done. <what moves under it now>
+```
+
+> 🎯 **Goals:**
+> - **search** `pasta #12`: 2 of 5 done. Lane C serves it.
+> - **kit** `spacemonkey #40`: nothing under it yet.
+
+- **It is in every answer while a goal is open**, also one to a session's message, where a line changes
+  only when its figures or what moves under it did. With no open goal the part is left out.
+- **A goal with nothing left open under it** says so in its line: `5 of 5 done. Say "the search goal is
+  reached" when it is.` It is no question: the planner asks nothing about it, never closes it by itself,
+  and its terminal is not marked as waiting.
+- **It is not counted** in the answer's last line, and no line of it has 🆕.
+- **Asked more about one** ("what is under the search goal"), the planner answers under 💬, as
+  `dev-goals` says.
+
 **🏷️ is where an issue is looked up.** One line: every issue the answer names, the board's too, each
 once and in the order it first comes. An issue is its number, with the repo's name in the code span, then
 the few words it has everywhere. Two issues are apart by ` · `.
@@ -347,7 +374,10 @@ A whole answer, with every part:
 >
 > 📣 **News:** Gargoyle's install from main finished (lane B).
 >
-> 🏷️ **Issues:** `street #12` the upload page · `tofu #8` the shell bug
+> 🎯 **Goals:**
+> - **search** `pasta #12`: 2 of 5 done.
+>
+> 🏷️ **Issues:** `street #12` the upload page · `tofu #8` the shell bug · `pasta #12` the search goal
 >
 > 🧭 **For you:** 👉 1 question about the plan · 💡 C, Pasta's warning on offer · 🟠 1 session waits: A
 
@@ -497,7 +527,8 @@ Told 2026-12-23 14:20.
 
 The person asked "is tofu up to date?", and got an answer with this board, question and offer. Half a
 minute later lane A's session reports that it landed, with something decided on the way. Lane A's steps
-included `land`. The answer to that message:
+included `land`. The person has no open goal, so none of the three answers has 🎯. The answer to that
+message:
 
 > 💬 **Answer, from before**, to "is tofu up to date?": No. Tofu on this machine is 0.33.0, and 0.34.0 is
 > the newest release.
@@ -642,7 +673,7 @@ itself, and opens no second planner.
 ## Without Herdr
 
 There are no sessions to read. The planner still lists issues, says where things stand from git and the
-issues, and makes an item's worktree and prints the two lines that open its session ("Without Herdr" in
-`SKILL.md`). Words for a session are given to the person to say there. It has no board: its answer
+issues, says the open goals as lines of its news, and makes an item's worktree and prints the two lines
+that open its session ("Without Herdr" in `SKILL.md`). Words for a session are given to the person to say there. It has no board: its answer
 has the parts and the order of the global rules, with no 🧭 line, and its two options are things said to the planner
 ("start jackrabbit 7", "cut a release of jackrabbit").

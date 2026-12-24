@@ -27,6 +27,7 @@ git -C <main> fetch --prune origin            # so "pushed" is true as of now
 | **Behind** | `git rev-list --count main..origin/main` | not 0 |
 | **Landed, not removed** | worktrees and local branches with nothing past `main` (`git branch --merged main`) | there is any |
 | **Worktree folders with no worktree** | folders under the **Worktrees** row's folder that `git worktree list` does not name | there is any |
+| **Goals** | the open goals and how far each is (`dev-goals`, "The goals, and how far each is": one call). Of those, the ones that live in this repo or have an item in it | there is any |
 | **Issues left open** | open issues that commits on `main` name: `gh issue list --state open --json number,title`, then `git log --oneline -E --grep "#<n>\b" main` | there is any |
 | **Released** | the newest version tag and its date, and how many commits and lines under `## Unreleased` `main` has since | always |
 | **Installed** | what the **Install** row's command says is installed. For a Space Monkey app (its `package.json` depends on `spacemonkey`), what `spacemonkey-install` says is running (`<app> about --json`, or `build` in `~/.<app>/install.json`) | the section has an **Install** row, or the repo is a Space Monkey app |
@@ -39,13 +40,17 @@ With no `~/.config/dev/home`, leave the first row out. Other repos are read only
 Short, in this order, leaving out every part with nothing in it:
 
 1. **A clone in an unusual place**, and where the usual one is.
-2. **In progress**: one line per item: its name, what its issues are in a few words, how many commits, and
-   whether it has changes not committed.
-3. **Left lying**: one line each, saying what it is and what would settle it ("`work/19-themes` is on
+2. **Goals**: one line per goal, as `dev-goals` writes one: its short name, its issue and how far it
+   is ("**search** `pasta #12`: 2 of 5 done."), then which of its items is in progress here, by number.
+   A goal with nothing left open under it is said as left lying, in part 4: "say 'the search goal is
+   reached' when it is".
+3. **In progress**: one line per item: its name, what its issues are in a few words, how many commits, and
+   whether it has changes not committed. An item under a goal names it, by its short name.
+4. **Left lying**: one line each, saying what it is and what would settle it ("`work/19-themes` is on
    `main` and its worktree is still there: say 'remove it'").
-4. **Released and installed**: the newest version, what `main` has since, what is installed. Mark an
+5. **Released and installed**: the newest version, what `main` has since, what is installed. Mark an
    installed worktree, or one with changes not committed: a try that was never ended.
-5. **What could be done next**, in the form the global rules give.
+6. **What could be done next**, in the form the global rules give.
 
 Nothing left lying is said in one line: "Nothing is left lying."
 
@@ -78,6 +83,9 @@ state of its review when its commits name an issue (`dev-done`, step 2).
 Say one line per repo that has something, and nothing for the others: the repo, each open item with what
 it is in a few words, how many commits and whether it is reviewed, then what is not pushed or not
 committed. When the loop says the clones folder is not known, say so and read only this repo.
+
+Before the repos, every open goal, a line each as in "What to say": this one part is read from GitHub
+(`dev-goals`, one call for all of them), and is left out when `gh` does not answer.
 
 ## A cleanup, when asked for
 

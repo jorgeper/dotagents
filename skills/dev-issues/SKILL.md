@@ -48,6 +48,7 @@ Newest first. One row per issue, nothing wrapped onto a second line where it can
   |---|---|
   | `in progress` and the worktree's name | a `work/*` branch's commits name it |
   | `built in part` | open, and commits on `main` name it: `git log --oneline -E --grep "#<n>\b" main` |
+  | `goal` and how far it is ("goal: 2 of 5") | the label `goal`: `gh issue view <n> --json subIssuesSummary` |
   | `bug` | the label |
   | `open` | none of the above |
   | `closed` and the date | closed |
@@ -55,10 +56,12 @@ Newest first. One row per issue, nothing wrapped onto a second line where it can
 Under the table, one line: how many, and the ones in progress, by number ("2 are in progress: #21, #22").
 Nothing else: no advice on what to do next unless asked.
 
+"Show me the goals" and "what is under the search goal" are `dev-goals`.
+
 ## Filing one
 
 Asking for an issue is the yes for filing it. A bug only mentioned in passing is offered first, as
-`dev-start` says.
+`dev-start` says. A goal ("make a goal: ...") is not filed here: `dev-goals` has its form.
 
 1. **Look for one that already says it:** `gh issue list --state all --search "<words>"`. When there is
    one, name it and ask whether to add to it (`gh issue comment <n>`) or file a new one.
@@ -67,7 +70,11 @@ Asking for an issue is the yes for filing it. A bug only mentioned in passing is
    - the body: what happens and what should, how to see it, and every decision already made about it in
      this conversation. Leave out how to build it unless that was decided.
    - the label `bug` for something that goes wrong, when the repo has that label.
-3. **Read it for secrets and personal data** before it leaves, as the global rules say, then
+3. **Look at the open goals** (`dev-goals`, "Putting an issue under a goal"): one call. When the issue
+   plainly serves one, it is filed as that goal's sub-issue (`--parent <the goal's url>`). When it
+   serves none, it is filed as ever. Never force one. With no open goal there is nothing to say.
+4. **Read it for secrets and personal data** before it leaves, as the global rules say, then
    `gh issue create --title "<title>" --body-file <a file in the scratch folder>`.
-4. **Say** its number as a link and what it is, and what could be done next: "work on <n>" to start it,
+5. **Say** its number as a link and what it is, then in one line the goal it was filed under, by its
+   short name, or that it serves no open goal, and what could be done next: "work on <n>" to start it,
    or nothing, when it was filed for later.

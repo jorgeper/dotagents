@@ -58,7 +58,8 @@ in the answer's last line (`planner.md`, "The parts of an answer"):
 - **From** is the issue by its number alone, with the repo's name in the code span and no title: the 🏷️
   line has the title. A few words may follow it ("on main and not installed here"). Where there is no
   issue, a few words alone ("what is on main since 0.4.0").
-- **Why now** is one short sentence for that lane.
+- **Why now** is one short sentence for that lane. A lane whose item is under a goal names the goal
+  first, by its short name: "Serves the search goal. Nothing else touches Pasta."
 - **The line under the table** always has that form: the letters recommended, then what "Go" runs, and
   no reason, since "Why now" has it. With several: `I recommend D and E. "Go" runs D and E only.`
 
@@ -67,7 +68,13 @@ Once a lane is picked, its row on the board is as every row there: the issue's n
 
 ## Offering one
 
-Read what is true first: the board already running (below), the sessions, and git.
+Read what is true first: the board already running (below), the sessions, git, and the open goals with
+what is left under each (`dev-goals`, "The goals, and how far each is").
+
+- **What serves a goal is offered first:** an item that is open, under a goal, with no session, and
+  that no open issue blocks. Then what serves none. An item that an open issue blocks is not offered
+  before that one has landed, unless both are in one lane, in that order. This sets what is offered and
+  recommended first, and holds nothing back: the person may start anything.
 
 - **With a board running, show it**, under 📋 **Planning:**. The lanes offered new take the next letters.
   With no lane to offer, 💡 has no table: it holds the planner's other offers alone, or is left out when

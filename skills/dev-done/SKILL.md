@@ -104,6 +104,12 @@ is done. Landing one alone means splitting its commits out, and only when they a
    was built) gets the comment and stays open: say which, and what is left. An issue in another repo is
    named with its repo (`Refs owner/repo#5`) and closed there only when the person says this item
    finishes it.
+
+   **An issue under a goal** (`gh issue view <n> --json parent`: its parent has the label `goal`) moves
+   that goal on. Say so in one line of the closing answer, under 📣: the goal by its short name and how
+   far it now is ("the search goal `pasta #12`: 3 of 5 done"). When nothing is left open under it, say
+   that, and what to say: "the search goal is reached". The goal itself is never closed here: that is
+   the person's word (`dev-goals`, "Reached").
 9. **Stop what the item started**: servers and anything else run for a try, and their throwaway folders.
    When this worktree is what is installed on this machine (the **Install** row's command says what
    is; for a Space Monkey app, `spacemonkey-install`), say so and offer to put `main` there: the

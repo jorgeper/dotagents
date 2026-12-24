@@ -1,6 +1,6 @@
 ---
 name: dev-goals
-description: Use when the person asks to make a goal ("make a goal: I can find an old paste in Pasta in a few seconds", "that should be a goal"), to see their goals ("show me the goals", "how far is the search goal", "what is under the kit goal"), to put an issue under one or take it out ("put pasta 18 under the search goal", "take 18 out of the search goal"), or says one is reached ("the search goal is reached"). Also for a session that files an issue, lists what could be worked on next, or says where things stand, when dev-issues, dev-dispatch or dev-status sends it here. Not for filing an issue that is no goal (dev-issues), and not for starting work on one (dev-start).
+description: 'Use when the person asks to make a goal ("make a goal: I can find an old paste in Pasta in a few seconds", "that should be a goal"), to see their goals ("show me the goals", "how far is the search goal", "what is under the kit goal"), to put an issue under one or take it out ("put pasta 18 under the search goal", "take 18 out of the search goal"), or says one is reached ("the search goal is reached"). Also for a session that files an issue, lists what could be worked on next, or says where things stand, when dev-issues, dev-dispatch or dev-status sends it here. Not for filing an issue that is no goal (dev-issues), and not for starting work on one (dev-start).'
 ---
 
 # Goals

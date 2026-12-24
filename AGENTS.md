@@ -8,6 +8,7 @@ dotagents is the person's global agent setup: the rules every agent follows on e
 - `skills/` — one folder per skill, each with a `SKILL.md`. `install.sh` copies each one into the agents' skill folders.
 - `statusline/` — `statusline.py`, the status line Claude Code and Copilot CLI run, copied to each. `configure.py` turns it on in each agent's own settings file and picks Codex's footer items to match; `install.sh` runs it, and it is not copied to a machine.
 - `install.sh` — makes every copy, and remembers what it copied and what it installed. The README lists what goes where. `test_install.sh` tests its sources, its plan, its record and its roll back, in a throwaway clone and home.
+- `check_skills.py` — checks that every skill's frontmatter is YAML each agent reads, without a YAML parser. `test_skills.py` tests it, and `test_doctor.py` tests `doctor.py`, which `install.sh --doctor` runs.
 
 ## Installing it on a machine, and after every change
 
@@ -40,6 +41,7 @@ Before naming a skill, list `skills/`. If a prefix for its subject already exist
 When adding or renaming a skill:
 
 - Add or update its row in the skills table in `README.md`.
+- Its frontmatter is one `name: value` line for each key. A `description` that holds a colon followed by a space, or a space followed by `#`, is put in single quotes whole, with a `'` inside it written `''`: Copilot CLI drops a skill whose frontmatter is not valid YAML, and the other agents do not. `python check_skills.py` says so.
 - To try it, run `bash install.sh` in the worktree, so the new folder is copied into place on this machine.
 - Keep per-machine details, such as local paths, out of the skill. Have it read them from an environment variable or a config file, as the `brain-*` skills do.
 
@@ -62,7 +64,7 @@ They read this table. `dev-setup` wrote it; change a row by hand when it is wron
 | | |
 |---|---|
 | Worktrees | `../dotagents-work/<slug>` (beside the main checkout), on the branch `work/<slug>` |
-| Check before landing | `bash -n install.sh`, then `bash test_install.sh`, then a whole install into a throwaway home: `HOME="$(mktemp -d)" bash install.sh` must end with status 0 |
+| Check before landing | `python check_skills.py`, then `python -m unittest`, then `bash -n install.sh`, then `bash test_install.sh`, then a whole install into a throwaway home: `HOME="$(mktemp -d)" bash install.sh` must end with status 0 |
 | Try a change | `bash install.sh --plan` in the worktree, then `bash install.sh`: this machine's agents then have the worktree's rules and skills, in sessions started after it. When the try is over, `bash install.sh --rollback` in the main checkout puts back what was installed before it, and `--release` the newest release |
 | Prove a change | `HOME="$(mktemp -d)" bash install.sh` in the worktree, then look at what is in that home: the rules file at each agent's path, the changed skill's folder, the status line. A changed skill or rule is also followed once, by a session that has not seen the work, given the file from the worktree and a situation the change is about, in a throwaway repo. A changed status line is run on a made-up session (`python statusline/statusline.py`, with the JSON an agent gives it on its input) |
 | Install | `bash install.sh --release` for the newest release, `--release <version>` for one, `--main` for `main`, no flag for the checkout it is run in. `--plan` with any of them shows what would change and changes nothing. `--installed` says what is installed, from `~/.config/dotagents/install.json`. `--rollback` puts back what was installed before the last install. In Git Bash on Windows. What comes after an install is in "Installing it on a machine, and after every change" |

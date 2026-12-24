@@ -12,3 +12,4 @@ secrets*
 .DS_Store
 # generated files
 output/
+__pycache__/

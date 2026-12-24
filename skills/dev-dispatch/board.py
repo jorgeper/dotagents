@@ -68,7 +68,7 @@ holds the number alone (2). In words it is always "lane 2", also in a list ("lan
 
 lanes     the lanes the person picked. Each:
   number    2. The lowest number no other lane has, among lanes and offers: the line this script
-            prints after a change says which that is.
+            prints after a change says which that is. The file has them in this order.
   repo      "street", or "all apps".
   title     a few words for the item, with no issue number.
   issues    [{"repo": "street", "number": 12}]. May be empty: an install has none.
@@ -772,6 +772,8 @@ def save(board, path):
     errs = check(board)
     if errs:
         raise Refused(errs)
+    for part in ("lanes", "offers"):
+        board[part].sort(key=lambda lane: lane["number"])
     folder = os.path.dirname(os.path.abspath(path))
     os.makedirs(folder, exist_ok=True)
     raw = (json.dumps(board, ensure_ascii=False, indent=2) + "\n").encode("utf-8")

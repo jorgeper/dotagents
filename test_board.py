@@ -563,6 +563,14 @@ class Commands(unittest.TestCase):
         self.assertIn("the next lane is 1", self.run_it("write", stdin=json.dumps(b))[1])
         self.assertIn("the next lane is 1", self.run_it("write", stdin="{}")[1])
 
+    def test_lanes_are_kept_in_the_order_of_their_numbers(self):
+        b = whole()
+        b["lanes"].reverse()
+        b["offers"].insert(0, dict(b["offers"][0], number=4))
+        self.run_it("write", stdin=json.dumps(b))
+        self.assertEqual([l["number"] for l in self.read()["lanes"]], [1, 2])
+        self.assertEqual([l["number"] for l in self.read()["offers"]], [3, 4])
+
     def test_a_board_of_five_says_to_offer_no_more(self):
         b = whole()
         self.assertNotIn("offer no more", self.run_it("write", stdin=json.dumps(b))[1])

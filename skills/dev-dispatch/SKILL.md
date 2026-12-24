@@ -29,7 +29,8 @@ depend on the one that started it.
 
 ## Starting a session
 
-"Start gargoyle 5" names a repo and an issue; "start 5" means the repo this session is in. A harness may
+"Start gargoyle 5" names a repo and an issue; "start 5" means the repo this session is in, and to a
+planner with a board the lane 5 on it (`board.md`, "A lane's name is a number"). A harness may
 be named ("with codex").
 
 1. **Find the repo's main checkout.** A named repo is `<the folder in ~/.config/dev/home>/<its name>`; not

@@ -20,15 +20,16 @@ lane and nothing else**.
 - **A number is free once its lane is out of the file.** A lane that ended is taken out only after its row
   was shown as ended ("Picking"), so its number may be given again in the same turn. That of a lane on
   offer that is taken back may not, since the person last saw it on offer: whatever the script's line
-  says, no lane gets it before the next turn. With no other number up to 5 free, the new offer waits
-  until then.
+  says, no lane gets it until they have spoken again after an answer without it. With no other number
+  up to 5 free, the new offer waits in `plan` until then.
 - **The planner numbers nothing else:** no numbered options, no numbered list, also not beside a board.
   An issue always has its `#`, or its repo and its `#`. An answer the planner offers to its own
   question is words, never a number alone.
 - **In words a lane is always "lane 2"**, each with the word before it ("lane 2 and lane 3"), in the
   answer and in the file: the panel draws it as the lane's mark. In a table's first column and at the
   start of a session's line it is the number in bold.
-- **A bare number that is no lane there:** say so and ask which is meant. "Start jackrabbit 7" names a
+- **A bare number that is no lane there:** say so and ask which is meant. In the file that question says
+  "no lane has the number 7", since the script takes "lane 7" for a lane. "Start jackrabbit 7" names a
   repo, so 7 is an issue. "Start 4" is the lane 4 on offer.
 
 ## The file
@@ -67,8 +68,7 @@ python <this folder>/board.py fields                             # every field, 
   number: its entries in `waits` and `notes`, a question's `lanes`, another lane's `waits_for`, a
   step's `after`, on offer too, and any words that say "lane 3": its number will be another lane's, so
   they name the item in place of the lane, or go. What the person said (`picked.words`) stays as they
-  said it. The script refuses the other order, and says what
-  still names it.
+  said it. The script refuses the other order, and says what still names it.
 - **Refused:** the lines say what is wrong and where. Put it right and run it again. Never write the
   file another way.
 - `board.py fields` is where a field is looked up. Read it once, before the first change.
@@ -189,7 +189,8 @@ news, for every lane the person last saw by a letter: "Lanes have numbers now: C
 
 ## In the answer
 
-The person reads the board as a table, a row for each lane in `lanes`:
+The person reads the board as a table, a row for each lane in `lanes`, by their numbers, as the script
+keeps them:
 
 > 📋 **Planning:**
 >

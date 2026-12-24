@@ -308,8 +308,9 @@ repo's name in the code span and the few words it has everywhere.
 terminal's screen: the planner's questions, what is on offer, the sessions that wait. It counts what
 the file holds, so `board.py check` gives the figures: its questions, what is on offer, and the
 sessions that wait, each named there as it is here. An other offer is counted after the lanes on
-offer ("💡 lane 3 on offer, and 1 other offer"), and with no lane on offer alone ("💡 1 other offer"). What waits for "got it" and what is only to know are in
-that line and not in this one. It is no question, and does not mark the planner's terminal as waiting.
+offer ("💡 lane 3 on offer, and 1 other offer"), and with no lane on offer alone ("💡 1 other offer").
+What waits for "got it" and what is only to know are in that line and not in this one. It is no
+question, and does not mark the planner's terminal as waiting.
 
 ```
 🧭 **For you:** 👉 1 question about the plan · 💡 lane 3 on offer · 🟠 2 sessions wait: lane 1, `pasta #19`

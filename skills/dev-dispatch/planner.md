@@ -27,7 +27,7 @@ The person said so ("you are the planner"), or its first message did. With Herdr
   context is what all the items share.
 - **It keeps nothing in memory.** Every answer starts from what is true now: the sessions, git, the
   issues. Never from what it did earlier, and never from what the person said had happened. What the person
-  picked from a board, and what they were told that waits for their "got it", are the two things none of
+  picked from a board, and what they were told that waits for their "got it", are things none of
   those say: each is in a file (`board.md`, beside this one, and "What waits for 'got it'", below). What
   only the planner knows besides is written down before it is cleared ("When its context fills up").
 - **"Done" is the person's word.** The planner passes it on. It never says it by itself, and never because
@@ -374,7 +374,7 @@ Told 2026-12-23 14:20.
 - Read the file at the start of every answer. Its lines are said in the news as they are written.
 - Take a section out when the person has dealt with it, and delete the file when it has no section.
 - A new planner that finds the file tells its lines in its first answer.
-- Nothing else that is kept is written: the answer from before and the plain news live until the person
+- Nothing else of the news is written: the answer from before and the plain news live until the person
   next speaks.
 
 ## Three answers, one after another
@@ -495,21 +495,24 @@ itself, and opens no second planner.
      `~/.config/dev/told.md` say. A heading with nothing under it is left out.
    - While it is past 80%, the section is written again whenever what it holds has changed.
 3. **Say it in one line, at a quiet moment:** in an answer where the planner asks nothing, so one
-   without 👉. In one that asks, the line waits for the next. It is a line of the news, the first, in
-   every such answer from then on:
+   without 👉. In one that asks, the line waits for the next. It is the first line of the news, above
+   the newest, in every such answer from then on, with the figure as it is now. 🆕 is on it the first
+   time only: a figure that moved is no change.
 
    ```
    - This planner's context is 82% full, and its notes are written. Type /clear, then say "you are the planner", in this tab.
    ```
 
-   It is news and not a question: no 👉 for it, and the terminal is not marked as waiting.
+   It is news and not a question: no 👉 for it, and the terminal is not marked as waiting. The ℹ️ line,
+   when the answer has one, goes on, after what it says about "got it" when it says that too:
+   `ℹ️ **Nothing needed from you.** This planner's context is nearly full: the news says what to type.`
 4. **The person clears it**, in the same tab: `/clear`, then "you are the planner". The terminal and its
    address stay the same, and the sessions hold that address (`dev.planner`), so their reports still
    arrive. A new session in a new tab would have another address.
 5. **The new planner reads the file**, as every planner does at the start, and its first answer is the
    one the old planner would have given: the same board, the same lanes on offer under the same letters,
-   the same questions under 👉, and what was noticed and not filed under 📣, with an offer to file it. It
-   goes on with the plan. Once that answer is given, it takes the section out of the file, and deletes
+   the same questions under 👉, and what was noticed and not filed under 📣. Notes written on an
+   earlier day are told all the same, with that day. It goes on with the plan. Once that answer is given, it takes the section out of the file, and deletes
    the file when no lane is left in it.
 
 ## Without Herdr

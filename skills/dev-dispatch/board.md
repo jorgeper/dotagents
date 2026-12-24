@@ -105,7 +105,8 @@ Read what is true first: the board already running (below), the sessions, and gi
 ## Where it is written down
 
 In `~/.config/dev/board.md`, on this machine. Only the planner writes it. It holds the lanes that were
-picked, never the ones only offered, so that a new planner knows what was agreed to and how far it is:
+picked, never the ones only offered, so that a new planner knows what was agreed to and how far it is.
+Lanes on offer are in it only in the notes of a planner about to be cleared, the last bullet below:
 
 ```markdown
 # The board
@@ -139,7 +140,8 @@ Picked 2026-12-22 21:40: "A and B"
 - **One section is no lane:** `## For the next planner`, the notes a planner writes before the person
   clears it (`planner.md`, "When its context fills up"). A file that has it is not deleted when every
   lane has ended: the lanes and the line with the pick are taken out. It may be all the file holds, and
-  no board is running then. The planner that reads it takes it out.
+  no board is running then: "ask once first" is for lanes, not for notes. What is in the section, and
+  who takes it out, is said there.
 
 ## Running a lane
 

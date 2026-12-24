@@ -301,8 +301,9 @@ repo's name in the code span and the few words it has everywhere.
 **🧭 counts the two halves, in the answer's last line**, since the end of an answer is what stays on the
 terminal's screen: the planner's questions, what is on offer, the sessions that wait. It counts what
 the file holds, so `board.py check` gives the figures: its questions, what is on offer, and the
-sessions that wait, each named there as it is here. What waits for "got it" is in that line and not
-in this one. It is no question, and does not mark the planner's terminal as waiting.
+sessions that wait, each named there as it is here. An other offer is counted after the lanes on
+offer ("💡 C on offer, and 1 other offer"). What waits for "got it" is in that line and not in this
+one. It is no question, and does not mark the planner's terminal as waiting.
 
 ```
 🧭 **For you:** 👉 1 question about the plan · 💡 C on offer · 🟠 2 sessions wait: A, `pasta #19`

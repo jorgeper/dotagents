@@ -190,7 +190,7 @@ class Check(unittest.TestCase):
                     walk(x)
 
         walk(whole())
-        names.update(["written", "planner", "from", "holds", "note"])
+        names.update(["written", "planner", "last_letter", "from", "holds", "note"])
         # Each has a line of its own, which starts with its name.
         for name in sorted(names):
             self.assertRegex(board.FIELDS, r"(?m)^ *%s\b" % name, name)
@@ -397,6 +397,26 @@ class Commands(unittest.TestCase):
         self.assertEqual(len(calls), 20)
         self.assertEqual(self.path.read_bytes(), before)
         self.assertEqual([p.name for p in self.path.parent.iterdir()], ["board.json"])
+
+    def test_the_last_letter_given_is_remembered(self):
+        b = whole()
+        b["told"] = []
+        status, said = self.run_it("write", stdin=json.dumps(b))
+        self.assertIn("the next lane is D", said)
+        self.run_it("del", "offers.C")
+        self.assertEqual(self.read()["last_letter"], "C")
+        self.assertIn("the next lane is D", self.run_it("check")[1])
+        self.assertIn("the next lane is A", self.run_it("write", stdin="{}")[1])
+
+    def test_the_letter_after(self):
+        for last, following in ((None, "A"), ("A", "B"), ("Z", "AA"), ("AA", "AB"), ("AZ", "BA"), ("ZZ", None)):
+            self.assertEqual(board.next_letter(last), following, last)
+        b = whole()
+        self.assertEqual(board._letters(b)[-1], "Z")
+        b["last_letter"] = "AX"
+        self.assertEqual(board._letters(b)[-1], "AX")
+        b["last_letter"] = "a"
+        self.assertTrue(any("last_letter" in e for e in board.check(b)))
 
     def test_set_needs_pairs(self):
         self.assertEqual(self.run_it("set", "lanes.A.state")[0], 2)

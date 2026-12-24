@@ -94,7 +94,7 @@ What it holds, with one of each:
 }
 ```
 
-`version`, `written` and `planner` are the script's own: it writes them.
+`version`, `written`, `planner` and `last_letter` are the script's own: it writes them.
 
 | Part | Holds | Put in | Taken out |
 |---|---|---|---|
@@ -178,8 +178,9 @@ is left under each (`dev-goals`, "The goals, and how far each is").
 - **At most five lanes**, the ones that have not ended included, and about three recommended.
   Each session uses the weekly limit and brings its own questions. One lane is a board too.
 - **Lanes have letters**, so a bare number keeps its meaning. A lane added while others run takes the
-  next letter: a letter is not used twice on one board, also not one of a lane that was on offer and
-  is not any more.
+  next letter: a letter is not used twice, also not one of a lane that has ended or was on offer and
+  is not any more. The file remembers the last one given, and the line the script prints after every
+  change, and for `check`, says which is next ("the next lane is C").
 - **A lane's item has its issue before the lane is offered:** where an item has none, file it first
   (`dev-issues`). A lane with no item, such as an install, has none to file.
 - **A lane on offer keeps its letter and its steps** until it is picked or is no longer on offer.
@@ -251,7 +252,9 @@ is left under each (`dev-goals`, "The goals, and how far each is").
    The lane's text holds no double quotes, whichever way it is sent (`SKILL.md`, "Starting a session",
    step 5): what the person added in their own words stands in single ones.
 
-   Its steps are then all `given`, and the lane has its `terminal`. Which step the session is at is
+   Its steps are then all `given`, and the lane has its `terminal`. "start" is `done` once the
+   session was seen to work (step 2), and "stop for you" never is: the lane ends when its item is
+   landed or given up. Which step the session is at is
    read from its status, the markers on the issue and git, not from the file. A releaser's steps are
    `given` before it is opened, and checked as `planner.md` says before they are run again: its tab may
    have closed by itself.

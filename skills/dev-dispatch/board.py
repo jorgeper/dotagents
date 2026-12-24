@@ -55,6 +55,8 @@ FIELDS = """\
 version   1. Written by this script.
 written   when the file was last written, UTC. Written by this script.
 planner   the planner's terminal ($HC_TERMINAL_ID), or null. Written by this script.
+last_letter  the last letter a lane was ever given here, also one that is gone. Written by this
+          script: the line it prints after a change says which letter is next.
 
 lanes     the lanes the person picked. Each:
   letter    "A". One or two capitals, used once among lanes and offers.
@@ -62,7 +64,7 @@ lanes     the lanes the person picked. Each:
   title     a few words for the item, with no issue number.
   issues    [{"repo": "street", "number": 12}]. May be empty: an install has none.
   picked    the pick it came from:
-    at        when: "2026-12-22 21:40".
+    at        when, in this machine's time: "2026-12-22 21:40".
     words     what the person said: "A and B".
   steps     in the order they run, at least one. Each:
     name      "review", "fix", "land", "release 0.34.0", "install main: pasta", "stop for you".
@@ -112,7 +114,7 @@ told      what the person was told that waits for their "got it". Each:
   lane      the letter of the lane that landed it.
   decided   how many things were decided on the way.
   left      how many of the review's findings were left alone. One of the two is more than 0.
-  at        when it was first told.
+  at        when it was first told, in this machine's time.
 
 goals     the open goals. Each:
   name      its short name ("search").
@@ -309,7 +311,7 @@ def _lane(errs, where, lane, offered):
 def check(board):
     """Every reason the board is not in order, as lines. An empty list when it is."""
     errs = []
-    if not _keys(errs, "the board", board, ("version",) + PARTS, ("written", "planner")):
+    if not _keys(errs, "the board", board, ("version",) + PARTS, ("written", "planner", "last_letter")):
         return errs
     if board.get("version") != VERSION:
         errs.append("version: must be %d" % VERSION)
@@ -430,7 +432,31 @@ def check(board):
     for k in ("written", "planner"):
         if board.get(k) is not None:
             _text(errs, k, board[k])
+    if "last_letter" in board and not is_letter(board["last_letter"]):
+        errs.append("last_letter: must be one or two capitals")
     return errs
+
+
+def _letters(board):
+    """Every letter the board holds or remembers, the last one given last."""
+    found = [board.get("last_letter")]
+    for part in ("lanes", "offers"):
+        items = board.get(part)
+        found += [item.get("letter") for item in items if isinstance(item, dict)] if isinstance(items, list) else []
+    told = board.get("told")
+    found += [item.get("lane") for item in told if isinstance(item, dict)] if isinstance(told, list) else []
+    return sorted((l for l in found if is_letter(l)), key=lambda l: (len(l), l))
+
+
+def next_letter(last):
+    """A, B ... Z, AA, AB ... ZZ. None after ZZ."""
+    if not last:
+        return "A"
+    if last[-1] != "Z":
+        return last[:-1] + chr(ord(last[-1]) + 1)
+    if len(last) == 1:
+        return "AA"
+    return None if last[0] == "Z" else chr(ord(last[0]) + 1) + "A"
 
 
 def _issue_key(issue):
@@ -590,6 +616,9 @@ def save(board, path):
     board["version"] = VERSION
     board["written"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     board["planner"] = os.environ.get("HC_TERMINAL_ID") or None
+    letters = _letters(board)
+    if letters:
+        board["last_letter"] = letters[-1]
     errs = check(board)
     if errs:
         raise Refused(errs)
@@ -640,6 +669,9 @@ def summary(board):
         parts.append(many(len(board["could"]), "other offer", "other offers"))
     if board["told"]:
         parts.append('%d told, waiting for "got it"' % len(board["told"]))
+    following = next_letter(board.get("last_letter"))
+    if following:
+        parts.append("the next lane is %s" % following)
     return " · ".join(parts)
 
 

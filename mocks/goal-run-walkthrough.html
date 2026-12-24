@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>A goal run by the agents (mock, dotagents #37): one case, step by step</title>
+<!-- A mock, never shown in Herdr. Nothing in it is built. The colours are the two jackrabbit themes' own,
+     and the font is read from jackrabbit's clone on this machine when it is there. Every number, version
+     and issue in it is made up for the example. -->
+<style>
+  @font-face { font-family: Nunito; font-weight: 400; src: url("file:///Z:/src/jackrabbit/mods/jackrabbit-look/fonts/Nunito-Regular.ttf"); }
+  @font-face { font-family: Nunito; font-weight: 600; src: url("file:///Z:/src/jackrabbit/mods/jackrabbit-look/fonts/Nunito-SemiBold.ttf"); }
+  @font-face { font-family: Nunito; font-weight: 700; src: url("file:///Z:/src/jackrabbit/mods/jackrabbit-look/fonts/Nunito-Bold.ttf"); }
+  :root { --chrome:#242426; --canvas:#111113; --surface:#1c1c1e; --raised:#2c2c2e; --hover:#ffffff0d; --selected:#a9c4f529; --border:#ffffff1a;
+    --fg:#f2f2f7; --muted:#9a9aa0; --dim:#818186; --accent:#3870d4; --working:#0a84ff; --blocked:#ff9f0a; --done:#30d158; --pink:#ff6fb5; --other:#a78bda; --on-or:#2a1800; --term:#0c0c0e; }
+  [data-theme="light"] { --chrome:#f2f2f5; --canvas:#ededed; --surface:#ffffff; --raised:#e9e9eb; --hover:#0000000a; --selected:#2f5fb321; --border:#0000001a;
+    --fg:#111113; --muted:#636368; --dim:#828286; --accent:#3a70d2; --working:#007aff; --blocked:#a85500; --done:#1f7a35; --pink:#b0287a; --other:#6d4fb0; --on-or:#ffffff; --term:#fafafa; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--canvas); color:var(--fg); font:13px/1.4 Nunito, system-ui, sans-serif; }
+  button { font:inherit; }
+  .top { position:sticky; top:0; z-index:5; background:var(--surface); border-bottom:1px solid var(--border); padding:9px 18px; display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; }
+  .top h1 { margin:0; font-size:15px; font-weight:600; } .top h1 small { font-weight:400; color:var(--muted); font-size:12.5px; }
+  .top .sp { flex:1; } .top label { color:var(--muted); display:flex; gap:6px; align-items:center; cursor:pointer; }
+  .tb { border:1px solid var(--border); background:var(--raised); color:var(--fg); padding:5px 12px; border-radius:7px; cursor:pointer; }
+  .tb.pri { background:var(--accent); border-color:var(--accent); color:#fff; } .tb:disabled { opacity:.4; cursor:default; }
+  .dots { display:flex; gap:4px; } .dots span { width:24px; height:24px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:11.5px; font-weight:700; background:var(--raised); color:var(--muted); cursor:pointer; }
+  .dots .on { background:var(--accent); color:#fff; }
+
+  .stage { padding:16px 18px 6px; max-width:1260px; }
+  .stage + .stage { border-top:1px solid var(--border); margin-top:14px; }
+  .lead-in { display:flex; gap:14px; align-items:flex-start; margin-bottom:12px; }
+  .n { flex:none; width:34px; height:34px; border-radius:17px; background:var(--accent); color:#fff; font-weight:700; font-size:15px; display:flex; align-items:center; justify-content:center; }
+  .lead-in h2 { margin:0 0 3px; font-size:18px; font-weight:700; } .lead-in p { margin:0; color:var(--muted); font-size:13.5px; line-height:1.5; max-width:980px; } .lead-in p b { color:var(--fg); }
+  .say { margin-top:8px; display:inline-flex; gap:9px; align-items:baseline; padding:7px 12px; border-radius:9px; background:color-mix(in srgb, var(--accent) 20%, transparent); font-size:13.5px; max-width:980px; }
+  .say i { font-style:normal; font-weight:700; font-size:11px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); flex:none; }
+  .say.none { background:var(--raised); color:var(--muted); }
+  .dial { margin-top:8px; display:flex; gap:8px; align-items:center; font-size:12.5px; color:var(--muted); }
+  .dial .tb { padding:3px 10px; font-size:12px; } .dial .tb.on { border-color:var(--blocked); color:var(--blocked); background:color-mix(in srgb, var(--blocked) 14%, transparent); font-weight:700; }
+
+  /* the window */
+  .win { display:flex; height:650px; border:1px solid var(--border); border-radius:10px; overflow:hidden; background:var(--chrome); }
+  .side { width:296px; flex:none; background:var(--chrome); border-right:1px solid var(--border); padding:0 6px 12px; overflow:hidden; }
+  .mid { flex:1; min-width:0; display:flex; flex-direction:column; background:var(--term); }
+  .panel { width:372px; flex:none; background:var(--surface); border-left:1px solid var(--border); display:flex; flex-direction:column; }
+  .tabs { height:30px; flex:none; display:flex; align-items:flex-end; gap:2px; padding:0 8px; background:var(--chrome); border-bottom:1px solid var(--border); font-size:11.5px; color:var(--muted); }
+  .tabs span { padding:5px 10px; border-radius:7px 7px 0 0; white-space:nowrap; } .tabs .on { background:var(--term); color:var(--fg); font-weight:600; }
+  .term { flex:1; padding:12px 14px; font:11.5px/1.6 ui-monospace, "Cascadia Mono", Consolas, monospace; overflow:hidden; }
+  .term p { margin:0 0 8px; } .term .you { color:var(--fg); } .term .you::before { content:"❯ "; color:var(--accent); font-weight:700; }
+  .term .it { color:var(--muted); } .term .it b { color:var(--fg); font-weight:600; } .term .or { color:var(--blocked); }
+  .term .li { padding-left:16px; text-indent:-16px; margin:0 0 2px; color:var(--muted); }
+
+  /* the list on the left */
+  .r { display:flex; align-items:center; } .grow { flex:1; min-width:0; } .cut { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .dim { color:var(--dim); } .muted { color:var(--muted); } .s11 { font-size:11px; } .b { font-weight:700; } .or { color:var(--blocked); }
+  .bar { height:36px; display:flex; align-items:center; gap:2px; padding:0 2px; font-size:12px; font-weight:600; color:var(--muted); }
+  .bar span { padding:4px 7px; border-radius:6px; position:relative; } .bar .on { background:var(--selected); color:var(--fg); } .bar .start { margin-left:auto; border:1px solid var(--border); }
+  .mk { width:16px; flex:none; text-align:center; font-weight:700; }
+  .mk.blocked { color:var(--blocked); font-size:12px; } .mk.done { color:var(--done); } .mk.idle { color:var(--dim); } .mk.waits { color:var(--other); font-size:12px; }
+  .mk.working i { display:inline-block; width:8px; height:8px; border-radius:2px; background:var(--working); }
+  .planner { position:relative; margin-bottom:10px; padding:8px 10px 8px 8px; border:1px solid var(--accent); border-radius:8px; background:var(--raised); display:flex; flex-direction:column; gap:2px; }
+  .planner .l1 { height:20px; gap:7px; } .planner .l2 { padding-left:23px; gap:6px; }
+  .planner.wait { border-color:var(--blocked); } .planner .strip, .row .strip { position:absolute; left:-1px; top:7px; bottom:7px; width:3px; border-radius:2px; background:var(--blocked); } .row .strip { left:0; top:5px; bottom:5px; }
+  .mpill { height:18px; display:inline-flex; align-items:center; padding:0 7px; border-radius:9px; font-size:11px; background:var(--surface); color:var(--muted); }
+  .head { height:28px; padding:0 6px; gap:6px; } .head .chev { width:16px; text-align:center; color:var(--dim); font-size:10px; flex:none; }
+  .repo { margin-top:4px; padding-top:3px; border-top:1px solid var(--border); } .repo.first { border-top:0; margin-top:0; }
+  .tree { margin-left:8px; }
+  .row { position:relative; height:27px; padding:0 8px 0 6px; gap:5px; border-radius:6px; font-size:12.5px; }
+  .row.sel { background:var(--selected); } .row .num { color:var(--accent); font-weight:700; font-size:11.5px; flex:none; }
+  .row .end { flex:none; font-size:11px; color:var(--dim); } .row .end.or { color:var(--blocked); font-weight:600; } .row .end.pu { color:var(--other); } .row .end.gr { color:var(--done); }
+  .row.lead { font-weight:600; } .row.lead .lt { font-size:10px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; padding:1px 6px; border-radius:4px; background:color-mix(in srgb, var(--pink) 22%, transparent); color:var(--pink); flex:none; }
+  .cnt { flex:none; min-width:17px; height:17px; display:inline-flex; align-items:center; justify-content:center; padding:0 6px; border-radius:9px; font-size:10.5px; font-weight:700; background:var(--blocked); color:var(--on-or); white-space:nowrap; }
+  .bucket { height:28px; margin-top:8px; padding:0 8px; border-top:1px solid var(--border); font-size:12px; font-weight:600; color:var(--muted); }
+  /* a goal */
+  .goal { position:relative; margin-top:6px; padding:6px 4px 6px; border:1px solid var(--border); border-radius:8px; background:color-mix(in srgb, var(--raised) 55%, transparent); }
+  .ghead { height:24px; gap:6px; padding:0 4px; } .gico { color:var(--pink); font-size:11px; flex:none; }
+  .gmeta { height:20px; gap:6px; padding:0 6px 0 26px; }
+  .mode { height:17px; display:inline-flex; align-items:center; padding:0 7px; border-radius:9px; font-size:10.5px; font-weight:700; background:var(--raised); color:var(--muted); white-space:nowrap; }
+  .mode.run { background:color-mix(in srgb, var(--pink) 22%, transparent); color:var(--pink); }
+  .prog { height:4px; margin:3px 6px 5px 26px; border-radius:2px; background:var(--raised); overflow:hidden; } .prog i { display:block; height:4px; border-radius:2px; background:var(--done); }
+
+  /* the panel on the right */
+  .phead { height:30px; flex:none; display:flex; align-items:center; gap:7px; padding:0 12px; border-bottom:1px solid var(--border); font-size:11.5px; color:var(--muted); } .phead b { color:var(--fg); }
+  .scroll { flex:1; padding:10px 12px 14px; display:flex; flex-direction:column; gap:10px; overflow:hidden; }
+  .card { position:relative; border:1px solid var(--border); border-radius:8px; background:var(--chrome); padding:9px 12px 10px; font-size:12.5px; line-height:1.5; }
+  .card.move { border-color:var(--blocked); } .card.move::before { content:""; position:absolute; left:-1px; top:8px; bottom:8px; width:3px; border-radius:2px; background:var(--blocked); }
+  .cap { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); margin-bottom:5px; display:flex; gap:8px; align-items:center; }
+  .cap.or { color:var(--blocked); }
+  .card p { margin:0 0 6px; } .card p:last-child { margin:0; } .card ul, .card ol { margin:0 0 6px; padding-left:18px; } .card li { margin:2px 0; } .card .m { color:var(--muted); }
+  .btns { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .btn { border:1px solid var(--border); background:var(--raised); color:var(--fg); padding:4px 11px; font-size:12px; border-radius:7px; }
+  .btn.pri { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .stat { display:flex; gap:14px; padding:7px 12px; background:var(--raised); border-bottom:1px solid var(--border); font-size:12px; flex:none; } .stat b { font-weight:700; }
+  .kv { display:grid; grid-template-columns:auto 1fr; gap:2px 10px; } .kv span:nth-child(odd) { color:var(--muted); }
+  .ok { color:var(--done); font-weight:700; }
+  /* a small picture of an app's About page */
+  .shot { border:1px solid var(--border); border-radius:7px; overflow:hidden; background:var(--surface); margin:6px 0; }
+  .shot .sb { height:20px; display:flex; align-items:center; gap:6px; padding:0 8px; background:var(--raised); font-size:10.5px; color:var(--muted); }
+  .shot .ico { width:12px; height:12px; border-radius:3px; background:var(--c, #1f9d8f); flex:none; }
+  .shot .pg { padding:7px 10px; font-size:11.5px; display:grid; grid-template-columns:auto 1fr; gap:1px 12px; } .shot .pg span:nth-child(odd) { color:var(--muted); }
+  .thumbs { display:flex; gap:4px; margin:5px 0 2px; } .thumbs i { width:34px; height:24px; border-radius:4px; border:1px solid var(--border); background:var(--surface); position:relative; }
+  .thumbs i::before { content:""; position:absolute; left:4px; top:4px; width:8px; height:8px; border-radius:2px; background:var(--c); }
+  .icons { display:flex; gap:14px; margin:8px 0 2px; } .icons div { text-align:center; font-size:11px; color:var(--muted); }
+  .icons i { display:block; width:40px; height:40px; border-radius:9px; margin:0 auto 4px; }
+
+  /* what is new */
+  .marks .new { outline:1.5px dashed var(--pink); outline-offset:2px; }
+  .marks .new::after { content:"new"; position:absolute; top:-9px; right:8px; padding:0 6px; border-radius:7px; font-size:9.5px; font-weight:700; line-height:14px; background:var(--pink); color:#000; text-transform:none; letter-spacing:0; }
+  .marks .bar .new::after { top:-6px; right:-4px; }
+  .new { position:relative; }
+
+  .under { display:flex; gap:12px; margin-top:12px; flex-wrap:wrap; }
+  .box { flex:1; min-width:260px; border:1px solid var(--border); border-radius:8px; background:var(--surface); padding:9px 13px 10px; }
+  .box h4 { margin:0 0 4px; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
+  .box ul { margin:0; padding-left:17px; font-size:12.5px; line-height:1.5; } .box li { margin:2px 0; } .box .nil { color:var(--muted); font-size:12.5px; }
+  .foot { padding:14px 18px 40px; color:var(--muted); font-size:12px; max-width:1100px; line-height:1.5; }
+</style>
+</head>
+<body class="marks">
+<div class="top">
+  <h1>A goal run by the agents <small>· one case, step by step · mock for dotagents #37 · nothing here is built</small></h1>
+  <span class="sp"></span>
+  <button class="tb" id="prev">‹ Back</button>
+  <div class="dots" id="dots"></div>
+  <button class="tb pri" id="next">Next ›</button>
+  <label><input type="checkbox" id="all"> all steps on one page</label>
+  <label><input type="checkbox" id="marks" checked> mark what is new</label>
+  <button class="tb" id="theme">Light</button>
+</div>
+<div id="out"></div>
+<p class="foot">The case: every Space Monkey app moves to the next kit with the new 32px icon. It is the same recipe for each app, and a machine can check it, which is why it can run without you.
+The versions, issue numbers, models and the share of the week are made up. Pink dashes mark what Jackrabbit does not have today. Arrow keys move between steps.</p>
+
+<script>
+const S = { step: 0, stops: "end", all: false };
+const GLYPH = { blocked: "●", done: "✓", idle: "·", waits: "●" };
+const mark = (s) => `<span class="mk ${s}">${s === "working" ? "<i></i>" : GLYPH[s]}</span>`;
+
+/* ---------- the list on the left ---------- */
+function bar(view, isNew) {
+  const tabs = [["repo", "By repo"], ["goals", "Goals"], ["urgent", "Urgent"], ["sessions", "Sessions"]];
+  return `<div class="bar">${tabs.map(([k, t]) => `<span class="${k === view ? "on" : ""}${k === "goals" && isNew ? " new" : ""}">${t}</span>`).join("")}<span class="start">+ Start</span></div>`;
+}
+function planner(text, waits) {
+  return `<div class="planner${waits ? " wait" : ""}">${waits ? '<span class="strip"></span>' : ""}
+    <div class="r l1">${mark(waits ? "blocked" : "idle")}<span class="b">Planner</span><span class="grow"></span><span class="dim">▣</span></div>
+    <div class="r l2"><span class="cut s11 ${waits ? "or b" : "dim"}">${text}</span><span class="grow"></span><span class="mpill">fable-5.2</span></div></div>`;
+}
+function row(o) {
+  const endCls = { or: " or", pu: " pu", gr: " gr" }[o.tone] ?? "";
+  return `<div class="row r${o.sel ? " sel" : ""}${o.lead ? " lead" : ""}${o.isNew ? " new" : ""}">${o.s === "blocked" ? '<span class="strip"></span>' : ""}${mark(o.s)}
+    ${o.lead ? '<span class="lt">lead</span>' : ""}${o.num ? `<span class="num">${o.num}</span>` : ""}<span class="cut"${o.s === "idle" ? ' style="color:var(--muted)"' : ""}>${o.text}</span><span class="grow"></span><span class="end${endCls}">${o.end ?? ""}</span></div>`;
+}
+function repo(name, n, rows, first) {
+  return `<div class="repo${first ? " first" : ""}"><div class="head r"><span class="chev">▼</span><span class="b cut">${name}</span><span class="s11 dim">${n}</span></div><div class="tree">${rows.map(row).join("")}</div></div>`;
+}
+function goal(g) {
+  const pct = g.total ? Math.round((g.done / g.total) * 100) : 0;
+  return `<div class="goal${g.isNew ? " new" : ""}">
+    <div class="ghead r"><span class="chev dim" style="font-size:10px;width:16px;text-align:center">${g.open ? "▼" : "▶"}</span><span class="gico">◆</span><span class="b cut">${g.title}</span><span class="grow"></span>${g.forYou ? `<span class="cnt">${g.forYou}</span>` : ""}</div>
+    <div class="gmeta r"><span class="mode${g.run ? " run" : ""}">${g.mode}</span><span class="grow"></span><span class="s11 muted">${g.total ? `${g.done} of ${g.total}` : "not broken down"}</span></div>
+    <div class="prog"><i style="width:${pct}%"></i></div>
+    ${g.open ? `<div class="tree">${g.rows.map(row).join("")}</div>` : ""}</div>`;
+}
+
+/* the kit goal's items, and how each is drawn in a given state */
+const ITEMS = [
+  ["tofu", "", "tofu · release 0.35.0"], ["kit", "", "spacemonkey · release 0.16.0"],
+  ["hello", "hello #4", "kit 0.16.0"], ["gargoyle", "gargoyle #9", "kit 0.16.0"], ["pasta", "pasta #17", "kit 0.16.0"],
+  ["street", "street #8", "kit 0.16.0"], ["librarian", "librarian #8", "kit 0.16.0"], ["lagos", "lagos #6", "kit 0.16.0"],
+  ["saywhat", "saywhat #1", "onto the standard"],
+];
+const DRAW = {
+  done:  { s: "done", end: "landed", tone: "gr" }, rel: { s: "done", end: "released", tone: "gr" },
+  work:  { s: "working", end: "sonnet-5.6" }, wait: { s: "idle", end: "waits its turn" },
+  try:   { s: "blocked", end: "try it", tone: "or" }, ask: { s: "waits", end: "waits for the lead", tone: "pu" },
+  wind:  { s: "working", end: "finishes its step" }, stop: { s: "blocked", end: "waiting for you", tone: "or" }, not: { s: "idle", end: "not started" },
+};
+function items(states, sel) {
+  return ITEMS.map(([k, num, text]) => ({ num, text, sel: sel === k, ...DRAW[states[k]] }));
+}
+const BYHAND = () => goal({ title: "Find an old paste in Pasta", mode: "by hand", done: 1, total: 5, open: false });
+const NOGOAL = (sel) => `<div class="bucket r">No goal</div><div class="tree">${row({ s: "working", num: "daemon #75", text: "A faster first reply", end: "fable-5.2", sel })}</div>`;
+
+/* ---------- the panel on the right ---------- */
+const panel = (who, cards, stat = "") => `<div class="phead"><b>${who}</b></div>${stat}<div class="scroll">${cards}</div>`;
+const about = (app, c, ver) => `<div class="shot"><div class="sb"><span class="ico" style="--c:${c}"></span>${app} · Settings › About</div>
+  <div class="pg"><span>${app}</span><span>${ver}</span><span>Space Monkey</span><span>0.16.0</span><span>Tofu</span><span>0.35.0</span><span>Build</span><span>the worktree 8-kit-0-16</span></div></div>`;
+const COLORS = ["#d9a11f", "#1f9d8f", "#c0392b", "#3a70d2", "#7d5fc7", "#5a8f3c", "#b85c8e"];
+const thumbs = `<div class="thumbs">${COLORS.map((c) => `<i style="--c:${c}"></i>`).join("")}</div>`;
+
+/* ---------- the steps ---------- */
+const term = (tabs, on, lines) => `<div class="tabs">${tabs.map((t) => `<span class="${t === on ? "on" : ""}">${t}</span>`).join("")}</div><div class="term">${lines.join("")}</div>`;
+const you = (t) => `<p class="you">${t}</p>`, it = (t) => `<p class="it">${t}</p>`, li = (t) => `<p class="li">· ${t}</p>`;
+
+const STEPS = [
+{
+  title: "Today, by hand",
+  what: "This is the kit bump as you did it last week. Each app is an item of its own. You say <b>go</b> for each and <b>done</b> for each, and each session asks you in its own tab.",
+  say: null,
+  side: () => bar("repo") + planner("The planner and 2 sessions wait for you", true)
+    + repo("pasta", 1, [{ s: "blocked", num: "#17", text: "Move to kit 0.16.0", end: "waiting for you", tone: "or", sel: true }], true)
+    + repo("street", 1, [{ s: "blocked", num: "#8", text: "Move to kit 0.16.0", end: "waiting for you", tone: "or" }])
+    + repo("librarian", 1, [{ s: "working", num: "#8", text: "Move to kit 0.16.0", end: "fable-5.2" }])
+    + repo("lagos", 1, [{ s: "working", num: "#6", text: "Move to kit 0.16.0", end: "fable-5.2" }])
+    + repo("daemon", 1, [{ s: "working", num: "#75", text: "A faster first reply", end: "fable-5.2" }]),
+  mid: () => term(["planner", "pasta › 17-kit-0-16", "street › 8-kit-0-16"], "planner", [
+    it("📋 <b>Planning:</b> A pasta, B street, C librarian, D lagos: each review → fix → stop for you"),
+    it('<span class="or">👉 <b>The planner asks:</b></span> Hello, Gargoyle and SayWhat are not started. Say "go" for the next three.'),
+    it('<span class="or">🟠 <b>Other sessions:</b></span>'), li("A · tab pasta › 17-kit-0-16: built and reviewed. It asks: try it, or say it is done."), li("B · tab street › 8-kit-0-16: built and reviewed. It asks: try it, or say it is done."),
+    it("Answer each in its tab."),
+  ]),
+  panel: () => panel("planner · fable-5.2", `
+    <div class="card move"><div class="cap or">Your move · the planner</div><p>Hello, Gargoyle and SayWhat are not started.</p><div class="btns"><span class="btn pri">Go</span><span class="btn">Not now</span></div></div>
+    <div class="card"><div class="cap">Other sessions · 2 wait</div><p><b>pasta #17</b> built and reviewed. <span class="or">It asks:</span> try it, or say it is done.</p><p><b>street #8</b> built and reviewed. <span class="or">It asks:</span> try it, or say it is done.</p><p class="m">Answer each in its tab.</p></div>
+    <div class="card"><div class="cap">To know</div><p class="m">Seven apps, two releases first. About eighteen "go"s and "done"s in all.</p></div>`),
+  jr: null, da: null, hand: "This is by hand. It stays exactly as it is, for work you want to steer.",
+},
+{
+  title: "You say what you want, once",
+  what: "You tell the planner the goal and how to run it. A thinker opens and writes it down with you: what you are after, <b>when it is done</b>, and what is not part of it. This takes a few minutes.",
+  say: "Make a goal: every app on the next kit with the 32px icon. Run it, and show me only the end. Releases and installs included.",
+  side: () => bar("repo") + planner("Nothing waits for you", false)
+    + repo("daemon", 1, [{ s: "working", num: "#75", text: "A faster first reply", end: "fable-5.2" }], true)
+    + `<div class="bucket r">Not on an issue</div><div class="tree">${row({ s: "blocked", text: "think-kit-goal", end: "thinker", sel: true })}</div>`,
+  mid: () => term(["planner", "think-kit-goal"], "think-kit-goal", [
+    it("<b>The goal, as I would write it:</b>"), it("Every app is on the next kit, with the 32px icon."),
+    it("<b>Done when</b>"), li("each app's About page shows Space Monkey 0.16.0 and Tofu 0.35.0"), li("each app has the 32px icon, on the page and on a phone's Home Screen"), li("the doctor finds no app that departs from the standard"), li("each app is released, and installed on this machine"),
+    it("<b>Not included:</b> any other change to an app."), it("<b>Run by the agents.</b> You see: only the end. Releases and installs: included."),
+    it('<span class="or">Is this the goal?</span> Say "that is the goal", or what to change.'),
+  ]),
+  panel: () => panel("think-kit-goal · thinker", `
+    <div class="card new"><div class="cap">The goal</div><p><b>Every app is on the next kit, with the 32px icon.</b></p>
+      <p class="m">Done when</p><ul><li>each About page shows kit 0.16.0 and Tofu 0.35.0</li><li>each app has the 32px icon</li><li>the doctor finds no app that departs</li><li>each app is released and installed here</li></ul>
+      <p class="m">Not included: any other change to an app.</p></div>
+    <div class="card new"><div class="cap">How it is run</div><div class="kv"><span>Who</span><span><b>the agents</b></span><span>You see</span><span><b>only the end</b></span><span>Included</span><span>releases and installs</span></div></div>
+    <div class="card move"><div class="cap or">Your move</div><p>Is this the goal?</p><div class="btns"><span class="btn pri">That is the goal</span><span class="btn">Change it</span></div></div>`),
+  jr: ["The panel shows a goal as two cards: what it is, and how it is run."],
+  da: ['"Make a goal" opens a thinker that writes it with you.', "The goal is an issue with the label goal, in the repo most of its work is in (here spacemonkey).", "Three lines on it say how it is run: who, what you see, what is included."],
+  hand: "By hand there is no such step. The goal stays in your head.",
+},
+{
+  title: "The lead shows its breakdown, once",
+  what: "On your word, a <b>lead</b> opens: one session that holds this goal and nothing else. It reads the apps, breaks the goal into items, and shows you the list and what it will cost. This is the one moment where you look at the plan.",
+  say: "That is the goal.",
+  side: () => bar("goals", true) + planner("1 session waits for you", true)
+    + goal({ title: "Every app on the next kit", mode: "run · you see the end", run: true, done: 0, total: 9, forYou: "1 for you", open: true, isNew: true,
+      rows: [{ s: "blocked", lead: true, text: "kit goal", end: "waiting for you", tone: "or", sel: true }, ...items({ tofu: "wait", kit: "wait", hello: "wait", gargoyle: "wait", pasta: "wait", street: "wait", librarian: "wait", lagos: "wait", saywhat: "wait" })] })
+    + BYHAND() + NOGOAL(false),
+  mid: () => term(["planner", "lead-kit-goal"], "lead-kit-goal", [
+    it("<b>Nine items, in this order:</b>"), li("1. Tofu: release 0.35.0, with the icon"), li("2. Space Monkey: release 0.16.0, after 1"), li("3 to 8. Hello, Gargoyle, Pasta, Street, Librarian, Lagos: move to the new kit, each after 2"), li("9. SayWhat: onto the standard, after 2"),
+    it("<b>How:</b> at most four sessions at a time. Each app's session shows that the app runs. A second session checks it. Then I land, release and install it."),
+    it("<b>I ask you when</b> a choice would be costly to undo, or you would see it when you use the app."),
+    it('<span class="or">Go?</span> Say "go", or what to change.'),
+  ]),
+  panel: () => panel("lead-kit-goal · fable-5.2", `
+    <div class="card new"><div class="cap">The breakdown · 9 items</div><ol><li>Tofu: release 0.35.0</li><li>Space Monkey: release 0.16.0 <span class="m">after 1</span></li><li>Hello, Gargoyle, Pasta, Street, Librarian, Lagos <span class="m">one item each, after 2</span></li><li>SayWhat onto the standard <span class="m">after 2</span></li></ol></div>
+    <div class="card new"><div class="cap">What it will take</div><div class="kv"><span>At once</span><span>at most 4 sessions</span><span>Models</span><span>Sonnet for the app moves, Fable for the lead and the checks</span><span>The week</span><span>about 15% of your limit</span></div></div>
+    <div class="card move"><div class="cap or">Your move · the lead</div><p>Go?</p><div class="btns"><span class="btn pri">Go</span><span class="btn">Change the breakdown</span></div></div>`),
+  jr: ["A fourth view of the list, Goals: each goal, how it is run, how far it is.", "A goal's row has its items under it, from every repo, and its lead on top.", "A second goal shows that the two ways live side by side: Pasta's search is by hand."],
+  da: ["A lead: a new kind of session, a planner for one goal.", "It files the items as sub-issues of the goal, with what waits for what.", "It says what the run will cost before it starts."],
+  hand: "By hand you file each item as you think of it, and the order lives in your head and in the planner's notes.",
+},
+{
+  title: "It runs, and you do something else",
+  what: "Four sessions work at a time. When one finishes, the lead starts the next. <b>Nothing asks you anything.</b> You can be in another tab, working by hand on Daemon: the list on the left shows how far the goal is.",
+  say: "Go.",
+  dial: true,
+  side: () => {
+    const each = S.stops === "each";
+    const st = { tofu: "rel", kit: "rel", hello: each ? "try" : "done", gargoyle: each ? "try" : "done", pasta: "work", street: "work", librarian: "work", lagos: "work", saywhat: "wait" };
+    return bar("goals", true) + planner(each ? "2 sessions wait for you" : "Nothing waits for you", each)
+      + goal({ title: "Every app on the next kit", mode: each ? "run · you see each one" : "run · you see the end", run: true, done: each ? 2 : 4, total: 9, forYou: each ? "2 for you" : "", open: true, isNew: true,
+        rows: [{ s: "working", lead: true, text: "kit goal", end: "fable-5.2", sel: true }, ...items(st)] })
+      + BYHAND() + NOGOAL(false);
+  },
+  mid: () => term(["planner", "lead-kit-goal", "daemon › 75-first-reply"], "lead-kit-goal", S.stops === "each" ? [
+    you("go"),
+    it("<b>Running.</b> Tofu 0.35.0 and Space Monkey 0.16.0 are released."),
+    li("Hello and Gargoyle are built, tried and checked."), li("Pasta, Street, Librarian and Lagos are working."), li("SayWhat starts when one of them ends."),
+    it('<span class="or"><b>Two are yours to try</b></span>, since you asked to see each one: Hello and Gargoyle. Say "it is done" for each, or what is wrong.'),
+  ] : [
+    you("go"),
+    it("<b>Running.</b> Tofu 0.35.0 and Space Monkey 0.16.0 are released."),
+    li("Hello and Gargoyle are landed, released and installed. What each tried is on its issue."), li("Pasta, Street, Librarian and Lagos are working."), li("SayWhat starts when one of them ends."),
+    it("Nothing needed from you."),
+    it("<b>(You do not have to be in this tab. The list on the left says the same from anywhere: here you could be in Daemon's, working by hand.)</b>"),
+  ]),
+  panel: () => S.stops === "each"
+    ? panel("lead-kit-goal · fable-5.2", `
+      <div class="card move"><div class="cap or">Your move · 2 to try</div><p><b>hello #4</b> runs on the new kit, and what was tried is on its issue. <span class="or">It asks:</span> try it, or say it is done.</p><div class="btns"><span class="btn pri">It is done</span><span class="btn">Not yet</span></div>
+        <p style="margin-top:8px"><b>gargoyle #9</b> the same.</p><div class="btns"><span class="btn pri">It is done</span><span class="btn">Not yet</span></div></div>
+      <div class="card"><div class="cap">To know</div><p class="m">With a stop at every item, nothing lands without you. The lead still starts the next one by itself.</p></div>`,
+      `<div class="stat"><span><b>2</b> of 9</span><span><b>4</b> sessions</span><span><b>5%</b> of the week</span></div>`)
+    : panel("lead-kit-goal · fable-5.2", `
+      <div class="card"><div class="cap" style="color:var(--done)">Nothing needed from you</div><p class="m">Four sessions are working. SayWhat waits its turn.</p></div>
+      <div class="card new"><div class="cap">Landed without you · 2</div><p><b>hello #4</b> <span class="ok">✓</span> tried <span class="ok">✓</span> checked <span class="ok">✓</span> released 0.3.0, installed</p><p><b>gargoyle #9</b> <span class="ok">✓</span> tried <span class="ok">✓</span> checked <span class="ok">✓</span> released 0.3.0, installed</p><p class="m">What each one tried is on its issue.</p></div>`,
+      `<div class="stat new"><span><b>4</b> of 9</span><span><b>4</b> sessions</span><span><b>6%</b> of the week</span></div>`),
+  jr: ["The goal's row is a progress bar you can glance at from any tab.", "The lead's panel has a strip: how far, how many sessions, how much of the week.", "A card for what landed without you, each with its proof."],
+  da: ["The lead starts the next item itself: no \"go\" from you.", "It lands an item when two things are there: what the session tried, and a check by a second session.", "Your word for the releases and installs was given once, on the goal."],
+  hand: "By hand this moment is four tabs, each stopping for your \"done\", and the planner asking what to start next.",
+},
+{
+  title: "It calls you only when it must",
+  what: "Pasta's session meets a choice you would see. It tells the lead, and <b>the lead asks you</b>. So you answer in one place, not in each tab. The other sessions go on meanwhile.",
+  say: "Tofu's.",
+  side: () => bar("goals", true) + planner("1 session waits for you", true)
+    + goal({ title: "Every app on the next kit", mode: "run · you see the end", run: true, done: 5, total: 9, forYou: "1 for you", open: true,
+      rows: [{ s: "blocked", lead: true, text: "kit goal", end: "waiting for you", tone: "or", sel: true }, ...items({ tofu: "rel", kit: "rel", hello: "done", gargoyle: "done", pasta: "ask", street: "done", librarian: "work", lagos: "work", saywhat: "work" })] })
+    + BYHAND() + NOGOAL(false),
+  mid: () => term(["planner", "lead-kit-goal", "daemon › 75-first-reply"], "lead-kit-goal", [
+    it("Five of nine are landed. Librarian, Lagos and SayWhat are working."),
+    it('<span class="or"><b>One thing is yours.</b></span> Pasta has its own 32px icon, and it is not the one Tofu now ships. You would see the difference on your phone.'),
+    it('<span class="or">It asks:</span> which one does Pasta keep? Say "Pasta\'s" or "Tofu\'s".'),
+  ]),
+  panel: () => panel("lead-kit-goal · fable-5.2", `
+    <div class="card move"><div class="cap or">Your move · the lead</div><p>Pasta has its own 32px icon, and it is not the one Tofu now ships.</p>
+      <div class="icons"><div><i style="background:linear-gradient(135deg,#e0a81f,#c0392b)"></i>Pasta's own</div><div><i style="background:linear-gradient(135deg,#d9a11f,#f0cf6a)"></i>Tofu's</div></div>
+      <p><span class="or">It asks:</span> which one does Pasta keep?</p><div class="btns"><span class="btn pri">Tofu's</span><span class="btn">Pasta's own</span></div></div>
+    <div class="card new"><div class="cap">Why it asks</div><p class="m">You would see it when you use Pasta. A choice you would not see, and that is cheap to undo, it makes itself and writes on the issue.</p></div>
+    <div class="card"><div class="cap">Meanwhile</div><p class="m">Librarian, Lagos and SayWhat go on. Only Pasta waits.</p></div>`,
+    `<div class="stat"><span><b>5</b> of 9</span><span><b>3</b> sessions</span><span><b>9%</b> of the week</span></div>`),
+  jr: ["One \"Your move\" card for the whole goal, in the lead's panel.", "An item that waits for the lead is purple, not orange: it is not your move in its tab."],
+  da: ["A session in a run reports to its lead, not to you.", "One test decides whether the lead asks you: costly to undo, or you would notice it.", "What it decides alone is written on the item's issue."],
+  hand: "By hand, Pasta's session would stop in its own tab, and the planner would send you there.",
+},
+{
+  title: "What stands in for your check",
+  what: "You are not trying each app, so something else has to. Each item's session <b>uses the app</b> and leaves what it saw. A second session checks it. You can open any of them, but you do not have to.",
+  say: null,
+  side: () => bar("goals", true) + planner("Nothing waits for you", false)
+    + goal({ title: "Every app on the next kit", mode: "run · you see the end", run: true, done: 5, total: 9, open: true,
+      rows: [{ s: "working", lead: true, text: "kit goal", end: "fable-5.2" }, ...items({ tofu: "rel", kit: "rel", hello: "done", gargoyle: "done", pasta: "work", street: "done", librarian: "work", lagos: "work", saywhat: "work" }, "street")] })
+    + BYHAND() + NOGOAL(false),
+  mid: () => term(["planner", "lead-kit-goal", "street › 8-kit-0-16"], "street › 8-kit-0-16", [
+    it("<b>Tried</b>, on street #8:"), li("installed the worktree's build into a throwaway home"), li("started it on port 4317, and the page answered"), li("opened Settings › About, and took a picture"), li("ran the doctor: no departures"),
+    it("<b>Could not try:</b> the icon on a phone's Home Screen."),
+    it("Reported to the lead. A second session checked the pins against the picture. Landed, released 0.3.0, installed."),
+  ]),
+  panel: () => panel("street › 8-kit-0-16 · sonnet-5.6", `
+    <div class="card new"><div class="cap">Tried · street #8</div>${about("Street", "#1f9d8f", "0.3.0")}
+      <ul><li>started from the worktree's build, and the page answered</li><li>the doctor: no departures</li></ul><p class="m">Could not try: the icon on a phone's Home Screen.</p></div>
+    <div class="card new"><div class="cap">Checked by a second session</div><p><span class="ok">✓</span> the versions in the picture are the pins</p><p><span class="ok">✓</span> nothing else changed in the app</p></div>
+    <div class="card"><div class="cap">Then</div><p class="m">Landed, released 0.3.0, installed on this machine.</p></div>`),
+  jr: ["A \"Tried\" card on a landed item: the picture, what was done, what could not be tried.", "A \"Checked\" card for the second session."],
+  da: ["An item's session uses what it built and writes \"Tried\" on the issue. This is useful by hand too, and is filed apart as dotagents #39.", "In a run, a second session checks it before the lead lands."],
+  hand: "By hand, you are this check. Often you say \"done\" without it.",
+},
+{
+  title: "The end: the walkthrough",
+  what: "This is the stop you asked for. The lead goes down your <b>done when</b> list and shows the proof for each line. You open an app or two, and you say whether the goal is reached.",
+  say: "The goal is reached.",
+  side: () => bar("goals", true) + planner("1 session waits for you", true)
+    + goal({ title: "Every app on the next kit", mode: "run · you see the end", run: true, done: 9, total: 9, forYou: "1 for you", open: true,
+      rows: [{ s: "blocked", lead: true, text: "kit goal", end: "the walkthrough", tone: "or", sel: true }, ...items({ tofu: "rel", kit: "rel", hello: "done", gargoyle: "done", pasta: "done", street: "done", librarian: "done", lagos: "done", saywhat: "done" })] })
+    + BYHAND() + NOGOAL(false),
+  mid: () => term(["planner", "lead-kit-goal"], "lead-kit-goal", [
+    it("<b>All nine are landed.</b> Your list:"), li("✓ each About page shows kit 0.16.0 and Tofu 0.35.0: seven pictures"), li("✓ each app has the 32px icon: seven pictures. Not seen on a phone."), li("✓ the doctor finds no app that departs"), li("✓ each app is released, and installed on this machine"),
+    it("Decided without you: three things. The one you would most likely overrule: Lagos keeps its own colours for its bars."),
+    it('<span class="or">It asks:</span> is the goal reached? Say "the goal is reached", or what is missing.'),
+  ]),
+  panel: () => panel("lead-kit-goal · fable-5.2", `
+    <div class="card move new"><div class="cap or">Your move · the walkthrough</div>
+      <p><span class="ok">✓</span> each About page shows kit 0.16.0 and Tofu 0.35.0</p>${thumbs}
+      <p><span class="ok">✓</span> each app has the 32px icon <span class="m">· not seen on a phone</span></p>
+      <p><span class="ok">✓</span> the doctor finds no app that departs</p><p><span class="ok">✓</span> each app is released and installed here</p>
+      <p style="margin-top:8px"><span class="or">It asks:</span> is the goal reached?</p><div class="btns"><span class="btn pri">The goal is reached</span><span class="btn">Not yet</span></div></div>
+    <div class="card"><div class="cap">Decided without you · 3</div><p class="m">The one you would most likely overrule:</p><p>Lagos keeps its own colours for its bars.</p></div>`,
+    `<div class="stat"><span><b>9</b> of 9</span><span><b>0</b> sessions</span><span><b>14%</b> of the week</span></div>`),
+  jr: ["The walkthrough: your own list, each line with its proof.", "What was decided without you, with the one you would most likely overrule."],
+  da: ["The goal is reached on your word, never the lead's.", "The lead then closes the goal's issue and its own tab."],
+  hand: "By hand there is no end to say. The last app lands and nothing tells you the whole thing is done.",
+},
+{
+  title: "Any time: take it back",
+  what: "If a run goes wrong, or you change your mind, one sentence stops it. <b>Nothing new starts.</b> Each session finishes the step it is on and stops for you, as a session does today. The items stay under the goal.",
+  say: "Take the kit goal back by hand.",
+  side: () => bar("goals", true) + planner("1 session waits for you", true)
+    + goal({ title: "Every app on the next kit", mode: "by hand", done: 4, total: 9, forYou: "1 for you", open: true,
+      rows: [{ s: "done", lead: true, text: "kit goal", end: "ended", tone: "gr" }, ...items({ tofu: "rel", kit: "rel", hello: "done", gargoyle: "done", pasta: "wind", street: "wind", librarian: "wind", lagos: "stop", saywhat: "not" })] })
+    + BYHAND() + NOGOAL(false),
+  mid: () => term(["planner", "lead-kit-goal"], "planner", [
+    you("take the kit goal back by hand"),
+    it("<b>Done.</b> The kit goal is by hand again, and its lead has ended."),
+    li("Landed: Tofu, the kit, Hello, Gargoyle."), li("Lagos is built and stops for you now."), li("Pasta, Street and Librarian finish the step they are on, then stop for you."), li("SayWhat is not started."),
+    it("From here I offer them as I do today."),
+  ]),
+  panel: () => panel("planner · fable-5.2", `
+    <div class="card"><div class="cap">The kit goal is by hand again</div><p class="m">Its lead has ended. Nothing new starts by itself.</p></div>
+    <div class="card"><div class="cap">Other sessions · 1 waits</div><p><b>lagos #6</b> built and reviewed. <span class="or">It asks:</span> try it, or say it is done.</p><p class="m">Pasta, Street and Librarian will stop the same way.</p></div>
+    <div class="card"><div class="cap">You could start</div><p><b>saywhat #1</b> onto the standard <span class="m">· serves the kit goal, 4 of 9</span></p><div class="btns"><span class="btn pri">Go</span></div></div>`),
+  jr: ["The goal's word changes from \"run\" to \"by hand\". Everything else is the list you know."],
+  da: ["\"Take it back by hand\" ends the lead and hands its items to the planner.", "A by-hand goal still ties its items together: the planner says which goal an offer serves, and how far that goal is."],
+  hand: "This is where you already are. Taking a goal back costs you nothing.",
+},
+];
+
+/* ---------- drawing ---------- */
+function stage(i) {
+  const s = STEPS[i];
+  const list = (a) => (a ? `<ul>${a.map((x) => `<li>${x}</li>`).join("")}</ul>` : '<div class="nil">Nothing. This is what there is today.</div>');
+  const dial = s.dial ? `<div class="dial">The dial: you see
+      <button class="tb${S.stops === "end" ? " on" : ""}" data-stops="end">only the end</button>
+      <button class="tb${S.stops === "each" ? " on" : ""}" data-stops="each">each one</button>
+      <span>${S.stops === "each" ? "The same run, with a stop at every item. This is all that \"planned\" was." : "Press \"each one\" to see the same moment with more stops."}</span></div>` : "";
+  return `<div class="stage">
+    <div class="lead-in"><div class="n">${i + 1}</div><div><h2>${s.title}</h2><p>${s.what}</p>
+      ${s.say ? `<div class="say"><i>You say</i><span>"${s.say}"</span></div>` : '<div class="say none"><i>You say</i><span>nothing</span></div>'}${dial}</div></div>
+    <div class="win"><div class="side">${s.side()}</div><div class="mid">${s.mid()}</div><div class="panel">${s.panel()}</div></div>
+    <div class="under"><div class="box"><h4>New in Jackrabbit</h4>${list(s.jr)}</div><div class="box"><h4>New in dotagents</h4>${list(s.da)}</div><div class="box"><h4>The same moment, by hand</h4><div class="nil" style="color:var(--fg)">${s.hand}</div></div></div>
+  </div>`;
+}
+function draw() {
+  document.getElementById("out").innerHTML = S.all ? STEPS.map((_, i) => stage(i)).join("") : stage(S.step);
+  document.getElementById("dots").innerHTML = STEPS.map((_, i) => `<span class="${!S.all && i === S.step ? "on" : ""}" data-go="${i}">${i + 1}</span>`).join("");
+  document.getElementById("prev").disabled = S.all || S.step === 0;
+  document.getElementById("next").disabled = S.all || S.step === STEPS.length - 1;
+  document.querySelectorAll("[data-stops]").forEach((b) => b.onclick = () => { S.stops = b.dataset.stops; draw(); });
+  document.querySelectorAll("[data-go]").forEach((b) => b.onclick = () => go(+b.dataset.go));
+}
+function go(i) { S.all = false; document.getElementById("all").checked = false; S.step = Math.max(0, Math.min(STEPS.length - 1, i)); history.replaceState(null, "", "#" + (S.step + 1)); draw(); window.scrollTo(0, 0); }
+document.getElementById("prev").onclick = () => go(S.step - 1);
+document.getElementById("next").onclick = () => go(S.step + 1);
+document.getElementById("all").onchange = (e) => { S.all = e.target.checked; draw(); };
+document.getElementById("marks").onchange = (e) => document.body.classList.toggle("marks", e.target.checked);
+document.getElementById("theme").onclick = (e) => { const r = document.documentElement, dark = r.dataset.theme === "dark"; r.dataset.theme = dark ? "light" : "dark"; e.target.textContent = dark ? "Dark" : "Light"; };
+document.addEventListener("keydown", (e) => { if (e.key === "ArrowRight") go(S.step + 1); if (e.key === "ArrowLeft") go(S.step - 1); });
+/* #3 opens step 3; #all opens every step; #4-each opens step 4 with a stop at every item. */
+const h = location.hash.slice(1);
+if (h === "all") { S.all = true; document.getElementById("all").checked = true; }
+else if (h) { const [n, stops] = h.split("-"); S.step = Math.max(0, Math.min(STEPS.length - 1, (+n || 1) - 1)); if (stops === "each") S.stops = "each"; }
+draw();
+</script>
+</body>
+</html>

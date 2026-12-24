@@ -37,7 +37,7 @@
   .dial .tb { padding:3px 10px; font-size:12px; } .dial .tb.on { border-color:var(--blocked); color:var(--blocked); background:color-mix(in srgb, var(--blocked) 14%, transparent); font-weight:700; }
 
   /* the window */
-  .win { display:flex; height:650px; border:1px solid var(--border); border-radius:10px; overflow:hidden; background:var(--chrome); }
+  .win { display:flex; height:680px; border:1px solid var(--border); border-radius:10px; overflow:hidden; background:var(--chrome); }
   .side { width:296px; flex:none; background:var(--chrome); border-right:1px solid var(--border); padding:0 6px 12px; overflow:hidden; }
   .mid { flex:1; min-width:0; display:flex; flex-direction:column; background:var(--term); }
   .panel { width:372px; flex:none; background:var(--surface); border-left:1px solid var(--border); display:flex; flex-direction:column; }
@@ -75,6 +75,15 @@
   .gmeta { height:20px; gap:6px; padding:0 6px 0 26px; }
   .mode { height:17px; display:inline-flex; align-items:center; padding:0 7px; border-radius:9px; font-size:10.5px; font-weight:700; background:var(--raised); color:var(--muted); white-space:nowrap; }
   .mode.run { background:color-mix(in srgb, var(--pink) 22%, transparent); color:var(--pink); }
+  /* a row of the list by repo, two lines, and the pink pill that names its goal */
+  .row2 { position:relative; padding:5px 8px 6px 6px; border-radius:6px; font-size:12.5px; display:flex; flex-direction:column; gap:4px; }
+  .row2.sel { background:var(--selected); } .row2 .num { color:var(--accent); font-weight:700; font-size:11.5px; flex:none; } .row2 .strip { position:absolute; left:0; top:5px; bottom:5px; width:3px; border-radius:2px; background:var(--blocked); }
+  .row2 .end { flex:none; font-size:11px; color:var(--dim); } .row2 .end.or { color:var(--blocked); font-weight:600; } .row2 .end.pu { color:var(--other); }
+  .spill { height:18px; display:inline-flex; align-items:center; padding:0 7px; border-radius:9px; font-size:11px; background:var(--raised); color:var(--muted); }
+  .gpill { position:relative; height:18px; display:inline-flex; align-items:center; gap:4px; padding:0 8px 0 6px; border-radius:9px; font-size:11px; font-weight:700; background:color-mix(in srgb, var(--pink) 24%, transparent); color:var(--pink); white-space:nowrap; }
+  .quiet { padding:7px 10px; margin-top:6px; border-radius:6px; font-size:12px; color:var(--muted); background:color-mix(in srgb, var(--pink) 9%, transparent); }
+  .bar span[data-view] { cursor:pointer; }
+  .hint { margin-top:8px; font-size:12.5px; color:var(--muted); } .hint b { color:var(--fg); }
   .prog { height:4px; margin:3px 6px 5px 26px; border-radius:2px; background:var(--raised); overflow:hidden; } .prog i { display:block; height:4px; border-radius:2px; background:var(--done); }
 
   /* the panel on the right */
@@ -102,8 +111,9 @@
   .icons i { display:block; width:40px; height:40px; border-radius:9px; margin:0 auto 4px; }
 
   /* what is new */
-  .marks .new { outline:1.5px dashed var(--pink); outline-offset:2px; }
-  .marks .new::after { content:"new"; position:absolute; top:-9px; right:8px; padding:0 6px; border-radius:7px; font-size:9.5px; font-weight:700; line-height:14px; background:var(--pink); color:#000; text-transform:none; letter-spacing:0; }
+  .marks .new { outline:1.5px dashed color-mix(in srgb, var(--fg) 60%, transparent); outline-offset:2px; }
+  .marks .new::after { content:"new"; position:absolute; top:-9px; right:8px; padding:0 6px; border-radius:7px; font-size:9.5px; font-weight:700; line-height:14px; background:var(--fg); color:var(--canvas); text-transform:none; letter-spacing:0; }
+  .marks .gpill.new::after { top:2px; left:calc(100% + 8px); right:auto; }
   .marks .bar .new::after { top:-6px; right:-4px; }
   .new { position:relative; }
 
@@ -127,17 +137,17 @@
 </div>
 <div id="out"></div>
 <p class="foot">The case: every Space Monkey app moves to the next kit with the new 32px icon. It is the same recipe for each app, and a machine can check it, which is why it can run without you.
-The versions, issue numbers, models and the share of the week are made up. Pink dashes mark what Jackrabbit does not have today. Arrow keys move between steps.</p>
+The versions, issue numbers, models and the share of the week are made up. Pink is the colour of a goal, and of nothing else. Dashed outlines mark what Jackrabbit does not have today. Arrow keys move between steps.</p>
 
 <script>
-const S = { step: 0, stops: "end", all: false };
+const S = { step: 0, stops: "end", all: false, view: "goals" };
 const GLYPH = { blocked: "●", done: "✓", idle: "·", waits: "●" };
 const mark = (s) => `<span class="mk ${s}">${s === "working" ? "<i></i>" : GLYPH[s]}</span>`;
 
 /* ---------- the list on the left ---------- */
-function bar(view, isNew) {
+function bar(view, isNew, press) {
   const tabs = [["repo", "By repo"], ["goals", "Goals"], ["urgent", "Urgent"], ["sessions", "Sessions"]];
-  return `<div class="bar">${tabs.map(([k, t]) => `<span class="${k === view ? "on" : ""}${k === "goals" && isNew ? " new" : ""}">${t}</span>`).join("")}<span class="start">+ Start</span></div>`;
+  return `<div class="bar">${tabs.map(([k, t]) => `<span class="${k === view ? "on" : ""}${k === "goals" && isNew ? " new" : ""}"${press && k !== "sessions" ? ` data-view="${k}"` : ""}>${t}</span>`).join("")}<span class="start">+ Start</span></div>`;
 }
 function planner(text, waits) {
   return `<div class="planner${waits ? " wait" : ""}">${waits ? '<span class="strip"></span>' : ""}
@@ -177,7 +187,52 @@ const DRAW = {
 function items(states, sel) {
   return ITEMS.map(([k, num, text]) => ({ num, text, sel: sel === k, ...DRAW[states[k]] }));
 }
-const BYHAND = () => goal({ title: "Find an old paste in Pasta", mode: "by hand", done: 1, total: 5, open: false });
+const BYHAND = () => goal({ title: "Find an old paste in Pasta", mode: "by hand", done: 1, total: 5, open: true, rows: [{ s: "working", num: "pasta #18", text: "A search box", end: "fable-5.2" }] });
+
+/* The same moment in the lists there are today. A run is one folded goal under the planner's card;
+   a row that serves a goal has a pink pill; a row of a run is never orange unless it is a stop you asked for. */
+const TITLES = { saywhat: "Onto the standard" };
+const INHAND = { work: ["working", "", ""], try: ["blocked", "try it", "or"], ask: ["waits", "waits for the lead", "pu"], wind: ["working", "finishes its step", ""], stop: ["blocked", "waiting for you", "or"] };
+function row2(o) {
+  return `<div class="row2${o.sel ? " sel" : ""}">${o.s === "blocked" ? '<span class="strip"></span>' : ""}
+    <div class="r" style="gap:5px">${mark(o.s)}<span class="num">${o.num}</span><span class="cut">${o.title}</span><span class="grow"></span><span class="end ${o.tone ?? ""}">${o.end ?? ""}</span></div>
+    <div class="r" style="gap:5px;padding-left:21px"><span class="spill">${o.model}</span>${o.goal ? `<span class="gpill${o.isNew ? " new" : ""}">◆ ${o.goal}</span>` : ""}</div></div>`;
+}
+const repo2 = (name, n, rows, first) => `<div class="repo${first ? " first" : ""}"><div class="head r"><span class="chev">▼</span><span class="b cut">${name}</span><span class="s11 dim">${n}</span></div><div class="tree">${rows.join("")}</div></div>`;
+const folded = (r) => goal({ title: "Every app on the next kit", mode: r.modeText, run: r.mode === "run", done: r.done, total: 9, forYou: r.forYou, open: false, isNew: true });
+function sideGoals(r) {
+  return bar("goals", true, true) + planner(...r.planner)
+    + goal({ title: "Every app on the next kit", mode: r.modeText, run: r.mode === "run", done: r.done, total: 9, forYou: r.forYou, open: true, isNew: r.isNew,
+      rows: [{ lead: true, text: "kit goal", ...r.lead }, ...items(r.st, r.sel)] })
+    + BYHAND() + NOGOAL(false);
+}
+function sideRepo(r) {
+  let first = true, marked = false; const out = [];
+  for (const [k, num] of ITEMS.slice(2)) {
+    const d = INHAND[r.st[k]]; const rows = [];
+    if (d) { rows.push(row2({ num: "#" + num.split("#")[1], title: TITLES[k] ?? "Move to kit 0.16.0", s: d[0], end: d[1], tone: d[2], model: r.mode === "run" ? "sonnet-5.6" : "sonnet-5.6", goal: "kit", isNew: !marked })); marked = true; }
+    if (k === "pasta") rows.push(row2({ num: "#18", title: "A search box", s: "working", model: "fable-5.2", goal: "search" }));
+    if (rows.length) { out.push(repo2(k, rows.length, rows, first)); first = false; }
+  }
+  out.push(repo2("daemon", 1, [row2({ num: "#75", title: "A faster first reply", s: "working", model: "fable-5.2" })], first));
+  return bar("repo", true, true) + planner(...r.planner) + folded(r) + `<div style="height:8px"></div>` + out.join("");
+}
+function sideUrgent(r) {
+  const yours = [], rest = [];
+  if (r.lead.s === "blocked") yours.push(row({ lead: true, text: "kit goal", ...r.lead, sel: false }));
+  let working = 0;
+  for (const [k, num] of ITEMS.slice(2)) {
+    const d = INHAND[r.st[k]]; if (!d) continue;
+    if (d[0] === "blocked") yours.push(row({ s: "blocked", num, text: TITLES[k] ?? "kit 0.16.0", end: d[1], tone: "or" }));
+    else if (r.mode === "run") working++;
+    else rest.push(row({ s: "working", num, text: TITLES[k] ?? "kit 0.16.0", end: d[1] }));
+  }
+  rest.unshift(row({ s: "working", num: "pasta #18", text: "A search box", end: "fable-5.2" }), row({ s: "working", num: "daemon #75", text: "A faster first reply", end: "fable-5.2" }));
+  const quiet = r.mode === "run" && working ? `<div class="quiet new">◆ ${working} session${working === 1 ? "" : "s"} of the kit goal ${working === 1 ? "is" : "are"} working. Nothing there is for you.</div>` : "";
+  return bar("urgent", true, true) + planner(...r.planner) + folded(r) + `<div style="height:8px"></div>`
+    + (yours.length ? yours.join("") : `<div class="quiet" style="background:none">Nothing waits for you.</div>`) + rest.join("") + quiet;
+}
+const runSide = (r) => ({ goals: sideGoals, repo: sideRepo, urgent: sideUrgent }[S.view])(r);
 const NOGOAL = (sel) => `<div class="bucket r">No goal</div><div class="tree">${row({ s: "working", num: "daemon #75", text: "A faster first reply", end: "fable-5.2", sel })}</div>`;
 
 /* ---------- the panel on the right ---------- */
@@ -241,10 +296,8 @@ const STEPS = [
   title: "The lead shows its breakdown, once",
   what: "On your word, a <b>lead</b> opens: one session that holds this goal and nothing else. It reads the apps, breaks the goal into items, and shows you the list and what it will cost. This is the one moment where you look at the plan.",
   say: "That is the goal.",
-  side: () => bar("goals", true) + planner("1 session waits for you", true)
-    + goal({ title: "Every app on the next kit", mode: "run · you see the end", run: true, done: 0, total: 9, forYou: "1 for you", open: true, isNew: true,
-      rows: [{ s: "blocked", lead: true, text: "kit goal", end: "waiting for you", tone: "or", sel: true }, ...items({ tofu: "wait", kit: "wait", hello: "wait", gargoyle: "wait", pasta: "wait", street: "wait", librarian: "wait", lagos: "wait", saywhat: "wait" })] })
-    + BYHAND() + NOGOAL(false),
+  run: () => ({ mode: "run", modeText: "run · you see the end", done: 0, forYou: "1 for you", planner: ["1 session waits for you", true], isNew: true,
+    lead: { s: "blocked", end: "waiting for you", tone: "or", sel: true }, st: { tofu: "wait", kit: "wait", hello: "wait", gargoyle: "wait", pasta: "wait", street: "wait", librarian: "wait", lagos: "wait", saywhat: "wait" } }),
   mid: () => term(["planner", "lead-kit-goal"], "lead-kit-goal", [
     it("<b>Nine items, in this order:</b>"), li("1. Tofu: release 0.35.0, with the icon"), li("2. Space Monkey: release 0.16.0, after 1"), li("3 to 8. Hello, Gargoyle, Pasta, Street, Librarian, Lagos: move to the new kit, each after 2"), li("9. SayWhat: onto the standard, after 2"),
     it("<b>How:</b> at most four sessions at a time. Each app's session shows that the app runs. A second session checks it. Then I land, release and install it."),
@@ -255,7 +308,7 @@ const STEPS = [
     <div class="card new"><div class="cap">The breakdown · 9 items</div><ol><li>Tofu: release 0.35.0</li><li>Space Monkey: release 0.16.0 <span class="m">after 1</span></li><li>Hello, Gargoyle, Pasta, Street, Librarian, Lagos <span class="m">one item each, after 2</span></li><li>SayWhat onto the standard <span class="m">after 2</span></li></ol></div>
     <div class="card new"><div class="cap">What it will take</div><div class="kv"><span>At once</span><span>at most 4 sessions</span><span>Models</span><span>Sonnet for the app moves, Fable for the lead and the checks</span><span>The week</span><span>about 15% of your limit</span></div></div>
     <div class="card move"><div class="cap or">Your move · the lead</div><p>Go?</p><div class="btns"><span class="btn pri">Go</span><span class="btn">Change the breakdown</span></div></div>`),
-  jr: ["A fourth view of the list, Goals: each goal, how it is run, how far it is.", "A goal's row has its items under it, from every repo, and its lead on top.", "A second goal shows that the two ways live side by side: Pasta's search is by hand."],
+  jr: ["A fourth view of the same list, Goals: each goal, how it is run, how far it is. By repo, Urgent and Sessions stay.", "A goal has its items under it, from every repo, and its lead on top.", "In By repo, a row that serves a goal has a pink pill with the goal's name. A running goal is one folded line under the planner's card, in every view.", "A goal worked by hand is a goal too: Pasta's search is one, beside the run."],
   da: ["A lead: a new kind of session, a planner for one goal.", "It files the items as sub-issues of the goal, with what waits for what.", "It says what the run will cost before it starts."],
   hand: "By hand you file each item as you think of it, and the order lives in your head and in the planner's notes.",
 },
@@ -264,13 +317,11 @@ const STEPS = [
   what: "Four sessions work at a time. When one finishes, the lead starts the next. <b>Nothing asks you anything.</b> You can be in another tab, working by hand on Daemon: the list on the left shows how far the goal is.",
   say: "Go.",
   dial: true,
-  side: () => {
+  run: () => {
     const each = S.stops === "each";
-    const st = { tofu: "rel", kit: "rel", hello: each ? "try" : "done", gargoyle: each ? "try" : "done", pasta: "work", street: "work", librarian: "work", lagos: "work", saywhat: "wait" };
-    return bar("goals", true) + planner(each ? "2 sessions wait for you" : "Nothing waits for you", each)
-      + goal({ title: "Every app on the next kit", mode: each ? "run · you see each one" : "run · you see the end", run: true, done: each ? 2 : 4, total: 9, forYou: each ? "2 for you" : "", open: true, isNew: true,
-        rows: [{ s: "working", lead: true, text: "kit goal", end: "fable-5.2", sel: true }, ...items(st)] })
-      + BYHAND() + NOGOAL(false);
+    return { mode: "run", modeText: each ? "run · you see each one" : "run · you see the end", done: each ? 2 : 4, forYou: each ? "2 for you" : "", isNew: true,
+      planner: [each ? "2 sessions wait for you" : "Nothing waits for you", each], lead: { s: "working", end: "fable-5.2", sel: true },
+      st: { tofu: "rel", kit: "rel", hello: each ? "try" : "done", gargoyle: each ? "try" : "done", pasta: "work", street: "work", librarian: "work", lagos: "work", saywhat: "wait" } };
   },
   mid: () => term(["planner", "lead-kit-goal", "daemon › 75-first-reply"], "lead-kit-goal", S.stops === "each" ? [
     you("go"),
@@ -294,7 +345,7 @@ const STEPS = [
       <div class="card"><div class="cap" style="color:var(--done)">Nothing needed from you</div><p class="m">Four sessions are working. SayWhat waits its turn.</p></div>
       <div class="card new"><div class="cap">Landed without you · 2</div><p><b>hello #4</b> <span class="ok">✓</span> tried <span class="ok">✓</span> checked <span class="ok">✓</span> released 0.3.0, installed</p><p><b>gargoyle #9</b> <span class="ok">✓</span> tried <span class="ok">✓</span> checked <span class="ok">✓</span> released 0.3.0, installed</p><p class="m">What each one tried is on its issue.</p></div>`,
       `<div class="stat new"><span><b>4</b> of 9</span><span><b>4</b> sessions</span><span><b>6%</b> of the week</span></div>`),
-  jr: ["The goal's row is a progress bar you can glance at from any tab.", "The lead's panel has a strip: how far, how many sessions, how much of the week.", "A card for what landed without you, each with its proof."],
+  jr: ["The goal's line is a progress bar you can glance at from any tab and any view.", "In By repo, the run's sessions sit under their repos like any other, with the pink pill, beside what you work on by hand. They are never orange unless you asked for that stop.", "In Urgent, a whole run is one quiet line: it costs you a row only when its lead asks.", "The lead's panel has a strip: how far, how many sessions, how much of the week."],
   da: ["The lead starts the next item itself: no \"go\" from you.", "It lands an item when two things are there: what the session tried, and a check by a second session.", "Your word for the releases and installs was given once, on the goal."],
   hand: "By hand this moment is four tabs, each stopping for your \"done\", and the planner asking what to start next.",
 },
@@ -302,10 +353,8 @@ const STEPS = [
   title: "It calls you only when it must",
   what: "Pasta's session meets a choice you would see. It tells the lead, and <b>the lead asks you</b>. So you answer in one place, not in each tab. The other sessions go on meanwhile.",
   say: "Tofu's.",
-  side: () => bar("goals", true) + planner("1 session waits for you", true)
-    + goal({ title: "Every app on the next kit", mode: "run · you see the end", run: true, done: 5, total: 9, forYou: "1 for you", open: true,
-      rows: [{ s: "blocked", lead: true, text: "kit goal", end: "waiting for you", tone: "or", sel: true }, ...items({ tofu: "rel", kit: "rel", hello: "done", gargoyle: "done", pasta: "ask", street: "done", librarian: "work", lagos: "work", saywhat: "work" })] })
-    + BYHAND() + NOGOAL(false),
+  run: () => ({ mode: "run", modeText: "run · you see the end", done: 5, forYou: "1 for you", planner: ["1 session waits for you", true],
+    lead: { s: "blocked", end: "waiting for you", tone: "or", sel: true }, st: { tofu: "rel", kit: "rel", hello: "done", gargoyle: "done", pasta: "ask", street: "done", librarian: "work", lagos: "work", saywhat: "work" } }),
   mid: () => term(["planner", "lead-kit-goal", "daemon › 75-first-reply"], "lead-kit-goal", [
     it("Five of nine are landed. Librarian, Lagos and SayWhat are working."),
     it('<span class="or"><b>One thing is yours.</b></span> Pasta has its own 32px icon, and it is not the one Tofu now ships. You would see the difference on your phone.'),
@@ -326,10 +375,8 @@ const STEPS = [
   title: "What stands in for your check",
   what: "You are not trying each app, so something else has to. Each item's session <b>uses the app</b> and leaves what it saw. A second session checks it. You can open any of them, but you do not have to.",
   say: null,
-  side: () => bar("goals", true) + planner("Nothing waits for you", false)
-    + goal({ title: "Every app on the next kit", mode: "run · you see the end", run: true, done: 5, total: 9, open: true,
-      rows: [{ s: "working", lead: true, text: "kit goal", end: "fable-5.2" }, ...items({ tofu: "rel", kit: "rel", hello: "done", gargoyle: "done", pasta: "work", street: "done", librarian: "work", lagos: "work", saywhat: "work" }, "street")] })
-    + BYHAND() + NOGOAL(false),
+  run: () => ({ mode: "run", modeText: "run · you see the end", done: 5, forYou: "", planner: ["Nothing waits for you", false], sel: "street",
+    lead: { s: "working", end: "fable-5.2" }, st: { tofu: "rel", kit: "rel", hello: "done", gargoyle: "done", pasta: "work", street: "done", librarian: "work", lagos: "work", saywhat: "work" } }),
   mid: () => term(["planner", "lead-kit-goal", "street › 8-kit-0-16"], "street › 8-kit-0-16", [
     it("<b>Tried</b>, on street #8:"), li("installed the worktree's build into a throwaway home"), li("started it on port 4317, and the page answered"), li("opened Settings › About, and took a picture"), li("ran the doctor: no departures"),
     it("<b>Could not try:</b> the icon on a phone's Home Screen."),
@@ -348,10 +395,8 @@ const STEPS = [
   title: "The end: the walkthrough",
   what: "This is the stop you asked for. The lead goes down your <b>done when</b> list and shows the proof for each line. You open an app or two, and you say whether the goal is reached.",
   say: "The goal is reached.",
-  side: () => bar("goals", true) + planner("1 session waits for you", true)
-    + goal({ title: "Every app on the next kit", mode: "run · you see the end", run: true, done: 9, total: 9, forYou: "1 for you", open: true,
-      rows: [{ s: "blocked", lead: true, text: "kit goal", end: "the walkthrough", tone: "or", sel: true }, ...items({ tofu: "rel", kit: "rel", hello: "done", gargoyle: "done", pasta: "done", street: "done", librarian: "done", lagos: "done", saywhat: "done" })] })
-    + BYHAND() + NOGOAL(false),
+  run: () => ({ mode: "run", modeText: "run · you see the end", done: 9, forYou: "1 for you", planner: ["1 session waits for you", true],
+    lead: { s: "blocked", end: "the walkthrough", tone: "or", sel: true }, st: { tofu: "rel", kit: "rel", hello: "done", gargoyle: "done", pasta: "done", street: "done", librarian: "done", lagos: "done", saywhat: "done" } }),
   mid: () => term(["planner", "lead-kit-goal"], "lead-kit-goal", [
     it("<b>All nine are landed.</b> Your list:"), li("✓ each About page shows kit 0.16.0 and Tofu 0.35.0: seven pictures"), li("✓ each app has the 32px icon: seven pictures. Not seen on a phone."), li("✓ the doctor finds no app that departs"), li("✓ each app is released, and installed on this machine"),
     it("Decided without you: three things. The one you would most likely overrule: Lagos keeps its own colours for its bars."),
@@ -373,10 +418,8 @@ const STEPS = [
   title: "Any time: take it back",
   what: "If a run goes wrong, or you change your mind, one sentence stops it. <b>Nothing new starts.</b> Each session finishes the step it is on and stops for you, as a session does today. The items stay under the goal.",
   say: "Take the kit goal back by hand.",
-  side: () => bar("goals", true) + planner("1 session waits for you", true)
-    + goal({ title: "Every app on the next kit", mode: "by hand", done: 4, total: 9, forYou: "1 for you", open: true,
-      rows: [{ s: "done", lead: true, text: "kit goal", end: "ended", tone: "gr" }, ...items({ tofu: "rel", kit: "rel", hello: "done", gargoyle: "done", pasta: "wind", street: "wind", librarian: "wind", lagos: "stop", saywhat: "not" })] })
-    + BYHAND() + NOGOAL(false),
+  run: () => ({ mode: "hand", modeText: "by hand", done: 4, forYou: "1 for you", planner: ["1 session waits for you", true],
+    lead: { s: "done", end: "ended", tone: "gr" }, st: { tofu: "rel", kit: "rel", hello: "done", gargoyle: "done", pasta: "wind", street: "wind", librarian: "wind", lagos: "stop", saywhat: "not" } }),
   mid: () => term(["planner", "lead-kit-goal"], "planner", [
     you("take the kit goal back by hand"),
     it("<b>Done.</b> The kit goal is by hand again, and its lead has ended."),
@@ -404,7 +447,8 @@ function stage(i) {
   return `<div class="stage">
     <div class="lead-in"><div class="n">${i + 1}</div><div><h2>${s.title}</h2><p>${s.what}</p>
       ${s.say ? `<div class="say"><i>You say</i><span>"${s.say}"</span></div>` : '<div class="say none"><i>You say</i><span>nothing</span></div>'}${dial}</div></div>
-    <div class="win"><div class="side">${s.side()}</div><div class="mid">${s.mid()}</div><div class="panel">${s.panel()}</div></div>
+    <div class="win"><div class="side">${s.run ? runSide(s.run()) : s.side()}</div><div class="mid">${s.mid()}</div><div class="panel">${s.panel()}</div></div>
+    ${s.run ? '<div class="hint">In the picture, press <b>By repo</b> or <b>Urgent</b> to see the same moment in the lists you have today, and <b>Goals</b> to come back.</div>' : ""}
     <div class="under"><div class="box"><h4>New in Jackrabbit</h4>${list(s.jr)}</div><div class="box"><h4>New in dotagents</h4>${list(s.da)}</div><div class="box"><h4>The same moment, by hand</h4><div class="nil" style="color:var(--fg)">${s.hand}</div></div></div>
   </div>`;
 }
@@ -415,6 +459,7 @@ function draw() {
   document.getElementById("next").disabled = S.all || S.step === STEPS.length - 1;
   document.querySelectorAll("[data-stops]").forEach((b) => b.onclick = () => { S.stops = b.dataset.stops; draw(); });
   document.querySelectorAll("[data-go]").forEach((b) => b.onclick = () => go(+b.dataset.go));
+  document.querySelectorAll("[data-view]").forEach((b) => b.onclick = () => { S.view = b.dataset.view; draw(); });
 }
 function go(i) { S.all = false; document.getElementById("all").checked = false; S.step = Math.max(0, Math.min(STEPS.length - 1, i)); history.replaceState(null, "", "#" + (S.step + 1)); draw(); window.scrollTo(0, 0); }
 document.getElementById("prev").onclick = () => go(S.step - 1);
@@ -423,10 +468,10 @@ document.getElementById("all").onchange = (e) => { S.all = e.target.checked; dra
 document.getElementById("marks").onchange = (e) => document.body.classList.toggle("marks", e.target.checked);
 document.getElementById("theme").onclick = (e) => { const r = document.documentElement, dark = r.dataset.theme === "dark"; r.dataset.theme = dark ? "light" : "dark"; e.target.textContent = dark ? "Dark" : "Light"; };
 document.addEventListener("keydown", (e) => { if (e.key === "ArrowRight") go(S.step + 1); if (e.key === "ArrowLeft") go(S.step - 1); });
-/* #3 opens step 3; #all opens every step; #4-each opens step 4 with a stop at every item. */
+/* #3 opens step 3; #all opens every step; #4-each opens step 4 with a stop at every item; #4-repo and #4-urgent open it in those views. */
 const h = location.hash.slice(1);
 if (h === "all") { S.all = true; document.getElementById("all").checked = true; }
-else if (h) { const [n, stops] = h.split("-"); S.step = Math.max(0, Math.min(STEPS.length - 1, (+n || 1) - 1)); if (stops === "each") S.stops = "each"; }
+else if (h) { const [n, ...more] = h.split("-"); S.step = Math.max(0, Math.min(STEPS.length - 1, (+n || 1) - 1)); if (more.includes("each")) S.stops = "each"; for (const v of ["repo", "urgent"]) if (more.includes(v)) S.view = v; }
 draw();
 </script>
 </body>

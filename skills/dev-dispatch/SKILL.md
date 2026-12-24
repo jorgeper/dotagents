@@ -75,13 +75,14 @@ be named ("with codex").
      `["claude","--model","claude-fable-5-2","--effort","high"]`: thinking is what it is for. A model or
      an effort the person names stands in its place, as for an item.
    - A reviewer (`reviewer.md`, beside this file) holds no item, and is opened as an item's session is,
-     on the harness the person named for it.
+     on the harness the person named for it, or the one its item's session runs in when they named none.
 
    `herdr-app ls` lists the spaces, their tabs, and each tab's terminals with their status. A session is
    "in" a worktree when its terminal's labels name it (`hc get <t> --json`: `dev.item`, or the list in
    `dev.items`), when its tab is called after the worktree, or when its terminal's folder
-   (`foreground.cwd`) is under it. A terminal with the label `dev.review` is a reviewer (`reviewer.md`,
-   beside this file): it sits in an item's worktree and is not that item's session. The new tab goes in the repo's space: the one
+   (`foreground.cwd`) is under it. A terminal with the label `dev.review`, or in a tab called
+   `review-<slug>`, is a reviewer (`reviewer.md`, beside this file): it sits in an item's worktree and
+   is not that item's session. The new tab goes in the repo's space: the one
    called after the repo, on this computer. The tab is called `<slug>`, and `--focus false` keeps the
    screen where it was:
 

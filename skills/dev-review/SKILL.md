@@ -46,7 +46,7 @@ The issue is the record. The person reads the review in the conversation, never 
 | Said | Who |
 |---|---|
 | "review this", "review it again", a lane's step "review" | this session, by the rest of this file |
-| "review it with codex", "have another session review it", "a fresh review", a lane's step "review by another" | a reviewer: a session of its own, opened in the item's worktree, that did not write the code. `reviewer.md` in the `dev-dispatch` skill's folder, "Opening one", says how it is opened and what is done when it reports |
+| "review it with codex", "have another session review it", a lane's step "review by another" or "review with codex" | a reviewer: a session of its own, opened in the item's worktree, that did not write the code. `reviewer.md` in the `dev-dispatch` skill's folder, "Opening one", says how it is opened and what is done when it reports |
 
 A reviewer is asked for by name, and never opened in the place of a plain "review it". A session that is
 one (its first message said so, or its terminal has the label `dev.review`) follows this file as

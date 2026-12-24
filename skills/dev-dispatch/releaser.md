@@ -88,8 +88,9 @@ says, with what was done and what was not.
   ```
 
   The tab is the one whose terminal is `$HC_TERMINAL_ID` in `herdr-app ls`. Until then jackrabbit's list
-  says "no version yet" on its row. `<the tab's name>`, in the reports and in `dev.ran` below, is the new
-  name from then on. When one of the two fails, go on with the release. An install's name stays as it is.
+  says "no version yet" on its row. `<the tab's name>`, in the reports and in `dev.ran` below, is
+  `release-<version>` from then on, also when one of the two could not be changed: that holds up nothing.
+  An install's name stays as it is.
 - **It changes nothing but the release.** Its one commit is the release commit. Bringing the main
   checkout's packages up to date, as `dev-release` does before the checks, changes no tracked file. A
   check that fails, or anything else that needs a change, is an item for a session of its own: say what it would be, and that

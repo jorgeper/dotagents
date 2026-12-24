@@ -83,7 +83,7 @@ is never said to wait.
 A session with the label `dev.think` (`jackrabbit`, or `-` for no repo) is a thinker. The planner knows
 it is there and does not track it: it is in no part of an answer and in no count, it is never said to
 wait, whatever its status, its label `dev.waits` and its screen say, and it is never said to be an item
-without a session. That one asks the person something is shown by jackrabbit's list. Asked which sessions
+without a session. When it asks the person something, jackrabbit's list shows that. Asked which sessions
 there are, the planner names it by its tab. A line it sends ("A thinker in jackrabbit asks, on the person's
 yes there: start jackrabbit 12 ...") is a request to start an item, as from any session.
 
@@ -268,8 +268,8 @@ rule that parts the two ("`notes` or `could`").
 
 A goal under which everything is done (`dev-goals` says when that is) is a line here too: "Everything
 under the search goal `pasta #12` is done, 5 of 5. Say "the search goal is reached" when it is." The
-planner never closes it by itself. An issue found under a goal's item is a line here as well, with the offer to move it
-straight under the goal (`dev-goals`, "Putting an issue under a goal").
+planner never closes it by itself. An issue found under a goal's item is a line here as well, with the
+offer to move it straight under the goal (`dev-goals`, "Putting an issue under a goal").
 
 > 💡 **You could add:**
 > - Tofu's demo page: its header is cut off on a phone. It was so before. Not filed. Say "file it".

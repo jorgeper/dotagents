@@ -81,8 +81,8 @@ thinker is a session of its own.
   ```
 
   An offer put as a question ("Shall I file it?") is one. An answer that ends any other way gets no mark,
-  though the session stops there too. An old mark is left as it is: it means nothing once the turn has
-  moved on.
+  though the session stops there too. An old mark is left as it is: nothing
+  takes it off.
 
 ## What is not a thinker's
 

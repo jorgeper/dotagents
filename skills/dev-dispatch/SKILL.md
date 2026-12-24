@@ -29,9 +29,9 @@ depend on the one that started it.
 | was told it is a reviewer, or its terminal has the label `dev.review` | `reviewer.md`, beside this file, from "What a reviewer does", and nothing below |
 | was dispatched (`dev-start` and `dev-done` say how it knows), or was given a lane | `dispatched.md`, beside this file, and nothing below |
 
-**A new kind of session** gets its rows here, and a label from its start that says what the top line of its row
-in jackrabbit's list needs: what it does, and of which repo (`dev.run=jackrabbit/cleanup`). What is only
-known later, as a release's version may be, it writes there itself once it is known.
+**A new kind of session** gets its rows here, and a label from its start that says what the top line of
+its row in jackrabbit's list needs: what it does, and of which repo (`dev.run=jackrabbit/cleanup`). What is
+only known later, as a release's version may be, it writes there itself once it is known.
 
 ## Starting a session
 

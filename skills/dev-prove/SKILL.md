@@ -36,8 +36,13 @@ The issue is the record. The person reads what was seen in the conversation, nev
 | is in a lane the person picked | once: after the lane's last step that changes the item, before the lane stops for the person or lands (`dispatched.md` in the `dev-dispatch` skill's folder, "A lane") |
 | is asked by the person | then |
 
-It is tried once for a commit. When the newest "Tried" comment on the issue is of the worktree's `HEAD`
-(its marker says which commit), nothing is tried again: say what that comment says.
+It is tried once for a commit. When the newest "Tried" comment on the item's issues is of the worktree's
+`HEAD`, nothing is tried again: say what that comment says.
+
+```sh
+gh issue view <n> --json comments --jq '.comments[].body' | grep -oE '<!-- dev-prove [^>]*-->' | tail -1
+git rev-parse HEAD
+```
 
 A change nothing can use is not tried: a comment in the code, a test alone, a changelog line. It gets
 the comment all the same, with `seen=0 not=0 broken=0` and the one line "Nothing in it to use:" and
@@ -52,7 +57,7 @@ why, so that it is known the question was asked.
   folder, with data made for the try. This holds also when the **Try a change** row installs the worktree
   on this machine: that row is the person's.
 - **Nothing leaves this machine but the comment.** No message is sent, nothing is published or pushed,
-  and nothing is written on an issue but the "Tried" comment, one for each commit that was tried. What the item would send is pointed at something made for the
+  and nothing is written on an issue but the "Tried" comment. What the item would send is pointed at something made for the
   try, or not tried.
 - **Ask nothing.** What needs the person (a sign-in, a device, their own data, their eyes on an
   animation) is written under "Not tried", with why.
@@ -92,11 +97,17 @@ The first of these that the project has:
   worktree is the one to follow where an installed one has the same name, and say in the comment that
   the installed ones were there too.
 
-**Something does not work.** It is the item's own bug: fix it in the worktree, commit it as `dev-start`
-says, run the **Check a change** row (**Check before landing** when there is none), and try again from
-the top. The comment is of the commit that was
-tried last, and says in one line what the first try showed and which commit fixed it. What cannot be
-fixed without the person is written under "Does not work", first in the comment, and first in the answer.
+**Something does not work**: the item does not do what its issue asks, or broke something that worked
+on `main`. It is the item's own bug: fix it in the worktree, in a commit that names the issue (`Refs
+#<n>`), run the **Check a change** row (**Check before landing** when there is none), and use it again,
+all of it. Only the commit tried last gets a comment, with one line above "Seen" saying what the
+earlier try showed and which commit fixed it; that line is counted nowhere in the marker. What cannot
+be fixed without the person is written under "Does not work", first in the comment, and first in the
+answer.
+
+Something the issue does not ask for is not fixed here, however near: it is a line under "Not tried"
+or, when it is a bug, one more line in the answer, offered as an issue (`dev-start`, "A bug the person
+mentions in passing"). A try never makes the item larger.
 
 ## Where the pictures are kept
 
@@ -121,7 +132,7 @@ machine and no name that is not already in the repo.
 <!-- dev-prove commit=<commit, whole> seen=<how many> not=<how many> broken=<how many> -->
 ## Tried `<commit, short>`
 
-By the session that built it, from its worktree, in a throwaway home. Used as: the **Try a change** row, on port 4873.
+By the session that built it, from its worktree, with a throwaway folder for its data. Used as: the **Try a change** row, on port 4873.
 
 **Seen**
 
@@ -140,7 +151,9 @@ Pictures are on the machine it was tried on, in `~/.config/dev/tried/street/12-u
 - **The marker is the first line, exactly in that form**: `dev-done` and the planner read it and not the
   words. `seen` counts the lines under "Seen", `not` those under "Not tried", `broken` those under
   "Does not work".
-- **The heading starts with "Tried".**
+- **The heading starts with "Tried".** The line under it says who used it, where, and which way of "How
+  the project is used" it was: the row's name, or what the project is ("a command line tool, run from
+  the worktree").
 - **"Does not work"** comes before "Seen", when it has a line. "Not tried" is always there: with nothing
   in it, the line "Nothing was left out." A part with nothing else to say is left out.
 - **"Seen" is numbered**, each line what was done and then what was seen, in a sentence or two. Output
@@ -152,8 +165,9 @@ Pictures are on the machine it was tried on, in `~/.config/dev/tried/street/12-u
 
 The same, shorter, in the part of the answer it belongs to (💬 when they asked, 📣 when not): how many
 things were seen and the one that matters most, everything under "Not tried", and where the pictures
-are. Something that does not work is said first. Then the answer goes on as the skill that sent the
-session here says. In a lane, go on to what the lane says next.
+are. Something that does not work is said first, and a commit the try added is said too: nobody has
+read it. Then the answer goes on as the skill that sent the session here says, or, when the person
+asked, ends in the form the global rules give. In a lane, go on to what the lane says next.
 
 ## A later round
 

@@ -1,6 +1,8 @@
+import io
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import check_skills
 
@@ -40,6 +42,28 @@ REFUSED = [
     "@at",
     "`tick",
     "%percent",
+    "=",
+    "<<",
+    "",
+    "null",
+    "~",
+    "True",
+    "yes",
+    "No",
+    "123",
+    "1.5",
+    "1e5",
+    "0x1F",
+    ".inf",
+    "+1",
+    "2026-12-24",
+    "12:30:00",
+    "a key:\tand a tab",
+    "a tab\t#and a hash",
+    "a bell \x07 in it",
+    "a vertical tab \x0b in it",
+    "a next line \x85 in it",
+    "a line separator \u2028 in it",
 ]
 
 
@@ -52,22 +76,31 @@ def skill(folder, text):
 
 class SkillsTest(unittest.TestCase):
     def test_every_skill_in_the_repo_passes(self):
-        for path in sorted(HERE.glob("skills/*/SKILL.md")):
+        for path in check_skills.skill_files(HERE):
             self.assertEqual(check_skills.check(path), [], path.parent.name)
 
     def test_taken_and_refused(self):
         for text in TAKEN:
-            check_skills.value(text)
+            check_skills.yaml_value(text)
         for text in REFUSED:
             with self.assertRaises(ValueError, msg=text):
-                check_skills.value(text)
+                check_skills.yaml_value(text)
 
     @unittest.skipUnless(yaml, "PyYAML is not installed")
     def test_what_it_takes_is_what_yaml_reads(self):
         for text in TAKEN:
-            self.assertEqual(yaml.safe_load("k: " + text), {"k": check_skills.value(text)}, text)
-        for path in sorted(HERE.glob("skills/*/SKILL.md")):
-            text = path.read_bytes().decode("utf-8")
+            self.assertEqual(yaml.safe_load("k: " + text), {"k": check_skills.yaml_value(text)}, text)
+        for text in REFUSED:
+            try:
+                read = yaml.safe_load("k: " + text)
+            except yaml.YAMLError:
+                continue
+            # A quoted value the check refuses is one it is stricter about. So is 1e5: a number in YAML 1.2,
+            # which PyYAML does not follow.
+            if text[:1] not in ("'", '"') and text != "1e5":
+                self.assertNotEqual(read, {"k": text}, text)
+        for path in check_skills.skill_files(HERE):
+            text = check_skills.skill_text(path)
             fields, wrong = check_skills.frontmatter(text)
             self.assertEqual(wrong, [])
             self.assertEqual(yaml.safe_load(text.split("\n---\n")[0][4:]), fields, path.parent.name)
@@ -81,8 +114,10 @@ class SkillsTest(unittest.TestCase):
             "---\nname: two\ndescription: x\n---\n": ["name: 'two' is not the folder's name, 'one'"],
             "---\nname: One Skill\ndescription: x\n---\n": ["name: 'One Skill' is not kebab-case"],
             "---\nname: one\n---\n": ["description: missing"],
-            "---\nname: one\ndescription:\n---\n": ["description: empty"],
-            "---\nname: one\ndescription: x\ndescription: y\n---\n": ["description: given twice"],
+            "---\nname: one\ndescription:\n---\n": ["description: has no value, which YAML reads as null"],
+            "---\nname: one\ndescription: ''\n---\n": ["description: empty"],
+            "---\nname: one\ndescription: x\nmodel:\n---\n": ["model: has no value, which YAML reads as null"],
+            "---\nname: one\ndescription: x\ndescription: z\n---\n": ["description: given twice"],
             "---\nname: one\ndescription: >\n  folded\n---\n": None,
         }
         with tempfile.TemporaryDirectory() as tmp:
@@ -94,8 +129,6 @@ class SkillsTest(unittest.TestCase):
                     self.assertEqual(found, wrong, text)
 
     def test_the_line_names_the_skill_and_the_status_is_1(self):
-        import io
-        from unittest.mock import patch
         with tempfile.TemporaryDirectory() as tmp:
             skill(tmp, '---\nname: one\ndescription: Use when ("make a goal: x").\n---\n')
             with patch("sys.stdout", new_callable=io.StringIO) as out:

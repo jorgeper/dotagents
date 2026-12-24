@@ -8,7 +8,8 @@ dotagents is the person's global agent setup: the rules every agent follows on e
 - `skills/` — one folder per skill, each with a `SKILL.md`. `install.sh` copies each one into the agents' skill folders.
 - `statusline/` — `statusline.py`, the status line Claude Code and Copilot CLI run, copied to each. `configure.py` turns it on in each agent's own settings file and picks Codex's footer items to match; `install.sh` runs it, and it is not copied to a machine.
 - `install.sh` — makes every copy, and remembers what it copied and what it installed. The README lists what goes where. `test_install.sh` tests its sources, its plan, its record and its roll back, in a throwaway clone and home.
-- `check_skills.py` — checks that every skill's frontmatter is YAML each agent reads, without a YAML parser. `test_skills.py` tests it, and `test_doctor.py` tests `doctor.py`, which `install.sh --doctor` runs.
+- `check_skills.py` — checks that every skill's frontmatter is YAML each agent reads, without a YAML parser. `test_skills.py` tests it.
+- `doctor.py` — asks each installed agent which skills it sees; `install.sh --doctor` runs it. `test_doctor.py` tests it.
 
 ## Installing it on a machine, and after every change
 
@@ -41,7 +42,7 @@ Before naming a skill, list `skills/`. If a prefix for its subject already exist
 When adding or renaming a skill:
 
 - Add or update its row in the skills table in `README.md`.
-- Its frontmatter is one `name: value` line for each key. A `description` that holds a colon followed by a space, or a space followed by `#`, is put in single quotes whole, with a `'` inside it written `''`: Copilot CLI drops a skill whose frontmatter is not valid YAML, and the other agents do not. `python check_skills.py` says so.
+- Its frontmatter is one `key: value` line for each key, with nothing else between the two `---`. A value YAML would not read as that text is put in single quotes whole, with a `'` inside it written `''`: one that holds a colon followed by a space or a space followed by `#`, ends with a colon, starts with a mark such as `[`, `>` or `"`, or is a number or a word like `yes`. Copilot CLI drops a skill whose frontmatter is not valid YAML, and the other agents do not. `python check_skills.py` says which value and why.
 - To try it, run `bash install.sh` in the worktree, so the new folder is copied into place on this machine.
 - Keep per-machine details, such as local paths, out of the skill. Have it read them from an environment variable or a config file, as the `brain-*` skills do.
 

@@ -1,6 +1,6 @@
 ---
 name: dev-review
-description: Use in a repo set up for the dev skills when the person asks for a review of the work in an item's worktree ("review this", "do a code review", "review issue 22", "review it again"). Has Matt Pocock's code-review skill review the item's commits, shows the findings and writes them on the item's issue. Not for a pull request, and not for fixing what a review found (dev-address).
+description: Use in a repo set up for the dev skills when the person asks for a review of the work in an item's worktree ("review this", "do a code review", "review issue 22", "review it again"), also by a session that did not write the code ("review it with codex", "have another session review it"). Has Matt Pocock's code-review skill review the item's commits, shows the findings and writes them on the item's issue. Not for a pull request, and not for fixing what a review found (dev-address).
 ---
 
 # Reviewing an item
@@ -40,6 +40,17 @@ The issue is the record. The person reads the review in the conversation, never 
    | another agent | what <https://github.com/mattpocock/skills> says under "Installation" |
 
    A session started before the install does not have the skill: say that a new session is needed.
+
+## Who reviews
+
+| Said | Who |
+|---|---|
+| "review this", "review it again", a lane's step "review" | this session, by the rest of this file |
+| "review it with codex", "have another session review it", "a fresh review", a lane's step "review by another" | a reviewer: a session of its own, opened in the item's worktree, that did not write the code. `reviewer.md` in the `dev-dispatch` skill's folder, "Opening one", says how it is opened and what is done when it reports |
+
+A reviewer is asked for by name, and never opened in the place of a plain "review it". A session that is
+one (its first message said so, or its terminal has the label `dev.review`) follows this file as
+`reviewer.md` says, "What a reviewer does": it asks nothing, and ends as that file says in place of step 7.
 
 ## Rules
 

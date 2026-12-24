@@ -89,7 +89,10 @@ what is left under each (`dev-goals`, "The goals, and how far each is").
 - **A lane on offer keeps its letter, its words and its steps** from one answer to the next, with where
   it comes from and why now, until it is picked or is no longer on offer. Its letter is then not given to another lane of this board.
 - **Every step is named**, and the version a release would get ("release 0.34.0"). "fix" is always the
-  clear findings of the review before it, and no others. "Land" is shown when
+  clear findings of the review before it, and no others. "review" is the item's session reviewing its
+  own work. A review by a session that did not write it is a step of its own name, "review by another",
+  or "review with codex" when a harness or a model is named. It is offered only when the person asked
+  for it, for that lane or as how they want reviews done: it opens one more session. "Land" is shown when
   the lane lands the item. A lane with an item it does not land ends in "stop for you".
 - **What must not run together is in one lane**, or waits and says so ("once A lands"): installs that
   depend on each other, two items that change the same files, and a release or an install of `main` of a
@@ -107,6 +110,7 @@ what is left under each (`dev-goals`, "The goals, and how far each is").
 | "go all" | every new lane |
 | "A and C" | those lanes |
 | "C, and land it too" | C, made longer |
+| "C, reviewed by another", "C, review with codex" | C, with that step in the place of its "review" |
 | "B, stop after Gargoyle" | B, made shorter |
 
 - **The pick is the person's word for every step the lane shows, and for no other.** "Land" in a picked
@@ -170,6 +174,7 @@ Picked 2026-12-22 21:40: "A and B"
 | The step | Who runs it |
 |---|---|
 | start, build, review, fix, land | the item's session, all in one message |
+| review by another, review with codex | a reviewer, which the item's session opens when the step is due, and waits for (`reviewer.md`, beside this file). The step is sent to the item's session with the others |
 | release, install | a releaser: a session in the repo's main checkout, opened when the step is due (`releaser.md`, "Opening one"). A release and its install in one repo are one releaser; installs of several apps are one each, one at a time |
 
 1. **Give the item's session all of its steps at once.** No session yet: dispatch it ("Starting a

@@ -1,6 +1,6 @@
 ---
 name: dev-dispatch
-description: Use when the person asks for an item to get a session of its own ("start gargoyle 5", "start 5 with codex", "dispatch 22", "open a session for the themes page"), tells a session it is the planner ("you are the planner", "be the planner"), or asks the planner about the sessions ("what is waiting on me", "tell daemon 385 it is done") or picks from its board of lanes ("go", "go all", "A and C", "D, and land it too"), or asks for a session to think with and no issue ("brainstorm jackrabbit", "start a session under dotagents for some brainstorming", "look into the panel error in jackrabbit", "what next in jackrabbit", "you are a thinker"). Also for a session whose message says it is in a lane, is a releaser or is a thinker, and for a release or an install asked of the planner. Also for a session that was dispatched, when dev-start or dev-done sends it here. Not for working on an issue in the session that was asked ("work on 22" is dev-start).
+description: Use when the person asks for an item to get a session of its own ("start gargoyle 5", "start 5 with codex", "dispatch 22", "open a session for the themes page"), tells a session it is the planner ("you are the planner", "be the planner"), or asks the planner about the sessions ("what is waiting on me", "tell daemon 385 it is done") or picks from its board of lanes ("go", "go all", "A and C", "D, and land it too"), or asks for an item to be reviewed by a session that did not write it ("review it with codex", "have another session review it"), or asks for a session to think with and no issue ("brainstorm jackrabbit", "start a session under dotagents for some brainstorming", "look into the panel error in jackrabbit", "what next in jackrabbit", "you are a thinker"). Also for a session whose message says it is in a lane, is a releaser, is a reviewer or is a thinker, and for a release or an install asked of the planner. Also for a session that was dispatched, when dev-start or dev-done sends it here. Not for working on an issue in the session that was asked ("work on 22" is dev-start).
 ---
 
 # A session for each item
@@ -23,6 +23,8 @@ depend on the one that started it.
 | was told it is a releaser, or its terminal has the label `dev.run` | `releaser.md`, beside this file, from "What the releaser does", and nothing below |
 | was asked for a session to think with, with no issue named ("brainstorm jackrabbit") | `thinker.md`, beside this file, "Opening one" |
 | was told it is a thinker, or its terminal has the label `dev.think` | `thinker.md`, beside this file, from "What a thinker does", and nothing below |
+| was asked for a review by a session that did not write the item ("review it with codex", "have another session review it") | `reviewer.md`, beside this file, "Opening one" |
+| was told it is a reviewer, or its terminal has the label `dev.review` | `reviewer.md`, beside this file, from "What a reviewer does", and nothing below |
 | was dispatched (`dev-start` and `dev-done` say how it knows), or was given a lane | `dispatched.md`, beside this file, and nothing below |
 
 ## Starting a session
@@ -72,11 +74,14 @@ be named ("with codex").
    - A thinker (`thinker.md`, beside this file) holds no item either, and is opened with
      `["claude","--model","claude-fable-5-2","--effort","high"]`: thinking is what it is for. A model or
      an effort the person names stands in its place, as for an item.
+   - A reviewer (`reviewer.md`, beside this file) holds no item, and is opened as an item's session is,
+     on the harness the person named for it.
 
    `herdr-app ls` lists the spaces, their tabs, and each tab's terminals with their status. A session is
    "in" a worktree when its terminal's labels name it (`hc get <t> --json`: `dev.item`, or the list in
    `dev.items`), when its tab is called after the worktree, or when its terminal's folder
-   (`foreground.cwd`) is under it. The new tab goes in the repo's space: the one
+   (`foreground.cwd`) is under it. A terminal with the label `dev.review` is a reviewer (`reviewer.md`,
+   beside this file): it sits in an item's worktree and is not that item's session. The new tab goes in the repo's space: the one
    called after the repo, on this computer. The tab is called `<slug>`, and `--focus false` keeps the
    screen where it was:
 

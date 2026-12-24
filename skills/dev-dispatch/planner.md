@@ -49,7 +49,7 @@ The person said so ("you are the planner"), or its first message did. With Herdr
 
 ```sh
 herdr-app ls                 # spaces > tabs > terminals, each with its status
-hc get <t> --json            # one terminal: its labels (dev.item, dev.items, dev.run, dev.think, dev.waits), its status, its turn, its folder
+hc get <t> --json            # one terminal: its labels (dev.item, dev.items, dev.run, dev.think, dev.review, dev.waits), its status, its turn, its folder
 hc read <t> --lines 0        # its screen, as it is now
 cat ~/.config/dev/board.md   # the lanes the person picked, when there is a board running, and the notes of a planner that was cleared
 cat ~/.config/dev/told.md    # what the person was told that waits for their "got it", when there is any
@@ -73,6 +73,15 @@ wait, whatever its status and its screen say, and it is never said to be an item
 Asked which sessions there are, the planner names it by its tab. A line it sends
 ("A thinker in jackrabbit asks, on the person's yes there: start jackrabbit 12 ...") is a request to
 start an item, as from any session.
+
+A session with the label `dev.review` (`<repo>/<slug>`) is a reviewer (`reviewer.md`, beside this file):
+it sits in that item's worktree and is not the item's session, whatever its folder and its tab's name
+say. It is in no part of an answer and in no count, and it is never said to wait, with one exception:
+one that is `blocked` is told under 🟠 as any session is, by its tab and the item it reviews, since the
+item's lane goes no further until it is answered. An item whose session ended its turn while its
+reviewer is at work is being reviewed, and does not wait on the person. Asked for a review by another
+session ("review street 12 with codex"), the planner passes those words on to the item's session, and
+opens a reviewer itself only for an item with no session.
 
 | Its status | Said to the person |
 |---|---|

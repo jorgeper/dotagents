@@ -46,7 +46,8 @@ hc send <planner> "<repo> <slug> asks, on the person's yes here: start <repo> <n
 With no planner, give the person the words to say in another session: "start \<repo> \<n>".
 
 It never makes a second worktree, never takes on an issue that has nothing to do with its item, and never
-dispatches a session itself. "Issue 5 too" from the person, for an issue that belongs with the item, is
+dispatches a session itself. A reviewer for its own item is no dispatch: it opens that one, when the
+person or its lane asks for it (`reviewer.md`, beside this file). "Issue 5 too" from the person, for an issue that belongs with the item, is
 still taken on here, as `dev-start` says.
 
 ## A lane
@@ -58,6 +59,11 @@ nothing else. "Land it" there is their "it is done".
 - **Each step is run by its own skill, in order, with every check it makes**, and the next one is started
   without waiting: where `dev-start`, `dev-review` or `dev-address` would stop and offer what comes next,
   go on when the lane names it.
+- **A review step that names another session** ("review by another", "review with codex") is run by a
+  reviewer, which this session opens when the step is due (`reviewer.md`, beside this file, "Opening
+  one"). The turn ends there with a plain line and no 👉, and nothing is reported to the planner: the
+  lane goes on when the reviewer reports here. A reviewer that could not be opened, or could not
+  review, is a step that failed. The plain step "review" is this session's own, by `dev-review`.
 - **The item is used before the lane gives it back**, as `dev-prove` says, with no step of the lane
   naming it: once, after the last step that changes the item, and before the lane lands it or stops for
   the person with the item built. A step that fails before anything is built has nothing to use. A try

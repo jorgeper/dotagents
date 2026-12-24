@@ -77,7 +77,7 @@ no landing is started there, and what waited is told when it can go on. One that
    |---|---|
    | a worktree | it has commits that are not on `main` (`git -C <main> log --oneline main..<branch>`), or changes not committed; its issue is still open, since an item that was only just started has no commits either; or it holds an ignored file that no command makes again, such as an `.env` (`git -C <its folder> status --short --ignored`) |
    | a branch | it has commits that are not on `main`, pushed or not; a worktree holds it; or its issue is still open |
-   | a folder with no worktree | it is not empty: say what is in it. Only `rmdir` removes one |
+   | a folder with no worktree | it is not empty: say what is in it. On a yes the files that were shown go, one by one, and then the folder with `rmdir`, which refuses when anything else is there |
 
 3. **What was not named is never removed** without that question, however clear it looks: it is in the list.
 4. **A worktree that a session is in is left**, also when it was named, and is not asked about: `SKILL.md`,

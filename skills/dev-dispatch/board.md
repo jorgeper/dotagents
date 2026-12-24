@@ -114,7 +114,7 @@ What it holds, with one of each:
   ],
   "could": [
     {"id": "pasta-port", "about": "Pasta (lane 2)",
-     "text": "Its install prints a warning about its port on every start. Not filed.", "say": ["file it"]}
+     "text": "Its install prints a warning about its port on every start. Not filed.", "say": ["file the port warning"]}
   ],
   "told": [
     {"id": "street-9", "title": "the phone page", "issue": {"repo": "street", "number": 9},
@@ -152,7 +152,7 @@ What it holds, with one of each:
 
   | The line | Where |
   |---|---|
-  | Tofu's bar is 8px taller than it needs. Not filed. | `could`: "file it" |
+  | Tofu's bar is 8px taller than it needs. Not filed. | `could`: "file the bar's height" |
   | Lane 3 landed, so jackrabbit could be released. | `offers`: it is a lane |
   | Land lane 2 before lane 3, if both wait at once. | `notes`, lane 2's session: it is about what the person says there |
   | The first round can be played while it is built. | `notes`, that session |
@@ -240,7 +240,8 @@ is left under each (`dev-goals`, "The goals, and how far each is").
   five the script's line says to offer no more lanes. Each session uses the weekly limit and brings its own
   questions. One lane is a board too.
 - **A lane's item has its issue before the lane is offered:** where an item has none, file it first
-  (`dev-issues`). A lane with no item, such as an install, has none to file.
+  (`dev-issues`). A lane with no item, such as an install, has none to file. A round files nothing: there
+  it is a line of `could` ("Another round").
 - **A lane on offer keeps its number and its steps** until it is picked or is no longer on offer.
 - **Every step is named**, and the version a release would get ("release 0.34.0"). "fix" is always the
   clear findings of the review before it, and no others. "review" is the item's session reviewing its
@@ -259,8 +260,8 @@ is left under each (`dev-goals`, "The goals, and how far each is").
 
 ## Another round: "what else could I add?"
 
-The person wants more to pick from: they say it, or press "What else?" on the planner's page, which sends
-those words. **A round starts nothing, files nothing and opens no thinker.** What it finds is on offer,
+The person wants more to pick from: they say it, or press "What else?" in the terminal app's panel, which
+sends those words. **A round starts nothing, files nothing and opens no thinker.** What it finds is on offer,
 beside what was on offer already.
 
 1. **Look again**, at more than "Offering one" reads: also at the open issues of every repo, by their
@@ -268,7 +269,7 @@ beside what was on offer already.
 
    ```sh
    # <owner> as in the call for the goals (dev-goals)
-   gh search issues --owner <owner> --state open --archived=false --sort updated --limit 100 --json repository,number,title,labels \
+   gh search issues --owner <owner> --state open --archived=false --sort updated --limit 1000 --json repository,number,title,labels \
      --jq '.[] | select([.labels[].name] | index("goal") | not) | "\(.repository.name) #\(.number) \(.title)"'
    ```
 
@@ -282,31 +283,32 @@ beside what was on offer already.
    | What was found | Goes in |
    |---|---|
    | work, and there are fewer than five lanes | `offers`, as a lane, with `recommended` false: to tick it or not is the person's, and "go" still runs what it ran before |
-   | work, and there are five lanes | `could`, as a line with the words that start it |
-   | something that has no issue | `could`, as a line with the words that file it |
+   | work, and there are five lanes, or no number is free yet | `could`, as a line with the words that start it |
+   | something noticed that is not filed, or a repo to set up | `could`, as a line with the words that file it or set it up |
 
    - The words of a line name its thing ("start pasta 18", "file the port warning"), since several lines
      may stand there and the words can arrive alone.
    - A line that offers an issue has its repo and number in `text`, and the issue is in `issues`:
 
      ```json
-     {"id": "pasta-18", "about": "Pasta", "text": "Search by date, pasta #18. Five lanes are on the board, so it has none.", "say": ["start pasta 18"]}
+     {"id": "pasta-18", "about": "Pasta", "text": "Search by date, pasta #18. Serves the search goal.", "say": ["start pasta 18"]}
      ```
-   - Never in `plan` alone: the page does not draw it, so the person would not see that it was found.
-3. **Leave what was there as it is.** A lane on offer keeps its number, its issues, its steps and whether
-   it is recommended, and a line of `could` its `id` and its words: the page finds what the person ticked by
-   them. A line does not become a lane in a round, also when a place is free. Only what no longer holds is
-   taken out. The lanes that were picked are brought up to date, as in every turn, and no more.
-4. **Answer whole, and say under 💬 what the round came to.** The page draws 💡 from the file, so anything
-   else about the round is seen there only under 💬: what was added, why something is a line and no lane,
-   and how many open issues are left that were not offered.
+   - Never in `plan` alone: the panel does not draw it, so the person would not see that it was found.
+3. **Leave what was there as it is.** Beside what "Offering one" says, a lane on offer keeps its issues and
+   whether it is recommended, and a line of `could` keeps its `id` and its `say`: the panel finds what the
+   person ticked by them. A line becomes a lane only when the person says its words, also when a place is
+   free by then. Only what no longer holds is taken out. The lanes that were picked are brought up to date,
+   as in every turn, and no more.
+4. **Answer whole, and say under 💬 what the round came to.** The panel draws 💡 from the file, so
+   what the file does not hold reaches it only so: how many things were added and as what, why some are
+   lines and no lanes, and how many open issues are left that were not offered. What each one is stands
+   under 💡, and is not said here too.
 
    > 💬 **Answer:** Three more: lane 5, and two lines under it, since five lanes are on the board now. 14
    > open issues are left: ask again for more.
 
    With no lane recommended, the line under the table says so, and which numbers to say.
-5. **Nothing more was found:** say that, and what was looked at, so that the person knows it was. When the
-   call gave 100 issues, read the rest first (`--limit 1000`).
+5. **Nothing more was found:** say that, and what was looked at, so that the person knows it was.
 
    > 💬 **Answer:** Nothing more. I looked at the 9 open issues, the 2 open goals and what is in progress:
    > each is on the board, on offer or being worked on, or its repo is not set up.

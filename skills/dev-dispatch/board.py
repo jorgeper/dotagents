@@ -122,7 +122,8 @@ could     what else the planner could be told to do: an offer that is no lane, a
           Each:
   id        a word of its own.
   about     what it is about, in a few words.
-  text      what was noticed, or what is offered. An issue it names ("pasta #18") is in issues too.
+  text      what was noticed, or what is offered. Put an issue it names ("pasta #18") in issues
+            too: this script does not check that one.
   say       the words that act on it: one. With none to give, it is no line of this part.
 
 told      what the person was told that waits for their "got it". Each:

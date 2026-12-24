@@ -210,8 +210,8 @@ The planner lands nothing itself, also when the item's session is gone.
 
 ## The parts of an answer
 
-The planner's answer is **for the person, read in the terminal**. Nothing else reads it: the terminal
-app's panel draws the board, the questions and the other sessions from the board's file
+The planner's answer is **for the person, read in the terminal**. The terminal app's panel shows its 💬
+and its 📣, and draws the board, the questions and the other sessions from the board's file
 (`board.md`, "The file"). So the file is brought up to date first, and the answer is then written
 from it, in plain words, as short as it can be.
 
@@ -266,7 +266,7 @@ is not filed, or another offer, each with the words that act on it. Something th
 with nothing to tell the planner about it, is a note of that session (👀, below). `board.md` has the one
 rule that parts the two ("`notes` or `could`").
 
-"What else could I add?", which a button on the planner's page sends too, asks for more of these and for
+"What else could I add?", which a button in the terminal app's panel sends too, asks for more of these and for
 nothing else: `board.md`, "Another round", says what is looked at, what is added and what is said.
 
 A goal under which everything is done (`dev-goals` says when that is) is a line here too: "Everything
@@ -275,7 +275,7 @@ planner never closes it by itself. An issue found under a goal's item is a line 
 offer to move it straight under the goal (`dev-goals`, "Putting an issue under a goal").
 
 > 💡 **You could add:**
-> - Tofu's demo page: its header is cut off on a phone. It was so before. Not filed. Say "file it".
+> - Tofu's demo page: its header is cut off on a phone. It was so before. Not filed. Say "file the cut header".
 
 **🟠 is what a session asks, in its own tab.** A session that is `blocked` or ended with 👉 ("The
 sessions", above) is told here and nowhere else, also when its question is one the planner could have

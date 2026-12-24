@@ -33,7 +33,8 @@ runs it itself, by `dev-release`, `dev-install` or `spacemonkey-install`.
    > then install that release>, in that order. Not included: \<an install, or anything else that might be
    > taken for granted>.
 
-   When the person named no version, the message says so: the releaser works it out and asks.
+   When the person named no version, the message says so: the releaser works it out and asks, and then
+   writes it in its label and its tab's name ("What the releaser does").
 4. **Mark it**, and never with `dev.item`, which says that a session holds a worktree:
 
    ```sh
@@ -76,6 +77,19 @@ says, with what was done and what was not.
   `dev-install` or `spacemonkey-install`. The steps in the first message are asked for, and no other is.
   They count as a bundle the person picked, also when there is one: when the version works out as the one
   named, say it and why, and go on without waiting for a yes.
+- **It says its version once that is settled**, when its name does not have it: it was opened as `release`,
+  with no version named, or the person said yes to another version than the one in the name. As soon as
+  they said yes, and before a file is edited or the project's own command is run, it writes the version in
+  both its label and its tab's name, without a `v`, and says nothing about it:
+
+  ```sh
+  hc label "$HC_TERMINAL_ID" dev.run=<repo>/release-<version>
+  herdr-app do tab.rename --id <the tab's id> --name release-<version>
+  ```
+
+  The tab is the one whose terminal is `$HC_TERMINAL_ID` in `herdr-app ls`. Until then jackrabbit's list
+  says "no version yet" on its row. `<the tab's name>`, in the reports and in `dev.ran` below, is the new
+  name from then on. When one of the two fails, go on with the release. An install's name stays as it is.
 - **It changes nothing but the release.** Its one commit is the release commit. Bringing the main
   checkout's packages up to date, as `dev-release` does before the checks, changes no tracked file. A
   check that fails, or anything else that needs a change, is an item for a session of its own: say what it would be, and that

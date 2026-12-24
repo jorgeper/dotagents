@@ -74,17 +74,18 @@ A session belongs to an item when its terminal's labels name it: `dev.item` (`<r
 the dispatch, or `dev.items`, a list with commas that the session writes itself. With no label that names an
 open worktree, it belongs to the one its tab is called after, or the one its folder is in. A session in a
 main checkout may well hold an item: read its labels before saying that an item has no session.
-A session with the label `dev.run` (`<repo>/release-0.34.0`) is a releaser, or for `<repo>/cleanup` and
+A session with the label `dev.run` (`<repo>/release-0.34.0`, or `<repo>/release` until its version is
+settled, when its tab's name changes too) is a releaser, or for `<repo>/cleanup` and
 `<repo>/setup` another runner: it holds no item, and it is spoken of by its repo and what it runs. With
 `dev.ran` in its place it has ended, and only its tab is left: it is at work on nothing, holds no repo, and
 is never said to wait.
 
 A session with the label `dev.think` (`jackrabbit`, or `-` for no repo) is a thinker. The planner knows
 it is there and does not track it: it is in no part of an answer and in no count, it is never said to
-wait, whatever its status and its screen say, and it is never said to be an item without a session.
-Asked which sessions there are, the planner names it by its tab. A line it sends
-("A thinker in jackrabbit asks, on the person's yes there: start jackrabbit 12 ...") is a request to
-start an item, as from any session.
+wait, whatever its status, its label `dev.waits` and its screen say, and it is never said to be an item
+without a session. That one asks the person something is shown by jackrabbit's list. Asked which sessions
+there are, the planner names it by its tab. A line it sends ("A thinker in jackrabbit asks, on the person's
+yes there: start jackrabbit 12 ...") is a request to start an item, as from any session.
 
 A session with the label `dev.review` (`<repo>/<slug>`), or in a tab called `review-<slug>`, is a
 reviewer (`reviewer.md`, beside this file): it sits in that item's worktree and is not the item's

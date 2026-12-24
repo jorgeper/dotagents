@@ -16,6 +16,8 @@ What changed for the people who use dotagents, newest first.
 - The planner's answer no longer lists your open goals. "Show me the goals" gives them, and when everything under a goal is done the planner says so under "You could add", with what to say.
 - The planner's board file has a new form, version 2, with the lanes' numbers and the lines about sessions, and without the goals. A terminal app's panel that reads the file has to know that form.
 - An issue that serves a goal now goes straight under the goal, and never under one of its items, so how far a goal is counts all of it. A session that finds one under an item says so and offers to move it, and a goal with something open there is not called done.
+- A thinker that ends its answer with a question for you now says that it waits, so its row in jackrabbit's list is orange until you answer. When it only stops, it says nothing.
+- A releaser that you gave no version writes the version in its label and its tab's name once you said yes to it. Its row in jackrabbit's list then says "Release 1.3.0", and keeps saying it after it has ended.
 - You can also say that a goal is reached by pressing "It is reached" in jackrabbit's list: a session takes that as your word, and tells you the goal is closed when you say it again.
 
 ## 1.2.0 - 2026-12-24

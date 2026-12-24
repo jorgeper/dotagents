@@ -132,8 +132,8 @@ hc label "$HC_TERMINAL_ID" dev.items=<repo>/<slug>    # replaces the whole value
   write the ones already there too, each once. Leave out one whose worktree is gone.
 - **Never write `dev.item`.** That label says a session was dispatched. A dispatched session has both.
 - `dev-done` takes the item off again.
-- `dev.waits` is a third label, for a session that ended with 👉. The global rules say when it is
-  written and how; nothing takes it off.
+- `dev.waits` is a third label, for a session that ended with 👉, or a thinker that ended with a question.
+  The global rules say when it is written and how; nothing takes it off.
 
 ## An issue in another repo ("work on tofu issue 12")
 

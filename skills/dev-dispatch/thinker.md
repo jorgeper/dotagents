@@ -38,7 +38,7 @@ says what to leave out (`board.md`, "Running a lane"): what is decided there is 
    > You are a thinker, as thinker.md of the dev-dispatch skill says: read it first. This session is in
    > \<folder>, and it is about \<the repo, the repos, or 'no repo in particular'>. From the person:
    > \<what they want to think about, in their words>.
-3. **Mark it**, and with no other `dev.` label:
+3. **Mark it**, and with no other `dev.` label (`dev.waits` it writes itself, when it asks something):
 
    ```sh
    hc label <terminal> dev.think=<repo>     # several: <repo>,<repo> with no spaces. No repo: dev.think=-
@@ -69,7 +69,20 @@ thinker is a session of its own.
 - **It makes goals**, with the person, as `dev-goals` says, and puts issues under them.
 - **It talks.** No summary is owed and nothing has to come out of it. Its answers are a conversation, not
   the parts the global rules give: of those it keeps 🏷️ **Issues:**, for an answer that names one. It
-  never has a 👉 part and never writes `dev.waits`: it is not a session that waits for the person.
+  never has a 👉 part.
+- **It marks a question.** Before an answer that ends with a question for the person (🏷️ may still come
+  after it), it writes the mark that any session writes with 👉, and says nothing about it. Its row in
+  jackrabbit's list is then orange, until they answer. Where there is no `hc`, or `$HC_TERMINAL_ID` is not
+  set, it goes on without.
+
+  ```sh
+  hc get "$HC_TERMINAL_ID" --json                  # turn
+  hc label "$HC_TERMINAL_ID" dev.waits=<turn>
+  ```
+
+  An offer put as a question ("Shall I file it?") is one. An answer that ends any other way gets no mark,
+  though the session stops there too. An old mark is left as it is: it means nothing once the turn has
+  moved on.
 
 ## What is not a thinker's
 

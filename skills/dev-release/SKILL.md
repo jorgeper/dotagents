@@ -57,13 +57,28 @@ only when the person names it.
 
 ## The project has its own command
 
-When the **Release** row names a command, run that and report what it said. Skip "Cutting it"; the rules
-above still hold.
+When the **Release** row names a command, bring the packages up to date ("The main checkout's packages"),
+then run that command and report what it said. Skip "Cutting it"; the rules above still hold.
+
+## The main checkout's packages
+
+Work happens in worktrees, each with packages of its own. So nobody installs them again in the main
+checkout when an item that moves a dependency lands, and its checks then fail on errors that have nothing
+to do with the release.
+
+Before the checks, when the table has an **After making a worktree** row, run it in the main checkout.
+
+- **It worked:** say nothing about it, and go on.
+- **It failed, or it changed a tracked file** (`git status --short` shows one, the lockfile most likely):
+  the release stops. Say what the command said or which files changed, and leave them as they are. Never
+  run a form of the command that may rewrite the lockfile in its place.
+- **No such row:** the project needs nothing installed. Go on.
 
 ## Cutting it
 
 1. **Say the version and why, and wait for a yes** before anything is written.
-2. **Check it:** the **Check before landing** row. A failure stops the release.
+2. **Check it:** bring the packages up to date first ("The main checkout's packages"), then the **Check
+   before landing** row. A failure stops the release.
 3. **One commit**, `Release vX.Y.Z`:
    - In `CHANGELOG.md`, the lines under `## Unreleased` go under a new heading right below it,
      `## X.Y.Z - YYYY-MM-DD`, and `## Unreleased` is left empty.

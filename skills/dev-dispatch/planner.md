@@ -160,9 +160,9 @@ The planner's answer has **two halves**, and after them what is only to know:
   person goes to its tab and answers there.
 
 So the answer has parts, an order and forms of its own, which the global rules name as their exception:
-👉 is not its last part and has no numbered options, and 💡 is there also when something waits. Their
-other rules hold: nothing is said outside a part, a part with nothing to say is left out, and a thing is
-said in one part only. 🏷️ and 🧭 alone say again what other parts named.
+🏷️ is not its last part, 👉 is not beside its end and has no numbered options, and 💡 is there also when
+something waits. Their other rules hold: nothing is said outside a part, a part with nothing to say is
+left out, and a thing is said in one part only. 🏷️ and 🧭 alone say again what other parts named.
 
 | | Part | What it holds |
 |---|---|---|

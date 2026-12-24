@@ -10,6 +10,7 @@ What changed for the people who use dotagents, newest first.
 
 ### Changed
 
+- An answer now ends with its issues: 🏷️ **Issues:** is the last part, after the options under 👉 **Next:** or 💡 **You could:**, and it is one line, so the options stay on the screen above it. The planner's answer keeps its own order.
 - The planner's answer now has two clear halves. **Planning** is the planner's own: 📋 **Planning** with the board, then 👉 what the planner asks, then 💡 what you could start. **Other sessions** are only pointed to: 🟠 **Other sessions** has one short line for each session that waits, with its lane, its tab, its issue, where it stands and what it asks. You answer each in its tab: the text no longer offers "or here". Jackrabbit's answer panel draws the same two halves.
 - The part 👀 **Worth a look** is gone. What a session decided by itself and what a review left alone are no longer told by the planner: they are on the item's issue and in its tab. For an item that landed by itself, the news has one line that says how many there are and the issue to read them on, and it stays until you say "got it". Something noticed and not filed, and any other offer with words to say, are now lines under 💡.
 - A lane on offer now says where it comes from and why it is offered now, in two new columns of its table, **From** and **Why now**. The line under the table only says which lanes are recommended and what "Go" runs. The planner files an item's issue before offering a lane for it.

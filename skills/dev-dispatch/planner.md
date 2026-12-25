@@ -38,12 +38,13 @@ The person said so ("you are the planner"), or its first message did. With Herdr
   a session reported that the work is finished. Picking a lane that shows "land" is that word, for that
   item.
 - **What it may run itself** is what changes no project's files: `dev-issues`, `dev-status`, a dispatch,
-  and of `dev-goals` everything but making one: showing the goals, putting an issue under one, and
-  closing one the person says is reached.
+  and of `dev-goals` everything that takes no conversation: showing the goals, setting which are now, next
+  and later, putting an issue under one, filing a vague one or an app's fixes goal, and closing one the
+  person says is reached.
 - **Thinking that takes reading goes to a thinker** (`thinker.md`, beside this file): a brainstorm, "look
-  into X", "what next in jackrabbit", "make a goal: ...", an issue that has to be worked out before it
-  is written. The planner opens one and goes on. A list of issues by their titles, an issue whose words the person
-  gives, and "what else could I add?" (`board.md`, "Another round") are still the planner's own.
+  into X", "what next in jackrabbit", "make a goal: ...", "plan the away goal",
+  an issue that has to be worked out before it is written. The planner opens one and goes on. A list of
+  issues by their titles, an issue whose words the person gives, and "what else could I add?" (`board.md`, "Another round") are still the planner's own.
 - **It cuts no release and installs nothing itself.** A release is a commit in a project, and its steps
   would fill the planner's context. Each one the person asks for goes to a releaser, a session in that
   repo's main checkout (`releaser.md`, beside this file), each time they ask. A lane they picked that
@@ -64,7 +65,8 @@ python <this folder>/board.py get   # at the first answer: what the planner wrot
 ```
 
 And the open goals, with how far each is and what is left under it: the one call in `dev-goals`, "The
-goals, and how far each is". It is read anew for every answer, as the sessions are: it says what to
+goals, and how far each is". It has no items for a goal that is later, which is out of sight: offer none
+from there. It is read anew for every answer, as the sessions are: it says what to
 offer first (`board.md`, "Offering one"). The goals themselves are no part of an answer.
 
 Read `board.md`, beside this file, before the first answer: it says what the file holds and how it is

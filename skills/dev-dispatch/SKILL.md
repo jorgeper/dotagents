@@ -145,8 +145,9 @@ be named ("with codex").
    - No message in it (the harness is not yet the program in front, or is started another way): it cannot
      be told. Say nothing.
 9. **Say** one or two lines: the item with its issue number, the tab and the space it is in, the harness,
-   and whether it started. Then go on with what this session was doing. The item is the new session's
-   from here: do not read its issue, and do not work on it.
+   whether it started, and, in a few words, that it is outside the goals that are now when it is
+   (`dev-goals`, "Now, next and later"). Then go on with what this session was doing. The item is the new
+   session's from here: do not read its issue, and do not work on it.
 
 Several items asked for at once ("start jackrabbit 5 and 7") are a session each, unless the person says
 they go together: then one worktree, as `dev-start` has it, and one session.

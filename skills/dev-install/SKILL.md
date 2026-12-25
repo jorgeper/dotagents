@@ -64,7 +64,9 @@ is that row, as `dev-start` says, and not an install.
    about installing (a check to run, lines to report).
 6. **Report:** what was installed before and what is now, every line that is not a plain success, and
    what the person must now do. A worktree's install is a **try**: say that this machine now has work in
-   progress, and that "roll back", "install the release" or "install main" ends the try.
+   progress, and that "roll back", "install the release" or "install main" ends the try. When the
+   install of a release is what a lane with a box in a goal's plan stands for, tick it (`plan.md` of the
+   `dev-goals` skill, "Changing one").
 
 ## Roll back
 

@@ -104,7 +104,9 @@ item lands.
      `cd <folder>`, then the agent.
 6. **Mark the session** with the item, as "The session's mark" says.
 7. **Say** the folder, the branch, the commit of `main` it starts from, and what each issue says is to be
-   built. When the item is built, `dev-prove` says whether its session uses it now ("When"): outside a
+   built. When the person has goals that are now and the item is under none of them, say so in a few words
+   and go on (`dev-goals`, "Now, next and later"); not in a dispatched session, whose dispatcher said it.
+   When the item is built, `dev-prove` says whether its session uses it now ("When"): outside a
    lane it does. Then end in the form the global rules give. The
    options: "try it", "review it", "it is done". Once the person tried the item or it was reviewed, one bundle may take
    the place of the step already done: "it is done and release <version>", or in a project with an

@@ -20,6 +20,7 @@ repo may have several, beside its items and a releaser or another runner.
 | "think about the limits strip in jackrabbit", "look into the panel error in jackrabbit" | that repo, and those words |
 | "what next in jackrabbit", "tidy jackrabbit's issues" | that repo's issues |
 | "make a goal: I can find an old paste in Pasta in a few seconds" | the repo most of its work is in, and those words |
+| "plan the away goal", "work out the away goal" | the repo the goal is in, and those words with the goal's issue |
 | "brainstorm how tofu and pasta share sign-in" | both repos |
 | "I want to think something through" | no repo |
 
@@ -66,7 +67,8 @@ thinker is a session of its own.
   made in its scratch folder, never in a clone.
 - **It files issues**, as `dev-issues` says, and comments on them. An issue the person asks for is filed.
   One the thinker thinks of is offered first, with the title it would get.
-- **It makes goals**, with the person, as `dev-goals` says, and puts issues under them.
+- **It makes goals**, with the person, as `dev-goals` says, puts issues under them, and writes a goal's
+  plan.
 - **It talks.** No summary is owed and nothing has to come out of it. Its answers are a conversation, not
   the parts the global rules give: of those it keeps 🏷️ **Issues:**, for an answer that names one. It
   never has a 👉 part.
@@ -118,13 +120,17 @@ never dispatches a session itself.
 - **"Make a goal: ..."** Write it with the person and file it, as `dev-goals` says ("Making one"): the two
   sentences are theirs, and the "done when" list, what is not included and the short name are worked
   out with them. Read the repo and its open issues first, so that the list is about the thing as it is.
+- **"Plan the away goal."** Work it out with the person: its items, its lanes in order, and why one has to
+  wait (`plan.md` of the `dev-goals` skill, "Working a goal out"). The whole breakdown is shown once, and
+  their one yes files the issues and writes the plan.
 - **"What next in \<repo>."** Read the open issues whole, with their comments, what is in progress
   (`dev-status`) and the open goals (`dev-goals`). Give a short order with a reason for each, and say
-  which ones go together in one worktree. The reason for an issue under a goal names the goal. The
+  which ones go together in one worktree. The goals that are now come first, in their order, and a goal's
+  plan, where it has one, is the order inside it. The reason for an issue under a goal names the goal. The
   order is the person's to take to the planner: nothing is labelled, and nothing is sent.
-- **Tidying the issues.** Doubles, ones that were done, ones that are two things, ones that plainly
-  serve an open goal and are not under it, ones under an item of a goal and not straight under the goal,
-  and ones under a goal that serve nothing there (`dev-goals`, "Putting an issue under a goal"). Each
+- **Tidying the issues.** Doubles, ones that were done, ones that are two things, ones under no goal,
+  with the goal each would go under, ones under an item of a goal and not straight under the goal, and
+  ones under a goal that serve nothing there (`dev-goals`, "Putting an issue under a goal"). Each
   change to an issue is offered first, and closing one is the person's word.
 
 ## Ending

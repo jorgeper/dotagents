@@ -48,7 +48,7 @@ Newest first. One row per issue, nothing wrapped onto a second line where it can
   |---|---|
   | `in progress` and the worktree's name | a `work/*` branch's commits name it |
   | `built in part` | open, and commits on `main` name it: `git log --oneline -E --grep "#<n>\b" main` |
-  | `goal` and how far it is ("goal: 2 of 5") | the label `goal`: `gh issue view <n> --json subIssuesSummary` |
+  | `goal`, its place and how far it is ("goal, now: 2 of 5") | the label `goal`: `gh issue view <n> --json subIssuesSummary`. Its place is the label `now 1` to `now 3` or `next`, and later without one |
   | `bug` | the label |
   | `open` | none of the above |
   | `closed` and the date | closed |
@@ -56,7 +56,7 @@ Newest first. One row per issue, nothing wrapped onto a second line where it can
 Under the table, one line: how many, and the ones in progress, by number ("2 are in progress: #21, #22").
 Nothing else: no advice on what to do next unless asked.
 
-"Show me the goals" and "what is under the search goal" are `dev-goals`.
+"Show me my goals", "what is under the search goal" and "count now" are `dev-goals`.
 
 ## Filing one
 
@@ -70,11 +70,12 @@ Asking for an issue is the yes for filing it. A bug only mentioned in passing is
    - the body: what happens and what should, how to see it, and every decision already made about it in
      this conversation. Leave out how to build it unless that was decided.
    - the label `bug` for something that goes wrong, when the repo has that label.
-3. **Look at the open goals**, in one call, and file the issue straight under the one it plainly serves,
-   never under an item of that goal, as `dev-goals` says ("Putting an issue under a goal"): it has the
-   rule for "plainly".
+3. **Look at the open goals**, in one call, and find the one it goes under, as `dev-goals` says ("Putting
+   an issue under a goal"): the goal it fits, else the app's fixes goal for a small fix, straight under the
+   goal and never under one of its items. The person is told which, not asked. Only something bigger and
+   new, that fits none, is asked about first, once: whether to start a goal for it.
 4. **Read it for secrets and personal data** before it leaves, as the global rules say, then
    `gh issue create --title "<title>" --body-file <a file in the scratch folder>`.
-5. **Say** its number as a link and what it is, then, when a goal is open, in one line the goal it was
-   filed under, by its short name, or that it serves no open goal. Then what could be done next: "work
-   on <n>" to start it, or nothing, when it was filed for later.
+5. **Say** its number as a link and what it is, then in one line the goal it was filed under, by its short
+   name, and that this goal is next or later when it is not now. Filed under none, say that. Then what
+   could be done next: "work on <n>" to start it, or nothing, when it was filed for later.

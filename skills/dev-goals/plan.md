@@ -1,0 +1,179 @@
+# The plan of a goal
+
+The session that breaks a goal down knows what needs what and what would collide. It writes that down
+once, on the goal's issue, so that the planner, which reads titles only, and every other session can go by
+it. Whoever works the goal takes on the plan that is there, and writes no other.
+
+A **lane** is what one session takes on and the person tries once: one issue, or several small ones that
+touch the same part.
+
+## Its form
+
+The section `## Plan` of the goal's issue, the last one there. It is written exactly so, since a script
+may read it, and the person reads the same lines on GitHub:
+
+```markdown
+## Plan
+
+- **rows**: every session has the same two-line row.
+  - Issues: jorgeper/jackrabbit#48, jorgeper/jackrabbit#51, jorgeper/jackrabbit#53
+- **planner page**: the planner's page in four sections.
+  - Issues: jorgeper/jackrabbit#47, jorgeper/jackrabbit#54
+- **goals view**: count, close and reopen a goal there.
+  - Issues: jorgeper/jackrabbit#45, jorgeper/jackrabbit#58
+  - Would collide with **rows**: both change how a row is drawn.
+- **lane numbers**: the planner writes its lanes by number.
+  - Issues: jorgeper/dotagents#51
+  - Needs **planner page** first: its look has to be picked.
+- [ ] **release**: release jackrabbit and install it.
+  - Needs the rest first.
+```
+
+| Line | Its form |
+|---|---|
+| A lane | `- **<name>**: <what it is, in a few words>.` In the order they would start |
+| A lane with something to do that no issue says, a release or an install | the same, with a box first: `- [ ] **<name>**: ...`. Ticked (`- [x]`) once that is done |
+| Its issues | `  - Issues: <owner>/<repo>#<n>, <owner>/<repo>#<n>`. Always with the owner and the repo: GitHub shows it as a link, and short where it can |
+| It needs another lane first | `  - Needs **<name>** first: <why>.` A line for each lane it needs. The reason may be left out: `  - Needs **<name>** first.` |
+| It needs every other lane first | `  - Needs the rest first.` One lane that is not done may say it, since two would wait for each other |
+| It would collide with another | `  - Would collide with **<name>**: <what both change>.` A line for each. What both change is never left out: it is what running them side by side will cost |
+
+- **A name** is one to three words in small letters, with no `*` in it, and no other lane of the plan has
+  it. It is kept once written: the other lines point to it. It is no number, since a number is a place on
+  the planner's board.
+- **A lane has issues, a box, or both.** Work that changes a project has an issue. A lane with neither is
+  not written.
+- **An issue is in one lane.** Found in two, it is in the first.
+- **Something of another goal** is named by its issue in the place of `**<name>**`:
+  `Needs jorgeper/tofu#31 first: the kit takes that release.`
+- Two spaces before a line that belongs to a lane. Nothing else is in the section: no other text, no
+  heading.
+
+For a script, line by line, where `<issue>` is `[\w.-]+/[\w.-]+#\d+` and `<what>` is `\*\*([^*]+)\*\*|(<issue>)`:
+
+```
+^- (?:\[([ xX])\] )?\*\*([^*]+)\*\*: (.+)$
+^  - Issues: (<issue>(?:, <issue>)*)$
+^  - Needs (?:<what>|the rest) first(?:: (.+))?\.$
+^  - Would collide with (?:<what>): (.+)\.$
+```
+
+## Reading one
+
+`plan` in the call of `SKILL.md` ("The goals, and how far each is") has the text, and `open` the items that
+are left. What is under the goal is said by its sub-issues, and never by the plan:
+
+- **An issue of the plan that is not among `open`** is closed, or no longer under the goal. Either way
+  nothing is left to do for it.
+- **An open item that no lane has** is a lane of its own at the end, with its title. So nothing filed under
+  the goal is ever lost, and a goal with no plan is one lane for each item.
+- **A lane is done** when none of its issues is left and its box, if it has one, is ticked. A done lane
+  stays in the plan and is not shown.
+
+A lane that is not done **has to wait** for the first of these that holds, and otherwise it **can start**:
+
+1. **It needs another one first.** This cannot be overridden.
+   - An issue in it waits for an open issue that is not in the same lane (`waits_for`: GitHub's "blocked
+     by"). Between two issues, that is what counts.
+   - A `Needs` line names a lane that is not done and has a box, or the lane it stands in has a box.
+     Between two lanes that are issues and no more, the line only says why, and GitHub's "blocked by"
+     is what holds the lane back.
+   - It needs the rest, and another lane is not done, one that the plan does not have included.
+2. **It would collide with another one** that is not done, since both change the same thing. The person may
+   say "run it anyway". The line stands once, on the lane that comes later in the plan, and is true of
+   both: when that one was started first, the other waits for it.
+
+An issue named in the place of a lane is done when it is closed.
+
+A line that is in none of the forms, or that names a lane that is not there, holds nothing back. Say so to
+the person where the plan is shown, with what it seems to mean, and offer to put it right.
+
+**A goal with no items and no plan is vague**: nothing in it can start. Say so, with what to say: "plan the
+away goal".
+
+## Showing one
+
+"Show me the plan of the fixes goal": what is left, in order, in two groups. A lane is a line: its name,
+a few words and its issues. A group with nothing in it is left out, unless it is the first: then say in a
+sentence why nothing can start.
+
+```
+Can start:
+- **rows**: every session has the same two-line row, `jackrabbit #48`, `#51`, `#53`
+- **planner page**: the planner's page in four sections, `jackrabbit #47`, `#54`
+
+Has to wait:
+- **goals view**: count, close and reopen a goal there, `jackrabbit #45`, `#58`. Would collide with rows: both change how a row is drawn. You may run it anyway.
+- **lane numbers**: the planner writes its lanes by number, `dotagents #51`. Needs planner page first: its look has to be picked.
+- **release**: release jackrabbit and install it. Needs the rest first.
+```
+
+## Working a goal out
+
+"Plan the away goal", "work out the away goal", said of a vague goal or of one that has items and no plan.
+It is a conversation, and it takes reading: the planner opens a thinker for it (`thinker.md` of the
+`dev-dispatch` skill), and any other session that is asked does it itself.
+
+1. **Read** the goal whole, its items with their comments, and the code they would change. What collides is
+   seen in the code, and not in the titles.
+2. **Finish the goal's text** with the person, where it is still vague: "Making one", step 4, in `SKILL.md`.
+3. **The items it needs:** each something the person could notice or try, or that another one needs first.
+   An issue that is there already and fits is used, and not filed again.
+4. **The lanes:**
+   - **Small things that touch the same part are one lane**, tried once. A lane is no bigger than the
+     person can try in one go.
+   - **Needs it first** only where the one cannot be built or tried without the other. That it would be
+     nicer afterwards is no reason.
+   - **Would collide** where both change the same thing: the same part of a page, the same function, the
+     same section of a text. The same repo is not enough.
+   - **A release and its install** are a lane at the end of the work they belong to. It says `Needs the rest
+     first.` when that is everything in the goal, and names the lanes when it is not.
+   - **No circle:** a lane never waits, through others, for itself.
+   - **The order** is the one the person would want when only one could run at a time: first what others
+     need, then what they feel most.
+5. **Show the whole breakdown once**, before anything is filed: the lanes with their issues, those
+   that are new with the title each would get, and why each one that waits does. Say in a sentence how many
+   can start at once.
+6. **On their yes, all of it:** file the new issues under the goal (`dev-issues`, "Filing one"), put those
+   that were there under it, set "blocked by" for each `Needs` between two issues, then write the
+   plan ("Changing one"). The one yes is for all of these.
+
+The goal stays in the place it has: now, next or later.
+
+## An issue that comes later
+
+One filed under a goal that has a plan, or put there. Write only what is plain from its text, and guess
+nothing:
+
+- **It touches the same part as a lane in which nothing was started**, and would be tried with it: add it to
+  that lane's `Issues:`.
+- **That lane is under way** (a `work/*` branch names one of its issues, or an issue in it is closed): it
+  takes no more. The new issue is a lane of its own that would collide with it, with what both change.
+- **It needs another one first:** set "blocked by", as `SKILL.md` says ("The order").
+- **Anything else** is a lane of its own at the end. Write nothing: it is read as one without a line.
+
+A goal with no plan is given none for this. The line that says where the issue was filed also says the lane
+it joined ("Filed under the fixes goal `jackrabbit #49`, with the small bugs.").
+
+## Changing one
+
+The person's word is needed to change what waits for what, or which lanes there are. Not for an issue
+that joins, and not for a box.
+
+```sh
+gh issue view <n> -R <owner>/<repo> --json body --jq .body > <scratch folder>/goal.md
+# change the lines under "## Plan" in it, and nothing else
+gh issue edit <n> -R <owner>/<repo> --body-file <scratch folder>/goal.md
+```
+
+- **Read it right before it is written**, each time: another session may have added a line since. Then read
+  it back, and look that the whole text is there.
+- On Windows run these in Git Bash: Windows PowerShell's `>` puts a mark before the first line, and
+  `Short name:` is then no longer found.
+- **A box is ticked by the session that ran what it stands for**, once that was checked: a release is on
+  GitHub, an install says its version. When the lane has a release and an install, both. A lane that
+  was only released keeps its open box.
+- **A lane is taken out** only when the person gives it up. One that is done stays. The lines that name
+  a lane that is taken out go with it.
+- More work after the release that ended a plan gets a new lane for the next one, under another name
+  ("release 2").

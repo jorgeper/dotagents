@@ -27,7 +27,7 @@ git -C <main> fetch --prune origin            # so "pushed" is true as of now
 | **Behind** | `git rev-list --count main..origin/main` | not 0 |
 | **Landed, not removed** | worktrees and local branches with nothing past `main` (`git branch --merged main`) | there is any |
 | **Worktree folders with no worktree** | folders under the **Worktrees** row's folder that `git worktree list` does not name | there is any |
-| **Goals** | the open goals and how far each is (`dev-goals`, "The goals, and how far each is": one call). Of those, the ones that live in this repo or have an item in it | there is any |
+| **Goals** | the open goals and how far each is (`dev-goals`, "The goals, and how far each is": one call). Of those, the ones that live in this repo or have an item in it. One that is later is only counted | there is any |
 | **Issues left open** | open issues that commits on `main` name: `gh issue list --state open --json number,title`, then `git log --oneline -E --grep "#<n>\b" main` | there is any |
 | **Released** | the newest version tag and its date, and how many commits and lines under `## Unreleased` `main` has since | always |
 | **Installed** | what the **Install** row's command says is installed. For a Space Monkey app (its `package.json` depends on `spacemonkey`), what `spacemonkey-install` says is running (`<app> about --json`, or `build` in `~/.<app>/install.json`) | the section has an **Install** row, or the repo is a Space Monkey app |
@@ -40,8 +40,9 @@ With no `~/.config/dev/home`, leave the first row out. Other repos are read only
 Short, in this order, leaving out every part with nothing in it:
 
 1. **A clone in an unusual place**, and where the usual one is.
-2. **Goals**: one line per goal, as `dev-goals` writes one: its short name, its issue and how far it
-   is ("**search** `pasta #12`: 2 of 5 done."), then which of its items is in progress here, by number.
+2. **Goals**: one line per goal that is now or next, as `dev-goals` writes one, with its place first ("Now:
+   **search** `pasta #12`: 2 of 5 done."), then which of its items is in progress here, by number. The later
+   ones are one line that counts them ("2 more are later").
    A goal under which everything is done (`dev-goals` says when that is) says in that same line what to say:
    "say 'the search goal is reached' when it is". It is not said again under "Left lying".
 3. **In progress**: one line per item: its name, what its issues are in a few words, how many commits, and
@@ -84,8 +85,8 @@ Say one line per repo that has something, and nothing for the others: the repo, 
 it is in a few words, how many commits and whether it is reviewed, then what is not pushed or not
 committed. When the loop says the clones folder is not known, say so and read only this repo.
 
-Before the repos, every open goal, a line each as in "What to say": this one part is read from GitHub
-(`dev-goals`, one call for all of them), and is left out when `gh` does not answer.
+Before the repos, the goals, as `dev-goals` answers "show me my goals": this one part is read from GitHub
+(one call for all of them), and is left out when `gh` does not answer.
 
 ## A cleanup, when asked for
 

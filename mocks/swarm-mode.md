@@ -136,8 +136,8 @@ A manual goal can be interviewed too. Its sessions then ask less.
 
 ## Starting a run
 
-Said to the planner: "run the search goal". On the planner's page: the switch in the goal's box, from
-Manual to Swarm. Words can come with it: "run search, show me each item", "run search, the release
+Said to the planner: "run the search goal". On the planner's page: "Run it as a swarm" in the goal's box,
+which sends those words. Words can come with it: "run search, show me each item", "run search, the release
 included".
 
 **What has to be there first.** When something is missing the planner says what, and starts nothing.
@@ -157,8 +157,11 @@ included".
 - what the run cannot do alone and is known now: a choice kept for the person, a first install in the
   plan.
 
-**"Go" is the person's word for the whole plan**: for starting each lane as a place is free, with "the
-end" for landing each item, and with releases included for each release the plan names.
+**Their answer is the person's word for the whole plan**: for starting each lane as a place is free, with
+"the end" for landing each item, and with releases included for each release the plan names. It is what
+they see ("each item", "the end") or "run it", and never a plain "go": "go" still starts the lanes on offer
+by hand, and lanes of the same goal may be on offer at that moment. A session that tried the rules took one
+for the other, so the build keeps them apart.
 
 **It is never their word for** anything that was not in the plan at that moment, a first install, an
 install that changes the data's tables, a roll back, giving an item up, running two lanes side by side
@@ -300,7 +303,7 @@ left with what takes judgment.
 |---|---|
 | "hold search" | Nothing new starts for it. What is under way goes on to its end, landing too |
 | "go on with search" | It is filled again |
-| "take search back" | The goal says `Run: manual` again. Each free place waits for "go". Each lane that would have landed by itself is told to stop for the person in the place of landing. A landing or a release that is running finishes: half of one is worse than a whole one |
+| "take search back" | The goal says `Run: manual` again. Each free place waits for "go", and the lanes under way are the person's from then on: each takes one of their places. Each lane that would have landed by itself is told to stop for the person in the place of landing. A landing or a release that is running finishes: half of one is worse than a whole one |
 | "show me each item from now on", "only the end from now on" | The lanes that start after this follow it. One under way keeps its steps, unless it is named: "2, stop for me" |
 
 Taking a goal back loses nothing: no worktree goes, the items stay under the goal, the plan is as it was,
@@ -478,6 +481,19 @@ this goal is built in manual mode, and each stage is tried on a real goal before
 ```
 
 ## To build
+
+**Built in one go, on the person's word of 25 December 2026**: one issue, `#84`, on one branch in each
+repo, with nothing landed until they have tried all of it. What follows is the plan as it was proposed,
+kept for what each part means. Of its seventeen:
+
+| | |
+|---|---|
+| Built | 1 to 7, 9 to 13, and `#82` and `#83` |
+| Built in part | 8: the list has the swarm's pill, and no count of sessions at work. 15: the walkthrough is a lane on the page, and what landed without the person is a count in the goal's box |
+| Not needed | 14: the program of `#83` does the rounds, so nothing has to wake the planner |
+| Not built | 16 and 17: a session that waits is answered in its tab, and the interview is a talk in the thinker's tab |
+
+What the build decided where this text was open is on `#84`, in the comment "Decided on the way".
 
 Seventeen issues, in two stages. They are filed under the goal `#67` on the person's yes, and not before:
 nine here, eight in the terminal app's repo. Each stage ends with a real goal run that way.

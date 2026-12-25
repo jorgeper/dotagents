@@ -153,7 +153,7 @@ reads and writes the same labels by the same rule.
      gaps and doubles too.
 
      ```sh
-     gh label create "now 1" -R <owner>/<repo> --color ff6fb5 --description "A goal the person is on: the first."     # "now 2": the second, "now 3": the third, "now 4": number 4, and so on
+     gh label create "now 1" -R <owner>/<repo> --color ff6fb5 --description "A goal the person is on: the first."     # "now 2": "...: the second.", "now 3": "...: the third.", "now 4": "...: number 4.", and so on
      gh label create next -R <owner>/<repo> --color ff6fb5 --description "A goal that comes after the ones that are now."
      gh issue edit <n> -R <owner>/<repo> --add-label "now 1" --remove-label "<the label it had>"
      ```

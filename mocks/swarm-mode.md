@@ -495,6 +495,17 @@ kept for what each part means. Of its seventeen:
 
 What the build decided where this text was open is on `#84`, in the comment "Decided on the way".
 
+**The first try changed three things in this text**, on the person's word of 25 December 2026. They stopped
+before anything ran: making the goal and getting it ready lost them. Where the text above says otherwise,
+this holds:
+
+| | It was | It is | Issue |
+|---|---|---|---|
+| Who makes a goal with the person | a thinker, which files what it is asked and says what to run next | a goal's guide: a session of its own that leads them through seven stages, says at every stop where the goal stands and why, and hands the goal to the planner for them | `#85`, and the terminal app's two for the list and the panel |
+| `Run: swarm` on a goal | written when its run starts | "meant for a swarm", written when the person says so, long before a run. It starts nothing. Whether a goal runs is read from the planner's file alone | `#86` |
+| The pill | the glow for a goal whose issue says a swarm runs it | three looks: manual; a bolt for one meant for a swarm, with "not ready: ..." or "ready" beside it; the glow only while a swarm runs it | the terminal app's issue for the list |
+| A session that was open before an install | went by its old rules until someone told it | the install names what changed, and the planner reads again and passes it on | `#87` |
+
 Seventeen issues, in two stages. They are filed under the goal `#67` on the person's yes, and not before:
 nine here, eight in the terminal app's repo. Each stage ends with a real goal run that way.
 

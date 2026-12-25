@@ -111,7 +111,9 @@ It is `dev-setup`, whole, with its questions. It works in the main checkout, on 
 - **The try alone** ("try once how pasta says a change is proven, and write the day in its row"):
   `dev-setup`, "Try the Prove a change row once", and nothing else of that skill. It looks first, as above.
   It shows nothing and asks nothing where the try held: the one line it writes and commits is what the
-  person said yes to. Where it did not hold, it writes nothing, and its report says what happened.
+  person said yes to. Where it did not hold, it writes nothing, and its report says what happened. Where
+  it changed something of the person's, it writes `Not safe: ...` as the row's last words, as that
+  step says, and its report begins with what was touched.
 
 ## What stops it
 

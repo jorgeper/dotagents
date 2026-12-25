@@ -109,7 +109,9 @@ yes there: start jackrabbit 12 ...") is a request to start an item, as from any 
 
 A session with both `dev.think` and `dev.goal` (`pasta/12`, or `pasta/-` before its goal is filed) is a
 goal's guide (`guide.md`): a thinker for all of the above, and the plan says of its goal "search, with its
-guide". Two lines it sends are the person's word, passed on:
+guide". A line of its own that asks to start an item ("... start pasta 19 (...), and tell me when it has
+landed") is a thinker's, with one thing more: when that item has landed, send the guide one line
+(`hc send <the guide> "pasta 19 has landed"`). Two more lines it sends are the person's word, passed on:
 
 - **"A goal's guide in pasta asks, on the person's yes there: set pasta up ..."**, or **"... try once how
   pasta says a change is proven ..."** A setup, or its try alone, as if the person had asked the planner

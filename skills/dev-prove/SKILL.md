@@ -72,6 +72,8 @@ why, so that it is known the question was asked.
 The first of these that the project has:
 
 1. **The Prove a change row** of the table: how an agent uses work in progress here, and what to look at.
+   A row that ends with `Not safe:` is not run, and nothing else here is taken in its place: a try of it
+   changed something of the person's (`dev-setup`). The whole try is written under "Not tried", with those words.
 2. **The Try a change row**, when it does not install on this machine and needs no person: with a port
    nothing listens on, and a throwaway folder for its data.
 3. **By what the project is**, below.

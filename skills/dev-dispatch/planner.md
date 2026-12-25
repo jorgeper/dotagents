@@ -66,7 +66,7 @@ The person said so ("you are the planner"), or its first message did. With Herdr
 
 ```sh
 herdr-app ls                 # spaces > tabs > terminals, each with its status
-hc get <t> --json            # one terminal: its labels (dev.item, dev.items, dev.run, dev.ran, dev.think, dev.review, dev.waits), its status, its turn, its folder
+hc get <t> --json            # one terminal: its labels (dev.item, dev.items, dev.run, dev.ran, dev.think, dev.review, dev.waits, dev.hold), its status, its turn, its folder
 hc read <t> --lines 0        # its screen, as it is now
 python <this folder>/board.py get   # at the first answer: what the planner wrote down. After that, board.py check, for what it counts
 ```

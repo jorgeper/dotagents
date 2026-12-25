@@ -146,8 +146,9 @@ lanes     the lanes the person picked. Each:
   waits_for with "waiting": a lane's number, or a few words.
   needs     with "stopped": at what, and what it needs.
   on_hold   true once the person put a lane that is "stopped" on hold: it takes no place, and its session
-            is not counted among those that wait. All else of it stays, its entry in waits too, and
-            other lanes still wait for it. Left out otherwise.
+            is not counted among those that wait, nor a question in asks that names no other lane.
+            All else of it stays, its entry in waits too, and other lanes still wait for it. Left out
+            otherwise.
   note      a few words more, when there are any ("landed on the person's word").
   terminal  its session's address, when it has one.
 
@@ -1500,11 +1501,13 @@ def _plan_line(board):
 def summary(board):
     """One line that counts what the board holds: what the answer's last line says too."""
     lanes = ["%d %s" % (l["number"], "on hold" if is_on_hold(l) else l["state"]) for l in board["lanes"]]
-    on_hold = [l["number"] for l in board["lanes"] if is_on_hold(l)]
+    on_hold = [l for l in board["lanes"] if is_on_hold(l)]
+    numbers, terminals = [l["number"] for l in on_hold], [l["terminal"] for l in on_hold if "terminal" in l]
+    asks = [ask for ask in board["asks"] if not ask["lanes"] or any(x not in numbers for x in ask["lanes"])]
     parts = [_many(len(lanes), "lane", "lanes") + (": " + ", ".join(lanes) if lanes else ""), _plan_line(board)]
-    parts.append(_many(len(board["asks"]), "question", "questions") + " of the planner's")
+    parts.append(_many(len(asks), "question", "questions") + " of the planner's")
     waits = ["lane %d" % w["lane"] if "lane" in w else ("%s #%d" % (w["issues"][0]["repo"], w["issues"][0]["number"]) if w["issues"] else w["tab"])
-             for w in board["waits"] if w.get("lane") not in on_hold]
+             for w in board["waits"] if w.get("lane") not in numbers and w["terminal"] not in terminals]
     parts.append(_many(len(waits), "session waits", "sessions wait") + (": " + ", ".join(waits) if waits else ""))
     if board["could"]:
         parts.append(_many(len(board["could"]), "other offer", "other offers"))

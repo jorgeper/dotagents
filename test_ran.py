@@ -36,7 +36,7 @@ class Line(unittest.TestCase):
         self.s = copy.deepcopy(models.START)
 
     def line(self, got, *levels):
-        return ran.line(self.s, got, levels)
+        return ran.line(self.s, got, levels, 3)
 
     def test_as_the_rule_says(self):
         self.assertEqual(self.line([session((SONNET, "medium"))], "light"), "Ran on Sonnet 5.6 at medium. Light work.")
@@ -54,11 +54,15 @@ class Line(unittest.TestCase):
 
     def test_a_reason_that_is_not_known_is_not_guessed(self):
         self.assertEqual(self.line([session((OPUS, "high"))], "light"),
-                         "Ran on Opus 5.6 at high. Light work. The settings now give Sonnet 5.6 at medium for that.")
+                         "Ran on Opus 5.6 at high. Light work.")
 
     def test_workers_that_are_fixed(self):
         models.change(self.s, "worker", "opus", "high")
         self.assertEqual(self.line([session((OPUS, "high"))], "light"), "Ran on Opus 5.6 at high. Light work. Workers always run on that.")
+        # Said of all of it, or not at all.
+        for got in ([session((OPUS, "high")), session((FABLE, "medium"), first=NAMED)], [session((OPUS, "high"), first=CRANKED)],
+                    [session((OPUS, "medium"))], [session((OPUS, "high"), (FABLE, "low"))]):
+            self.assertNotIn("always", self.line(got, "light"))
 
     def test_each_session_is_named(self):
         self.assertEqual(self.line([session((SONNET, "medium")), session((OPUS, "high"), first=NAMED)], "light"),
@@ -150,8 +154,7 @@ class Item(unittest.TestCase):
         self.commit(T + 505)
         self.keep("z", (T + 100, SONNET, "medium", "git commit", BRANCH))
         self.keep("a", (T + 450, FABLE, "low", "", "main"), (T + 500, OPUS, "high", "git -C ../bar-work/5-bar commit", "main"), project="other")
-        self.says("Ran in 2 sessions: on Sonnet 5.6 at medium; on Opus 5.6 at high. Light work. "
-                  "The settings now give Sonnet 5.6 at medium for that.", "light")
+        self.says("Ran in 2 sessions: on Sonnet 5.6 at medium; on Opus 5.6 at high. Light work.", "light")
 
     def test_a_rebase_changes_nothing(self):
         self.commit(T + 105)
@@ -161,6 +164,12 @@ class Item(unittest.TestCase):
         self.git("checkout", "-q", BRANCH)
         self.git("rebase", "-q", "main")
         self.says("Ran on Sonnet 5.6 at medium. Light work.", "light")
+
+    def test_commits_of_something_else_are_not_spoken_for(self):
+        for at in (105, 505, 905):
+            self.commit(T + at)
+        self.keep("a", (T + 100, SONNET, "medium", "git commit", BRANCH))
+        self.says("Ran on Sonnet 5.6 at medium. Light work. Not known for 2 of its 3 commits.", "light")
 
     def test_nothing_is_said_when_it_is_not_known(self):
         def nothing(why):

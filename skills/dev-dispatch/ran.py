@@ -14,9 +14,11 @@ Nobody is asked, since a session may not know: the person can type /model in it.
 Code keeps of each session on this machine, where every answer has the model and the effort it was given
 with. The sessions named are the ones that made the item's commits: a commit belongs to the session that was
 running a command in that second, on that branch or with the worktree's name in the command. A rebase keeps
-that second. A reviewer commits nothing, so it is not named.
+that second. A reviewer commits nothing, so it is not named. Commits that no session is found for, made in another
+harness or by hand, are counted in the line: "Not known for 2 of its 3 commits."
 
-Why a session did not run as the rule says is in its first message, in one of the sentences of BY_PERSON.
+Why a session did not run as the rule says is in its first message, in one of the sentences of BY_PERSON. With no
+such sentence there, after a /clear too, the line gives no reason.
 
 It prints nothing on the output when no session is found (another harness did the work, say), and says why on
 the error output. It writes nothing but the file of models.py, when that is not there yet.
@@ -130,8 +132,8 @@ def read(path, branch, slug):
 
 
 def sessions(branch, slug, made):
-    """The sessions that made the commits, the first one first: for each what it ran on, in order and each
-    once, and its first message."""
+    """(the sessions that made the commits, the first one first, how many commits no session was found for).
+    Of each session: what it ran on, in order and each once, and its first message."""
     known, last = [s for s in (read(path, branch, slug) for path in files(min(made))) if s], {}
     for at in made:
         # A commit's time is in whole seconds. Of two commands around it, the shorter one.
@@ -150,7 +152,7 @@ def sessions(branch, slug, made):
             if on not in ran:
                 ran.append(on)
         got.append({"at": min(began for began, _ in commits), "first": known[i]["first"], "ran": ran})
-    return sorted(got, key=lambda s: s["at"])
+    return sorted(got, key=lambda s: s["at"]), len(made) - sum(len(commits) for commits in last.values())
 
 
 # ---- words ----
@@ -175,38 +177,36 @@ def why(session):
 
 
 def work(levels):
-    """(how hard the work was said to be, in words, and the level a session of it goes by)"""
+    """How hard the work was said to be, in words."""
     by = [models.LEVELS.index("usual" if level == UNSAID else level) for level in levels]
     level = models.LEVELS[max(by)]
     if len(set(by)) > 1:
-        return "%s work (the hardest of its %d issues)" % (level.capitalize(), len(levels)), level
+        return "%s work (the hardest of its %d issues)" % (level.capitalize(), len(levels))
     if set(levels) == {UNSAID}:
-        return "Usual work (the issue%s not say)" % (" does" if len(levels) == 1 else "s do"), level
-    return "%s work" % level.capitalize(), level
+        return "Usual work (the issue%s not say)" % (" does" if len(levels) == 1 else "s do")
+    return "%s work" % level.capitalize()
 
 
-def line(settings, got, levels):
-    """The line for the comment."""
-    says, level = work(levels)
+def line(settings, got, levels, commits, unplaced=0):
+    """The line for the comment. `unplaced`: how many of the item's commits no session was found for."""
+    says = work(levels)
     if len(got) == 1:
         reason = why(got[0])
         text = "Ran on %s. %s%s." % (runs(settings, got[0]), says, ", " + reason if reason else "")
     else:
         text = "Ran in %d sessions: %s. %s." % (len(got), "; ".join(
             "on " + runs(settings, s) + (", " + why(s) if why(s) else "") for s in got), says)
-    rule = models.rule(settings, "worker", level)
-    # One the person said something for was not to run by the rule.
-    by_rule = [s for s in got if not any(sentence in s["first"] for sentence in BY_PERSON)]
-    if any(not goes_by(settings, rule, s["ran"][0]) for s in by_rule):
-        text += " The settings now give %s at %s for that." % (models.name_of(settings, rule["model"]), models.in_words(rule["effort"]))
-    elif by_rule and settings["kinds"]["worker"] != models.PICKED:
+    if unplaced:
+        text += " Not known for %d of its %d commits." % (unplaced, commits)
+    elif settings["kinds"]["worker"] != models.PICKED and all(as_always(settings, s) for s in got):
         text += " Workers always run on that."
     return text
 
 
-def goes_by(settings, rule, on):
-    """Whether a session that ran on that went by the rule. An effort that is not known counts as the rule's."""
-    return model_word(settings, on[0]) == rule["model"] and on[1] in (rule["effort"], None)
+def as_always(settings, session):
+    """Whether a session ran on what the workers are fixed on, all the time and with nothing said by the person."""
+    rule = settings["kinds"]["worker"]
+    return not why(session) and session["ran"] == [(models.model_id(settings, rule["model"]), rule["effort"])]
 
 
 def runs(settings, session):
@@ -219,10 +219,11 @@ def main(args):
         return 2
     try:
         settings, _ = models.load(models.models_path())
-        got = sessions(*item(args[0]))
+        branch, slug, made = item(args[0])
+        got, unplaced = sessions(branch, slug, made)
         if not got:
             raise Unknown("no session of Claude Code on this machine made its commits")
-        models.say(line(settings, got, args[1:]))
+        models.say(line(settings, got, args[1:], len(made), unplaced))
         return 0
     except (Unknown, models.Refused, OSError) as e:
         models.say("Not known what it ran on: %s" % e, sys.stderr)

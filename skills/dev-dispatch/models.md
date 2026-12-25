@@ -67,7 +67,7 @@ the three is kept while the workers are fixed on one model.
 The issue of an item that landed says it, in one line of the comment it was closed with: "Ran on Sonnet 5.6 at high.
 Light work, cranked up by the person." Asked what an item ran on, read it there (`gh issue view <n> --comments`).
 `ran.py`, beside this file, makes the line, and `dev-done` runs it. It reads what Claude Code keeps of its sessions, so
-a model that was changed in an open session is in it. An issue without the line: it is not known, so say that.
+a model that was changed in an open session is in it. Work done in Codex, or by hand, is counted there as not known. An issue without the line: it is not known, so say that.
 
 ## When the settings and another text differ
 

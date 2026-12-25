@@ -18,7 +18,7 @@ What changed for the people who use dotagents, newest first.
 - A session that writes code now runs on what its work needs, unless you fixed the workers on one model: light work on Sonnet 5.6 at medium, usual work on Opus 5.6 at medium, hard work on Opus 5.6 at high.
 - Each lane the planner offers says what it will run on and why, before you say "go": "Opus high, hard". "Go" opens it on exactly that.
 - Change what one lane runs on in words, and only that one changes: "crank lane 2 up", "lane 2 at extra high", "lane 2 on Fable", "lane 2 is light", and "lane 2 as the rule says" to take it back. The same goes for one thinker or one item: "brainstorm the limits strip on Fable", "start 5, cranked up".
-- An issue that is closed when its item lands says what the item ran on, how hard the work was said to be, and why it ran on something else than usual: "Ran on Sonnet 5.6 at high. Light work, cranked up by the person." It names each session that made the item's commits and a model changed on the way, and says nothing when it cannot know, as for work done in Codex.
+- An issue that is closed when its item lands says what the item ran on, how hard the work was said to be, and why it ran on something else than usual: "Ran on Sonnet 5.6 at high. Light work, cranked up by the person." It names each session that made the item's commits and a model changed on the way, and counts the commits it cannot know it of, as for work done in Codex.
 
 ### Changed
 

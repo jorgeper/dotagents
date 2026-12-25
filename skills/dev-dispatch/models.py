@@ -346,7 +346,7 @@ def opened_on(settings, setting):
     family = settings["families"][word]
     if word != CLAUDE:
         raise Refused("a session on %s cannot be opened from here yet" % family["name"])
-    return ["claude", "--model", family["models"].get(short, {"id": short})["id"], "--effort", effort_named(family, setting["effort"])]
+    return ["claude", "--model", model_id(settings, short), "--effort", effort_named(family, setting["effort"])]
 
 
 def argv(settings, kind, level=None, model=None, effort=None, up=False):
@@ -395,6 +395,11 @@ def in_words(effort):
 def name_of(settings, model):
     """What a model is called: "Opus 5.6". One that is not listed is called by its id."""
     return next((f["models"][model]["name"] for f in settings["families"].values() if model in f["models"]), model)
+
+
+def model_id(settings, model):
+    """What the harness takes for a model. One that is not listed is named by its id already."""
+    return next((f["models"][model]["id"] for f in settings["families"].values() if model in f["models"]), model)
 
 
 def setting_in_words(settings, setting):

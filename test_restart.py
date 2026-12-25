@@ -29,9 +29,9 @@ def claude(pid, status="idle", cwd="/src/a", session=None, name="a name"):
     return {"pid": pid, "status": status, "cwd": cwd, "sessionId": session or "id-%s" % pid, "name": name}
 
 
-def facts(found=(), listed=(), me=None, mine=None, changes=(), unseen=(), blind=False, programs=(), shells=0, told=()):
+def facts(found=(), listed=(), me=None, mine=None, changes=(), unseen=(), blind=False, programs=(), shells=0, told={}):
     with mock.patch.object(restart, "effort", lambda session: None), \
-            mock.patch.object(restart, "told", lambda entry: entry["pid"] in told):
+            mock.patch.object(restart, "told", lambda entry: told.get(entry["pid"])):
         return restart.Facts(restart.sessions(list(found), list(listed), me, mine), list(programs), shells,
                              list(changes), list(unseen), blind)
 
@@ -159,19 +159,19 @@ class ComesBack(unittest.TestCase):
     def test_the_words_follow_the_one_place(self):
         found = [terminal("t1", "done"), terminal("t2", "done", app="codex", front="codex")]
         with mock.patch.dict(restart.COMES_BACK, claude=restart.BY_HAND, codex=restart.UNTRIED):
-            got = said(found, [claude(1)], told=[1])
+            got = said(found, [claude(1)], told={1: "t1"})
         self.assertIn("Does not come back by itself:\n- a / t1", got)
         self.assertIn("has not been tried. If not:\n- a / t2", got)
         self.assertIn("The tabs of Claude Code listed above hold a plain shell", got)
         self.assertIn("Every other session of Codex should be there", got)
         with mock.patch.dict(restart.COMES_BACK, claude=restart.BY_ITSELF, codex=restart.BY_ITSELF):
-            got = said(found, [claude(1)], told=[1])
+            got = said(found, [claude(1)], told={1: "-"})
         self.assertNotIn("type  ", got)
         self.assertNotIn("plain shell", got)
         self.assertIn("Every session of Claude Code and Codex should be there", got)
 
     def test_a_claude_session_the_terminal_was_not_told_of_does_not_come_back(self):
-        got = said([terminal("t1", "done"), terminal("t2", "done", pid=2)], [claude(1), claude(2)], told=[1])
+        got = said([terminal("t1", "done"), terminal("t2", "done", pid=2)], [claude(1), claude(2)], told={1: "t1"})
         self.assertNotIn("a / t1", got)
         self.assertIn("Does not come back by itself:\n- a / t2 (t2), which should once it has answered something more: in "
                       "/src/a type  claude --resume id-2", got)
@@ -182,9 +182,16 @@ class ComesBack(unittest.TestCase):
             folder.mkdir(parents=True)
             (folder / "7").write_text("x 1")
             os.utime(str(folder / "7"), (1000, 1000))
-            self.assertTrue(restart.told({"pid": 7, "startedAt": 999000}))
-            self.assertFalse(restart.told({"pid": 7, "startedAt": 1001000}))
-            self.assertFalse(restart.told({"pid": 8, "startedAt": 999000}))
+            self.assertEqual("-", restart.told({"pid": 7, "startedAt": 999000}))
+            self.assertIsNone(restart.told({"pid": 7, "startedAt": 1001000}))
+            self.assertIsNone(restart.told({"pid": 8, "startedAt": 999000}))
+
+    def test_two_in_one_folder_that_herdr_opened_again_are_told_apart(self):
+        found = [terminal("t1", "done", front="hc.exe", pid=91), terminal("t2", "done", front="hc.exe", pid=92)]
+        got = said(found, [claude(7, session="abc"), claude(8, "busy", session="def")], told={7: "t2", 8: "t1"})
+        self.assertNotIn("type  ", got)
+        self.assertNotIn("not in Herdr", got)
+        self.assertIn("Would be cut off:\n- a / t1", got)
 
     def test_outside_herdr_nothing_comes_back(self):
         with mock.patch.dict(restart.COMES_BACK, claude=restart.BY_ITSELF):

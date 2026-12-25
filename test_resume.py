@@ -113,6 +113,12 @@ class ResumeTest(unittest.TestCase):
             self.assertFalse(self.report(d))
         self.assertEqual(self.told, [])
 
+    def test_the_terminal_is_kept_for_dev_restart(self):
+        self.report(self.given())
+        self.env["HC_TERMINAL_ID"] = "t7"
+        self.report(self.given(effort="low"))
+        self.assertEqual(self.kept_files()["4711"].split()[1:], ["1000", "t7"])
+
     def test_the_token_is_not_sent_or_written_down(self):
         self.report(self.given())
         self.assertNotIn(TOKEN, "".join(self.kept_files().values()) + self.told[0][1])

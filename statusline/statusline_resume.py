@@ -21,7 +21,7 @@ import re
 import subprocess
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-# What was last told: a file for each claude's process id. The dev-restart skill reads which are there.
+# What was last told: a file for each claude's process id. The dev-restart skill reads them.
 TOLD = os.path.join(HERE, "cache", "statusline-resume")
 AGAIN = 600        # seconds: the same is told again after this, for a terminal that missed it
 FORGET = 30 * 86400    # seconds: what is kept of a session goes after this
@@ -118,19 +118,19 @@ def last_told(path):
     """(the mark of what was told last, when), or (None, 0)."""
     try:
         with open(path, encoding="utf-8") as f:
-            mark, when = f.read().split()
+            mark, when = f.read().split()[:2]
         return mark, float(when)
     except (OSError, ValueError):
         return None, 0
 
 
-def keep_told(path, mark, now):
-    """Remember what was told, and drop what sessions that ended long ago left."""
+def keep_told(path, mark, now, terminal):
+    """Remember what was told and in which terminal, and drop what sessions that ended long ago left."""
     folder = os.path.dirname(path)
     try:
         os.makedirs(folder, exist_ok=True)
         with open(path, "w", encoding="utf-8") as f:
-            f.write("%s %d" % (mark, now))
+            f.write("%s %d %s" % (mark, now, terminal))
         for name in os.listdir(folder):
             other = os.path.join(folder, name)
             if now - last_told(other)[1] >= FORGET:
@@ -168,5 +168,5 @@ def report(d, now, env=None, write=None, folder=TOLD):
         pass
     if not write(int(pid), text):
         return False
-    keep_told(path, mark, now)
+    keep_told(path, mark, now, env.get("HC_TERMINAL_ID") or "-")      # its address in Herdr
     return True

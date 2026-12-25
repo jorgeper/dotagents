@@ -178,13 +178,17 @@ def resume(session):
 
 
 def told(entry):
-    """Whether the terminal was told how this Claude session is opened again: the status line leaves a file for each
-    process it told of. One from before the session began was of another process with the same number."""
+    """The terminal that was told how this Claude session is opened again ("-" for one that is not Herdr's), or
+    None. The status line leaves a file for each process it told of (statusline_resume.py). One from before the
+    session began was of another process with the same number."""
     path = os.path.join(os.path.expanduser("~"), ".claude", "cache", "statusline-resume", str(entry.get("pid")))
     try:
-        return os.path.getmtime(path) >= (entry.get("startedAt") or 0) / 1000
-    except OSError:
-        return False
+        if os.path.getmtime(path) < (entry.get("startedAt") or 0) / 1000:
+            return None
+        with open(path, encoding="utf-8") as f:
+            return (f.read().split()[2:] or ["-"])[0]
+    except (OSError, ValueError):
+        return None
 
 
 def claude_state(entry):
@@ -205,13 +209,14 @@ def sessions(found, listed, me, my_session):
         typed, known = (LAST if lone else PICK).get(kind, ""), kind != "claude"
         if kind == "claude":
             pid = (t.get("foreground") or {}).get("pid")
-            entry = next((e for e in left if e.get("pid") and e["pid"] == pid), None)
+            # One that Herdr opened again has a program of Herdr's in front: what the terminal was told says which it is.
+            entry = next((e for e in left if e.get("pid") and (e["pid"] == pid or told(e) == t["address"])), None)
             beside = [e for e in left if e.get("pid") and same(e.get("cwd"), folder)]
             if not entry and lone and len(beside) == 1:
                 entry = beside[0]  # started through another program, which is then the one in front
             if entry:
                 left.remove(entry)
-                typed, folder, known = resume(entry), entry.get("cwd") or folder, told(entry)
+                typed, folder, known = resume(entry), entry.get("cwd") or folder, told(entry) is not None
                 if state not in (WORKING, BLOCKED):
                     state = claude_state(entry)
         result.append(Session("%s (%s)" % (labels.get("where") or t.get("title") or "?", t["address"]), kind, state,

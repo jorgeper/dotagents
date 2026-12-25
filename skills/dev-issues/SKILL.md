@@ -73,7 +73,9 @@ Asking for an issue is the yes for filing it. A bug only mentioned in passing is
 3. **Look at the open goals**, in one call, and find the one it goes under, as `dev-goals` says ("Putting
    an issue under a goal"). That is nearly always told and not asked: it says when there is a question.
 4. **Read it for secrets and personal data** before it leaves, as the global rules say, then
-   `gh issue create --title "<title>" --body-file <a file in the scratch folder>`.
+   `gh issue create -R <owner>/<repo> --title "<title>" --body-file <a file in the scratch folder> --parent <the goal's url>`,
+   with `--label bug` where step 2 says so, and without `--parent` when it goes under no goal.
 5. **Say** its number as a link and what it is, then in one line the goal it was filed under, by its short
    name, and that this goal is next or later when it is not now. Filed under none, say that. Then what
-   could be done next: "work on <n>" to start it, or nothing, when it was filed for later.
+   could be done next: "work on <n>" to start it (with the others of its lane, when it joined one), or nothing,
+   when the person said it is for later.

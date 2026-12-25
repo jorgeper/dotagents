@@ -215,6 +215,7 @@ filed without a word either. In one short message, say which you would do, and w
 | a detail of what the open item is already building | add it to that issue, in this worktree |
 | in the same files, and small | add it to that issue |
 | something a person would notice as a separate change | a new issue |
+| bigger and new, and fits none of their goals | the question `dev-goals` has for it ("Putting an issue under a goal"), in place of a new issue |
 | in another repo | a new issue there |
 | raised when the open item is about to be landed | a new issue, so the item still lands |
 

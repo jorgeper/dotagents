@@ -107,6 +107,9 @@ Next:
 4 more are later: say "show me the later ones".
 ```
 
+"Show me the later ones" is a line each for those, from the same call. A goal that this session filed or
+changed a moment ago is counted as it now is, also when the call does not have it yet.
+
 "Show me the search goal": `gh issue view <the goal's url> --json title,body,subIssues`, and say its
 "done when" list as it is written, then its items, a line each: the issue, a few words, and closed
 or open (`subIssues` has each one's `state`). An open one that waits says for what, from `waits_for`
@@ -135,7 +138,10 @@ are next: say so where goals are shown. The call gives all of it as `place`.
 | "count now, fixes later" | both, and the one that goes makes the place |
 
 - **A fourth cannot be made now.** Say which three are, in order, and ask which one goes. Change nothing
-  until they answer. The one that goes is next, unless they say later.
+  until they answer. The one that goes is next, unless they say later. Under 👉, offer the last two of the
+  three as the options ("search goes", "icon goes") and name the first in a line under them.
+- **A name that could be two goals** ("fixes", with `fixes` and `pasta fixes` open): in a session in one of
+  their repos it is that one, and anywhere else ask which.
 - **Changing it** is a swap of labels, never an edit of the issue's text:
   1. Read the goals, and write down the new order of those that are now, three at most.
   2. The first gets `now 1`, the second `now 2`, the third `now 3`, and a goal that has one of those and
@@ -152,7 +158,8 @@ are next: say so where goals are shown. The call gives all of it as `place`.
      "already exists": go on, and never use `--force`. Leave `--remove-label` out for a goal that had none,
      and `--add-label` for one that goes to later.
   3. Read the goals again, and say what is now, in order ("Now: icon, count. Fixes is later.").
-- **What runs goes on.** A goal that is no longer now stops no session: say so when it has one.
+- **What runs goes on.** A goal that is no longer now stops no session. Say so when you know of one; do not
+  look for it.
 - **A vague goal may be now.** Say that it has nothing to start, and what to say to have it worked out:
   "plan the away goal".
 
@@ -179,9 +186,10 @@ it, or the yes to "Shall I start a goal for it?", is the yes for filing it.
      how it is built. A bucket has the one line "I say it is done.", and a vague goal "Not worked out yet."
    - **Not included:** what someone might take for granted that it covers.
    - **The short name:** one or two words, in small letters, that no other open goal has.
+   - A vague goal has "Nothing named yet." under what is not included, and one sentence of theirs is enough.
    - **Its place:** next, or now when they say so. A fourth that would be now: "Now, next and later".
-5. **Show it whole, with its place, and file it on their yes.** The body has this form, and the two lines
-   at its top are written exactly so: jackrabbit reads them.
+5. **Show it whole, with its place, and file it on their yes** (a vague one is filed without this). The
+   body has this form, and the two lines at its top are written exactly so: jackrabbit reads them.
 
    ```markdown
    Short name: search
@@ -229,8 +237,10 @@ words in the issue ("Found while building `tofu #28`"), or with "blocked by" whe
 **When an issue is filed** (`dev-issues`, "Filing one"), it lands under a goal without the person's doing
 it. Read the open goals first, the later ones too, and take the first of these that holds:
 
-1. **It fits a goal:** a line of the goal's "done when" list cannot be true without it, or it is a part of
-   what the goal is after, and its "not included" does not rule it out. File it there. The person is told,
+1. **It fits a goal:** a line of the goal's "done when" list cannot be true without it, or it makes what the
+   goal is after work better, and its "not included" does not rule it out. The same page or the same part
+   of the app is not enough: that a paste's row shows how long the paste is has nothing to do with finding
+   one, and does not fit the search goal. File it there. The person is told,
    not asked: "Filed under the search goal `pasta #12`." A title does not settle it: read the text of the
    goals that could be meant (`gh issue view <url> --json body`). When it fits two, the one whose "done
    when" needs it, then the one that is now, and the line names the other.
@@ -239,8 +249,10 @@ it. Read the open goals first, the later ones too, and take the first of these t
    when the change is in another repo. They are told, not asked. With no such goal, make it first ("A fixes
    goal", below).
 3. **It is bigger and new:** something they could not do before, that takes several issues or a talk to
-   settle, and that no goal is after. Only then ask, once, before anything is filed: "That is new, and fits
-   none of your goals. Shall I start a goal for it, for next or for now?" On a yes it is filed as a goal
+   settle, and that no goal is after. This holds too when they only say that they want it, and ask for no
+   issue. Only then ask, once, before anything is filed: "That is new, and fits none of your goals. Shall I
+   start a goal for it, for next or for now?" Say the repo and the short name it would get, so that the yes is for
+   those too, and when three are now, that "for now" needs one of them to go. On a yes it is filed as a goal
    ("Making one"): vague, in their words, unless they want to work it out at once. On a no there is no goal:
    an issue they had asked for is filed under none, and that is said. An idea they only mentioned is not
    filed.
@@ -254,7 +266,7 @@ gh issue create ... --parent <the goal's url>
 ```
 
 - **The goal is not now:** the line says so too ("Filed under the street fixes goal `street #30`, which is
-  later."), since nothing is offered from there.
+  later.").
 - **The goal has a plan:** the issue joins it (`plan.md`, "An issue that comes later").
 - **A goal that is full** (100 items, closed ones counted) refuses it: file it with no goal, say so, and
   that the goal could be ended and a new one started.
@@ -264,13 +276,26 @@ gh issue create ... --parent <the goal's url>
 **A fixes goal** is made without a question, the first time an app needs one, in the app's repo and by the
 form in "Making one", with no label for its place, so it is later. Look first in the repo itself, since the
 search may not know one that was made a moment ago:
-`gh issue list -R <owner>/<repo> --label goal --state open --json number,body`.
+`gh issue list -R <owner>/<repo> --label goal --state open --json number,body`. The label `goal` is made
+where the repo does not have it. Its title is `Fix what is wrong in <app>`, and its body, with the app's
+name as the repo has it:
 
-- the title `Fix what is wrong in <app>`, and the short name `<app> fixes`;
-- "What I am after": "Small things that are wrong in \<app>, listed as I come across them and worked
-  through by hand.";
-- "Done when": "I say it is done. Until then things may be added, also when everything under it is closed.";
-- "Not included": "Nothing named yet."
+```markdown
+Short name: <app> fixes
+Run: by hand
+
+## What I am after
+
+Small things to put right or make better in <app>, listed as I come across them and worked through by hand.
+
+## Done when
+
+- I say it is done. Until then things may be added, also when everything under it is closed.
+
+## Not included
+
+- Nothing named yet.
+```
 
 Say it in the same line as the issue: "Filed under the pasta fixes goal `pasta #31`, which I made for it: it
 is later."

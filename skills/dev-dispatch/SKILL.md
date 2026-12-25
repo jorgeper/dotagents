@@ -27,7 +27,7 @@ depend on the one that started it.
 | was told it is a thinker, or its terminal has the label `dev.think` | `thinker.md`, beside this file, from "What a thinker does", and nothing below |
 | was asked for a review by a session that did not write the item ("review it with codex", "have another session review it") | `reviewer.md`, beside this file, "Opening one" |
 | was told it is a reviewer, or its terminal has the label `dev.review` | `reviewer.md`, beside this file, from "What a reviewer does", and nothing below |
-| was told what a kind of agent runs on, or was asked ("releasers are always Sonnet", "workers are picked for me", "light work runs on Haiku", "what runs on what") | `models.md`, beside this file, and nothing below |
+| was told what a kind of agent runs on, or was asked ("releasers are always Sonnet", "workers are picked for me", "light work runs on Haiku", "what runs on what") | `models.md`, beside this file |
 | was dispatched (`dev-start` and `dev-done` say how it knows), or was given a lane | `dispatched.md`, beside this file, and nothing below |
 
 **A new kind of session** gets its rows here, and a label from its start that says what the top line of
@@ -78,8 +78,9 @@ be named ("with codex").
      other runner.
    - **A model or an effort the person names** is for that session only, and is added: "start 5 with opus"
      is `argv worker --model opus`, "start 5 at extra high" is `argv worker --effort xhigh`, "brainstorm
-     jackrabbit on Fable" is `argv thinker --model fable`. After "with", the name of a harness is a
-     harness, and anything else is a model.
+     jackrabbit on Fable" is `argv thinker --model fable`. After "with" or "on", the name of a harness is a
+     harness, and anything else is a model. A Claude model means Claude Code, also when this session runs
+     in another harness.
    - **An item counts as usual work here**, also when its issue says light or hard: picking by that is not
      built yet.
    - **Refused:** it prints no list, and says why. Open nothing, and tell the person.

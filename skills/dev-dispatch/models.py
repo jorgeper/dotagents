@@ -349,21 +349,31 @@ def show(settings):
     return "\n".join(lines)
 
 
-def changed(settings, what, model):
-    """What a change came to, in a sentence or two."""
+def held(settings, what, model):
+    """The setting that set changes: of a kind, or of a level in the family of the model."""
     if what in LEVELS:
-        family = settings["families"][model_named(settings, model)[0]]
-        line = "%s work runs on %s, from the next worker on." % (what.capitalize(), says(settings, family[what]))
-        return line if settings["kinds"]["worker"] == PICKED else line + " It is kept and not used now: the workers are fixed on %s." % (
-            says(settings, settings["kinds"]["worker"]))
-    setting = settings["kinds"][what]
+        return settings["families"][(model_named(settings, model) or (CLAUDE,))[0]][what]
+    return settings["kinds"][what]
+
+
+def changed(settings, what, model, was):
+    """What a change came to. `was`: the setting before it."""
+    setting = held(settings, what, model)
+    before = "" if was == setting else " It was %s." % ("picked" if was == PICKED else says(settings, was))
+    if what in LEVELS:
+        line = "%s work is set to %s.%s" % (what.capitalize(), says(settings, setting), before)
+        if settings["kinds"]["worker"] != PICKED:
+            return line + " It is kept and not used now: the workers are fixed on %s." % says(settings, settings["kinds"]["worker"])
+        # Until the planner picks by how hard an issue says the work is.
+        return line + (" It holds from the next worker on." if what == "usual" else
+                       " It is kept and not used yet: every worker is opened as usual work.")
     if setting == PICKED:
-        return "Workers are picked from how hard the work is, from the next one on."
+        return "Workers are picked from how hard the work is, from the next one on.%s Not built yet: until then every one is opened as usual work." % before
     if what == "planner":
-        return "The next planner runs on %s. One that is open keeps what it started with." % says(settings, setting)
+        return "The next planner runs on %s.%s One that is open keeps what it started with." % (says(settings, setting), before)
     also = " and the other runners" if what == "releaser" else ""
-    return "%ss%s always run on %s, from the next one on. One that is open keeps what it started with." % (
-        what.capitalize(), also, says(settings, setting))
+    return "%ss%s always run on %s, from the next one on.%s One that is open keeps what it started with." % (
+        what.capitalize(), also, says(settings, setting), before)
 
 
 def say(text, to=None):
@@ -401,9 +411,10 @@ def main(args):
         elif got.command == "argv":
             say(json.dumps(argv(settings, got.kind, got.level, got.model, got.effort)))
         else:
+            was = held(settings, got.what, got.model)
             besides = change(settings, got.what, got.model, " ".join(got.effort))
             save(settings, path)
-            say(" ".join(filter(None, [changed(settings, got.what, got.model), besides])))
+            say(" ".join(filter(None, [changed(settings, got.what, got.model, was), besides])))
         return 0
     except (Refused, OSError) as e:
         # Not on the output: what argv prints there is given on as it is.

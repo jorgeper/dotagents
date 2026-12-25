@@ -30,8 +30,9 @@ checks a change and writes the file whole, in one step.
 and the issue says how hard it is (`dev-issues`, "How hard it is"). The table of the three is kept while the
 workers are fixed on one model.
 
-**Picking is not built yet.** Every worker is opened as usual work, whatever its issue says. So when the
-person changes light or hard, say that it is kept, and shows once lanes are picked.
+**Picking by that is not built yet.** Every worker is opened as usual work, whatever its issue says. So a
+change of light or hard is kept and does nothing for now: the script says so, and so do you. Say it with
+"what runs on what" too.
 
 ## What was said, and what is done
 
@@ -45,15 +46,18 @@ person changes light or hard, say that it is kept, and shows once lanes are pick
 | "light work runs on Haiku at high" | `set light haiku high` |
 | "start 5 with opus", "brainstorm this on Fable" | one session, and no setting: `argv` with `--model`. Nothing is written |
 
-- **What they say is the yes.** Run it, and say what the script answered: which kind runs on what now, from
-  the next session on.
+- **What they say is the yes.** Run it, and say what the script answered: which kind runs on what now, and
+  what it was when that changed.
 - **A model named alone comes with an effort**, which the script gives: the one that light, usual or hard
-  work has for that model, and medium when none of them does. Say the effort, since they did not.
+  work has for that model, and medium when none of them does. It may be lower than what the kind had. Say
+  the effort, since they did not.
 - **Fable never goes above medium in a setting.** The script brings it down and says so: say it too. For
   one session it may, when the person names the effort for that one.
-- **An open session is not changed**, the planner too: a new planner setting is for the next one.
-- **`+ Start` in jackrabbit does not follow a change** for as long as `SKILL.md` has the section "What
-  jackrabbit still reads here". Say so when the workers or the thinkers were changed.
+- **An open session is not changed**, the planner too: a new planner setting is for the next one. No session
+  opens a planner, the person does: give them the list of `argv planner` as a command, for a new tab.
+- **"+ Start" in jackrabbit does not follow a change** for as long as `SKILL.md` has the section "What
+  jackrabbit still reads here", and a planner it opens has the machine's default. Say so when the planner,
+  the thinkers, the workers or usual work were changed.
 - **It holds for this machine**, for every repo and goal. For one repo or one goal there is no setting: say so.
 - Codex and Copilot CLI have their own models, and none is set here.
 

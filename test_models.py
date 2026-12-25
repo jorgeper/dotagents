@@ -169,13 +169,16 @@ class File(unittest.TestCase):
 
     def test_a_change_holds_for_the_next_one(self):
         ran = self.run_it("set", "releaser", "sonnet")
-        self.assertIn(b"Releasers and the other runners always run on Sonnet 5.6, medium", ran.stdout)
+        self.assertIn(b"Releasers and the other runners always run on Sonnet 5.6, medium, from the next one on. It was Sonnet 5.6, high.", ran.stdout)
+        self.assertNotIn(b"It was", self.run_it("set", "releaser", "sonnet").stdout)
         self.assertEqual(json.loads(self.run_it("argv", "releaser").stdout), opened(SONNET, "medium"))
-        self.assertIn(b"extra high", self.run_it("set", "light", "haiku", "extra", "high").stdout)
+        said = self.run_it("set", "light", "haiku", "extra", "high").stdout
+        self.assertIn(b"Haiku 5.5, extra high. It was Sonnet 5.6, medium. It is kept and not used yet", said)
+        self.assertIn(b"from the next worker on", self.run_it("set", "usual", "sonnet").stdout)
         self.assertIn(b"Light work: Haiku 5.5, extra high", self.run_it("show").stdout)
         self.assertIn(b"The next planner runs on Fable 5.2, medium", self.run_it("set", "planner", "fable", "max").stdout)
-        self.run_it("set", "worker", "opus", "high")
-        self.assertIn(b"not used", self.run_it("set", "hard", "opus", "xhigh").stdout)
+        self.assertIn(b"It was picked.", self.run_it("set", "worker", "opus", "high").stdout)
+        self.assertIn(b"not used now", self.run_it("set", "hard", "opus", "xhigh").stdout)
         self.assertIn(b"not used", self.run_it("show").stdout)
 
     def test_one_session_changes_nothing(self):

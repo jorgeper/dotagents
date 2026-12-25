@@ -245,7 +245,7 @@ them out and says each with what is there or what is missing
 | 3 | Not included | there is such a list, also when it is short |
 | 4 | Decided ahead | the goal was interviewed: each choice that was found is decided, left to the agents, or kept for the person |
 | 5 | The plan | it has its lanes in order, what needs what and what would collide, and each item says how hard it is |
-| 6 | An agent can use it | each repo of the plan says how a change is proven, in the **Prove a change** row of its table |
+| 6 | An agent can use it | each repo of the plan says how a change is proven, in the **Prove a change** row of its table, and the row ends with the day it was tried (`Tried on 2026-03-09.`): `dev-setup` tries it once, where nothing of the person's is touched |
 | 7 | How it runs | the person said what they see, each item or only the end, and what is included. The planner asks it when the run is started |
 
 Lines 2 and 4 are the interview's: **"interview me on the search goal"**, said to the planner or to any

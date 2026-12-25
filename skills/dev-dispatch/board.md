@@ -105,7 +105,7 @@ What it holds, with one of each:
                {"line": "not-included", "holds": true, "says": "2 lines"},
                {"line": "decided", "holds": true, "says": "3 decided, 1 left to the agents, 1 kept for you"},
                {"line": "plan", "holds": true, "says": "1 lane left"},
-               {"line": "proven", "holds": true, "says": "pasta says how a change is proven"},
+               {"line": "proven", "holds": true, "says": "pasta says how a change is proven, tried on 2026-12-20"},
                {"line": "how", "holds": true, "says": "only the end, landing only"}],
      "run": "swarm", "stops": "the end", "included": "landing only", "since": "2026-12-22 21:35"}
   ],

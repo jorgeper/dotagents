@@ -14,7 +14,7 @@ other session that is asked to make a goal, to plan one, or to get one ready for
 | 1 | What you are after | to say what the person wants, and what "done" looks like | the goal is filed with its sentences, its "done when" list and what is not included | yes | yes |
 | 2 | Manual or a swarm | who builds it | its issue says `Run: manual` or `Run: swarm` | yes | yes |
 | 3 | The items and the plan | to cut it into pieces that can each be built and tried, and to say their order | it has items. With more than one left, or for a swarm, it also has a plan, and for a swarm each item says how hard it is | yes | yes |
-| 4 | An agent can use it | so that a session can check its own work without the person | each repo of its items says how a change is proven | no | yes |
+| 4 | An agent can use it | so that a session can check its own work without the person | each repo of its items says how a change is proven, and that way was tried once | no | yes |
 | 5 | The interview | to get ahead of time the decisions a session would otherwise stop and ask for | the goal was interviewed, and its "done when" list is as the interview saw it | no | yes |
 | 6 | Its place | when it is worked on | it is now or next | yes | yes |
 | 7 | Handed to the planner | to start it | the planner has it; for a swarm, the run is started | yes | yes |
@@ -159,12 +159,46 @@ in place of leading me.
 
      "It is fine as it is" is an answer, and the question is not asked again. Something comes back in: the
      goal's text is changed with them, and the breakdown is shown and filed again, as before.
-4. **An agent can use it.** For each repo the script names: read how the project is run and tried, and say
-   what the missing row would hold, in a sentence. Writing it is a change to the repo, so it is not this
-   session's: ask the planner, on the person's yes. Then say that you asked, that it takes a few minutes,
+4. **An agent can use it.** A session of a run uses what it built, and never on what the person uses: their
+   data, their account, their port (`dev-prove`). This stage sees to it that there is such a way, and that
+   it was run once, before a run counts on it. For each repo the script names, read its **Prove a change**
+   row (`AGENTS.md`, "How work is done here") and how the project is started:
+   - **The row ends with `Tried on` and a day:** say in a sentence what it does ("pasta is started with a
+     data folder of its own, on a port nothing else uses, and the page is opened there"), and go on. It is
+     tried again only for a reason, which is said: the row, or how the project is started, changed since
+     that day.
+   - **The row is there and does not say that it was tried:** say what it does, and that nobody has run it
+     yet. Ask whether to have it tried, with what that is: a session runs it once in a copy of the project,
+     looks that nothing of theirs changed, their data folder and their port, and writes the day in the row.
+   - **No row, and the project can be run apart** (a home or a data folder of its own, a free port): say
+     what the row would hold, and ask whether to have the project set up, which writes the row and tries it
+     the same way.
+   - **No row, and no safe way yet:** say what stands in the way, in plain words: one data folder for
+     everyone, a fixed port, a real account, a device. Then ask how they want to go on:
+
+     ```markdown
+     **Pasta cannot be run apart from your own yet. How do you want the search goal built?**
+
+     I would take: make it runnable apart first. It is one more item, and every later goal in pasta has it too.
+
+     - "make it runnable apart first": I file an item that gives pasta a data folder of its own, as the first of the plan, and every other item waits for it
+     - "I look myself": no agent uses pasta, each item stops for you before it lands, and you look
+     - "keep it manual": no swarm builds it, and you start each item and say when it is done
+     ```
+
+     | They say | Then |
+     |---|---|
+     | "make it runnable apart first" | File the item under the goal (`dev-issues`), and write it first in the plan, with each other lane needing it first (`plan.md`, "Changing one": their answer is their word for it). No run starts while this stage is open, so that item is built by hand: say so, and what starts it, which is the goal's place and then "go" in the planner's tab. Once it has landed, the project is set up and its row tried, as above |
+     | "I look myself" | Ask for a setup whose row says so: what an agent can still run there (the checks, a build), what stands in the way, and that the rest is for the person's eyes. It is tried as any row. The interview then keeps each line of "done when" that takes using the app for their eyes, and the run stops at each item ("The hand-over") |
+     | "keep it manual" | Write `Run: manual` on the goal (`SKILL.md`, "How a goal is run"). This stage and the interview fall away: say so, and that "turn search into a swarm" takes them up again |
+
+   Writing a row and trying one change the repo, so neither is this session's: it asks the planner, on the
+   person's yes ("What it asks of the planner"). Then say that you asked, that it takes a few minutes,
    and that the interview comes next, and end that answer with no question. Do the interview's reading
-   meanwhile. When the planner's line comes, run the script again, and begin the interview without asking
-   whether to go on. When the person speaks first, answer them.
+   meanwhile. When the planner's line comes, run the script again. The row was tried: begin the interview
+   without asking whether to go on. The try did not hold: say what happened, and what of theirs was
+   touched first of all, and this stage begins again from what is now known. When the person speaks first,
+   answer them.
 5. **The interview.** `interview.md`, in this same tab. It ends with what it wrote on the goal. A word of
    its count that the person was not told ("kept for your eyes") is said in plain words with it.
 6. **Its place.** The script says it is open while the goal has no label for it. Ask: "Do you want to be on
@@ -194,12 +228,15 @@ the person's yes, and says to the person that it did (`dispatched.md` of the `de
 knows", says how the planner is found, and what such a line may not hold):
 
 ```sh
-hc send <planner> "A goal's guide in <repo> asks, on the person's yes there: set <repo> up, so that it says how a change is proven"
+hc send <planner> "A goal's guide in <repo> asks, on the person's yes there: set <repo> up, so that it says how a change is proven, and try that once"
+hc send <planner> "A goal's guide in <repo> asks, on the person's yes there: try once how <repo> says a change is proven, and write the day in its row"
 ```
 
-With no planner, give the person the words for another session, in a sentence that says what they do. The
-planner sends one line back when it is done, or when it could not be. Until then the stage is open: say so,
-and never that it is done because it was asked for.
+The first is for a repo with no such row, and says what the row is to hold where the person chose that
+("by the checks alone, the rest for the person's eyes, since pasta has one data folder for everyone"). The
+second is for a row that is there. With no planner, give the person the words for another session, in a
+sentence that says what they do. The planner sends one line back when it is done, or when it could not be.
+Until then the stage is open: say so, and never that it is done because it was asked for.
 
 ## The hand-over
 
@@ -219,6 +256,9 @@ waits, and the words that make it now.
    lands, and they are walked through the finished goal. That is the one question. Releases and installs
    are not asked: before the question, say in a sentence that the run lands the work and cuts no
    release, and that they can say so with their answer when they want releases in it.
+   **Where a repo's row says that the rest is for the person's eyes**, "only the end" is not offered: no
+   agent uses the app there, so every item stops for them. Say that, and ask only whether to start it
+   ('"run it": the planner starts the first item, and each one stops for you before it lands').
 3. On their answer, ask the planner, in one line:
 
    ```sh

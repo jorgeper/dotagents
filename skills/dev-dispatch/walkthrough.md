@@ -82,7 +82,7 @@ the rounds itself (`swarm.py tick`) gets the same.
    <!-- dev-walk commit=<the commit of main, whole> seen=<how many> not=<how many> broken=<how many> -->
    ## Walkthrough
 
-   The search goal, on `main` at `<commit, short>`, by a session that built none of it. 4 items landed, 3 of them without you.
+   The search goal, on `main` at `<commit, short>`, by a session that built none of it. 4 items landed, 3 of them without you. Nobody tried 1 thing: the marks on a phone.
 
    **Does not work**
 
@@ -108,6 +108,10 @@ the rounds itself (`swarm.py tick`) gets the same.
      or Not tried (with why).
    - **"Without you"** counts the issues the planner's file lists for the run (`landed`). A goal that no
      swarm ran says only how many landed.
+   - **What nobody tried is said in those first lines too**, where the run showed only the end (the goal's
+     `Stops:` line starts with `the end`): how many things, and each in a few words. More than three: how
+     many, and the one that matters most. The person saw no item before it landed, so a session's "Not
+     tried" reaches them here or nowhere. The list "Nobody tried" has the same lines, with their reasons.
    - The goal's own list is not ticked: its boxes are the person's.
 
    - **The marker is the first line, exactly in that form**: `seen` counts the "done when" lines that
@@ -122,9 +126,9 @@ the rounds itself (`swarm.py tick`) gets the same.
    hc send <address> "The walkthrough of the <short name> goal is on <repo> <n>: <how many> of <how many> lines seen, <how many> not working, <how many> for the person's eyes. It asks: is the goal reached?"
    ```
 7. **Ask the person**, here, in the form the global rules give, under 💬 **Result:**: what does not work
-   first, what was seen in a few lines, how many things were decided without them and that they are on the
-   goal's issue. Then under 👉 the one question, with the mark that this session waits (where `hc` knows
-   this terminal: else go on without):
+   first, then what nobody tried, where the run showed only the end, then what was seen in a few lines, how
+   many things were decided without them and that they are on the goal's issue. Then under 👉 the one
+   question, with the mark that this session waits (where `hc` knows this terminal: else go on without):
    1. "the search goal is reached", which closes the goal, as `dev-goals` says ("Reached");
    2. "not yet: \<what is missing, in a few words>", which files it under the goal.
 

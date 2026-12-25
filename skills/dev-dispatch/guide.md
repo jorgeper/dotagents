@@ -74,7 +74,8 @@ neither the planner nor holds an item, is one from then on. It marks itself wher
   hc label "$HC_TERMINAL_ID" dev.goal=<repo>/<the goal's number>
   ```
 - **Two things it may ask of the planner that a plain thinker may not**, each in one line and on the
-  person's word: to set a repo up so that it says how a change is proven, and to run the goal
+  person's word: to set a repo up so that it says how a change is proven and have that tried once, and to
+  run the goal
   (`stages.md`, "What it asks of the planner" and "The hand-over"). It still starts no session and no run
   itself.
 

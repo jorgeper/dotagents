@@ -1,5 +1,5 @@
 {
- "about": "Where a goal stands on the way from an idea to the planner. swarm.py (stages_of) and the terminal app's list and panel go by the same cases. goal: the issue, with its items. board: the planner's file, or null. proven: for each repo, whether it says how a change is proven, null when it has no clone. at: the first stage that is open, or null. states: each stage as done, open, or none for one this goal does not go through.",
+ "about": "Where a goal stands on the way from an idea to the planner. swarm.py (stages_of) and the terminal app's list and panel go by the same cases. goal: the issue, with its items. board: the planner's file, or null. proven: for each repo, how far it says how a change is proven: true when the Prove a change row of its table is there and ends with the day it was tried (Tried on 2026-03-09.), \"untried\" when the row is there and does not, false when there is no row, null when it has no clone. at: the first stage that is open, or null. states: each stage as done, open, or none for one this goal does not go through.",
  "stages": [
   "after",
   "run",
@@ -337,6 +337,48 @@
    "board": null,
    "proven": {
     "pasta": false
+   },
+   "at": "proven",
+   "states": {
+    "after": "done",
+    "run": "done",
+    "plan": "done",
+    "proven": "open",
+    "interview": "open",
+    "place": "done",
+    "handed": "open"
+   }
+  },
+  {
+   "name": "A repo whose way of proving a change nobody has tried",
+   "why": "The row is a claim until it was run once, where nothing of the person's is touched.",
+   "goal": {
+    "repo": "pasta",
+    "number": 12,
+    "state": "OPEN",
+    "body": "Short name: search\nRun: swarm\n\n## What I am after\n\nI can find an old paste again.\n\n## Done when\n\n- I type three letters and see the paste.\n- I can search by a day.\n\n## Not included\n\n- Searching pictures.\n\n## Plan\n\n1. **box**: a box above the list `#18`. It can start now.\n2. **dates**: search by a day `#15`. It waits for box.\n",
+    "labels": [
+     "goal",
+     "next"
+    ],
+    "items": [
+     {
+      "repo": "pasta",
+      "number": 18,
+      "state": "OPEN",
+      "body": "How hard: usual, a new box.\n\nWhat it is."
+     },
+     {
+      "repo": "pasta",
+      "number": 15,
+      "state": "OPEN",
+      "body": "How hard: usual, a new box.\n\nWhat it is."
+     }
+    ]
+   },
+   "board": null,
+   "proven": {
+    "pasta": "untried"
    },
    "at": "proven",
    "states": {

@@ -68,7 +68,7 @@ They read this table. `dev-setup` wrote it; change a row by hand when it is wron
 | Check a change | the quick check while working | it is the same as the next row |
 | Check before landing | the whole check: typecheck, lint and the whole test suite | never: with none, write `none yet` |
 | Try a change | how work in progress is run on this machine, and any port never to use | there is no way yet |
-| Prove a change | how an agent uses work in progress with nobody there, where nothing the person uses is touched: the command, with a throwaway home or data folder and a free port, and what to look at afterwards (the page, the output, a picture). `dev-prove` reads it | the **Try a change** row already is that: it installs nothing on this machine and needs no person. Or there is no way yet |
+| Prove a change | how an agent uses work in progress with nobody there, where nothing the person uses is touched: the command, with a throwaway home or data folder and a free port, and what to look at afterwards (the page, the output, a picture). `dev-prove` reads it. Where the project cannot be run apart and the person said that they look themselves: what an agent can still run (the checks, a build), what stands in the way, and that the rest is for the person's eyes. Once it was tried (step 5), and never before, its last words are `Tried on <the day>.` | the **Try a change** row already is that: it installs nothing on this machine and needs no person, and no goal of the project is meant for a swarm, whose checklist reads this row. Or there is no way yet |
 | Install | the project's install command: how it is asked for a release, `main` and the checkout, for a plan, for what is installed, and to roll back. `dev-install` has the four things the command must do ("What the Install row holds"); one it lacks is said in the row. For a Space Monkey app, `the spacemonkey-install skill` | the project is not installed on a machine, or has no command for it yet |
 | Version is kept in | `the tag`, and each file that holds the number | never |
 | Release | the project's own command, or `push the tag` and what must exist afterwards (the workflow's name, the release's files). With no script and no workflow: `push the tag`, and that nothing builds the release's files yet | never |
@@ -100,7 +100,39 @@ Show the section and the list of everything else that would be added, and write 
   ```
 - **`.gitignore`**: lines for secrets (`.env*`, key files), when missing, as the global rules say.
 
-## 5. Ask to commit it
+## 5. Try the Prove a change row once
+
+The row says that an agent can use the project without touching what the person uses. Until it was run,
+that is a claim, and a swarm runs no goal on a claim: a goal's checklist (`dev-goals`, "How a goal is run")
+holds only for a row that says when it was tried. So it is tried once, when it is written, and again when
+it was changed. With no such row, nothing is tried.
+
+1. **Read it before it is run.** A row that starts the project with no home or data folder of its own, or
+   on a port the person uses, is not run: say what is missing, and stop here.
+2. **Look at the person's own first:** the data folder and the port the project has when they run it (the
+   README, the **Try a change** and **Install** rows, what the code takes when nothing is said). Write down
+   the newest file in that folder with its time, and what listens on that port.
+3. **Run what the row says, from a copy**, and never from the main checkout, where a build leaves files:
+   `git clone -q --no-hardlinks <main> <scratch folder>/<repo>-try`, then the **After making a worktree**
+   row there. With a throwaway home or data folder, and a port nothing listens on. Look at what the row
+   says to look at.
+4. **Look at the person's own again:** no file of their folder is newer than the start of the try, and
+   their port has what it had.
+5. **Stop what was started**, and remove the copy and the throwaway folders.
+
+| The try | Then |
+|---|---|
+| held: it ran, what the row names was there, and nothing of the person's changed | the row's last words become `Tried on <today, as 2026-03-09>.`, written exactly so: the planner's script and jackrabbit read them |
+| did not run, or did not show what the row names | the row stays without those words. Say what happened, and what the row would have to say |
+| changed something of the person's | say that first, with what changed. The row stays without the words, and is not run again as it is |
+
+Whoever changes what the row runs takes `Tried on ...` off it, and it is tried again.
+
+**Asked for the try alone** ("try once how pasta says a change is proven"): this step and nothing else of
+the skill. Nothing is shown first, and the one line is committed as step 6 says, with the message `The way
+a change is proven was tried`.
+
+## 6. Ask to commit it
 
 When the agent's sandbox keeps `.git` from being written (Codex without approval does), say so and give the
 person the two lines to run themselves; the files stay as written.
@@ -109,12 +141,14 @@ On `main`, in the main checkout, only the files this skill wrote, after reading 
 commit: `Set the project up for the dev skills`. On a no, say that the other skills will not find the
 section in a worktree until it is committed.
 
-## 6. Say what was not done
+## 7. Say what was not done
 
 - Nothing was pushed.
 - The release workflow was not changed. When it writes the release's notes from something other than
   `CHANGELOG.md`, say so and offer that as a piece of work of its own.
 - Each row you could not work out, and what you wrote there meanwhile.
+- A **Prove a change** row that does not say it was tried, and why: no swarm runs a goal there until it
+  does.
 
 **A runner** (its first message said so, or its terminal has the label `dev.run` for a setup) says this in its
 report, and stops and ends as `runner.md` in the `dev-dispatch` skill's folder says.
@@ -122,4 +156,5 @@ report, and stops and ends as `runner.md` in the `dev-dispatch` skill's folder s
 ## Run again ("update this project's setup")
 
 Compare the section with the repo as it is now and with the rows above. Propose each change with the old and
-the new text side by side. Never rewrite a row the person changed without showing the difference.
+the new text side by side. Never rewrite a row the person changed without showing the difference. A
+**Prove a change** row that does not say it was tried is tried (step 5).

@@ -17,6 +17,9 @@ What changed for the people who use dotagents, newest first.
 - The session that got a goal ready hands it to the planner for you, on your word: you no longer go to another tab to say "run the search goal".
 - An install says which rules and skills changed under the sessions that are open, in its last line. The planner is told, reads its rules again, and passes it on to each session with the next thing it sends there. "Read your rules again" does the same in any tab.
 - A goal has a checklist of seven lines that says whether a swarm can run it, and what closes each open line. A run is refused until none is open.
+- Before a swarm may run a goal, the way an agent uses the app by itself is run once, in a copy, and it is looked at that nothing of yours changed: your data folder, your port. The project's "Prove a change" row then ends with the day ("Tried on 2026-12-25."), and a row without it keeps the goal from running. Setting a project up tries its row too.
+- Where an app cannot be run apart from yours yet, the session that leads you through a goal says what stands in the way and asks how to go on: an item that makes it runnable apart, built first; you look yourself, and each item stops for you; or the goal stays manual.
+- A walkthrough of a run that showed you only the end says in its first lines what nobody tried, and not only in its list.
 - A swarm has places of its own, beside yours: "two for the swarm". You go on working while a goal runs, and neither waits for the other. A lane of a run that you put on hold frees its place, and the run fills it.
 - A line on the week: "stop at 80%". Past that share of the week's limit a run starts nothing new, what is under way finishes, and your own "go" still works.
 - "Hold search" stops a run from starting anything new, "go on with search" takes that back, and "take search back" makes the goal manual again, with nothing lost.

@@ -125,6 +125,36 @@ def row(main, name):
     return ""
 
 
+# What the row "Prove a change" ends with once its way was run and nothing of the person's had changed
+# (dev-setup, "Try the Prove a change row once"). The panel reads the same words.
+TRIED = re.compile(r"(?:^|\s)Tried on (\d{4}-\d{2}-\d{2})\.?$")
+
+
+def tried_on(cell):
+    """The day a row says it was tried on ("... Tried on 2026-03-09."), or "" when it does not say."""
+    m = TRIED.search(cell.strip())
+    return m.group(1) if m else ""
+
+
+def proof_of(main):
+    """How far a clone says how a change is proven: False with no such row, "untried" with a row that nobody
+    has tried, and with one that was tried the day it says."""
+    cell = row(main, "Prove a change")
+    return (tried_on(cell) or "untried") if cell else False
+
+
+def not_proven(repo, known):
+    """What keeps an agent from using a repo, in words, or "" when nothing does. known: None with no clone
+    here, False with no row, "untried" with a row that nobody has tried, anything else with one that was."""
+    if known is None:
+        return "%s has no clone on this machine" % repo
+    if known is False:
+        return "%s does not say how a change is proven" % repo
+    if known == "untried":
+        return "%s says how a change is proven, and nobody has tried that yet" % repo
+    return ""
+
+
 def set_up(main):
     """Whether a repo is set up for the dev skills."""
     try:
@@ -778,21 +808,22 @@ def checklist(b, goal, body):
         line("plan", False, "%s %s not say how hard the work is" % (board._and(unsaid), "does" if len(unsaid) == 1 else "do"))
     else:
         line("plan", True, "%s left%s" % (many(len(left), "lane", "lanes"), ", %d under way" % len(busy) if busy else ""))
-    repos, missing = [], []
+    repos, missing, days = [], [], []
     for lane in left + busy:
         if board.kind_of(lane) == "worker" and lane["repo"] not in repos:
             repos.append(lane["repo"])
             main = main_of(lane["repo"])
-            if not main:
-                missing.append("%s has no clone on this machine" % lane["repo"])
-            elif not row(main, "Prove a change"):
-                missing.append("%s does not say how a change is proven: dev-setup adds the row" % lane["repo"])
+            known = proof_of(main) if main else None
+            if not_proven(lane["repo"], known):
+                missing.append(not_proven(lane["repo"], known) + {False: ": dev-setup adds the row", "untried": ": dev-setup tries it once"}.get(known, ""))
+            elif known not in days:
+                days.append(known)
     if missing:
         line("proven", False, "; ".join(missing))
     elif not repos:
         line("proven", False, "no item of its plan is on the planner's board")
     else:
-        line("proven", True, "%s %s how a change is proven" % (board._and(repos), "says" if len(repos) == 1 else "say"))
+        line("proven", True, "%s %s how a change is proven, tried on %s" % (board._and(repos), "says" if len(repos) == 1 else "say", board._and(sorted(days))))
     return lines
 
 
@@ -871,8 +902,9 @@ def stages_of(goal, b=None, proven=None):
     and what there is to say of it, and the first that is open.
 
     goal: repo, number, state, body, labels, and items, each with repo, number, state and body.
-    b: the planner's file, or None where there is none. proven: says of a repo's name whether it says how a
-    change is proven: True, False, or None when it has no clone here."""
+    b: the planner's file, or None where there is none. proven: says of a repo's name how far it says how a
+    change is proven: True when its row says so and that it was tried, "untried" when the row is there and
+    nobody has tried it, False with no row, None when it has no clone here."""
     body = goal.get("body") or ""
     parts, mark, many = parts_of(body), mark_of(body), board._many
     run_line = top_line(body, "Run:").lower()
@@ -925,12 +957,11 @@ def stages_of(goal, b=None, proven=None):
         stage("proven", "open", "no item is left to say which repos it is about")
     else:
         known = {r: (proven(r) if proven else None) for r in repos}
-        missing = (["%s has no clone on this machine" % r for r in repos if known[r] is None]
-                   + ["%s does not say how a change is proven" % r for r in repos if known[r] is False])
+        missing = [not_proven(r, known[r]) for r in repos if not_proven(r, known[r])]
         if missing:
             stage("proven", "open", "; ".join(missing))
         else:
-            stage("proven", "done", "%s %s how a change is proven" % (board._and(repos), "says" if len(repos) == 1 else "say"))
+            stage("proven", "done", "%s %s how a change is proven, and it was tried" % (board._and(repos), "says" if len(repos) == 1 else "say"))
 
     if not swarm:
         stage("interview", "none", "only a swarm needs it")
@@ -1005,8 +1036,10 @@ def read_goal(repo, number):
 
 
 def proven_here(repo):
+    """What stages_of is given for a repo: None, False, "untried" or True."""
     main = main_of(repo)
-    return bool(row(main, "Prove a change")) if main else None
+    known = proof_of(main) if main else None
+    return known if known in (None, False, "untried") else True
 
 
 def stages(repo, number, form=None):

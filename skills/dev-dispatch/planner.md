@@ -106,9 +106,12 @@ A session with both `dev.think` and `dev.goal` (`pasta/12`, or `pasta/-` before 
 goal's guide (`guide.md`): a thinker for all of the above, and the plan says of its goal "search, with its
 guide". Two lines it sends are the person's word, passed on:
 
-- **"A goal's guide in pasta asks, on the person's yes there: set pasta up ..."** A setup, as if the person
-  had asked the planner for it (a runner). When it is done, send the guide one line, so that it goes on:
-  `hc send <the guide> "pasta is set up: it says how a change is proven"`, or what kept it from being done.
+- **"A goal's guide in pasta asks, on the person's yes there: set pasta up ..."**, or **"... try once how
+  pasta says a change is proven ..."** A setup, or its try alone, as if the person had asked the planner
+  for it (a runner, with the guide's words in its first message). When it is done, send the guide one line,
+  so that it goes on: `hc send <the guide> "pasta says how a change is proven, and it was tried on <the
+  day>"`, or what kept it from being done: a try that did not hold with what happened, and first what of
+  the person's changed. That is also said to the person here, under 📣.
 - **"A goal's guide in pasta asks, on the person's word there: run the search goal, the end, landing
   only."** Their word for a run, with what they see: "Run the search goal", below, from step 1, and with
   the goal ready the run is started at step 5 with no question in between, since the guide asked it. With a
@@ -241,6 +244,7 @@ sign that something failed: these checks say.
 **A runner's report is checked** the same way. A cleanup: what it says it removed is in neither `git -C <main>
 worktree list` nor `git -C <main> branch`. A setup: `git -C <main> show main:AGENTS.md` has the section. What a
 cleanup left, and why, is a line of the news, or one under "You could". A setup's commit is not pushed: say so.
+A try that it says held: the **Prove a change** row there ends with `Tried on` and the day.
 
 A report that names an empty folder left behind (a Windows session cannot remove the folder it sits in):
 once that session's tab is closed, `rmdir <folder>`. It refuses a folder with anything in it. Force
@@ -298,7 +302,7 @@ it", or on "run the search goal" said with what they see.
    | Done when, or Decided ahead | the interview |
    | What I am after, or Not included | the goal's text, changed with the person |
    | The plan | its items and their order. A lane that does not say how hard it is: read its issue's first line (`dev-issues`, "How hard it is"), and write it where it says |
-   | An agent can use it | the repo's table has no **Prove a change** row: "set almanac up" (a runner), or a clone that is missing |
+   | An agent can use it | the repo's table has no **Prove a change** row, or one that does not end with the day it was tried: "set almanac up" (a runner), which writes the row and tries it once where nothing of the person's is touched. Or a clone that is missing |
 
    **Offer one thing, and not a list of commands:** "Say 'get the search goal ready' and I open its guide,
    which takes you through what is missing, in order, and hands the goal back here." On that word a goal's
@@ -323,6 +327,8 @@ it", or on "run the search goal" said with what they see.
    - what the run cannot do alone and is known now: each line under `## Decided ahead` on the goal that says
      "ask me", with the lane it names and what waits behind that lane, a release or an install that is not
      included, a first install. One that names no lane is said as it is: the lane that comes to it stops.
+     A repo whose **Prove a change** row says that the rest is for the person's eyes: no agent uses the app
+     there, so "the end" would land items that nobody used. Say so, and that "each item" fits it.
 
    The plan's table is as ever in this answer: a lane of that goal that "go" would start is still on offer,
    by hand, with the steps it has today. What the run would make of it is under 💬.

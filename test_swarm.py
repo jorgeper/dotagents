@@ -28,7 +28,7 @@ AGENTS = """# almanac
 | | |
 |---|---|
 | Worktrees | `../almanac-work/<slug>` (beside the main checkout), on the branch `work/<slug>` |
-| Prove a change | start it on a port of its own, in a throwaway home, and search for a note |
+| Prove a change | start it on a port of its own, in a throwaway home, and search for a note. Tried on 2026-12-25. |
 """
 
 GOAL = """Short name: search
@@ -200,7 +200,7 @@ class Ready(InAWorld):
             "not-included": (True, "1 line"),
             "decided": (True, "2 decided, 1 left to the agents, 1 kept for you"),
             "plan": (True, "3 lanes left"),
-            "proven": (True, "almanac says how a change is proven")})
+            "proven": (True, "almanac says how a change is proven, tried on 2026-12-25")})
 
     def test_what_is_missing_is_said_line_by_line(self):
         self.write(almanac())
@@ -228,9 +228,24 @@ class Ready(InAWorld):
         b = almanac()
         self.write(b)
         self.assertEqual(self.lines(GOAL)["proven"], (False, "almanac does not say how a change is proven: dev-setup adds the row"))
+        (self.main / "AGENTS.md").write_text(AGENTS.replace(" Tried on 2026-12-25.", ""), encoding="utf-8")
+        self.assertEqual(self.lines(GOAL)["proven"], (False, "almanac says how a change is proven, and nobody has tried that yet: dev-setup tries it once"))
         b["left"] = [b["left"][-1]]
         self.write(b)
         self.assertEqual(self.lines(GOAL)["plan"], (False, "nothing of its plan is on the planner's board"))
+
+    def test_a_row_says_that_it_was_tried_in_its_last_words(self):
+        self.assertEqual(swarm.tried_on("start it in a throwaway home. Tried on 2026-03-09."), "2026-03-09")
+        self.assertEqual(swarm.tried_on("`HOME=\"$(mktemp -d)\" bash install.sh` Tried on 2026-03-09"), "2026-03-09")
+        for cell in ("start it in a throwaway home", "Tried on 2026-03-09, then start it", "Tried on a Monday.", "Not Tried on2026-03-09.", "Retried on 2026-03-09."):
+            self.assertEqual(swarm.tried_on(cell), "", cell)
+        self.assertEqual(swarm.proof_of(str(self.main)), "2026-12-25")
+        self.assertIs(swarm.proven_here("almanac"), True)
+        self.assertIsNone(swarm.proven_here("kiln"))
+        (self.main / "AGENTS.md").write_text(AGENTS.replace(" Tried on 2026-12-25.", ""), encoding="utf-8")
+        self.assertEqual((swarm.proof_of(str(self.main)), swarm.proven_here("almanac")), ("untried", "untried"))
+        (self.main / "AGENTS.md").write_text(AGENTS.replace("| Prove a change |", "| Try a change |"), encoding="utf-8")
+        self.assertIs(swarm.proven_here("almanac"), False)
 
     def test_ready_writes_the_checklist_and_keeps_how_it_runs(self):
         self.write(almanac())
@@ -744,6 +759,15 @@ class Stages(unittest.TestCase):
                 self.assertEqual({s["stage"]: s["state"] for s in got["stages"]}, case["states"])
                 self.assertEqual([s["stage"] for s in got["stages"]], list(swarm.STAGES))
                 self.assertTrue(all(s["says"] for s in got["stages"]))
+
+    def test_a_row_that_nobody_tried_leaves_the_stage_open(self):
+        case = [c for c in self.CASES["cases"] if c["name"] == "Planned and usable, not interviewed"][0]
+        said = {known: [s for s in swarm.stages_of(case["goal"], None, lambda repo: known)["stages"] if s["stage"] == "proven"][0]
+                for known in (None, False, "untried", True)}
+        self.assertEqual({known: s["state"] for known, s in said.items()}, {None: "open", False: "open", "untried": "open", True: "done"})
+        self.assertEqual(said["untried"]["says"], "pasta says how a change is proven, and nobody has tried that yet")
+        self.assertEqual(said[False]["says"], "pasta does not say how a change is proven")
+        self.assertEqual(said[True]["says"], "pasta says how a change is proven, and it was tried")
 
     def test_every_stage_has_its_words(self):
         self.assertEqual(sorted(swarm.STAGE_SAYS), sorted(swarm.STAGES))

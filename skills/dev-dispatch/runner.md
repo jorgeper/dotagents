@@ -7,7 +7,7 @@ reports to the planner, and then its tab goes. It holds no item and no worktree.
 |---|---|---|
 | a release, an install, a roll back | `releaser.md` gives them | that kind of runner is a **releaser**: `releaser.md`, beside this file, and nothing here |
 | a cleanup: a worktree that landed and is still there, the empty folder of one, a branch nobody holds | `cleanup` | this file |
-| `dev-setup`, new or run again | `setup` | this file |
+| `dev-setup`, new or run again, or its try alone | `setup` | this file |
 
 A runner is opened and ends as a releaser does. So this file says what is different, and names the part of
 `releaser.md` that holds the rest.
@@ -108,6 +108,10 @@ It is `dev-setup`, whole, with its questions. It works in the main checkout, on 
   "take it back", which undoes what this session wrote and nothing else. When the person wants the files
   left as they are, it ends, and the report names them.
 - **It pushes nothing.** The report says that the commit is on the local `main`.
+- **The try alone** ("try once how pasta says a change is proven, and write the day in its row"):
+  `dev-setup`, "Try the Prove a change row once", and nothing else of that skill. It looks first, as above.
+  It shows nothing and asks nothing where the try held: the one line it writes and commits is what the
+  person said yes to. Where it did not hold, it writes nothing, and its report says what happened.
 
 ## What stops it
 
@@ -139,4 +143,9 @@ as one that asked nothing. The report is one of:
 hc send <planner> "<repo> cleanup finished: removed <each thing>. Left: <each thing, and why, or nothing>. Noticed: <every line that was not a plain success, or nothing>."
 hc send <planner> "<repo> setup finished: the section is in AGENTS.md, commit <short>, on the local main and not pushed. Noticed: <each row that could not be worked out, or nothing>."
 hc send <planner> "<repo> setup ended with nothing committed: <taken back, or never written, or left in the main checkout: which files>."
+hc send <planner> "<repo> setup finished: the way a change is proven was tried and held, the row says Tried on <the day>, commit <short>, on the local main and not pushed."
+hc send <planner> "<repo> setup ended with nothing committed: the way a change is proven was tried and did not hold: <what happened, and first what of the person's changed, if anything did>."
 ```
+
+A setup that wrote the section says in its `Noticed:` part whether its **Prove a change** row was tried and
+held, or why it does not say so.

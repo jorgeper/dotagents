@@ -495,7 +495,7 @@ kept for what each part means. Of its seventeen:
 
 What the build decided where this text was open is on `#84`, in the comment "Decided on the way".
 
-**The first try changed three things in this text**, on the person's word of 25 December 2026. They stopped
+**The first try changed four things in this text**, on the person's word of 25 December 2026. They stopped
 before anything ran: making the goal and getting it ready lost them. Where the text above says otherwise,
 this holds:
 

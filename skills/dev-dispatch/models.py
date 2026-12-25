@@ -341,7 +341,7 @@ def show(settings):
         lines.append("%s%s: %s" % (kind.capitalize(), also, "picked, from how hard the work is" if kinds[kind] == PICKED
                                    else says(settings, kinds[kind])))
         if kind == "worker":
-            lines.append("  Not used yet, every worker is opened as usual work:" if picked else
+            lines.append("  Light and hard are not used yet, every worker is opened as usual work:" if picked else
                          "  Kept, and not used while the workers are fixed:")
             for word, family in settings["families"].items():
                 of = "" if len(settings["families"]) == 1 else " of %s" % family["name"]

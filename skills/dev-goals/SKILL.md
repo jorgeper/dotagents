@@ -1,13 +1,15 @@
 ---
 name: dev-goals
-description: 'Use when the person asks to make a goal ("make a goal: I can find an old paste in Pasta in a few seconds"), to see their goals ("show me my goals", "how far is the search goal", "what is under the kit goal"), says which goals they are on ("count now", "icon first", "fixes later", "search next"), asks for the plan of one ("plan the away goal", "show me the plan of the kit goal"), puts an issue under one or takes it out ("put pasta 18 under the search goal"), or says one is reached ("the search goal is reached"). Also for a session that files an issue, starts work that may be outside the goals that are now, lists what could be worked on next, or says where things stand, when another dev skill sends it here. Not for filing an issue that is no goal (dev-issues), and not for starting work on one (dev-start).'
+description: 'Use when the person asks to make a goal ("make a goal: I can find an old paste in Pasta in a few seconds"), to see their goals ("show me my goals", "how far is the search goal", "what is under the kit goal"), asks to be interviewed on one before a swarm runs it ("interview me on the search goal"), says which goals they are on ("count now", "icon first", "fixes later", "search next"), asks for the plan of one ("plan the away goal", "show me the plan of the kit goal"), puts an issue under one or takes it out ("put pasta 18 under the search goal"), or says one is reached ("the search goal is reached"). Also for a session that files an issue, starts work that may be outside the goals that are now, lists what could be worked on next, or says where things stand, when another dev skill sends it here. Not for filing an issue that is no goal (dev-issues), and not for starting work on one (dev-start).'
 ---
 
 # Goals
 
 The person's work has goals above its issues: what they are after, written down, so that they stop
-carrying it in their head. They plan with a few goals, and not with 200 issues. A goal is worked by hand:
-the person picks each item and says "done". Nothing here starts, lands or closes an item.
+carrying it in their head. They plan with a few goals, and not with 200 issues. A goal is worked in one of
+two ways ("How a goal is run"). **Manual:** the person picks each item and says "done". **By a swarm:** they
+decide ahead, in an interview, and the planner then starts each item without them. Nothing here starts,
+lands or closes an item.
 
 | | |
 |---|---|
@@ -16,6 +18,7 @@ the person picks each item and says "done". Nothing here starts, lands or closes
 | How far it is | how many of its sub-issues are closed |
 | Its place | **now**, **next** or **later**: a label on its issue ("Now, next and later") |
 | Its plan | its lanes in order, and why one has to wait: the section `## Plan` of its issue (`plan.md`, beside this file) |
+| How it is run | `Run: manual` or `Run: swarm`, a line at the top of its issue ("How a goal is run") |
 | The order between two items | "blocked by" |
 | Its short name | one or two words ("search", "kit"): how it is spoken of ("the search goal") |
 
@@ -50,7 +53,8 @@ def line($l): [.body | split("\n")[] | select(startswith($l)) | ltrimstr($l) | g
     | .nth = ([$l[] | ascii_downcase | capture("^now (?<n>[1-9][0-9]{0,3})$").n | tonumber] | min)
     | .at = (if .nth then "now \(.nth)" elif any($l[]; ascii_downcase == "next") then "next" else "later" end)]
 | sort_by(.nth // {"next":10000,"later":10001}[.at], .createdAt) | to_entries[] | .key as $k | .value
-| {goal: "\(.repository.nameWithOwner)#\(.number)", title, url, name: line("Short name:"), run: line("Run:"),
+| {goal: "\(.repository.nameWithOwner)#\(.number)", title, url, name: line("Short name:"),
+  run: (line("Run:") | if . == "by hand" then "manual" else . end), stops: line("Stops:"), included: line("Included:"),
   place: (if .nth then "now, \($k + 1)" else .at end), label: .at,
   done: .subIssuesSummary.completed, of: .subIssuesSummary.total,
   below: [.subIssues.nodes[] | {item: "\(.repository.nameWithOwner)#\(.number)", url,
@@ -69,6 +73,8 @@ def line($l): [.body | split("\n")[] | select(startswith($l)) | ltrimstr($l) | g
   for that owner too. The goals of both are in one order, by `label`.
 - **`name`** is the goal's short name. A goal with none is spoken of by its title, cut to a few words.
 - **`place`** is what counts, and `label` what its issue has ("Now, next and later").
+- **`run`** is `manual` or `swarm`, and `stops` and `included` what a swarm goal says besides, or null
+  ("How a goal is run").
 - **`open`** is what is left under it, and `waits_for` what an item is blocked by. `how_hard` is what its issue
   says of the work, light, usual or hard, and why, or null (`dev-issues`, "How hard it is").
 - **`plan`** is the text of its plan, or null. `plan.md` says how it is read, and what can start.
@@ -171,6 +177,59 @@ reads and writes the same labels by the same rule.
 Whoever is asked for it says so in a few words, once: "It is outside your goals for now." That is
 an issue among the `open` of no goal that is now. With no goal now, nothing is outside, and nothing is said.
 
+## How a goal is run
+
+A goal says it in up to three lines at the top of its issue, after its short name. They are written exactly
+so: jackrabbit and the planner's script read them.
+
+```markdown
+Short name: search
+Run: swarm
+Stops: the end
+Included: landing only
+```
+
+| Line | It says | Values |
+|---|---|---|
+| `Run:` | who fills a free place on the planner's board | `manual`: each one waits for the person's "go". `swarm`: the planner fills it by itself. A goal that says `by hand`, as every goal did before, is read as `manual`, and is not changed for that |
+| `Stops:` | what the person sees before an item lands | `each item`, or `the end`. A lane may be named after it: `the end, and at match marks` |
+| `Included:` | what a run does besides landing | `landing only`, `releases`, or `releases and installs` |
+
+- **A manual goal has only the first.** A new goal is manual.
+- **A run is asked of the planner**: "run the search goal" (`planner.md` of the `dev-dispatch` skill, "A goal
+  that a swarm runs"). The planner writes the three lines on the person's "go" for the run, and changes them
+  on their word ("show me each item from now on", "take search back"). Any other session that is asked for a
+  run says that it is the planner's, and what to say there. No session writes `Run: swarm` on a goal by itself.
+- **The lines are changed in the text**, and nothing else of it:
+
+  ```sh
+  gh issue view <n> -R <owner>/<repo> --json body --jq .body > <scratch folder>/goal.md
+  # put the lines right after "Short name:", in the place of the ones that are there
+  gh issue edit <n> -R <owner>/<repo> --body-file <scratch folder>/goal.md
+  ```
+
+  On Windows in Git Bash, as for an issue's "How hard" line (`dev-issues`).
+- **`Run:` says who works a goal, and its place says when.** A swarm goal that is not now does not run.
+- **How many lanes a swarm runs at once, and how much of the week it may use**, are not on the goal: they are
+  the person's, for everything that runs (`board.md` of the `dev-dispatch` skill, "A goal that a swarm runs").
+
+**A goal is ready for a swarm** when each line of its checklist holds. The planner's script works six of
+them out and says each with what is there or what is missing
+(`python <the dev-dispatch skill's folder>/swarm.py ready <its short name>`), for a goal that is now:
+
+| | Line | It holds when |
+|---|---|---|
+| 1 | What I am after | the goal has its sentences, in the person's words |
+| 2 | Done when | the interview went through its lines: each can be checked by using the thing, or says that it needs the person's eyes |
+| 3 | Not included | there is such a list, also when it is short |
+| 4 | Decided ahead | the goal was interviewed: each choice that was found is decided, left to the agents, or kept for the person |
+| 5 | The plan | it has its lanes in order, what needs what and what would collide, and each item says how hard it is |
+| 6 | An agent can use it | each repo of the plan says how a change is proven, in the **Prove a change** row of its table |
+| 7 | How it runs | the person said what they see, each item or only the end, and what is included. The planner asks it when the run is started |
+
+Lines 2 and 4 are the interview's: **"interview me on the search goal"**, said to the planner or to any
+session, is `interview.md`, beside this file. A manual goal can be interviewed too: its sessions then ask less.
+
 ## Making one
 
 Any session the person asks may make one. The planner opens a thinker for it (`thinker.md` of the
@@ -197,7 +256,7 @@ it, or the yes to "Shall I start a goal for it?", is the yes for filing it.
 
    ```markdown
    Short name: search
-   Run: by hand
+   Run: manual
 
    ## What I am after
 
@@ -212,10 +271,11 @@ it, or the yes to "Shall I start a goal for it?", is the yes for filing it.
    - <what it does not cover>
    ```
 
-   - `Run:` is always `by hand`. Running a goal by the agents is not built yet: a person who asks for it
-     is told so, and the line stays.
+   - `Run:` is `manual` for a new goal. A swarm runs it on the person's word to the planner, and that is
+     never said when the goal is made ("How a goal is run").
    - The title is what the person is after, in a few words, as they would say it.
-   - `## Plan` comes after these, once the goal is worked out (`plan.md`).
+   - `## Plan` comes after these, once the goal is worked out (`plan.md`), and `## Decided ahead` before
+     it, once the goal was interviewed (`interview.md`).
    - The label is made where the repo does not have it. Where it has, the command fails with "already
      exists": that is as it should be, so go on. Never with `--force`, which would overwrite the label:
 
@@ -287,11 +347,11 @@ name as the repo has it:
 
 ```markdown
 Short name: <app> fixes
-Run: by hand
+Run: manual
 
 ## What I am after
 
-Small things to put right or make better in <app>, listed as I come across them and worked through by hand.
+Small things to put right or make better in <app>, listed as I come across them and worked through one at a time.
 
 ## Done when
 
@@ -351,6 +411,14 @@ No session says it, offers to close a goal because its items are closed, or chec
 their place. That the list offers it ("Reached?", once everything under the goal is done) is the list's, and
 no reason for a session to. When the last item under a goal lands, the session that landed it says so in a
 line, and what to say when it is reached.
+
+**A goal that a swarm ran is walked through first.** When all of its plan is done, a session of its own goes
+down the "done when" list, uses the thing for each line, and writes one comment on the goal's issue, headed
+"Walkthrough", which begins with `<!-- dev-walk commit=<the commit of main> seen=<n> not=<n> broken=<n> -->`
+(`walkthrough.md` of the `dev-dispatch` skill). It then asks "Is the search goal reached?", and the answer
+is the person's, as ever. "Not yet", with what is missing: that is filed under the goal (`dev-issues`), and
+the planner is told, so that it joins the run on their word. Any goal is walked through when the person
+asks: "walk me through the search goal", said to the planner.
 
 1. **Find it** among the open goals, by its short name. Two that could be meant: ask which. None: it may be
    closed as reached already, from the list. Then say that it is, and since when, and change nothing:

@@ -1,0 +1,128 @@
+# The interview
+
+In manual work the person decides as the work goes. A swarm makes those decisions for them, so it needs the
+ones that are theirs **before** it starts. The interview gets them: it makes the goal's "done when" list
+exact, and settles the choices that can be seen coming. What it writes is what each session of the run goes
+by, in place of asking.
+
+Asked for with "interview me on the search goal", and offered by the planner when "run the search goal"
+finds the goal not ready. A manual goal can be interviewed too: its sessions then ask less.
+
+**Who does it.** A thinker (`thinker.md` of the `dev-dispatch` skill): a session that changes no file and
+writes on issues. The planner opens one for it. A session that is neither does it itself, by this text, and
+changes no file while it does. It is a talk: no parts in the answers, and the mark that the session waits
+is written before each answer that ends with a question.
+
+## Read first, and ask nothing that this answers
+
+1. **The goal:** its issue, whole. What the person is after, "done when", "not included", what was decided
+   ahead before, its plan.
+2. **Each item of the plan:** its issue with its comments.
+3. **The code each lane would change:** enough to see where a session would have to choose. Read, and run
+   nothing that changes anything.
+4. **How a change is proven in each repo:** the **Prove a change** row of its `AGENTS.md`. That is what a
+   session can use, and so what it can check.
+
+## How it is asked
+
+- **One question at a time.** Never a list of them, and never two in one answer.
+- **Each comes with what you would choose, and why in a few words**, so that "yes" is an answer.
+- **The person answers in one of three ways**, and is told so with the first question:
+
+  | They say | In a run |
+  |---|---|
+  | which one ("as I type") | the lane's session does that, and does not ask |
+  | "you decide" | its session decides, and writes it on the issue under "Decided on the way" |
+  | "ask me then" | its session stops there and asks. It is a stop they know of ahead |
+
+- **Say how far it is** after every five: how many questions are left, as a count, and that "enough" ends it.
+- **"Enough" ends it** at any point. What is open then is kept for the person, as if they had said "ask
+  me then" to each.
+
+## What is asked, in this order
+
+1. **What "done" means.** Take each line of the "done when" list, and ask of it: could a session check
+   this by using the thing, the way that repo's row says, with data it makes up?
+   - **Yes:** nothing is asked. "I type three letters and the note is on the screen within a second" can
+     be checked.
+   - **Not as it stands** ("search is fast", "it feels right"): propose words that can be checked, and ask.
+     On their yes the line is changed on the goal, in their words, tidied and no more.
+   - **Not by a session at all** (a phone, a printer, a feel): say so, and that it is kept for their eyes.
+     It stays as it is, and is written down as theirs to look at (below).
+   - **A line that is how it is built**, or "its issues are closed", is no "done when" line: say so, and
+     propose what a person would see in its place.
+2. **What is not included.** One question, and only when something a session could take for granted is
+   not named: "Search in pictures: in, or out?"
+3. **The choices that can be seen coming**, lane by lane, in the plan's order. Only the ones a session
+   would stop for, which is "The one test for asking" (`dispatched.md` of the `dev-dispatch` skill, "A lane of
+   a run"):
+   - it is **costly to undo**: data that is changed or deleted, something that is sent or published, a
+     format that others read, what a release carries; or
+   - the person **would notice it** when they use the thing, and nothing settles it: not the goal, not the
+     plan, not the issue. How a box behaves, what a word on the screen is, what happens on a mistake.
+
+**Not asked:** what is cheap to undo and what they would not notice. A name in the code, where a function
+lives, which of two libraries when the repo already has one, how a test is laid out. A session decides
+those, as it does today. Asking them is twenty questions for each lane, and the person stops answering.
+
+**How many.** As many as there are of the kind above, and no more. A goal of five lanes that comes to more
+than fifteen is asking too much: look again at which of them the person would really notice.
+
+## Where it is written
+
+When the last question is answered, or on "enough". Read each text for secrets and personal data before it
+leaves, as the global rules say.
+
+1. **On the goal's issue**, in a section `## Decided ahead`, after "Not included" and before `## Plan`. It
+   is written whole each time, in the place of the one that is there. Its first line is the mark the
+   planner's script reads, then a line for each thing:
+
+   ```markdown
+   ## Decided ahead
+
+   <!-- dev-interview at=2026-12-25 done-when=2 agent=1 eyes=1 decided=2 agents=1 kept=1 -->
+
+   - **Done when, line 2** is for my eyes: no session has a phone.
+   - **the search box**: search starts as I type, not on Enter.
+   - **dates**: it knows the months and "yesterday".
+   - **the list's order**: you decide.
+   - **the shared parser**: ask me before Kiln is released.
+   ```
+
+   | In the mark | It counts |
+   |---|---|
+   | `at` | the day of the interview |
+   | `done-when` | the lines of the "done when" list as it now is, all of them |
+   | `agent`, `eyes` | how many of those a session can check, and how many are for the person's eyes |
+   | `decided`, `agents`, `kept` | the choices: decided by the person, left to the agents ("you decide"), kept for the person ("ask me then") |
+
+   The name in bold is the lane's, as the plan has it, or "the whole goal" for what holds for all of it.
+   A "done when" line that changed is changed in its own section, in the same edit
+   (`gh issue edit <n> -R <owner>/<repo> --body-file <a file in the scratch folder>`).
+2. **On each item's issue, as one comment** headed "Decided ahead", since that is what its session reads:
+   the lines for its lane, and the ones for the whole goal. An item with none gets no comment.
+
+   ```markdown
+   ## Decided ahead
+
+   For the run of the search goal (`almanac #12`), on 25 December 2026:
+
+   - Search starts as I type, not on Enter.
+   - The list's order: you decide.
+   ```
+3. **Say** what was written, as a count ("2 lines of 'done when' made exact, 1 kept for your eyes, 5
+   choices: 3 decided, 1 left to the agents, 1 kept for you"), and what is next: for a goal that is now,
+   `python <the dev-dispatch skill's folder>/swarm.py ready <its short name>` says the checklist, and is
+   said back line by line. Then, when no line is open: "Say 'run the search goal' to the planner." The
+   interview starts no run.
+
+## Again
+
+A goal is interviewed again when its "done when" list changed, or an issue was taken into its plan: the
+script then says that the interview saw another count. Ask only what is new, keep what was decided, and
+write the section and its mark anew.
+
+## What it cannot do
+
+It settles what can be seen coming. What nobody saw is still asked in the run, by the same test: the
+better the interview, the fewer of those. An issue that is taken in later was not in it.

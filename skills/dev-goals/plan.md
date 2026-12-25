@@ -186,6 +186,12 @@ release, its lane is written above the release.
 A goal with no plan is given none for this. The line that says where the issue was filed also says the lane
 it joined ("Filed under the search goal `pasta #12`, with the search box.").
 
+**Under a goal that a swarm runs** (`Run: swarm`) the issue joins no lane, whatever it touches: the run
+works the plan the person said "go" to. It is a lane of its own at the end, with what it would collide with
+or needs first when that is plain. The line says so ("Filed under the search goal `pasta #12`, which a
+swarm runs: it is not in the run until you say 'take it in' to the planner."), and the goal is to be
+interviewed again for it (`interview.md`, "Again").
+
 ## Changing one
 
 The person's word is needed to change what waits for what, or which lanes there are. Not for an issue

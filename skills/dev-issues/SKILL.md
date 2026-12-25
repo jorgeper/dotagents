@@ -117,11 +117,8 @@ How hard: hard, nobody knows the cause yet.
   ("pasta 18 is light").
 - **No model changes** in a session that is open already.
 
-For a script: take every `\r` out of the body, and the first line that fits is the one that counts:
-
-```
-^How hard: (light|usual|hard)(?:, (.+?))?\.?$
-```
+For a script, the pattern is the one in the first command below, and stands nowhere else: every `\r` is taken
+out of the body, and the first line that fits is the one that counts.
 
 ```sh
 # reading it, with the title and without the rest of the text. null: it does not say, so it is usual

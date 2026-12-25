@@ -74,7 +74,7 @@ nothing else. "Land it" there is their "it is done".
   one has landed. Look when the planner says so, and always before landing:
 
   ```sh
-  git log --oneline --grep "Refs #<the other item's issue>" HEAD..main     # a line: it has landed, and is not in here yet
+  git log --oneline -E --grep 'Refs #<n>([^0-9]|$)' HEAD..main     # <n>: the other item's issue. A line: it has landed, and is not in here yet
   ```
 
   Nothing there: go on, there is nothing to take in. Otherwise build what you are at to a commit, read what the

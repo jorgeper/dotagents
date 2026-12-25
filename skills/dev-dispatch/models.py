@@ -297,6 +297,13 @@ def argv(settings, kind, level=None, model=None, effort=None):
     return ["claude", "--model", name, "--effort", effort_named(settings["families"][word], effort) if effort else own]
 
 
+def place(settings, what, model):
+    """Where the setting of a kind stands, or of a level: in the family that the model is of."""
+    if what not in LEVELS:
+        return settings["kinds"]
+    return settings["families"][(model_named(settings, model) or (CLAUDE,))[0]]
+
+
 def change(settings, what, model, effort=None):
     """Set a kind or a level, in place. Gives what to say of it besides, or an empty text."""
     if model.strip().lower() == "picked":
@@ -311,10 +318,7 @@ def change(settings, what, model, effort=None):
     family = settings["families"][word]
     asked = effort_named(family, effort) if effort else effort_of(family, short)
     setting = on(short, capped(family, short, asked))
-    if what in LEVELS:
-        family[what] = setting
-    else:
-        settings["kinds"][what] = setting
+    place(settings, what, model)[what] = setting
     if setting["effort"] == asked:
         return ""
     return "%s stops at %s in a setting: more is only for one session that the person names it for." % (
@@ -327,7 +331,7 @@ def in_words(effort):
     return "extra high" if effort == "xhigh" else effort
 
 
-def says(settings, setting):
+def setting_in_words(settings, setting):
     """A setting in words: "Opus 5.6, high"."""
     name = next(f["models"][setting["model"]]["name"] for f in settings["families"].values() if setting["model"] in f["models"])
     return "%s, %s" % (name, in_words(setting["effort"]))
@@ -339,41 +343,33 @@ def show(settings):
     for kind in KINDS:
         also = " and the other runners" if kind == "releaser" else ""
         lines.append("%s%s: %s" % (kind.capitalize(), also, "picked, from how hard the work is" if kinds[kind] == PICKED
-                                   else says(settings, kinds[kind])))
+                                   else setting_in_words(settings, kinds[kind])))
         if kind == "worker":
             lines.append("  Light and hard are not used yet, every worker is opened as usual work:" if picked else
                          "  Kept, and not used while the workers are fixed:")
             for word, family in settings["families"].items():
                 of = "" if len(settings["families"]) == 1 else " of %s" % family["name"]
-                lines += ["  %s work%s: %s" % (level.capitalize(), of, says(settings, family[level])) for level in LEVELS]
+                lines += ["  %s work%s: %s" % (level.capitalize(), of, setting_in_words(settings, family[level])) for level in LEVELS]
     return "\n".join(lines)
 
 
-def held(settings, what, model):
-    """The setting that set changes: of a kind, or of a level in the family of the model."""
+def answer(settings, what, setting, was):
+    """What to say of a change: the setting there is now, and the one before it."""
+    before = "" if was == setting else " It was %s." % ("picked" if was == PICKED else setting_in_words(settings, was))
     if what in LEVELS:
-        return settings["families"][(model_named(settings, model) or (CLAUDE,))[0]][what]
-    return settings["kinds"][what]
-
-
-def changed(settings, what, model, was):
-    """What a change came to. `was`: the setting before it."""
-    setting = held(settings, what, model)
-    before = "" if was == setting else " It was %s." % ("picked" if was == PICKED else says(settings, was))
-    if what in LEVELS:
-        line = "%s work is set to %s.%s" % (what.capitalize(), says(settings, setting), before)
+        line = "%s work is set to %s.%s" % (what.capitalize(), setting_in_words(settings, setting), before)
         if settings["kinds"]["worker"] != PICKED:
-            return line + " It is kept and not used now: the workers are fixed on %s." % says(settings, settings["kinds"]["worker"])
+            return line + " It is kept and not used now: the workers are fixed on %s." % setting_in_words(settings, settings["kinds"]["worker"])
         # Until the planner picks by how hard an issue says the work is.
         return line + (" It holds from the next worker on." if what == "usual" else
                        " It is kept and not used yet: every worker is opened as usual work.")
     if setting == PICKED:
         return "Workers are picked from how hard the work is, from the next one on.%s Not built yet: until then every one is opened as usual work." % before
     if what == "planner":
-        return "The next planner runs on %s.%s One that is open keeps what it started with." % (says(settings, setting), before)
+        return "The next planner runs on %s.%s One that is open keeps what it started with." % (setting_in_words(settings, setting), before)
     also = " and the other runners" if what == "releaser" else ""
     return "%ss%s always run on %s, from the next one on.%s One that is open keeps what it started with." % (
-        what.capitalize(), also, says(settings, setting), before)
+        what.capitalize(), also, setting_in_words(settings, setting), before)
 
 
 def say(text, to=None):
@@ -411,10 +407,11 @@ def main(args):
         elif got.command == "argv":
             say(json.dumps(argv(settings, got.kind, got.level, got.model, got.effort)))
         else:
-            was = held(settings, got.what, got.model)
+            at = place(settings, got.what, got.model)
+            was = at[got.what]
             besides = change(settings, got.what, got.model, " ".join(got.effort))
             save(settings, path)
-            say(" ".join(filter(None, [changed(settings, got.what, got.model, was), besides])))
+            say(" ".join(filter(None, [answer(settings, got.what, at[got.what], was), besides])))
         return 0
     except (Refused, OSError) as e:
         # Not on the output: what argv prints there is given on as it is.

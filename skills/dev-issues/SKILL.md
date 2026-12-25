@@ -112,9 +112,9 @@ How hard: hard, nobody knows the cause yet.
 - **A goal has none:** nobody works on a goal itself.
 - **The person's word counts over the one that is there.** "18 is light" is the yes for writing it, as
   `How hard: light, the person said so.`, or `How hard: light, the person said so: it is one label.` when
-  they gave a reason. No session changes such a line: one that thinks it is wrong tells the person. To a
-  planner with a board a number alone is a lane, so there an issue is named with its repo ("pasta 18 is
-  light").
+  they gave a reason. No session changes such a line by itself: one that thinks it is wrong says so, and
+  asks. To a planner with a board a number alone is a lane, so there an issue is named with its repo
+  ("pasta 18 is light").
 - **No model changes** in a session that is open already.
 
 For a script: take every `\r` out of the body, and the first line that fits is the one that counts:

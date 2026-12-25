@@ -726,6 +726,8 @@ for the swarm". Two is the usual one, and eight the most, as for the person's.
   `run`. A lane the person picked takes one of theirs, also a lane of a swarm goal that they started by name.
 - **Neither count waits for the other.** A lane that is on offer for "go" holds none of the swarm's places,
   and a run takes none of the person's.
+- **A lane of a run that the person put on hold takes none** ("On hold"): the run fills its place, as it
+  fills any that is free. Taken up again it runs all the same, as one more than the swarm's count says.
 - **With more than one goal that runs** the swarm's places are filled goal after goal, in the order of the
   goals that are now.
 - **What would collide holds across both counts**: it is the plan's entry, whoever started the other lane. A

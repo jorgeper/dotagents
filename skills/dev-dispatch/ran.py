@@ -32,6 +32,7 @@ import json
 import os
 import subprocess
 import sys
+import time
 
 sys.dont_write_bytecode = True  # no __pycache__ in the installed skill's folder
 import models
@@ -137,6 +138,9 @@ def read(path, branch, slug):
                 command = str((part.get("input") or {}).get("command", "")) if part.get("type") == "tool_use" else ""
                 if "commit" in command and (here or slug in command):
                     open_ones[part.get("id")] = answer
+    if os.path.basename(path) == "%s.jsonl" % os.environ.get("CLAUDE_CODE_SESSION_ID"):
+        # The session that asks: the command it asks with is not over, and may have made the last commit.
+        commands += [Command(answer.at, time.time(), answer.setting) for answer in open_ones.values()]
     return Session(first or "", answers, commands) if commands else None
 
 

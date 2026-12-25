@@ -178,6 +178,18 @@ class Item(unittest.TestCase):
         self.keep("a", (T + 100, SONNET, "medium", "git commit", BRANCH))
         self.says("Ran on Sonnet 5.6 at medium. Light work. Not known for 2 of its 3 commits.", "light")
 
+    def test_a_commit_made_in_the_command_that_asks(self):
+        self.commit(T + 105)
+        self.keep("a", (T + 100, SONNET, "medium", "git commit", BRANCH))
+        path = self.root / "claude" / "projects" / "Z--src-bar" / "a.jsonl"
+        lines = path.read_text(encoding="utf-8").splitlines()
+        path.write_text("\n".join(line for line in lines if "tool_result" not in line), encoding="utf-8")
+        # Of any other session it is not known when that command ended.
+        self.env["CLAUDE_CODE_SESSION_ID"] = "b"
+        self.assertEqual(self.run_it("light").stdout, b"")
+        self.env["CLAUDE_CODE_SESSION_ID"] = "a"
+        self.says("Ran on Sonnet 5.6 at medium. Light work.", "light")
+
     def test_nothing_is_said_when_it_is_not_known(self):
         def nothing(why):
             got = self.run_it("light")

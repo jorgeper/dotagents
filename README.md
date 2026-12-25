@@ -117,6 +117,8 @@ A machine gets releases, not `main`. A release is a tag `vX.Y.Z`, cut with the `
 
 A release, `main` and a roll back are read from git, so installing one changes nothing in the clone's folder. Add `--plan` to any of them to see what would change first.
 
+A session that is open goes by the rules and skills it read before an install. The script's last line names what changed under such sessions, and `~/.config/dotagents/reread` holds the same names, one on each line: tell a session "read your rules again", or start it again.
+
 `bash install.sh --installed` says what a machine has and what a roll back would put back. It reads `~/.config/dotagents/install.json`, where the script writes the source, the version, the commit and whether the checkout had changes not committed. Installing the same checkout twice is one try: a roll back still goes to what was there before it. A checkout that had changes not committed cannot be put back.
 
 In the clone, an agent does all of this when told "install the release", "install main", "try it", "roll back" or "what is installed" (the `dev-install` skill).

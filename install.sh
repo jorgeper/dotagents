@@ -269,8 +269,24 @@ if [ "$MODE" != check ]; then mkdir -p "$STATE"; fi
 NEW="$(mktemp)"
 conflicts=0
 changed=0
+reread=""   # what a session that is open has read already, and is now another: "the rules", and each skill
 
 say() { printf '%-10s %s\n' "$1" "$2"; }
+
+again() {  # remember that <destination> is something an open session read before this run changed it
+  local name
+  case "$1" in
+    "$HOME/.claude/CLAUDE.md"|"$HOME/.codex/AGENTS.md"|"$HOME/.copilot/copilot-instructions.md") name="the rules" ;;
+    "$HOME/.claude/skills/"*|"$HOME/.agents/skills/"*) name="$(basename "$1")" ;;
+    *) return 0 ;;
+  esac
+  case "
+$reread
+" in *"
+$name
+"*) ;; *) reread="${reread:+$reread
+}$name" ;; esac
+}
 
 put() {  # put <source> <destination>
   local src=$1 dst=$2 new cur rec
@@ -292,10 +308,12 @@ put() {  # put <source> <destination>
       say "update" "$dst"
       if [ "$MODE" != check ]; then copy "$src" "$dst"; fi
       changed=$((changed + 1))
+      again "$dst"
     elif [ "$MODE" = force ]; then
       say "overwrite" "$dst  (was edited on this machine)"
       copy "$src" "$dst"
       changed=$((changed + 1))
+      again "$dst"
     else
       say "EDITED" "$dst  (changed on this machine; left alone)"
       conflicts=$((conflicts + 1))
@@ -399,6 +417,12 @@ else
   fi
   if [ "${DOTAGENTS_RECORD:-}" != caller ]; then   # the script that handed over to this one remembers
     if [ "$conflicts" -eq 0 ]; then remember false; else remember true; fi
+  fi
+  # A session that is open read the rules and its skills before this run. It goes by those until it is told.
+  printf '%s' "${reread:+$reread
+}" > "$STATE/reread"
+  if [ -n "$reread" ]; then
+    echo "Sessions that are open still go by what they read before. Changed under them: $(printf '%s' "$reread" | awk 'NR > 1 { printf ", " } { printf "%s", $0 }'). Tell each one that goes by one of these to read it again."
   fi
 fi
 if [ "$DOCTOR" = yes ]; then

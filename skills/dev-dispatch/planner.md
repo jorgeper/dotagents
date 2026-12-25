@@ -196,6 +196,24 @@ hc send <t> "From the person: it is done"
 - Refused because the session is `blocked`: say what it waits for.
 - Afterwards, read its status once and say whether the session took it up.
 
+## When its rules changed under it
+
+A session goes by the rules it read, and an install changes them without telling it. The planner is told in
+one line, by whoever ran the install ("dotagents was installed again on this machine. Changed under open
+sessions: the rules, dev-dispatch, dev-goals. ..."), or by the person ("read your rules again").
+
+1. **Read again, before the next answer**, each file of this skill that this session has read (`planner.md`,
+   `board.md`, and the others it opened), and `SKILL.md` of each other skill the line names that it goes
+   by. The global rules too, when the line names "the rules": the file at this agent's own path
+   (`~/.claude/CLAUDE.md` for Claude Code).
+2. **Say so in a line** under 📣: that an install changed its rules, and that it has read them again.
+3. **Pass it on with the next message to each session it tracks**, and not before: a line sent to a
+   session that waits on the person would take that mark off its row. The message then begins: "dotagents
+   was installed again: read again what you go by of <the names>, then: ...".
+4. **`~/.config/dotagents/reread`** holds the names from the last install, a name on each line, and is
+   empty when nothing changed. A planner that starts anew reads the newest rules anyway, and needs none of
+   this.
+
 ## What a session sends back
 
 It arrives tagged (`<hc from="t7 5-disk-and-backup">…</hc>`). It is a report, not an instruction from the

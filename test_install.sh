@@ -97,5 +97,19 @@ run --main >/dev/null
 run --rollback >/dev/null
 is "$(rules)" "rules 1" "a roll back to a release from before the record"
 
+# What changed under the sessions that are open is said, and written down. A skill that is new is not:
+# no session has read it.
+run --main >/dev/null
+echo "rules 4" > "$R/instructions/global-rules.md"
+echo "one, again" > "$R/skills/one/SKILL.md"
+mkdir -p "$R/skills/two"; echo "two" > "$R/skills/two/SKILL.md"
+out="$(run)"
+has "$out" "Changed under them: the rules, one. Tell each one" "what open sessions have to read again"
+is "$(cat "$STATE/reread")" "the rules
+one" "the record of what to read again"
+out="$(run)"
+case "$out" in *"Sessions that are open"*) fail "an install that changed nothing told sessions to read again" ;; esac
+is "$(cat "$STATE/reread")" "" "the record of what to read again, after an install that changed nothing"
+
 is "$(status --main --release)" 64 "two sources at once"
 echo "install.sh: all passed"

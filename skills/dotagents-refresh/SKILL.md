@@ -53,7 +53,23 @@ For `bash <clone>/install.sh ...` below use `& $bash "$clone\install.sh" ...`.
 4. **Say** which release this machine has now and which it had before (what this machine has, read
    before step 3), what changed (the lines from step 3, and that release's section of `CHANGELOG.md`:
    `git -C <clone> show <tag>:CHANGELOG.md`), and that sessions already open keep the old rules until they
-   are started again.
+   are told to read them again, or are started again.
+   - **The script names what changed under them**, in its last line ("Sessions that are open still go by
+     what they read before. Changed under them: the rules, dev-dispatch. ..."), and in
+     `~/.config/dotagents/reread`, a name on each line. No such line: nothing an open session read has
+     changed.
+   - **Tell the planner, where there is one**, in one line, and say to the person that you did. The planner
+     is the terminal in `planner` of `~/.config/dev/board.json`, where that file is there and `hc` knows the
+     terminal:
+
+     ```sh
+     hc send <planner> "dotagents was installed again on this machine. Changed under open sessions: <the names, as the script printed them>. Read again what you go by of these, before your next answer."
+     ```
+
+     It reads its own rules again, and passes the same on to a lane's session with the next thing it sends
+     there. No other session is sent a line: a session that waits on the person would lose that mark.
+   - **Say to the person** which kinds of session are open with the old rules, when you can see them (`hc
+     list`), and the words that put one right: "read your rules again", said in its tab.
 5. **Check the agents** below after a successful refresh or first install. Use the same tag as the install.
 
 **This machine had a checkout or `main`, not a release** (`"source"` is `checkout` or `main`; the

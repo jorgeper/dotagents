@@ -4,6 +4,8 @@ What changed for the people who use dotagents, newest first.
 
 ## Unreleased
 
+## 1.5.0 - 2026-12-25
+
 ### Added
 
 - A mock made in Claude Code comes with a link to press: it is shown as a Claude artifact that only you can see. A new round has the same link, and a page you have open shows it. The planner gives you the link too.

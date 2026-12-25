@@ -319,8 +319,8 @@ their numbers, then one for each lane that "go" would start.
   too, for as long as that one is under way. The row of one that landed ends in "landed ✓" in the place of "stop for you".
 - **One line counts the rest**, by what `board.py check` says: "2 more can start and 9 have to wait: "show me
   the whole plan"." A half with nothing to count is left out, and so is the line when nothing is left.
-- **One sentence says why no more is on offer** whenever something is left and "go" would start nothing, or fewer
-  than there are free places ("When there is little to offer").
+- **One sentence says why no more is on offer** whenever "go" would start nothing, or fewer than there are free
+  places, also when nothing is left ("When there is little to offer"). With no goal now there is no such sentence.
 
 **"Show me the whole plan"** gives all of it, once: in the place of the line that counts there are two lists,
 from `board.py left`. The plan is the answer, so there is no 💬. A lane there has no number. It is told by a few

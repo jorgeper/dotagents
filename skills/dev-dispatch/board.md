@@ -231,7 +231,8 @@ needs first and what it would collide with. What follows is the script's, by thi
 terminal app has the same one. `board.py left` says it, a line for each lane, and the line after every
 change counts it.
 
-- **The goals that are now are the only ones here**, and the first is filled before the second.
+- **The goals that are now are the only ones here**, and the first is filled before the second. A lane with no
+  goal is in `left` only while it is picked, and stands after all the others.
 - **Under way** is every lane that was picked and has not ended: one that works, one that waits for
   another, one that waits for the person, and one outside the goals that are now. Each takes a place. A
   thinker is no lane, and takes none.
@@ -355,9 +356,8 @@ every turn.
   release and its install are one after the work they belong to, with an entry in `needs_first` for each lane
   they take in.
 - **An item that a session is on already, in no lane, is not put there:** the person started it themselves, and "go"
-  would start nothing for it. The sessions' labels say so, and a branch that holds the issue (`plan.md` of the
-  `dev-goals` skill, "Reading one"). It takes no place on the dial. A lane that waits for it, or would collide with
-  it, has it as a `what` in `needs_first`. A branch that no session is on is an item to go back to, and is put there.
+  would start nothing for it. The sessions' labels say so, or the folder a session is in. It takes no place on the dial. A lane that waits for it, or would collide with
+  it, has it as a `what` in `needs_first`. One that has a branch and no session is an item to go back to, and is put there.
 - **A goal's plan has its lanes**, their order and why one has to wait (`plan.md` of the `dev-goals` skill,
   "Reading one"): put them in as it says, and make up no others. "Needs all above first" is an entry of
   `needs_first` for each lane above it that is not done.

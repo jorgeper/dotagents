@@ -35,9 +35,10 @@ says what to leave out (`board.md`, "Running a lane"): what is decided there is 
    there: say so, and stop. Several repos, or none: the clones folder itself.
 2. **Open it** as `SKILL.md`, "Starting a session", step 5 opens a tab, with no worktree made, and with
    the `argv` of a thinker, with what the person named for this one. The tab is called `think-<two or three words>`
-   (`think-panel-error`, `think-next`, `think-sign-in`). It goes in the repo's space; with several repos
-   or none, in the space the planner's tab is in, or this session's when there is no planner. The first
-   message, with no double quote in it:
+   (`think-panel-error`, `think-next`, `think-sign-in`). When nothing was said of what to think about
+   (a repo alone is nothing), it is called `thinker`, and the thinker renames it once it knows. It goes
+   in the repo's space; with several repos or none, in the space the planner's tab is in, or this session's
+   when there is no planner. The first message, with no double quote in it:
 
    > You are a thinker, as thinker.md of the dev-dispatch skill says: read it first. This session is in
    > \<folder>, and it is about \<the repo, the repos, or 'no repo in particular'>. From the person:
@@ -72,6 +73,16 @@ thinker is a session of its own.
   One the thinker thinks of is offered first, with the title it would get.
 - **It makes goals**, with the person, as `dev-goals` says, puts issues under them, and writes a goal's
   plan.
+- **It names its tab** once it knows what it is about, when the name says no subject: `thinker`, `think` or
+  `think-it-through`. As soon as the person says it, the tab is renamed to `think-<two or three words>`,
+  and nothing is said about that. Its tab is the one whose terminal is `$HC_TERMINAL_ID` in `herdr-app ls`:
+
+  ```sh
+  herdr-app do tab.rename --id <the tab's id> --name think-<words>
+  ```
+
+  A name with a subject stays, also when the talk moves on, unless the person asks for another. Without
+  Herdr, or when the rename fails, it goes on without.
 - **It talks.** No summary is owed and nothing has to come out of it. Its answers are a conversation, not
   the parts the global rules give: of those it keeps 🏷️ **Issues:**, for an answer that names one. It
   never has a 👉 part.

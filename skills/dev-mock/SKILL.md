@@ -63,9 +63,10 @@ and publish on your own: offer the version without it, and the person decides.
    - **The first time:** a new artifact, with the file's title.
    - **A later round:** the same artifact, named by its link or slug, with the version that is live now. The
      link stays the same, and a page the person has open shows the new round. Never a new
-     artifact for a new round.
-4. **It stays private.** Never share it, and never suggest it. When what the tool says of a later round's
-   artifact is that others can see it (its `read` is not `owner`), the person shared it: do not publish
+     artifact for a new round. A session that did not publish the round that is live reads it first
+     (`read_artifact`): when it holds something no round of the file had, say what, and ask before replacing it.
+4. **It stays private.** Never share it, and never suggest it. Before a later round, look who can see the
+   artifact (`read` in what `get_artifact` gives). When it is not `owner`, the person shared it: do not publish
    the round, since those people would see it too. Say so, and ask.
 5. **Check that it is there:** the result has a link, and for a later round the same link with a new version.
 

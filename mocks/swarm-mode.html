@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swarm mode (mock, dotagents #68): a walk through twelve scenarios</title>
+<meta name="claude:search" content="A clickable mock of swarm mode: a goal whose items are started, reviewed and landed by agents, with the person deciding ahead. Step through twelve scenarios with Back and Next, press anything in the mocked terminal app window, and flip ten design picks to compare them. Dark by default with a light theme. A design walkthrough and prototype, with made-up apps and issues.">
+<!-- A mock. Nothing in it is built, and nothing in it starts, lands or files anything. The apps (Almanac,
+     Kiln, Ferry), their issues and every number are made up. The spec is swarm-mode.md, beside this file.
+     The rules are in "The model": the walk and your own presses go through the same functions, so what
+     the page shows is what the rules give. -->
+<style>
+  :root { --chrome:#242426; --canvas:#111113; --surface:#1c1c1e; --raised:#2c2c2e; --term:#17191d; --hover:#ffffff0d; --border:#ffffff1a; --rule:#ffffff40;
+    --fg:#f2f2f7; --muted:#9a9aa0; --dim:#818186; --accent:#3870d4; --link:#7ba7f0; --working:#0a84ff; --blocked:#ff9f0a; --done:#30d158; --pink:#ff6fb5; --violet:#b79bff; --glow1:#d6408f; --glow2:#7a5cf0; --on:#17181a; }
+  [data-theme="light"] { --chrome:#f2f2f5; --canvas:#ededed; --surface:#ffffff; --raised:#e9e9eb; --term:#ffffff; --hover:#0000000a; --border:#0000001a; --rule:#00000045;
+    --fg:#111113; --muted:#636368; --dim:#828286; --accent:#3a70d2; --link:#2f5fb3; --working:#007aff; --blocked:#a85500; --done:#1f7a35; --pink:#b0287a; --violet:#6a45c9; --glow1:#c02d80; --glow2:#6a45c9; --on:#ffffff; }
+  *, *::before { box-sizing:border-box; scrollbar-width:thin; scrollbar-color:var(--rule) transparent; }
+  html { color-scheme:dark; } html[data-theme="light"] { color-scheme:light; }
+  html, body { height:100%; }
+  body { margin:0; background:var(--canvas); color:var(--fg); font:13px/1.42 Nunito, "Segoe UI", system-ui, sans-serif; display:flex; flex-direction:column; }
+  button { font:inherit; color:inherit; cursor:pointer; } button:focus-visible, input:focus-visible { outline:2px solid var(--link); outline-offset:1px; }
+  .m { color:var(--muted); } .s { font-size:12px; } .t { font-weight:600; } .grow { flex:1; min-width:0; } .end { margin-left:auto; }
+  .or { color:var(--blocked); } .gr { color:var(--done); }
+
+  /* the walk */
+  .walk { flex:none; background:var(--surface); border-bottom:1px solid var(--border); padding:9px 16px 11px; }
+  .chips { display:flex; flex-wrap:wrap; gap:4px; align-items:center; } .chips h1 { font-size:15px; font-weight:600; margin:0 10px 0 0; }
+  .chips button { border:1px solid transparent; background:none; border-radius:7px; padding:3px 8px; font-size:12px; color:var(--muted); white-space:nowrap; }
+  .chips button:hover { background:var(--hover); color:var(--fg); } .chips button.on { background:var(--raised); border-color:var(--rule); color:var(--fg); font-weight:600; } .chips .plain { border-color:var(--border); }
+  .say { display:flex; gap:12px; align-items:center; margin-top:9px; min-height:46px; } .say p { margin:0; font-size:16px; line-height:1.35; max-width:1040px; } .say p b { font-weight:700; }
+  .say p i { font-style:normal; font-size:12px; font-weight:600; color:var(--muted); border:1px solid var(--rule); border-radius:5px; padding:1px 6px; margin-right:7px; vertical-align:1px; }
+  .nav { flex:none; display:flex; gap:6px; align-items:center; } .nav button { height:34px; padding:0 14px; border-radius:8px; border:1px solid var(--rule); background:none; font-weight:600; }
+  .nav button.next { background:var(--fg); color:var(--surface); border-color:var(--fg); } .nav button:disabled { opacity:.35; cursor:default; } .nav span { width:50px; text-align:center; font-size:12px; color:var(--muted); }
+
+  .stage { flex:1; min-height:0; display:flex; gap:14px; padding:14px 16px; }
+  .win { flex:1; min-width:0; display:flex; border:1px solid var(--border); border-radius:10px; overflow:hidden; background:var(--term); }
+
+  /* the list on the left */
+  .list { width:258px; flex:none; background:var(--chrome); border-right:1px solid var(--border); padding:8px; overflow:auto; font-size:12.5px; }
+  .pc { border-radius:8px; padding:8px 10px; display:flex; align-items:center; gap:7px; font-weight:700; background:color-mix(in srgb, var(--working) 30%, var(--chrome)); }
+  .pc.need { background:color-mix(in srgb, var(--blocked) 30%, var(--chrome)); }
+  .lh { margin:12px 4px 5px; font-size:11.5px; font-weight:600; color:var(--muted); }
+  .gc { border-radius:8px; padding:8px 9px; margin-top:6px; background:var(--raised); display:flex; flex-direction:column; gap:5px; }
+  .lr { padding:4px 7px; border-radius:6px; line-height:1.35; display:flex; gap:6px; align-items:center; background:color-mix(in srgb, var(--c) 26%, transparent); } .lr span:first-child { flex:1; min-width:0; }
+  .lr.fold { cursor:pointer; border:0; width:100%; text-align:left; font:inherit; color:inherit; }
+  .tile { width:8px; height:8px; border-radius:2px; background:var(--working); flex:none; animation:spin 1.6s linear infinite; } @keyframes spin { to { transform:rotate(360deg); } }
+  .ring { width:14px; height:14px; flex:none; } .ring circle { fill:none; stroke-width:3; } .ring .bg { stroke:var(--border); } .ring .fg { stroke:var(--done); stroke-linecap:round; transform:rotate(-90deg); transform-origin:50% 50%; }
+
+  /* a goal's pill: a diamond when it is manual, the swarm's mark when a swarm runs it */
+  .goal { display:inline-flex; align-items:center; gap:4px; height:18px; padding:0 8px 0 6px; border-radius:9px; font-size:11px; font-weight:700; color:var(--pink); background:color-mix(in srgb, var(--pink) 24%, transparent); white-space:nowrap; flex:none; }
+  .goal .dia { font-size:8px; } .goal svg { width:10px; height:10px; fill:currentColor; flex:none; } .goal svg.ln2 { fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+  .goal.deep { color:var(--violet); background:color-mix(in srgb, var(--violet) 26%, transparent); } .goal.glow { color:#fff; background:linear-gradient(90deg, var(--glow1), var(--glow2)); }
+  .orb { transform-origin:6px 6px; animation:spin 2.4s linear infinite; } .goal.held .orb { animation:none; } .goal.held svg { opacity:.5; }
+  .goal.big { height:28px; padding:0 12px 0 9px; border-radius:14px; font-size:16px; gap:6px; } .goal.big svg { width:16px; height:16px; } .goal.big .dia { font-size:12px; }
+
+  /* the planner's page */
+  .panel { width:432px; flex:none; position:relative; background:var(--canvas); border-right:1px solid var(--border); display:flex; flex-direction:column; min-height:0; }
+  .ptab { height:28px; flex:none; display:flex; align-items:center; padding:0 12px; border-bottom:1px solid var(--border); font-size:11.5px; color:var(--muted); background:var(--chrome); }
+  .scroll { flex:1; min-height:0; overflow:auto; padding:12px 11px 16px; display:flex; flex-direction:column; gap:12px; }
+  .sec { flex:none; border-radius:10px; background:var(--surface); overflow:hidden; } .sec > h3 { font-size:13.5px; font-weight:600; margin:0; padding:8px 13px; background:var(--raised); display:flex; align-items:center; gap:8px; min-height:36px; }
+  .sec > .in { padding:10px 13px 12px; display:flex; flex-direction:column; gap:8px; }
+  .sec.ask > h3 { background:color-mix(in srgb, var(--blocked) 28%, var(--raised)); }
+  .sub { font-size:12px; font-weight:600; color:var(--muted); padding-top:10px; margin-top:3px; border-top:1px solid var(--border); display:flex; align-items:center; gap:8px; } .sub.first { border-top:0; padding-top:0; margin-top:0; } .sub em { font-style:normal; font-weight:400; }
+  .group { display:flex; flex-direction:column; gap:7px; border-radius:6px; }
+  .strip { background:color-mix(in srgb, var(--blocked) 16%, transparent); border-radius:7px; padding:7px 9px; display:flex; flex-direction:column; gap:6px; }
+  .line { display:flex; flex-wrap:wrap; align-items:center; gap:4px 7px; }
+  .num { color:var(--link); font-weight:600; font-size:12.5px; white-space:nowrap; }
+  .tag { font-size:11px; font-weight:600; padding:0 7px; line-height:17px; border-radius:9px; white-space:nowrap; display:inline-block; background:color-mix(in srgb, var(--c, var(--muted)) 18%, transparent); color:var(--c, var(--muted)); }
+  .tag.pk { --c:var(--pink); } .tag.gn { --c:var(--done); } .tag.bl { --c:var(--working); }
+  .btn { border:1px solid var(--border); background:var(--raised); border-radius:7px; padding:3px 10px; font-size:12px; font-weight:600; white-space:nowrap; } .btn:hover { filter:brightness(1.12); }
+  .btn.need { background:var(--blocked); border-color:var(--blocked); color:var(--on); } .btn.quiet { background:none; color:var(--muted); font-weight:500; padding:1px 7px; } .btn:disabled { opacity:.4; cursor:default; filter:none; }
+  .ln { flex:none; display:inline-flex; align-items:center; justify-content:center; height:19px; min-width:19px; padding:0 6px; border-radius:10px; font-size:11.5px; font-weight:700; background:var(--accent); color:#fff; } .ln.off { background:var(--raised); color:var(--muted); }
+  .row { display:flex; gap:8px; align-items:flex-start; padding:7px 0; border-top:1px solid var(--border); } .row.first { border-top:0; padding-top:1px; } .row > .g { flex:1; min-width:0; display:flex; flex-direction:column; gap:4px; }
+  .row.dimmed .t { font-weight:500; }
+  .stp { font-size:12px; color:var(--muted); } .stp b { color:var(--fg); font-weight:600; }
+  .st { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:600; white-space:nowrap; } .dot { width:8px; height:8px; border-radius:50%; background:var(--c); display:inline-block; flex:none; }
+  .blocked { --c:var(--blocked); } .working { --c:var(--working); } .done { --c:var(--done); } .idle { --c:var(--dim); }
+  .cut { display:flex; align-items:center; gap:8px; color:var(--link); font-size:11.5px; font-weight:600; margin:2px 0; } .cut::before, .cut::after { content:""; flex:1; border-top:2px dashed var(--accent); } .cut::before { flex:0 0 18px; }
+  .note { border-left:2px solid var(--border); padding-left:9px; color:var(--muted); font-size:12px; }
+  .seg { display:inline-flex; border:1px solid var(--border); border-radius:7px; overflow:hidden; } .seg button { border:0; background:none; padding:3px 9px; font-size:12px; color:var(--muted); border-left:1px solid var(--border); } .seg button:first-child { border-left:0; }
+  .seg button:hover { background:var(--hover); } .seg button.on { background:var(--accent); color:#fff; font-weight:600; } .seg.pink button.on { background:var(--pink); color:var(--on); }
+  .gt { padding:9px 13px 10px; background:color-mix(in srgb, var(--pink) 9%, var(--raised)); display:flex; flex-direction:column; gap:7px; } .gt .name { font-size:14px; font-weight:600; line-height:1.25; }
+  .places { display:flex; gap:5px; } .places button { width:33px; height:30px; padding:0; border-radius:7px; border:1px dashed var(--border); background:none; color:var(--dim); font-size:12px; display:flex; align-items:center; justify-content:center; }
+  .places button.in { border:1px solid var(--rule); } .places button.taken { background:color-mix(in srgb, var(--c) 30%, transparent); border:1px solid var(--c); color:var(--fg); font-weight:700; } .places button:hover { border-color:var(--fg); }
+  .week { position:relative; height:8px; border-radius:4px; background:var(--raised); margin:5px 0 3px; } .week i { position:absolute; left:0; top:0; bottom:0; border-radius:4px; background:var(--working); } .week.over i { background:var(--blocked); }
+  .week b { position:absolute; top:-4px; bottom:-4px; width:2px; background:var(--fg); }
+  .foot { flex:none; display:flex; gap:9px; align-items:center; padding:9px 12px; border-top:1px solid var(--border); background:var(--surface); font-size:12px; color:var(--muted); min-height:47px; }
+  table.pl { border-collapse:collapse; width:100%; font-size:12.5px; } .pl td { padding:3px 8px 3px 0; vertical-align:top; } .pl td:last-child { padding-right:0; color:var(--muted); font-size:12px; }
+  .wl { display:flex; gap:9px; align-items:flex-start; padding:6px 0; border-top:1px solid var(--border); } .wl.first { border-top:0; } .wl > b { flex:none; width:62px; font-size:11.5px; }
+  .ck { display:flex; gap:8px; align-items:flex-start; padding:5px 0; border-top:1px solid var(--border); } .ck.first { border-top:0; } .ck > i { flex:none; width:17px; height:17px; border-radius:50%; font-style:normal; font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center; margin-top:1px; border:1.5px solid var(--rule); color:transparent; }
+  .ck.ok > i { background:var(--done); border-color:var(--done); color:var(--on); } .ck.no > i { border-color:var(--blocked); } .ck.no .why { color:var(--blocked); }
+
+  /* the terminal beside it */
+  .term { flex:1; min-width:240px; display:flex; flex-direction:column; min-height:0; font:12px/1.55 Consolas, "Cascadia Mono", monospace; }
+  .term .tab { flex:none; min-height:28px; display:flex; align-items:center; gap:8px; padding:0 14px; border-bottom:1px solid var(--border); font:600 12px Nunito, "Segoe UI", sans-serif; color:var(--muted); }
+  .term .out { flex:1; min-height:0; overflow:auto; padding:12px 15px; } .term .out > div { margin-bottom:9px; } .term .you { color:var(--muted); background:var(--hover); padding:2px 8px; border-radius:4px; }
+  .term table { border-collapse:collapse; } .term td { padding:1px 12px 1px 0; vertical-align:top; } .term td:first-child { font-weight:700; white-space:nowrap; } .term .num { font-size:12px; font-weight:400; }
+  .term form { flex:none; display:flex; gap:8px; padding:9px 15px; border-top:1px solid var(--border); } .term input { flex:1; min-width:0; border:0; background:none; color:var(--fg); font:inherit; outline:none; } .term input::placeholder { color:var(--dim); }
+  /* the sheet of pills */
+  .sheet { font:13px/1.42 Nunito, "Segoe UI", system-ui, sans-serif; } .sheet table { border-collapse:separate; border-spacing:8px; margin:-8px; } .sheet th { font-size:12px; font-weight:600; color:var(--muted); text-align:left; padding:0 4px; } .sheet td { padding:0; }
+  .cell { display:flex; flex-direction:column; gap:9px; align-items:flex-start; width:100%; min-width:148px; padding:10px 10px 11px; border-radius:9px; border:1px solid var(--border); background:var(--chrome); } .cell:hover { border-color:var(--rule); } .cell.on { border-color:var(--fg); box-shadow:0 0 0 1px var(--fg); }
+  .ctx { display:flex; flex-direction:column; gap:7px; padding:11px 12px; border-radius:9px; background:var(--raised); max-width:330px; }
+
+  /* what to pick */
+  .picks { width:296px; flex:none; overflow:auto; border:1px solid var(--border); border-radius:10px; background:var(--surface); padding:12px 14px; } .picks h2 { font-size:15px; font-weight:600; margin:0 0 2px; }
+  .picks .q { padding:9px 0; border-top:1px solid var(--border); } .picks .q > b { display:block; font-size:12.5px; margin-bottom:5px; } .picks .q p { margin:5px 0 0; font-size:12px; color:var(--muted); line-height:1.4; }
+  .picks .seg { flex-wrap:wrap; } .picks .seg button { padding:3px 8px; } .picks .seg button.rec::after { content:" ★"; }
+  .copy { font:11.5px/1.5 Consolas, monospace; background:var(--raised); border-radius:7px; padding:8px 10px; margin:7px 0; user-select:all; }
+  .look { animation:look 1.6s ease-out; } @keyframes look { 0%, 55% { box-shadow:0 0 0 4px var(--canvas), 0 0 0 6px var(--fg); } 100% { box-shadow:0 0 0 4px var(--canvas), 0 0 0 6px transparent; } }
+  @media (prefers-reduced-motion: reduce) { .look { animation:none; box-shadow:0 0 0 2px var(--canvas), 0 0 0 3px var(--rule); } .tile, .orb { animation:none; } }
+  @media (max-width:1400px) { body { height:auto; } .stage { flex-direction:column; } .win { flex:none; height:max(620px, calc(100vh - 150px)); } .picks { width:auto; } .walk { position:sticky; top:0; z-index:5; } }
+  @media (max-width:1000px) { .win { overflow-x:auto; } .term { flex:none; width:470px; } .say { flex-wrap:wrap; } .say p { font-size:14px; } }
+</style>
+</head>
+<body>
+<div class="walk" id="walk"></div>
+<div class="stage"><div class="win"><div class="list" id="list"></div><div class="panel" id="panel"></div><div class="term" id="term"></div></div><div class="picks" id="picks"></div></div>
+<script>
+/* ---------- The example. All of it is made up: Almanac keeps notes, Kiln is a part that several apps
+   share, Ferry moves files. The search goal is the one the rules for a goal's plan use as their example. ---------- */
+const GOALS = {
+  search: { repo: 'almanac', num: '#12', title: 'Find an old note in Almanac in a few seconds',
+    when: ['Search is fast.', 'I type "last march" and see the notes of then.', 'The words I typed are marked in each row.', 'It works the same on my phone.'] },
+  fixes: { repo: 'ferry', num: '#30', title: 'Fix what is wrong in Ferry', when: ['I say it is done.'] },
+};
+const LANES = {
+  box: { goal: 'search', repo: 'almanac', t: 'A box above the list that finds a note as I type', s: 'the search box', nums: ['#18', '#21', '#22'], hard: 'usual', seen: true, dec: 4 },
+  dates: { goal: 'search', repo: 'almanac', t: 'Say a day or a month, and see the notes of then', s: 'dates', nums: ['#19', '#24'], hard: 'usual', seen: true, dec: 2 },
+  marks: { goal: 'search', repo: 'almanac', t: 'The words that were found are marked in the list', s: 'match marks', nums: ['#20'], hard: 'light', seen: true, dec: 1, beside: 'box', both: 'both change how a row of the list is drawn' },
+  parser: { goal: 'search', repo: 'kiln', t: 'Kiln reads a date in words, for every app', s: 'the shared parser', nums: ['#31'], hard: 'hard', seen: false, dec: 2, needs: ['dates'], why: 'its words have to be picked' },
+  accents: { goal: 'search', repo: 'almanac', t: 'Search ignores accents', s: 'accents', nums: ['#25'], hard: 'light', seen: false, dec: 1 },
+  nodate: { goal: 'search', repo: 'almanac', t: 'A note with no date breaks the list', s: 'the note with no date', nums: ['#33'], hard: 'light', seen: true, dec: 0, later: 'Filed by the session of dates, which came across it.' },
+  caps: { goal: 'search', repo: 'almanac', t: 'Search finds nothing when I type in capitals', s: 'capitals', nums: ['#34'], hard: 'light', seen: true, dec: 0, later: 'Filed from what you said at the walkthrough.' },
+  rel: { goal: 'search', repo: 'almanac', t: 'Release Almanac and install it', s: 'the release', needs: 'rest', box: true },
+  upload: { goal: 'fixes', repo: 'ferry', t: 'The upload page loses the file name', s: 'the upload page', nums: ['#7'], hard: 'usual' },
+  header: { goal: 'fixes', repo: 'ferry', t: 'The header is cut off on a phone', s: 'the cut header', nums: ['#9'], hard: 'light' },
+  port: { goal: 'fixes', repo: 'ferry', t: 'The upload form forgets the folder', s: 'the folder', nums: ['#11'], hard: 'light', needs: ['upload'], why: 'it is the same form' },
+};
+const RUNS = { light: 'Sonnet medium, light', usual: 'Opus medium, usual', hard: 'Opus high, hard', box: 'Sonnet high, always' };
+const COST = { light: 3, usual: 5, hard: 8, box: 1 };   /* how much of the week a lane takes, made up */
+/* What the interview asks: first what "done" means, then the choices a session would otherwise stop for. */
+const QUESTIONS = [
+  { id: 'fast', part: 'done', about: 'Done when', q: 'Your first line says "Search is fast." An agent cannot check "fast". How fast is fast?', a: ['Within a second, after three letters', 'Within two seconds'], why: 'a second is what feels like no wait, and after three letters the list is short' },
+  { id: 'type', part: 'choice', about: 'the search box', q: 'Does search start as you type, or when you press Enter?', a: ['As I type', 'On Enter'], why: 'your first line wants the note on the screen with no key more' },
+  { id: 'words', part: 'choice', about: 'dates', q: 'Which words for a day does it know?', a: ['Months and yesterday', 'Months only'], why: 'those are the ones in your own examples' },
+  { id: 'kiln', part: 'choice', about: 'the shared parser', q: 'The parser is in Kiln, which Ferry uses too. May a run release Kiln by itself?', a: ['Ask me then', 'Yes, release it'], why: 'a release that another app takes is costly to undo' },
+];
+/* What a session asks in the middle of a run: something nobody saw coming. */
+const ASK = { q: 'Fourteen of your notes have no title. Does search list them as Untitled, or leave them out? Nothing you decided ahead says.', a: ['List them as Untitled', 'Leave them out'] };
+const W = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven'], cap = t => t[0].toUpperCase() + t.slice(1);
+const STOPS = { each: 'each item', end: 'only the end', seen: 'what I would see' }, INCL = { landing: 'landing only', releases: 'the release', all: 'the release and its install' };
+/* The swarm's mark, in a goal's pill. */
+const ICON = {
+  bolt: '<svg viewBox="0 0 12 12"><path d="M7.4.6 2.4 6.9h3L4.5 11.4l5.1-6.5H6.5z"/></svg>',
+  dots: '<svg viewBox="0 0 12 12"><circle cx="2.9" cy="3.2" r="1.6"/><circle cx="8.7" cy="2.6" r="1.6"/><circle cx="5.9" cy="6.4" r="1.6"/><circle cx="2.6" cy="9.5" r="1.6"/><circle cx="9.3" cy="9.1" r="1.6"/></svg>',
+  hive: '<svg viewBox="0 0 12 12"><path d="M6 .5 10.8 3.2v5.6L6 11.5 1.2 8.8V3.2z"/></svg>',
+  orbit: '<svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="2.1"/><g class="orb"><circle cx="6" cy="1.4" r="1.4"/><circle cx="6" cy="10.6" r="1.4"/></g></svg>',
+  ff: '<svg viewBox="0 0 12 12" class="ln2"><path d="M1.6 2.3 5.3 6 1.6 9.7M6.7 2.3 10.4 6 6.7 9.7"/></svg>',
+};
+
+/* ---------- The versions to pick from. ★ is what the spec recommends. ---------- */
+const V = { mark: 'bolt', tint: 'same', label: 'none', stops: 'two', answer: 'page', places: 'one', limit: 'line', landed: 'end', list: 'fold', end: 'walk', theme: 'dark' };
+const PICK = {
+  mark: ["The swarm's mark, in a goal's pill", 'bolt', [
+    ['bolt', 'Bolt', 'Turbo: it runs by itself. The plainest shape at this size.'],
+    ['dots', 'Swarm', 'Many small ones. It says "swarm" most plainly, and is the busiest at this size.'],
+    ['hive', 'Cell', "One cell of a hive. Calm, and close to a manual goal's diamond."],
+    ['orbit', 'Orbit', 'It turns while the run is on and stands still while you hold it, so the pill also says whether it runs.'],
+    ['ff', 'Forward', 'Fast forward: it goes on without you.']]],
+  tint: ['Its colour', 'same', [
+    ['same', 'Same', 'The colour of every goal\'s pill: one colour still means "a goal", wherever it stands. The mark alone says who runs it.'],
+    ['deep', 'Violet', 'A shade of its own: you tell a swarm from across the list. One colour then no longer means every goal.'],
+    ['glow', 'Glow', 'Pink into violet, filled. The loudest: it draws the eye also when nothing needs you.']]],
+  label: ['The word under a goal', 'none', [
+    ['none', 'None', 'The pill says it, so "by hand" goes and nothing takes its place. A manual goal has nothing extra.'],
+    ['words', 'Manual or swarm', 'A word where "by hand" stands today. Said twice for a swarm, and plain to anyone who has not learned the mark.']]],
+  stops: ['The stops I can name', 'two', [
+    ['two', 'Two', 'Each item, or only the end. Any lane can be named besides: "and stop at match marks".'],
+    ['three', 'Three', 'Also "what I would see": an item that gets a changelog line stops, the others land. In most goals nearly every item has such a line, so it is close to "each item".']]],
+  answer: ['Where I answer a session of a run', 'page', [
+    ['page', 'On this page', 'Its own choices are buttons on its lane, and your words are passed on to it. One place for every answer. Its tab is still a press away.'],
+    ['tab', 'In its tab', 'As today: the page says what it asks, and leads you to its tab. With many lanes that is many tabs.']]],
+  places: ['The places', 'one', [
+    ['one', 'One dial', 'One count for all you run. It is filled goal after goal, so the order of your goals says who gets a free place.'],
+    ['own', 'The swarm has its own', 'A count for manual work and a count for the swarm. Neither waits for the other, and you have two numbers to keep in mind.']]],
+  limit: ['What holds a run back', 'line', [
+    ['line', 'A line on the week', 'Nothing new starts by itself once that share of the week is used. It can be measured, and it keeps room for your own work.'],
+    ['share', 'A share for this run', '"Search may take 15%". It counts your other work in: nobody can tell which session used what share of the week.'],
+    ['count', 'The count alone', 'Only the dial. A run goes on for as long as lanes are left, whatever the week says.']]],
+  landed: ['What landed without me', 'end', [
+    ['end', 'Gathered for the end', 'One line counts what landed and what was decided on the way. The list is a press away, and the walkthrough says it all once.'],
+    ['each', 'Told as it lands', 'Each landing is a line that waits for your "got it", as a lane that lands by itself does today. Ten items are ten of them.']]],
+  list: ["A run's sessions in the list", 'fold', [
+    ['fold', 'One line', 'The goal says how many are at work, and unfolds. A session that needs you is always a row of its own, in orange.'],
+    ['rows', 'A row each', 'As today. A run of five lanes is five blue rows that ask nothing of you.']]],
+  end: ['The end', 'walk', [
+    ['walk', 'It uses the thing', 'A last session goes down your "done when" list on what is on main now, with everything landed together.'],
+    ['sum', 'A summary', "No new try: each line points to what one item's session saw, before the others had landed. Cheaper, and nobody used the whole thing."]]],
+};
+
+/* ---------- The model: every rule is here. ---------- */
+let s, P;
+const base = () => ({ now: ['search'], dial: 3, own: 2, week: 41, from: 41, line: 70, share: 15,
+  g: { search: { run: 'manual', stops: null, incl: 'landing', held: false }, fixes: { run: 'manual', stops: null, incl: 'landing', held: false } },
+  st: {}, at: {}, nums: {}, asks: [], any: [], in: [], later: [], left: [], alone: [], got: [], again: [], named: [], five: false, back: false,
+  ans: {}, card: null, walk: null, walks: 0, tab: null, open: {}, news: [], result: 'Nothing runs, and nothing waits for you.', you: '', reached: [] });
+const G = k => LANES[k].goal, swarm = g => s.g[g].run === 'swarm', sw = k => swarm(G(k));
+const lanesOf = g => Object.keys(LANES).filter(k => G(k) === g && (!LANES[k].later || s.in.includes(k)));
+const live = k => ['work', 'ask', 'wait'].includes(s.st[k]);
+const needsOf = k => LANES[k].needs === 'rest' ? lanesOf(G(k)).filter(x => x !== k) : LANES[k].needs || [];
+/* Why a lane has to wait. "needs" cannot be overruled, "beside" can: by the person, never by a run. */
+function held(k) {
+  const open = needsOf(k).filter(x => s.st[x] !== 'landed');
+  if (open.length) return { kind: 'needs', of: open };
+  const b = LANES[k].beside;
+  return b && s.st[b] !== 'landed' && !s.any.includes(k) ? { kind: 'beside', of: [b] } : null;
+}
+const took = () => s.week - s.from;
+const over = () => V.limit === 'line' ? s.week >= s.line : V.limit === 'share' ? took() >= s.share : false;
+const included = k => !LANES[k].box || s.g[G(k)].incl !== 'landing';
+/* A lane starts by itself when its goal is a swarm that is not held, the lane is one the run may do,
+   and the week is under the line. Everything else up to the cut-off is on offer and waits for "Go". */
+const self = k => sw(k) && !s.g[G(k)].held && included(k) && !over() && !s.five;
+/* Does this lane stop for the person before it lands? */
+const stopsFor = k => { const g = s.g[G(k)]; return !sw(k) || s.named.includes(k) || g.stops === 'each' || g.stops === 'seen' && !!LANES[k].seen; };
+const stepsOf = k => LANES[k].box ? (sw(k) && s.g[G(k)].incl === 'releases' ? ['release'] : ['release', 'install']) : stopsFor(k) ? ['build', 'review', 'fix', 'stop for you'] : ['build', 'review by another', 'fix', 'land'];
+function plan() {
+  const all = s.now.flatMap(lanesOf).filter(k => !s.st[k]);
+  const run = Object.keys(s.st).filter(live), can = all.filter(k => !held(k)), has = all.filter(held);
+  let upto, free, f1 = 0, f2 = 0;
+  if (V.places === 'one') { free = Math.max(0, s.dial - run.length); upto = can.slice(0, free); }
+  else { f1 = Math.max(0, s.dial - run.filter(k => !sw(k)).length); f2 = Math.max(0, s.own - run.filter(sw).length);
+    const h = can.filter(k => !sw(k)).slice(0, f1), w = can.filter(sw).slice(0, f2); upto = can.filter(k => h.includes(k) || w.includes(k)); free = f1 + f2; }
+  const auto = upto.filter(self), offer = s.five ? [] : upto.filter(k => !self(k) && !(sw(k) && s.g[G(k)].held));
+  /* A lane keeps its number while it is under way. Those on offer take the lowest that are free. */
+  Object.keys(s.nums).forEach(k => { if (!run.includes(k)) delete s.nums[k]; });
+  [...run, ...offer].forEach(k => { if (!s.nums[k]) { let n = 1; while (Object.values(s.nums).includes(n)) n++; s.nums[k] = n; } });
+  run.sort((a, b) => s.nums[a] - s.nums[b]);
+  return { run, can, has, upto, auto, offer, free, f1, f2, works: run.filter(k => s.st[k] === 'work'), waits: run.filter(k => s.st[k] !== 'work') };
+}
+/* The planner fills each free place of a swarm goal, with no "Go". */
+function fill() {
+  const began = [];
+  for (let i = 0; i < 12; i++) { const k = plan().auto[0]; if (!k) break; s.st[k] = 'work'; s.at[k] = 0; plan(); began.push(k); }
+  began.forEach(k => s.news.unshift({ k, what: 'began' }));
+  return began;
+}
+const names = ks => ks.map(k => LANES[k].s).join(ks.length > 2 ? ', ' : ' and ');
+/* A lane reaches its end: it stops for the person, or it lands without them. */
+function finish(k) {
+  if (s.st[k] !== 'work') return '';
+  s.week = Math.min(99, s.week + COST[LANES[k].box ? 'box' : LANES[k].hard]);
+  if (!LANES[k].box && stopsFor(k)) { s.st[k] = 'wait'; s.at[k] = 3; return `${cap(LANES[k].s)} is built, reviewed, and used by its session. It waits for you, and keeps its place.`; }
+  return land(k, true);
+}
+function land(k, alone) {
+  s.st[k] = 'landed'; delete s.nums[k]; s.asks = s.asks.filter(x => x !== k); if (s.tab === k) s.tab = null;
+  if (alone && !LANES[k].box) s.alone.push(k);
+  s.news.unshift({ k, what: alone ? 'alone' : 'landed' });
+  const began = fill(), w = ended();
+  return `${cap(LANES[k].s)} landed${alone ? ' without you' : ''}${began.length ? `, and ${names(began)} started by itself` : ''}${w ? '. Every lane of the run is done, so the walkthrough opens' : ''}.`;
+}
+/* When every lane that the run does by itself has landed, one more session opens: the walkthrough. */
+function ended() {
+  const g = s.now.find(x => swarm(x) && !s.walk && lanesOf(x).filter(included).every(k => s.st[k] === 'landed'));
+  if (!g) return false;
+  s.walk = { g, at: 'work', n: ++s.walks }; return true;
+}
+const untold = () => s.alone.filter(k => !s.got.includes(k));
+const decided = ks => ks.reduce((n, k) => n + LANES[k].dec, 0), things = ks => { const n = decided(ks); return `${n} thing${n === 1 ? '' : 's'}`; };
+/* The goal's "done when" list: its first line is made exact in the interview. */
+const when = g => g !== 'search' || !s.ans.fast ? GOALS[g].when : [`I type three letters and the note is on the screen ${/two/.test(s.ans.fast) ? 'within two seconds' : 'within a second'}.`, ...GOALS[g].when.slice(1)];
+/* Is the goal ready for a swarm? Seven lines, each with what is there or what is missing. */
+function checklist(g) {
+  if (g !== 'search') return [['The plan', false, 'this goal has no plan: nobody has said what would collide']];
+  const ch = QUESTIONS.filter(q => q.part === 'choice'), open = ch.filter(q => !s.ans[q.id]).length, kept = ch.filter(q => s.ans[q.id] === 'Ask me then').length, left = ch.filter(q => s.ans[q.id] === 'You decide').length, x = s.g[g];
+  return [
+    ['What I am after', true, 'two sentences, in your words'],
+    ['Done when', !!s.ans.fast, s.ans.fast ? 'four lines: an agent can check three by using the thing, and one needs your eyes' : 'one of four lines cannot be checked by using the thing: "Search is fast."'],
+    ['Not included', true, 'two lines'],
+    ['Decided ahead', !open, open ? `${W[open]} of ${W[ch.length]} choices that a session would stop for are open` : [`${W[ch.length - kept - left]} decided`, left && `${W[left]} left to the agents`, kept && `${W[kept]} kept for you`].filter(Boolean).join(', ')],
+    ['The plan', true, 'six lanes: what needs what, and what would collide. Each item says how hard it is'],
+    ['An agent can use it', true, 'Almanac and Kiln each say how a change is proven'],
+    ['How it runs', !!x.stops, x.stops ? `you see ${STOPS[x.stops]}. Included: ${INCL[x.incl]}` : 'what you want to see is not said yet'],
+  ];
+}
+const nextQ = () => QUESTIONS.find(q => !s.ans[q.id]);
+
+const DO = {
+  run(g) {
+    if (swarm(g)) return `${cap(g)} runs as a swarm already.`;
+    const open = checklist(g).filter(l => !l[1]).length;
+    s.card = g; s.result = open > 1 ? `${cap(g)} is not ready for a swarm yet: ${W[open]} lines of its checklist are open. Nothing is started.` : `This is what a run of ${g} would be. Nothing is started.`;
+    return 'Nothing starts yet: the planner shows what a run needs, and what is still missing.';
+  },
+  interview() { s.tab = 'brief'; return nextQ() ? 'A thinker interviews you in a tab of its own, one question at a time.' : 'The interview is over: everything it asked is written on the goal.'; },
+  say(id, x) { s.ans[id] = x; const q = nextQ(); return `"${x}" is written on the goal${q ? `. The next question is about ${q.about === 'Done when' ? 'what "done" means' : q.about}` : ', and that was the last question: the goal is ready, but for what you want to see'}.`; },
+  stops(g, v) {
+    s.g[g].stops = v;
+    if (!swarm(g)) return `You would see ${STOPS[v]}.`;
+    s.result = `From now on you see ${STOPS[v]} of ${g}. A lane that is under way keeps its steps.`;
+    return `${cap(STOPS[v])}, for the lanes that start from now on.`;
+  },
+  incl(g, v) { s.g[g].incl = v; if (swarm(g)) fill(); return v === 'landing' ? 'Landing only: the release is offered when it is due, and waits for your "Go".' : `Included: ${INCL[v]}. It runs when everything above it has landed.`; },
+  start(g) {
+    const x = s.g[g], open = checklist(g).filter(l => !l[1]); if (open.length) return `Not yet: "${open[0][0]}" is open on the checklist.`;
+    s.card = null; x.run = 'swarm'; x.held = false; s.from = s.week; s.back = false; if (!s.now.includes(g)) s.now.push(g);
+    const b = fill();
+    s.result = `${cap(g)} runs as a swarm: you see ${STOPS[x.stops]}. ${b.length ? `${cap(W[b.length])} ${b.length > 1 ? 'lanes' : 'lane'} started.` : 'Nothing can start yet.'}`;
+    return `The run is on: ${b.length ? `${names(b)} started` : 'nothing can start yet'}, and no place of ${g} waits for a "Go" any more.`;
+  },
+  notnow() { const g = s.card; s.card = null; s.result = `${cap(g)} stays manual.`; return `${cap(g)} stays manual, and nothing changed.`; },
+  manual(g) {
+    if (!swarm(g)) return `${cap(g)} is manual already.`;
+    const x = s.g[g], under = plan().run.filter(k => G(k) === g && s.st[k] === 'work');
+    x.run = 'manual'; x.held = false; s.card = null; s.back = true; if (s.walk && s.walk.at !== 'done') s.walk = null;
+    s.result = `${cap(g)} is manual again. ${under.length ? `${cap(names(under))} ${under.length > 1 ? 'stop' : 'stops'} for you where ${under.length > 1 ? 'they' : 'it'} would have landed.` : 'Nothing was under way.'} Nothing is lost.`;
+    return `${cap(g)} is manual again: each free place waits for your "Go", and what was under way stops for you in the place of landing.`;
+  },
+  hold(g) { s.g[g].held = true; s.result = `${cap(g)} is held: nothing new starts for it. What is under way goes on to its end.`; return `${cap(g)} is held: nothing new starts for it, and what is under way runs to its end.`; },
+  resume(g) { s.g[g].held = false; const b = fill(); s.result = `${cap(g)} goes on.`; return `${cap(g)} goes on${b.length ? `: ${names(b)} started by itself` : ''}.`; },
+  go() {
+    const o = plan().offer; if (!o.length) return 'There is nothing on offer to start.';
+    o.forEach(k => { s.st[k] = 'work'; s.at[k] = 0; }); plan(); s.you = 'go';
+    s.result = `${cap(W[o.length])} ${o.length > 1 ? 'lanes are' : 'lane is'} started, each in a tab of its own.`;
+    return `"Go" started ${names(o)}.`;
+  },
+  dial(n, own) {
+    if (n < 1 || n > 5) return 'One to five: that is all the dial has.';
+    if (own) s.own = n; else s.dial = n;
+    const b = fill();
+    return `${cap(W[n])} at once${own ? ' for the swarm' : ''}${b.length ? `: ${names(b)} started by itself` : ''}.`;
+  },
+  line(n) {
+    n = Math.max(10, Math.min(100, n));
+    if (V.limit === 'share') s.share = n; else s.line = n;
+    const b = fill();
+    return (V.limit === 'share' ? `This run may take ${n}% of the week` : `A swarm starts nothing new past ${n}% of the week`) + (b.length ? `: ${names(b)} started by itself.` : over() ? ', which is used up: nothing starts by itself.' : '.');
+  },
+  pass() {
+    if (s.five) { s.five = false; const b = fill(); return `The 5-hour limit started anew: the terminal app woke the planner, and each lane was told to go on${b.length ? `. ${cap(names(b))} started` : ''}.`; }
+    const k = plan().works[0]; if (k) return finish(k);
+    if (s.walk && s.walk.at === 'work') { s.walk.at = 'ready'; return 'The walkthrough is through your list, and stops for you.'; }
+    return 'Nothing is at work, so nothing changes while time passes.';
+  },
+  done(k) { if (s.st[k] !== 'wait') return `${cap(LANES[k].s)} does not wait for you.`; s.you = `${s.nums[k]}, it is done`; const t = land(k, false); s.result = `${cap(LANES[k].s)} landed, on your word.`; return t; },
+  answer(k, x) { s.asks = s.asks.filter(y => y !== k); s.st[k] = 'work'; s.at[k] = 0; s.tab = null; s.result = `Passed on to ${LANES[k].s}: "${x}".`; return `You answered "${x}", and ${LANES[k].s} goes on.`; },
+  stopat(k) { s.named.push(k); return `${cap(LANES[k].s)} will stop for you before it lands. The others go as the goal says.`; },
+  tab(k) { s.tab = k; return `You are in the tab of ${LANES[k].s}: everything about it is said there.`; },
+  back() { s.tab = null; return 'Back in the planner.'; },
+  anyway(k) { s.any.push(k); const b = fill(); return `You run ${LANES[k].s} anyway, on your word: whichever of the two lands second takes the other's work in${b.includes(k) ? ', and it started' : ''}.`; },
+  takein(k) { s.later = s.later.filter(x => x !== k); s.in.push(k); const b = fill(); s.result = `${cap(LANES[k].s)} is in the plan of ${G(k)}, on your word.`; return `${cap(LANES[k].s)} is a lane of the run now${b.includes(k) ? ', and it started, since a place was free' : ': it starts when a place is free'}.`; },
+  leave(k) { s.later = s.later.filter(x => x !== k); s.left.push(k); return `${cap(LANES[k].s)} stays under the goal, outside the run. It is there once the run is over.`; },
+  gotit(k) { (k ? [k] : untold()).forEach(x => s.got.push(x)); return 'Got it: that is dealt with.'; },
+  reach() { if (!s.walk || s.walk.at !== 'ready') return 'Nothing asks whether a goal is reached yet: the walkthrough comes when every lane of the run is done.'; const g = s.walk.g; s.walk.at = 'done'; s.reached.push(g); s.g[g].run = 'manual'; s.result = `The goal ${g} is reached, on your word. It is closed.`; s.you = `the ${g} goal is reached`; return `${cap(g)} is reached and closed, on your word and never the swarm's.`; },
+  notyet() {
+    if (!s.walk || s.walk.at !== 'ready') return 'Nothing asks that yet.';
+    s.walk = null; s.in.push('caps'); s.you = 'not yet: it finds nothing when I type in capitals';
+    const b = fill(); s.result = 'Filed under search, and in its plan on your word: search finds nothing in capitals.';
+    return `That is filed under the goal and joins the plan on your word${b.length ? ', and it started' : ''}. A new walkthrough follows it.`;
+  },
+  first(g) { if (!s.now.includes(g)) return `${cap(g)} is not one of your goals for now.`; s.now = [g, ...s.now.filter(x => x !== g)]; const b = fill(); return `${cap(g)} is first: a free place goes to it before any other goal${b.length ? `, and ${names(b)} started by itself` : ''}.`; },
+  fold(key) { s.open[key] = !s.open[key]; return s.open[key] ? 'Unfolded.' : 'Folded again.'; },
+};
+
+/* ---------- The walk. Each step says what just happened, and does it with the model. ---------- */
+const briefed = () => QUESTIONS.forEach(q => { s.ans[q.id] = q.a[0]; });
+const run = (stops = 'end') => { briefed(); s.g.search.stops = stops; DO.start('search'); s.you = 'go'; };
+const v = (k, o) => () => o[V[k]];
+const WALK = [
+  ['Manual, today', () => {}, [
+    ['This is the search goal as you work it today, in <b>manual</b> mode: three lanes can start, and they wait for your "Go".', 'can'],
+    ['You pressed "Go". Each lane builds, is reviewed, and <b>stops for you</b> before it lands: two wait for you now, and one still works.', 'wait', () => { DO.go(); finish('accents'); finish('dates'); s.result = 'Accents and dates are built, and wait for you.'; s.you = ''; }],
+    ['You try dates and say it is done. It lands, and the shared parser, which needed it, is <b>offered</b> and waits for your next "Go". You decide at every step. A swarm is the same board, the same lanes and the same plan: only who decides changes.', 'can', () => DO.done('dates')]]],
+  ['I say what I want, ahead', () => {}, [
+    ['In manual mode you decide as the work goes. A swarm needs those decisions <b>ahead</b>. So the switch to Swarm starts nothing: it shows a <b>checklist</b> of what a run needs, and what is still missing.', 'card', () => { DO.run('search'); s.you = 'run the search goal'; }],
+    ['You say "<b>interview me</b>". A thinker asks you one question at a time, each with what it would choose and why. First what "done" means, until an agent can check each line by using the thing.', 'ask', () => DO.interview()],
+    ['Then <b>the choices it can see coming</b>: what a session would otherwise stop and ask you in the middle of the night. For each one you say which, or "you decide", or "ask me then".', 'ask', () => { DO.say('fast', QUESTIONS[0].a[0]); DO.say('type', QUESTIONS[1].a[0]); }],
+    ['That was the last question. What you decided is on the goal, under <b>"Decided ahead"</b>, and in each item\'s issue, where its session reads it. A run holds to it. This is where your time goes in swarm mode.', 'brief', () => { DO.say('words', QUESTIONS[2].a[0]); DO.say('kiln', QUESTIONS[3].a[0]); }]]],
+  ['I start a run', () => { briefed(); DO.run('search'); s.you = 'run the search goal'; }, [
+    ['Back at the planner, one line of the checklist is left: <b>what you want to see</b>. Under it is what the run would be: the plan as it stands, and what each lane runs on.', 'card'],
+    [v('stops', { two: 'You say <b>only the end</b>: fire and forget. Each item before it lands is the other choice. The release is not included unless you say so, and the limits are the ones you already have.', three: 'You say <b>only the end</b>: fire and forget. Each item, or what you would see when you use the thing, are the other choices. The release is not included unless you say so.' }), 'card', () => DO.stops('search', 'end')],
+    ['You press "Run it". That is your word for the whole plan: three lanes start, and from here <b>no place of this goal waits for a "Go"</b>. Its pill now carries the swarm\'s mark, wherever it stands.', 'board', () => { DO.start('search'); s.you = 'go'; }]]],
+  ['It runs by itself', () => run(), [
+    ['Accents was light work: built, used by its session, reviewed by a second session, and <b>landed without you</b>. Its place is free and nothing fills it: match marks would collide with the search box, and the parser needs dates first. A swarm never runs two side by side that would collide.', 'dial', () => finish('accents')],
+    ['Dates landed, and the shared parser, which needed it, <b>started by itself</b>: nobody said "Go".', 'board', () => finish('dates')],
+    [v('list', { fold: 'You were in another tab all this time. The list says it from anywhere: search is 2 of 5, <b>two are at work</b>, and nothing is for you.', rows: 'You were in another tab all this time. The list says it from anywhere: search is 2 of 5, and its two sessions are blue rows that ask nothing of you.' }), 'list']]],
+  ['It asks me', () => { run(); finish('accents'); }, [
+    ['The search box\'s session meets a choice <b>you would see</b>, and nothing you decided ahead settles it. So this one lane stops and asks. The others go on. The better the interview, the fewer of these.', 'wait', () => { s.st.box = 'ask'; s.asks.push('box'); s.result = 'The search box asks you something. Dates goes on.'; }],
+    [v('answer', { page: 'You answer <b>right here</b>, and your words are passed on to its session. What is cheap to undo and nothing you would see, a session decides itself and <b>writes on its issue</b>.', tab: 'You go to <b>its tab</b> and answer there, as today. What is cheap to undo and nothing you would see, a session decides itself and <b>writes on its issue</b>.' }), 'board', () => DO.answer('box', ASK.a[0])],
+    [v('landed', { end: 'It landed without you: used by its session, reviewed by a second one, each finding answered. Match marks, which would have collided with it, starts by itself now. What was decided on the way is <b>counted in one line</b>, for the end.', each: 'It landed without you: used by its session, reviewed by a second one, each finding answered. Match marks starts by itself now. What was decided on the way <b>waits for your "got it"</b>, landing by landing.' }), 'landed', () => finish('box')]]],
+  ['A stop at each item', () => run('each'), [
+    ['The same run, but you asked to see <b>each item</b>. The lanes still start by themselves, and each one stops before it lands: built, reviewed, and used by its session, with what it saw on the issue.', 'wait', () => { finish('accents'); finish('dates'); s.result = 'Accents and dates are built, and wait for you.'; }],
+    ['What waits for you keeps its place, so finished work does not pile up. With every place taken by a lane that waits, <b>the run stands still</b> until you look. Start it in the evening with five places, and this is the morning that the overnight lane asks for.', 'dial', () => { finish('box'); s.result = 'All three places are taken by lanes that wait for you.'; }],
+    ['You try dates and say it is done: it lands, and the shared parser, which needed it, starts <b>without a "Go"</b>.', 'board', () => DO.done('dates')]]],
+  ['Beside my manual work', () => { s.now = ['fixes', 'search']; run(); s.result = 'Search runs as a swarm. Fixes is manual, and first.'; }, [
+    [v('places', { one: 'You are on two goals: <b>fixes</b>, manual and first, and <b>search</b>, a swarm. One dial holds both and is filled from the first goal: two lanes of fixes are on offer and keep their places while they wait, so the swarm has <b>one</b>.', own: 'You are on two goals: <b>fixes</b>, manual, and <b>search</b>, a swarm. The swarm has <b>two places of its own</b> and filled them at once. Fixes is on offer in the three manual places, and waits for your "Go".' }), 'dial'],
+    ['You press "Go" for the two of fixes. They are yours: each will stop for you. The lane of the swarm beside them will not.', 'board', () => DO.go()],
+    [v('places', { one: 'You say "<b>search first</b>". The cut header is done and lands, and its place goes to the swarm before fixes is offered anything: dates starts by itself.', own: 'The cut header is done and lands. Its place is a manual one, so the next lane of fixes would be <b>offered</b> there and wait. The swarm keeps to its own two.' }), 'board', () => { if (V.places === 'one') { DO.first('search'); s.you = 'search first'; } finish('header'); DO.done('header'); }]]],
+  ['Something comes up', () => { run(); finish('accents'); }, [
+    ['While it builds dates, a session comes across a bug and files it under the goal. A run works <b>the plan you approved</b>: what comes later is not started by itself, and is not slipped into a lane. It is offered.', 'later', () => { s.later.push('nodate'); s.result = 'Filed under search by a session: a note with no date breaks the list. It is outside the run.'; }],
+    ['You press "Take it in": it is a lane of the run now, and since a place is free, it starts at once.', 'board', () => DO.takein('nodate')],
+    ['The search box\'s session ended without a word: its program crashed. The planner <b>started it over, once</b>, in the same worktree and with the steps that were left. A second time, the lane would stop for you.', 'board', () => { s.again.push('box'); s.at.box = 1; s.result = 'The session of the search box ended without a word. It is started over, once.'; }]]],
+  ['The limits', () => { run(); s.week = 64; if (V.limit === 'share') s.from = 53; s.at.box = 1; s.at.dates = 2; }, [
+    [v('limit', { line: 'Beside the dial is <b>a line on the week</b>: a swarm starts nothing new once 70% of the week\'s limit is used, so that your own work keeps its room. The week is at 64%.', share: 'Beside the dial, the run has <b>a share of the week</b>: 15%. Everything on this login counts in, your own work too, since nobody can tell the two apart. It took 11% so far.', count: 'Nothing but the dial holds a run back: it goes on for as long as lanes are left, <b>whatever the week says</b>. The week is at 64%.' }), 'week'],
+    [v('limit', { line: 'Two more landed, and the week reached the line. <b>Nothing new starts by itself</b>: the shared parser could start, and is on offer for your own "Go", which still counts.', share: 'Two more landed, and the share is used up. <b>Nothing new starts by itself</b>: the shared parser could start, and is on offer for your own "Go", which still counts.', count: 'Two more landed, and the shared parser started by itself at 72% of the week. Nothing but you stops it.' }), 'week', () => { finish('accents'); finish('dates'); s.result = V.limit === 'count' ? 'Accents and dates landed. The shared parser started.' : 'Accents and dates landed. Nothing new starts by itself: the week is past what you set.'; }],
+    [v('limit', { line: 'You say "<b>stop at 80%</b>", and the run goes on: the parser starts.', share: 'You give it <b>25%</b>, and the run goes on: the parser starts.', count: 'There is nothing to set here.' }), 'board', () => { if (V.limit !== 'count') { DO.line(V.limit === 'share' ? 25 : 80); s.you = V.limit === 'share' ? 'search may take 25%' : 'stop at 80%'; } }],
+    ['In the night <b>the 5-hour limit</b> ran out: every session stopped where it was, the planner too. Nothing is lost. At 3:00 it starts anew, the terminal app wakes the planner, and each lane is told to go on.', 'board', () => { s.five = true; s.result = 'The 5-hour limit ran out at 1:40. Everything goes on at 3:00.'; }]]],
+  ['Hold it, or take it back', () => { run(); finish('accents'); }, [
+    ['You say "<b>hold search</b>": nothing new starts for it, and what is under way runs to its end. Dates lands, and the shared parser, which could start now, waits for your "go on with search".', 'can', () => { DO.hold('search'); finish('dates'); s.you = 'hold search'; }],
+    ['You say "<b>take search back</b>". The goal is manual again, and nothing is lost: the search box, which would have landed by itself, will stop for you, and the parser waits for a "Go".', 'board', () => { DO.manual('search'); s.you = 'take search back'; }],
+    ['The search box is built and stops for you, as any manual lane does. What the run decided without you so far is <b>told once</b>, for your "got it".', 'told', () => { finish('box'); }]]],
+  ['The end', () => { if (V.limit === 'share') s.share = 40; run(); ['accents', 'dates', 'box', 'parser', 'marks'].forEach(finish); s.result = 'Everything the run does by itself has landed. The walkthrough is at work.'; }, [
+    [v('end', { walk: 'Every lane the run does by itself has landed. One more session opens, <b>the walkthrough</b>: it goes down your "done when" list and uses the thing for each line, as it is on main now. The release was not included, so it is on offer.', sum: 'Every lane the run does by itself has landed. One more session opens, <b>the walkthrough</b>: it gathers what each item\'s session saw, line by line of your "done when" list. The release was not included, so it is on offer.' }), 'card'],
+    ['It stops for you with <b>your own list</b>: what was seen for each line, what needs your eyes, what the run decided without you with the one you would most likely overrule first, and what nobody tried.', 'card', () => { DO.pass(); s.result = 'The walkthrough of search is ready, and waits for you.'; }],
+    ['You try it yourself and say "<b>not yet</b>: it finds nothing when I type in capitals". That is filed under the goal and joins the plan on your word, the run goes on, and a new walkthrough follows.', 'board', () => DO.notyet()],
+    ['Capitals landed, the second walkthrough saw it, and you say "<b>the search goal is reached</b>". It is closed on your word, never the swarm\'s.', 'goal', () => { finish('caps'); DO.pass(); DO.reach(); }]]],
+  ["The swarm's pill", () => { s.now = ['search', 'fixes']; run(); finish('accents'); s.result = 'Search runs as a swarm. Fixes is manual.'; }, [
+    ['A goal that a swarm runs has <b>a pill of its own</b>, wherever a goal\'s pill stands: the diamond gives way to the swarm\'s mark. Here is every mark in every colour. Press one, and the list and the page wear it.', 'sheet'],
+    [v('label', { none: 'With the mark in the pill, the word "by hand" under a goal can go, and <b>nothing</b> takes its place. The other choice, under "What to pick", is a word: manual, or swarm.', words: 'Where "by hand" stands today, a goal says <b>manual</b> or <b>swarm</b>. The other choice, under "What to pick", is no word at all: the pill says it.' }), 'card-search']],
+    true],
+];
+
+/* ---------- Drawing ---------- */
+const a = (f, ...x) => `data-do="${f}" data-x='${JSON.stringify(x)}'`;
+const btn = (say, kind, f, ...x) => `<button class="btn ${kind}" ${a(f, ...x)}>${say}</button>`;
+/* A goal's pill. `as` draws it as a swarm's with a given mark and colour, for the sheet. */
+const pill = (g, as, big) => { const r = as ? true : swarm(g); return `<span class="goal ${r ? (as ? as[1] : V.tint) : ''} ${r && !as && s.g[g].held ? 'held' : ''} ${big ? 'big' : ''}">${r ? ICON[as ? as[0] : V.mark] : '<span class="dia">◆</span>'}${GOALS[g].num} ${g}</span>`; };
+const tag = (x, c = '') => `<span class="tag ${c}">${x}</span>`;
+const word = g => s.reached.includes(g) ? tag('reached', 'gn') : V.label === 'words' ? tag(swarm(g) ? `swarm${s.g[g].held ? ', held' : ''}` : 'manual', swarm(g) ? 'pk' : '') : swarm(g) && s.g[g].held ? tag('held') : '';
+const nums = k => (LANES[k].nums || []).map(n => `<span class="num">${n}</span>`).join(' ');
+const ln = k => s.nums[k] ? `<span class="ln ${live(k) ? '' : 'off'}">${s.nums[k]}</span>` : '';
+const model = k => RUNS[LANES[k].box ? 'box' : LANES[k].hard];
+const count = g => { const l = lanesOf(g).filter(k => !LANES[k].box); return { done: l.filter(k => s.st[k] === 'landed').length, total: l.length }; };
+const ring = g => { const c = count(g), r = 5.5, len = 2 * Math.PI * r; return `<svg class="ring" viewBox="0 0 14 14"><circle class="bg" cx="7" cy="7" r="${r}"/><circle class="fg" cx="7" cy="7" r="${r}" stroke-dasharray="${len * c.done / (c.total || 1)} ${len}"/></svg>`; };
+const forYou = () => P.waits.length + (s.card ? 1 : 0) + (s.walk && s.walk.at === 'ready' ? 1 : 0);
+
+function stepLine(k) {
+  const list = stepsOf(k), at = s.st[k] === 'wait' ? list.length - 1 : s.at[k] || 0;
+  return `<span class="stp">${list.map((x, i) => i === at ? `<b>${x}</b>` : i < at ? x + ' ✓' : x).join(' → ')}</span>`;
+}
+function why(k) {
+  const h = held(k), l = LANES[k];
+  if (h.kind === 'beside') return `Would collide with ${LANES[h.of[0]].s}: ${l.both}.`;
+  return l.needs === 'rest' ? 'Needs all above first.' : `Needs ${names(h.of)} first${l.why ? `: ${l.why}` : ''}.`;
+}
+const head = k => `<div>${LANES[k].repo === GOALS[G(k)].repo ? '' : tag(LANES[k].repo) + ' '}<span class="t">${LANES[k].t}</span> ${nums(k)}</div>`;
+function lane(k, i, kind) {
+  const l = LANES[k], first = i ? '' : 'first';
+  if (kind === 'has') return `<div class="row ${first} dimmed"><div class="g">${head(k)}<div class="s m">${why(k)}</div>${held(k).kind === 'beside' ? `<div>${btn('Run it anyway', 'quiet', 'anyway', k)}</div>` : ''}</div></div>`;
+  if (kind === 'can') {
+    const off = P.offer.includes(k), mine = sw(k);
+    const says = off ? `"Go" starts it on ${model(k)}${mine && l.box ? '. Not included in the run' : ''}` : mine && s.g[G(k)].held ? 'Held: it starts when you say "go on"' : mine ? `Starts by itself when a place is free, on ${model(k)}` : 'Can start once a place is free';
+    const stop = mine && !l.box && s.g[G(k)].stops === 'end' && !s.named.includes(k) ? `<div>${btn('Stop for me at this one', 'quiet', 'stopat', k)}</div>` : '';
+    return `<div class="row ${first} ${off ? '' : 'dimmed'}">${ln(k)}<div class="g">${head(k)}<div class="s m">${says}.${s.named.includes(k) ? ' It will stop for you before it lands.' : ''}</div>${off ? '' : stop}</div></div>`;
+  }
+  const st = s.st[k], asks = st === 'ask', waits = st === 'wait', page = V.answer === 'page';
+  const state = s.five ? '<span class="st idle"><span class="dot"></span>stopped at the 5-hour limit · goes on at 3:00</span>'
+    : `<span class="st ${st === 'work' ? 'working' : 'blocked'}">${st === 'work' ? '<span class="tile"></span>works' : '<span class="dot"></span>waits for you'}</span>`;
+  const here = asks ? `<div class="strip" data-wait><div><b>It asks:</b> ${ASK.q}</div><div class="line">${page ? ASK.a.map((x, j) => btn(x, j ? '' : 'need', 'answer', k, x)).join('') : ''}${btn('Go to its tab', page ? 'quiet' : 'need', 'tab', k)}</div></div>`
+    : waits ? `<div class="strip" data-wait><div>Built, reviewed, and used by its session: 4 things seen, 1 not tried. Not landed. <b>It asks:</b> try it, or say it is done.</div><div class="line">${page ? btn('It is done', 'need', 'done', k) : ''}${btn('Go to its tab', page ? 'quiet' : 'need', 'tab', k)}</div></div>` : '';
+  return `<div class="row ${first}">${ln(k)}<div class="g">${head(k)}<div class="line">${stepLine(k)}</div><div class="line">${state}<span class="end">${tag(model(k).split(',')[0])}</span></div>${here}${s.again.includes(k) ? '<div class="note">Its session ended without a word, and was started over once. A second time, it stops for you.</div>' : ''}${s.any.includes(k) ? `<div class="note">You ran it anyway: ${l.both.replace('both ', 'both lanes ')}, so whichever lands second takes the other's work in.</div>` : ''}</div></div>`;
+}
+const sec = (title, at, body, end = '', cls = '') => `<div class="sec ${cls}" data-at="${at}"><h3>${title}${end}</h3><div class="in">${body}</div></div>`;
+const places = (n, taken, own) => `<span class="places">${[1, 2, 3, 4, 5].map(i => { const k = taken[i - 1]; return `<button class="${k ? 'taken ' + (s.st[k] === 'work' && !s.five ? 'working' : s.st[k] === 'work' ? 'idle' : 'blocked') : i <= n ? 'in' : ''}" aria-label="${W[i]} at once" ${a('dial', i, !!own)}>${k ? s.nums[k] : i <= n ? '' : i}</button>`; }).join('')}</span>`;
+/* Why fewer start than there are places. */
+function short() {
+  if (s.five) return '<b>Everything is stopped at the 5-hour limit.</b> It starts anew at 3:00, and each lane goes on from where it was.';
+  if (!P.free) return P.waits.length && !P.works.length ? `<b>The run stands still</b> until you looked at one of the ${W[P.waits.length]} that wait.` : '';
+  const g = s.now.find(x => swarm(x));
+  if (g && s.g[g].held && P.can.some(sw)) return `<b>${cap(g)} is held</b>: nothing new starts for it. ${btn('Go on', 'quiet', 'resume', g)}`;
+  if (g && over() && P.can.some(k => sw(k) && included(k))) return `<b>Nothing new starts by itself</b>: ${V.limit === 'share' ? 'the run used its share of the week' : 'the week is past the line'}. Your own "Go" still does.`;
+  if (P.upto.length < P.free && P.has.length) return `<b>${P.upto.length ? 'No more' : 'Nothing'} can start now</b>: ${P.has.filter(k => LANES[k].needs !== 'rest').map(k => held(k).kind === 'beside' ? `${LANES[k].s} would collide with ${LANES[held(k).of[0]].s}` : `${LANES[k].s} needs ${names(held(k).of)} first`).join(', and ') || 'the release needs all above first'}.`;
+  return '';
+}
+function weekBox() {
+  const sh = V.limit === 'share', at = sh ? took() : s.week, top = sh ? s.share : s.line, on = s.now.some(swarm) || s.card;
+  if (V.limit === 'count') return `<div class="group" data-at="week"><div class="sub">The week</div><div class="s m">${s.week}% of the week is used. Nothing but the dial holds a run back.</div></div>`;
+  const bar = `<div class="week ${over() ? 'over' : ''}"><i style="width:${Math.min(100, sh ? 100 * at / top : at)}%"></i>${sh ? '' : `<b style="left:${top}%"></b>`}</div>`;
+  const say = sh ? `This run took <b>${at}%</b> of the week, of the <b>${top}%</b> it may take. Your other work is counted in.` : `<b>${s.week}%</b> of the week is used. A swarm starts nothing new past <b>${top}%</b>.`;
+  return `<div class="group" data-at="week"><div class="sub">${sh ? "The run's share of the week" : 'A line on the week'}<span class="end line">${btn('−', 'quiet', 'line', top - (sh ? 5 : 10))}${btn('+', 'quiet', 'line', top + (sh ? 5 : 10))}</span></div>${on ? bar : ''}<div class="s ${on ? '' : 'm'}">${say}</div></div>`;
+}
+function planning() {
+  const one = V.places === 'one', hand = P.run.filter(k => !sw(k)), mine = P.run.filter(sw);
+  const bits = [P.works.length && `${P.works.length} work${P.works.length > 1 ? '' : 's'}`, P.waits.length && `${P.waits.length} wait${P.waits.length > 1 ? '' : 's'} for you`, `${P.free ? W[P.free] : 'no'} place${P.free === 1 ? '' : 's'} free`].filter(Boolean).join(' · ');
+  const dial = one ? `<div class="line">${places(s.dial, P.run)}<span><b>${cap(W[s.dial])}</b> at once</span></div>`
+    : `<div class="line">${places(s.dial, hand)}<span>Manual: <b>${W[s.dial]}</b> at once</span></div><div class="line">${places(s.own, mine, true)}<span>The swarm: <b>${W[s.own]}</b> at once</span></div>`;
+  const x = short();
+  return sec('Planning', 'planning', `<div class="group" data-at="dial"><div class="sub first">How many at once</div>${dial}<div class="s m">${bits}</div>${x ? `<div>${x}</div>` : ''}</div>${weekBox()}`);
+}
+/* The checklist: what a run needs, line by line. */
+const checksShort = g => `<div class="line">${checklist(g).map(([t, ok]) => `<span class="s ${ok ? '' : 'or'}"><span class="${ok ? 'gr' : ''}">${ok ? '✓' : '○'}</span> ${t}</span>`).join('')}</div>`;
+const checks = g => checklist(g).map(([t, ok, say], i) => `<div class="ck ${i ? '' : 'first'} ${ok ? 'ok' : 'no'}"><i>✓</i><div><div class="t">${t}</div><div class="s ${ok ? 'm' : 'why'}">${cap(say)}.</div></div></div>`).join('');
+/* Is the goal ready, and what would the run be: shown once, before anything starts. */
+function runCard() {
+  const g = s.card, x = s.g[g], l = [...lanesOf(g)], list = checklist(g), open = list.filter(c => !c[1]), talk = open.some(c => c[0] !== 'How it runs');
+  const rows = l.map(k => `<tr><td class="t">${LANES[k].s}${LANES[k].repo === GOALS[g].repo ? '' : ' ' + tag(LANES[k].repo)}</td><td>${tag(model(k).split(',')[0])}</td><td>${LANES[k].box ? (x.incl === 'landing' ? 'not included: offered when it is due' : 'included, when all above landed') : held(k) ? why(k).replace(/\.$/, '') : 'can start at once'}</td></tr>`).join('');
+  const stops = (V.stops === 'three' ? ['each', 'seen', 'end'] : ['each', 'end']).map(k => `<button class="${x.stops === k ? 'on' : ''}" ${a('stops', g, k)}>${cap(STOPS[k])}</button>`).join('');
+  const incl = ['landing', 'releases', 'all'].map(k => `<button class="${x.incl === k ? 'on' : ''}" ${a('incl', g, k)}>${cap(INCL[k])}</button>`).join('');
+  const lim = V.limit === 'line' ? `, and nothing new past ${s.line}% of the week (it is at ${s.week}%)` : V.limit === 'share' ? `, and the run may take ${s.share}% of the week` : '';
+  const sees = { each: 'Each lane stops before it lands, built, reviewed and used by its session. Only its start needs no "Go".', end: 'Each item lands without you, once its session used it and a second session reviewed it. You get a walkthrough at the end.', seen: 'A lane that changes what you see or do stops for you: three of these five. The parser and accents land by themselves.' }[x.stops] || 'Say which, and the run can start.';
+  const ready = `<div class="group" data-at="brief"><div class="sub first">Ready for a swarm? <em>${list.length - open.length} of ${list.length}</em></div>${talk ? `<div>${checks(g)}</div>` : checksShort(g)}${!talk ? '' : g === 'search' ? `<div class="strip"><div>A run decides for you, so it needs your decisions ahead. A thinker asks you for them, one at a time.</div><div class="line">${btn('Start the interview', 'need', 'interview')}</div></div>` : `<div class="note">Say "plan the ${g} goal" first. The mock has an interview for search only.</div>`}</div>`;
+  const rest = talk ? '' : `<div class="group"><div class="sub">You see</div><div><span class="seg">${stops}</span></div><div class="s m">${sees}</div></div>
+    <div class="group"><div class="sub">Included</div><div><span class="seg">${incl}</span></div></div>
+    <div class="group"><div class="sub">The plan, as it stands</div><table class="pl">${rows}</table></div>
+    <div class="group"><div class="sub">The limits</div><div class="s">${cap(W[V.places === 'one' ? s.dial : s.own])} at once${lim}.</div></div>
+    <div class="group"><div class="sub">Never by itself</div><div class="s m">An issue that comes later, a first install, two lanes side by side that would collide, and saying that the goal is reached.</div></div>`;
+  return sec(`Run ${g} as a swarm?`, 'card', `<div>${pill(g)} ${GOALS[g].title}</div>${ready}${rest}
+    <div class="line" style="margin-top:4px"><button class="btn need" ${a('start', g)} ${open.length ? 'disabled' : ''}>Run it</button>${btn('Not now', '', 'notnow')}</div>`, '', 'ask');
+}
+/* The interview: the thinker's own page, while you are in its tab. */
+function briefPage() {
+  const g = 'search', q = nextQ(), i = QUESTIONS.indexOf(q), done = QUESTIONS.filter(x => s.ans[x.id]);
+  const ask = q ? sec(`It asks · ${i + 1} of ${QUESTIONS.length}`, 'ask', `<div class="s m">About ${q.about === 'Done when' ? 'what "done" means' : q.about}</div><div>${q.q}</div><div class="s m">I would say "${q.a[0]}": ${q.why}.</div>
+      <div class="line">${btn(q.a[0], 'need', 'say', q.id, q.a[0])}${btn(q.a[1], '', 'say', q.id, q.a[1])}${q.part === 'choice' ? (q.a.includes('Ask me then') ? '' : btn('Ask me then', '', 'say', q.id, 'Ask me then')) + btn('You decide', '', 'say', q.id, 'You decide') : ''}</div>`, '', 'ask')
+    : sec('The interview is over', 'ask', `<div>Everything I could see coming is settled, and written on the goal and in each item's issue. What you want to see of the run is said to the planner.</div><div class="line">${btn('Back to the planner', 'need', 'back')}</div>`);
+  const said = done.length ? sec('Decided ahead', 'said', done.map((x, j) => `<div class="ck ${j ? '' : 'first'} ok"><i>✓</i><div><div class="s m">${x.about === 'Done when' ? 'Done when' : cap(x.about)}</div><div>${x.id === 'fast' ? when(g)[0] : s.ans[x.id] === 'You decide' ? 'Left to the agents.' : s.ans[x.id] === 'Ask me then' ? 'Kept for you: a run asks you then.' : s.ans[x.id] + '.'}</div></div></div>`).join('')) : '';
+  return `<div class="ptab">think-${g} · the interview</div><div class="scroll">${sec('Ready for a swarm?', 'brief', `<div>${pill(g)} ${GOALS[g].title}</div><div>${checks(g)}</div>`)}${ask}${said}</div><div class="foot">${btn('Back to the planner', '', 'back')}<span>A thinker changes no file. It writes on the goal and on its items.</span></div>`;
+}
+/* The walkthrough: the goal's own "done when" list, each line with what was seen. */
+function walkCard() {
+  const w = s.walk, g = w.g, sum = V.end === 'sum', A = s.alone.filter(k => G(k) === g), list = when(g);
+  if (w.at === 'done') return '';
+  if (w.at === 'work') return sec(`The walkthrough of ${g}`, 'card', `<div class="line"><span class="st working"><span class="tile"></span>works</span><span class="m">${sum ? 'It reads what each item\'s session saw.' : 'It uses the thing as it is on main, in a home of its own.'}</span></div><div class="s m">Line 2 of ${list.length} of your "done when" list.</div>`);
+  const saw = sum ? ['Shown by the try of the search box <span class="num">#18</span>: "mar" gave three rows.', 'Shown by the try of dates <span class="num">#19</span>: "last march" gave 12 notes.', 'Shown by the try of match marks <span class="num">#20</span>: the letters were marked.']
+    : ['Typed "mar" with 400 notes: three rows, in under a second.', 'Typed "last march": the 12 notes of March 2026.', '"mar" is marked in each of the three rows.'];
+  const lines = list.map((x, i) => i < 3 ? `<div class="wl ${i ? '' : 'first'}"><b class="gr">✓ ${sum ? 'Shown' : 'Seen'}</b><div><div>${x}</div><div class="s m">${saw[i]}</div></div></div>` : `<div class="wl"><b class="m">◻ Not seen</b><div><div>${x}</div><div class="s m">There is no phone here: it needs your eyes.</div></div></div>`).join('');
+  const again = w.n > 1 ? `<div class="wl"><b class="gr">✓ Seen</b><div><div>What you said was missing: capitals.</div><div class="s m">Typed "MAR": the same three rows.</div></div></div>` : '';
+  return sec(`The walkthrough of ${g}${w.n > 1 ? ', again' : ''}`, 'card', `<div>${pill(g)} ${GOALS[g].title}</div>
+    <div class="group"><div class="sub">Done when</div><div>${lines}${again}</div>${sum ? '<div class="note">Nothing was used anew: each line rests on what one item\'s session saw, before the others had landed.</div>' : ''}</div>
+    <div class="group"><div class="sub">Decided without you <em>${things(A)}, in ${A.length} item${A.length === 1 ? '' : 's'}</em></div><div>The one you would most likely overrule: search waits a fifth of a second after your last key before it looks <span class="num">#18</span>.</div><div class="s m">All of them are on each item's issue.</div></div>
+    <div class="group"><div class="sub">Nobody tried</div><div class="s">The list with more than 10,000 notes.</div></div>
+    <div class="group"><div class="sub">What it took</div><div class="s">${W[A.length] ? cap(W[A.length]) : A.length} lanes, ${A.length * 2} sessions, from 21:10 to 01:40. The week went from ${s.from}% to ${s.week}%, your other work counted in.</div></div>
+    <div class="strip"><div><b>It asks:</b> is the ${g} goal reached?</div><div class="line">${btn('It is reached', 'need', 'reach')}${btn('Not yet', '', 'notyet')}</div></div>`, '', 'ask');
+}
+function goalBox(g) {
+  const x = s.g[g], c = count(g), of = ks => ks.filter(k => G(k) === g), r = of(P.run), cn = of(P.can), h = of(P.has), reached = s.reached.includes(g);
+  const landed = lanesOf(g).filter(k => s.st[k] === 'landed'), A = s.alone.filter(k => G(k) === g), U = untold().filter(k => G(k) === g);
+  const sw_ = `<span class="seg pink end">${[['manual', 'Manual'], ['run', 'Swarm']].map(([f, say]) => `<button class="${(f === 'run') === swarm(g) ? 'on' : ''}" ${a(f, g)}>${say}</button>`).join('')}</span>`;
+  const runs = swarm(g) ? `<div class="line s"><span>You see <b>${STOPS[x.stops]}</b>. Included: ${INCL[x.incl]}.</span><span class="end line">${x.held ? btn('Go on', 'quiet', 'resume', g) : btn('Hold', 'quiet', 'hold', g)}${btn('Take it back', 'quiet', 'manual', g)}</span></div>` : '';
+  const top = `<div class="gt" data-at="goal"><div class="line" style="flex-wrap:nowrap">${pill(g)}${reached ? '' : word(g)}<span class="s m">${c.done} of ${c.total}</span>${ring(g)}${reached ? `<span class="end">${tag('Reached', 'gn')}</span>` : sw_}</div><div class="name">${GOALS[g].title}</div>${runs}</div>`;
+  if (reached) return `<div class="sec">${top}<div class="in"><div class="s m">Closed on your word. ${landed.length} items landed, ${A.length} of them without you.</div></div></div>`;
+  const last = of(P.offer).slice(-1)[0];
+  const under = r.length ? `<div class="group" data-at="board"><div class="sub first">Under way</div><div>${r.map((k, i) => lane(k, i, 'run')).join('')}</div></div>` : '';
+  const can = cn.length ? `<div class="group" data-at="can"><div class="sub ${r.length ? '' : 'first'}">${swarm(g) ? 'Next' : 'Can start now'}</div><div>${cn.map((k, i) => lane(k, i, 'can') + (k === last ? '<div class="cut">"Go" starts up to here</div>' : '')).join('')}</div></div>` : '';
+  const hasOpen = s.open['has-' + g] ?? (P.free > P.upto.length), b = h.filter(k => held(k).kind === 'beside').length, n = h.length - b;
+  const has = h.length ? `<div class="group"><div class="sub ${r.length || cn.length ? '' : 'first'}">Has to wait <em>${[n && `${n} need${n > 1 ? '' : 's'} another first`, b && `${b} would collide`].filter(Boolean).join(', ')}</em><button class="btn quiet end" ${a('fold', 'has-' + g)}>${hasOpen ? 'Fold' : 'Show'}</button></div>${hasOpen ? `<div>${h.map((k, i) => lane(k, i, 'has')).join('')}</div>` : ''}</div>` : '';
+  const later = of(s.later).map(k => `<div class="strip" data-at="later"><div><b>Came later</b>, and is outside the run: ${LANES[k].t} ${nums(k)}. <span class="m">${LANES[k].later}</span></div><div class="line">${btn('Take it in', 'need', 'takein', k)}${btn('Leave it for after', '', 'leave', k)}</div></div>`).join('')
+    + of(s.left).map(k => `<div class="s m">Outside the run, for after: ${LANES[k].t} ${nums(k)}.</div>`).join('');
+  /* What landed: one line that counts it, or a line for each that waits for "got it". */
+  let done = '';
+  if (landed.length) {
+    const each = V.landed === 'each' || s.back, open = s.open['done-' + g];
+    const row = k => `<div class="line s">${tag('Landed', 'gn')}<span>${LANES[k].s}</span>${nums(k)}<span class="m">${A.includes(k) ? `without you · used ✓ · reviewed by another ✓ · ${LANES[k].dec} decided on the way` : LANES[k].box ? 'released' : 'on your word'}</span></div>`;
+    const told = U.length && each ? (s.back ? `<div class="strip" data-at="told"><div><b>Decided without you</b> while ${g} ran: ${things(U)}, in ${W[U.length] || U.length} item${U.length > 1 ? 's' : ''}. They are on each item's issue.</div><div class="line">${btn('Got it', 'need', 'gotit')}</div></div>`
+      : U.map(k => `<div class="strip" data-at="told"><div><b>Decided without you</b> on ${LANES[k].s} ${nums(k)}: ${LANES[k].dec} thing${LANES[k].dec > 1 ? 's' : ''} on the way. They are on its issue.</div><div class="line">${btn('Got it', 'need', 'gotit', k)}</div></div>`).join('')) : '';
+    const sum = `${W[landed.length] ? cap(W[landed.length]) : landed.length} landed${A.length ? `, ${W[A.length] || A.length} without you: ${things(A)} decided on the way` : ''}.`;
+    done = `<div class="group" data-at="landed"><div class="sub ${r.length || cn.length || h.length ? '' : 'first'}">Landed<button class="btn quiet end" ${a('fold', 'done-' + g)}>${open ? 'Fold' : 'Show'}</button></div><div class="s">${sum}</div>${open ? landed.map(row).join('') : ''}${told}</div>`;
+  }
+  return `<div class="sec">${top}<div class="in">${under}${can}${has}${later}${done}${under || can || has || later || done ? '' : '<div class="m">Nothing is left under it.</div>'}</div></div>`;
+}
+function other() {
+  const w = s.walk, rows = [];
+  if (w && w.at !== 'done') rows.push(`<div class="line">${tag(w.at === 'ready' ? 'waits for you' : 'works', w.at === 'ready' ? 'blocked' : 'bl')}<span>walk-${w.g}</span>${pill(w.g)}</div><div class="s m">The walkthrough: it holds no item and changes no file.</div>`);
+  if (s.card && Object.keys(s.ans).length && nextQ()) rows.push(`<div class="line">${tag('asks you', 'blocked')}<span>think-${s.card}</span>${pill(s.card)}</div><div class="s m">The interview: it is in a tab of its own.</div>`);
+  return rows.join('') || `<div class="line">${P.waits.length ? 'What waits for you is on its lane.' : '<span class="dot done"></span>No session waits for you.'}</div>`;
+}
+function foot() {
+  if (s.five) return '<span>Everything is stopped until 3:00.</span>';
+  if (s.card) return '<span>The planner asks one thing: run it, or not.</span>';
+  if (P.offer.length) return `${btn('Go', 'need', 'go')}<span>starts</span>${P.offer.map(ln).join('')}`;
+  const n = forYou();
+  return n ? `<span>Nothing to start. ${cap(W[n] || String(n))} ${n > 1 ? 'things wait' : 'thing waits'} for you.</span>` : `<span>${s.now.some(swarm) ? 'Nothing needed from you: the run fills its own places.' : 'Nothing to start.'}</span>`;
+}
+function panel() {
+  if (s.tab === 'brief') return briefPage();
+  const top = s.card ? runCard() : s.walk ? walkCard() : '';
+  return `<div class="ptab">planner · the planner's page</div><div class="scroll">${sec('Result', 'result', `<div>${s.result}</div>`)}${top}${planning()}${s.now.map(goalBox).join('')}${s.reached.filter(g => !s.now.includes(g)).map(goalBox).join('')}${sec('Other sessions', 'other', other())}</div><div class="foot" data-at="foot">${foot()}</div>`;
+}
+function list() {
+  const n = forYou();
+  const card = g => {
+    const c = count(g), r = P.run.filter(k => G(k) === g), need = r.filter(k => s.st[k] !== 'work'), work = r.filter(k => s.st[k] === 'work'), open = V.list === 'rows' || !swarm(g) || s.open['list-' + g];
+    const row = k => `<div class="lr ${s.st[k] === 'work' ? 'working' : 'blocked'}"><span>${LANES[k].t}</span>${s.st[k] === 'work' && !s.five ? '<span class="tile"></span>' : ''}</div>`;
+    const fold = work.length && swarm(g) && V.list === 'fold' ? `<button class="lr fold working" ${a('fold', 'list-' + g)}><span>${s.five ? `${cap(W[work.length])} stopped at the limit` : `${cap(W[work.length])} at work`}</span>${s.five ? '' : '<span class="tile"></span>'}<span class="m">${open ? '▾' : '▸'}</span></button>` : '';
+    const w = s.walk && s.walk.g === g && s.walk.at !== 'done' ? `<div class="lr ${s.walk.at === 'ready' ? 'blocked' : 'working'}"><span>The walkthrough</span>${s.walk.at === 'work' ? '<span class="tile"></span>' : ''}</div>` : '';
+    const t = g === 'search' && (s.tab === 'brief' || s.card === g && Object.keys(s.ans).length && nextQ()) ? `<div class="lr ${nextQ() ? 'blocked' : 'idle'}"><span>think-${g}: the interview</span></div>` : '';
+    return `<div class="gc" data-at="card-${g}"><div class="line">${pill(g)}${word(g)}<span class="end s m">${c.done} of ${c.total}</span>${ring(g)}</div><div>${GOALS[g].title}</div>${need.map(row).join('')}${fold}${open ? work.map(row).join('') : ''}${w}${t}</div>`;
+  };
+  return `<div class="pc ${n ? 'need' : ''}" data-at="list">Planner<span class="end s" style="font-weight:600">${n ? `${n} for you` : 'nothing for you'}</span></div><div class="lh">Now</div>${s.now.filter(g => !s.reached.includes(g)).map(card).join('') || '<div class="s m" style="padding:0 4px">Nothing.</div>'}${s.reached.length ? `<div class="lh">Reached</div>${s.reached.map(card).join('')}` : ''}`;
+}
+/* Every mark in every colour, to compare side by side. A press picks both. */
+function sheet() {
+  const marks = PICK.mark[2], tints = PICK.tint[2];
+  const cell = (m, t) => `<button class="cell ${V.mark === m && V.tint === t ? 'on' : ''}" data-mark="${m}" data-tint="${t}" aria-label="${m}, ${t}">${pill('search', [m, t], true)}${pill('search', [m, t])}</button>`;
+  return `<div class="tab">The swarm's pill · every mark, in every colour</div><div class="out sheet">
+    <table data-at="sheet"><tr><th></th>${tints.map(t => `<th>${t[1]}${t[0] === PICK.tint[1] ? ' ★' : ''}</th>`).join('')}</tr>${marks.map(m => `<tr><th>${m[1]}${m[0] === PICK.mark[1] ? ' ★' : ''}</th>${tints.map(t => `<td>${cell(m[0], t[0])}</td>`).join('')}</tr>`).join('')}</table>
+    <div class="m s" style="margin:14px 0 8px">Each is drawn twice: large, to see the shape, and at the size it has in the list. Beside a manual goal, in a goal's card:</div>
+    <div class="line" style="gap:12px;align-items:stretch"><div class="ctx"><div class="line">${pill('search')}${word('search')}<span class="end s m">1 of 5</span></div><div>${GOALS.search.title}</div></div><div class="ctx"><div class="line">${pill('fixes')}${word('fixes')}<span class="end s m">0 of 3</span></div><div>${GOALS.fixes.title}</div></div></div>
+    <div class="m s" style="margin:14px 0 0">While a run is held, the mark fades, and Orbit stands still. A goal that is reached has its diamond back.</div></div>`;
+}
+function term() {
+  if (WALK[sc][3] && !s.tab) return sheet();
+  if (s.tab === 'brief') { const q = nextQ(), done = QUESTIONS.filter(x => s.ans[x.id]);
+    return `<div class="tab" data-at="term">${tag('think-search', q ? 'blocked' : '')} the interview</div><div class="out"><div class="you">› You are a thinker. From the person: make the search goal ready for a swarm.</div>
+      <div>I read the goal, its six lanes, and the code each one changes. A run will decide for you, so I ask you now what a session would otherwise stop for. One question at a time.</div>
+      ${done.map(x => `<div class="m">${x.q}</div><div class="you">› ${s.ans[x.id].toLowerCase()}</div>`).join('')}
+      ${q ? `<div><b>${q.q}</b><br>I would say "${q.a[0]}": ${q.why}.</div><div class="m">Say which${q.part === 'choice' ? ', or "you decide", or "ask me then"' : ''}.</div>` : '<div><b>That is all I can see coming.</b> It is written on the goal, under "Decided ahead", and in each item\'s issue. Say what you want to see of the run to the planner, and it can start.</div>'}</div>`; }
+  if (s.tab) { const k = s.tab, asks = s.st[k] === 'ask';
+    return `<div class="tab" data-at="term">${tag(`${LANES[k].repo} › ${LANES[k].nums[0].slice(1)}-${LANES[k].s.replace(/^the /, '').replace(/ /g, '-')}`, 'blocked')}</div><div class="out">${asks ? `<div>💬 <b>Result:</b> The box is built, and one thing is yours to say.</div><div>👉 <b>Next:</b> ${ASK.q}<br>1. "${ASK.a[0].toLowerCase()}"<br>2. "${ASK.a[1].toLowerCase()}"<br>I recommend 1: nothing you wrote is then left out of a search.</div><div>${ASK.a.map(x => btn(`Say "${x.toLowerCase()}"`, '', 'answer', k, x)).join(' ')} ${btn('Back to the planner', '', 'back')}</div>`
+      : `<div>💬 <b>Result:</b> ${LANES[k].t} ${nums(k)} is built, reviewed, and used: 4 things seen, 1 not tried. It is not landed.</div><div>👉 <b>Next:</b><br>1. "try it"<br>2. "it is done": it lands, and its issues are closed.</div><div>${btn('Say "it is done"', '', 'done', k)} ${btn('Back to the planner', '', 'back')}</div>`}</div>`; }
+  const tr = (k, x) => `<tr><td>${s.nums[k] || '·'}</td><td>${LANES[k].s} ${nums(k)}</td><td class="m">${x}</td></tr>`;
+  const g = s.now.find(swarm);
+  const goals = s.now.map(q => { const c = count(q); return `${q} ${c.done} of ${c.total}${swarm(q) ? `, a swarm${s.g[q].held ? ' that is held' : ''}` : ''}`; }).join(', then ');
+  const lim = !g ? '' : V.limit === 'line' ? ` Nothing new past ${s.line}% of the week, which is at ${s.week}%.` : V.limit === 'share' ? ` The run took ${took()} of its ${s.share}% of the week.` : '';
+  const rows = P.run.map(k => tr(k, s.five ? '⚪ stopped at the limit' : s.st[k] === 'work' ? '🔵 in progress' : '🟠 needs you')).join('') + P.offer.map(k => tr(k, `💡 "go" starts it on ${model(k)}`)).join('');
+  const rest = P.can.length - P.offer.length, more = [rest > 0 && `${rest} more can start${g ? ', by itself' : ''} once a place is free`, P.has.length && `${P.has.length} ha${P.has.length > 1 ? 've' : 's'} to wait`].filter(Boolean).join(' and ');
+  const news = s.news.slice(0, 3).map(n => cap(n.what === 'began' ? `${LANES[n.k].s} started by itself` : n.what === 'alone' ? `${LANES[n.k].s} landed without you` : `${LANES[n.k].s} landed`));
+  const w = s.walk && s.walk.at === 'ready', U = untold(), open = s.card ? checklist(s.card).filter(l => !l[1]) : [];
+  const ask = !s.card ? '' : open.some(l => l[0] !== 'How it runs') ? `<div>👉 <b>You decide:</b> ${s.card} is not ready for a swarm: ${open.map(l => `"${l[0]}"`).join(' and ')} ${open.length > 1 ? 'are' : 'is'} open. <b>It asks:</b> shall a thinker interview you? Say "interview me", or "not now".</div>`
+    : `<div>👉 <b>You decide:</b> run ${s.card} as a swarm? <b>It asks:</b> ${open.length ? 'what do you want to see? Say "each item" or "only the end".' : 'say "go", or "not now".'}</div>`;
+  const sess = [...P.waits.map(k => `<b>${s.nums[k]}</b> ${LANES[k].s}: ${s.st[k] === 'ask' ? 'it asks you something you would see' : 'built, and it asks: try it, or say it is done'}`), w && `the walkthrough of ${s.walk.g}: is the goal reached?`].filter(Boolean);
+  const none = !s.card && !sess.length;
+  return `<div class="tab">planner</div><div class="out" data-at="term">${s.you ? `<div class="you">› ${s.you}</div>` : ''}<div>💬 <b>Result:</b> ${s.result}</div>
+    ${s.now.length ? `<div>📋 <b>Planning:</b> ${goals}. ${cap(W[s.dial])} at once${V.places === 'own' ? ` for manual work, ${W[s.own]} for the swarm` : ''}.${lim}</div>` : ''}${rows ? `<table>${rows}</table><br>` : ''}
+    ${more ? `<div class="m">${cap(more)}: "show me the whole plan".</div>` : ''}${short() ? `<div class="m">${short().replace(/<button.*?<\/button>/g, '')}</div>` : ''}
+    ${ask}${none ? `<div>ℹ️ <b>Nothing needed from you${P.offer.length ? '</b> until you say "go".' : '.</b>'}</div>` : ''}
+    ${sess.length ? `<div>🟠 <b>Other sessions:</b><br>${sess.map(x => '· ' + x).join('<br>')}</div>` : ''}
+    ${news.length || U.length ? `<div>📣 <b>News:</b> ${news.join('. ')}${news.length ? '.' : ''}${U.length && (V.landed === 'each' || s.back) ? ` Decided without you: ${things(U)} in ${U.length} item${U.length > 1 ? 's' : ''}. Say "got it" once you have read them.` : U.length ? ` ${things(U)} decided on the way so far: the walkthrough will say ${decided(U) === 1 ? 'it' : 'them'}.` : ''}</div>` : ''}
+    <div>🧭 <b>For you:</b> ${[s.card && '👉 1 question about the plan', P.offer.length && `💡 ${P.offer.length} on offer`, sess.length ? `🟠 ${sess.length} wait${sess.length > 1 ? '' : 's'}` : 'no session waits'].filter(Boolean).join(' · ')}</div></div>
+    <form id="say">›<input name="w" autocomplete="off" aria-label="say something to the planner" placeholder="run the search goal"></form>`;
+}
+/* What can be typed. */
+const HELP = 'The mock knows: "run the search goal", "interview me", "each item", "only the end", "go", "three at once", "stop at 80%", "hold search", "go on with search", "take search back", "search first", "2, it is done", "take it in", "got it", "the search goal is reached", "not yet".';
+function typed(t) {
+  const w = t.toLowerCase().trim().replace(/[."]/g, ''), goal = x => Object.keys(GOALS).find(g => x.includes(g)); let m;
+  if (m = w.match(/^(one|two|three|four|five|[1-5]) at once$/)) return DO.dial(W.includes(m[1]) ? W.indexOf(m[1]) : +m[1]);
+  if (m = w.match(/^stop at (\d+)\s*%?$/)) return DO.line(+m[1]);
+  if (/^run /.test(w) && /anyway$/.test(w)) { const k = plan().has.find(x => held(x).kind === 'beside'); return k ? DO.anyway(k) : 'Nothing waits that you could run anyway.'; }
+  if (/^run /.test(w) && goal(w)) { const g = goal(w), r = DO.run(g); if (s.card && /each item/.test(w)) DO.stops(g, 'each'); if (s.card && /only the end/.test(w)) DO.stops(g, 'end'); if (s.card && /release/.test(w)) DO.incl(g, 'releases'); return r; }
+  if (/^interview/.test(w)) return s.card ? DO.interview() : 'Say "run the search goal" first: the interview is for a goal you want a swarm to run.';
+  if (m = w.match(/^(each item|only the end|what i would see)$/)) { const g = s.card || s.now.find(swarm); return g ? DO.stops(g, m[1] === 'each item' ? 'each' : m[1] === 'only the end' ? 'end' : 'seen') : 'No goal runs as a swarm: say "run the search goal" first.'; }
+  if (w === 'go' || w === 'run it') return s.card ? DO.start(s.card) : DO.go();
+  if (w === 'not now') return s.card ? DO.notnow() : 'Nothing is asked.';
+  if (/^hold/.test(w)) { const g = goal(w) || s.now.find(swarm); return g && swarm(g) ? DO.hold(g) : 'No goal runs as a swarm.'; }
+  if (/^go on/.test(w)) { const g = goal(w) || s.now.find(x => s.g[x].held); return g && s.g[g].held ? DO.resume(g) : 'Nothing is held.'; }
+  if (/^take .*back/.test(w) || /manual( again)?$/.test(w)) { const g = goal(w) || s.now.find(swarm); return g ? DO.manual(g) : 'No goal runs as a swarm.'; }
+  if (m = w.match(/^(\w+) first$/)) return GOALS[m[1]] ? DO.first(m[1]) : HELP;
+  if (m = w.match(/^(\d+),? it is done$/)) { const k = plan().waits.find(x => s.nums[x] === +m[1] && s.st[x] === 'wait'); return k ? DO.done(k) : `Lane ${m[1]} does not wait for your "done".`; }
+  if (w === 'take it in') return s.later.length ? DO.takein(s.later[0]) : 'Nothing came later.';
+  if (w === 'got it') return untold().length ? DO.gotit() : 'Nothing waits for your "got it".';
+  if (/reached$/.test(w)) return s.walk && s.walk.at === 'ready' ? DO.reach() : 'Nothing asks whether a goal is reached yet: the walkthrough comes when every lane of the run is done.';
+  if (/^not yet/.test(w)) return s.walk && s.walk.at === 'ready' ? DO.notyet() : 'Nothing asks that yet.';
+  return HELP;
+}
+
+/* ---------- The page ---------- */
+let sc = 0, st = 0, mine = '';
+const put = (id, h) => { document.getElementById(id).innerHTML = h; };
+const text = x => typeof x === 'function' ? x() : x;
+function play() { s = base(); mine = ''; WALK[sc][1](); for (let i = 0; i <= st; i++) { const f = WALK[sc][2][i][2]; if (f) f(); } }
+function paint(look) {
+  const box = document.querySelector('.scroll'), top = box ? box.scrollTop : 0;
+  document.documentElement.dataset.theme = V.theme; P = plan();
+  const S = WALK[sc][2], first = !sc && !st, last = sc === WALK.length - 1 && st === S.length - 1;
+  put('walk', `<div class="chips"><h1>Swarm mode</h1>${WALK.map((w, i) => `<button class="${i === sc ? 'on' : ''}" data-sc="${i}">${i + 1} ${w[0]}</button>`).join('')}<button class="plain end" data-pass title="The first lane at work reaches its end">Let time pass</button><button class="plain" data-theme-to>${V.theme === 'dark' ? 'Light' : 'Dark'}</button></div>
+    <div class="say"><div class="nav"><button data-go="-1" ${first ? 'disabled' : ''}>Back</button><span>${st + 1} of ${S.length}</span><button class="next" data-go="1" ${last ? 'disabled' : ''}>${last || st < S.length - 1 ? 'Next' : 'Next scenario'}</button></div><p aria-live="polite">${mine ? `<i>you</i>${mine}` : text(S[st][0])}</p>${mine ? '<div class="nav end"><button data-again>Back to the walk</button></div>' : ''}</div>`);
+  put('list', list()); put('panel', panel()); put('term', term());
+  const picks = Object.entries(PICK).map(([k, x]) => `${x[0].toLowerCase().replace(/"/g, '')}: ${x[2].find(o => o[0] === V[k])[1].toLowerCase()}`).join('; ');
+  put('picks', `<h2>What to pick</h2><p class="s m" style="margin:0 0 8px">Each changes the page at once, in every scenario. ★ is what the spec recommends. Press anything on the page, or type in the terminal. Everything here is made up, and nothing is built.</p>${Object.entries(PICK).map(([k, [t, rec, o]]) => `<div class="q"><b>${t}</b><span class="seg">${o.map(([val, say]) => `<button class="${V[k] === val ? 'on' : ''} ${val === rec ? 'rec' : ''}" data-v="${k}" data-to="${val}">${say}</button>`).join('')}</span><p>${o.find(x => x[0] === V[k])[2]}</p></div>`).join('')}
+    <div class="q"><b>Not to pick: who runs it</b><p>The planner does, and there is no lead for each goal: one dial, one page, and one session that sees what would collide. Say so if you want it otherwise.</p></div>
+    <div class="q"><b>Your picks, to paste in the session</b><div class="copy" id="text">${picks}</div><button class="btn" data-copy>Copy</button></div>`);
+  const now = document.querySelector('.scroll'); now.scrollTop = top;
+  if (look) {
+    const el = look === 'wait' && document.querySelector('.panel [data-wait]') || document.querySelector(`.panel [data-at="${look}"]`) || document.querySelector(`#list [data-at="${look}"]`) || document.querySelector(`#term [data-at="${look}"]`) || look === 'list' && document.getElementById('list')
+      || document.querySelector('.panel [data-at="board"]') || document.querySelector('.panel [data-at="can"]');
+    if (el) { if (now.contains(el)) { now.scrollTop = 0; const e = el.getBoundingClientRect(), n = now.getBoundingClientRect(); now.scrollTop = Math.max(0, Math.min(e.top - n.top - 14, e.bottom - n.bottom + 14)); } el.classList.add('look'); }
+  }
+  try { history.replaceState(null, '', '#' + address()); } catch { /* a page inside another page may not change its address */ }
+}
+function step(d) {
+  if (d > 0) { if (st < WALK[sc][2].length - 1) st++; else if (sc < WALK.length - 1) { sc++; st = 0; } } else if (st) st--; else if (sc) { sc--; st = WALK[sc][2].length - 1; }
+  play(); paint(WALK[sc][2][st][1]);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset;
+  if (d.go) return step(+d.go);
+  if (d.sc) { sc = +d.sc; st = 0; play(); return paint(WALK[sc][2][st][1]); }
+  if (d.v) { V[d.v] = d.to; play(); return paint(WALK[sc][2][st][1]); }
+  if (d.mark) { V.mark = d.mark; V.tint = d.tint; return paint(); }
+  if ('themeTo' in d) { V.theme = V.theme === 'dark' ? 'light' : 'dark'; return paint(); }
+  if ('again' in d) { play(); return paint(WALK[sc][2][st][1]); }
+  if ('copy' in d) { const t = document.getElementById('text'); getSelection().selectAllChildren(t); const no = () => { let ok = false; try { ok = document.execCommand('copy'); } catch { /* not allowed here */ } b.textContent = ok ? 'Copied' : 'Selected: press Ctrl+C'; }; try { navigator.clipboard.writeText(t.innerText).then(() => { b.textContent = 'Copied'; }, no); } catch { no(); } return; }
+  if ('pass' in d) { mine = DO.pass(); return paint(); }
+  if (d.do) { mine = DO[d.do](...JSON.parse(d.x)); paint(); }
+});
+document.addEventListener('submit', e => { e.preventDefault(); const t = e.target.w.value; if (!t.trim()) return; const was = s.you; s.you = t.replace(/[<&]/g, ''); mine = typed(t); if (mine === HELP) s.you = was; paint(); document.querySelector('#say input')?.focus(); });
+document.addEventListener('keydown', e => { if (e.target.matches('input')) return; if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); });
+/* The address says what to show: the scenario, the step, and each pick that is not the first.
+   #at-4-2-answer-tab-theme-light. Letters, digits and hyphens only, so that it survives in a link. */
+const FIRST = { ...V }, valid = (k, val) => k === 'theme' ? ['dark', 'light'].includes(val) : !!PICK[k]?.[2].some(o => o[0] === val);
+const address = () => ['at', sc + 1, st + 1, ...Object.keys(V).filter(k => V[k] !== FIRST[k]).flatMap(k => [k, V[k]])].join('-');
+function show(to) {
+  const p = String(to || '').split('-');
+  if (p[0] === 'at') { sc = Math.min(WALK.length, Math.max(1, +p[1] || 1)) - 1; st = Math.max(1, +p[2] || 1) - 1; Object.assign(V, FIRST); for (let i = 3; i + 1 < p.length; i += 2) if (valid(p[i], p[i + 1])) V[p[i]] = p[i + 1]; }
+  st = Math.min(st, WALK[sc][2].length - 1); play(); paint(WALK[sc][2][st][1]);
+}
+show(location.hash.slice(1));
+addEventListener('hashchange', () => { if (location.hash.slice(1) !== address()) show(location.hash.slice(1)); });
+/* Where the page is kept open while a new round of it is published, it comes back to where you were. */
+try {
+  window.claude?.hot?.snapshot?.(() => ({ at: address() }));
+  window.claude?.hot?.ready?.(d => { if (d && typeof d.at === 'string' && d.at !== address()) show(d.at); });
+} catch { /* not there: the address alone says where you are */ }
+</script>
+</body>
+</html>

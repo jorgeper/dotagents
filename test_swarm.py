@@ -706,5 +706,53 @@ class Program(InAWorld):
             self.assertEqual(said[-1], "No lane of a run changes a file that other work changes too.")
 
 
+class Stages(unittest.TestCase):
+    """Where a goal stands on the way to the planner: the cases the terminal app goes by too."""
+
+    CASES = json.loads((HERE / "test_stage_cases.json").read_text(encoding="utf-8"))
+
+    def test_each_case(self):
+        self.assertEqual(tuple(self.CASES["stages"]), swarm.STAGES)
+        for case in self.CASES["cases"]:
+            with self.subTest(case["name"]):
+                got = swarm.stages_of(case["goal"], case["board"], lambda repo, case=case: case["proven"].get(repo))
+                self.assertEqual(got["at"], case["at"])
+                self.assertEqual({s["stage"]: s["state"] for s in got["stages"]}, case["states"])
+                self.assertEqual([s["stage"] for s in got["stages"]], list(swarm.STAGES))
+                self.assertTrue(all(s["says"] for s in got["stages"]))
+
+    def test_every_stage_has_its_words(self):
+        self.assertEqual(sorted(swarm.STAGE_SAYS), sorted(swarm.STAGES))
+        self.assertTrue(set(swarm.FOR_A_SWARM) <= set(swarm.STAGES))
+
+    def test_the_run_line_starts_nothing(self):
+        # A goal that says it is meant for a swarm is not run by one: only the planner's file says that.
+        case = [c for c in self.CASES["cases"] if c["name"] == "Ready and now, and no run is started"][0]
+        got = swarm.stages_of(case["goal"], case["board"], lambda repo: True)
+        self.assertEqual(got["run"], "swarm")
+        self.assertEqual(got["at"], "handed")
+        self.assertIn("no run is started", got["stages"][-1]["says"])
+
+    def test_in_words(self):
+        case = [c for c in self.CASES["cases"] if c["name"] == "Planned and usable, not interviewed"][0]
+        with patch.object(swarm, "read_goal", lambda repo, number: case["goal"]), \
+                patch.object(swarm, "read_board", lambda: None), patch.object(swarm, "proven_here", lambda repo: True):
+            said = swarm.stages("pasta", "12")
+            self.assertEqual(said[0], "The search goal pasta #12, meant for a swarm:")
+            self.assertIn("  HERE  The interview: not interviewed yet", said)
+            self.assertEqual(said[-1], "It is at: The interview.")
+            self.assertEqual(json.loads(swarm.stages("pasta", "#12", "json")[0])["at"], "interview")
+            with self.assertRaises(swarm.Refused):
+                swarm.stages("pasta", "twelve")
+
+    def test_a_manual_goal_does_not_show_a_swarm_s_stages(self):
+        case = [c for c in self.CASES["cases"] if c["name"] == "A manual goal that the planner has"][0]
+        with patch.object(swarm, "read_goal", lambda repo, number: case["goal"]), \
+                patch.object(swarm, "read_board", lambda: case["board"]), patch.object(swarm, "proven_here", lambda repo: None):
+            said = swarm.stages("pasta", "12")
+            self.assertFalse([line for line in said if "The interview" in line or "An agent can use it" in line])
+            self.assertEqual(said[-1], "Every stage is done.")
+
+
 if __name__ == "__main__":
     unittest.main()

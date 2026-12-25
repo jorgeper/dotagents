@@ -1,0 +1,691 @@
+{
+ "about": "Where a goal stands on the way from an idea to the planner. swarm.py (stages_of) and the terminal app's list and panel go by the same cases. goal: the issue, with its items. board: the planner's file, or null. proven: for each repo, whether it says how a change is proven, null when it has no clone. at: the first stage that is open, or null. states: each stage as done, open, or none for one this goal does not go through.",
+ "stages": [
+  "after",
+  "run",
+  "plan",
+  "proven",
+  "interview",
+  "place",
+  "handed"
+ ],
+ "cases": [
+  {
+   "name": "A goal that was only noted",
+   "why": "Nothing can be planned before it says what done means.",
+   "goal": {
+    "repo": "pasta",
+    "number": 12,
+    "state": "OPEN",
+    "body": "Short name: away\nRun: manual\n\n## What I am after\n\nI can leave for a week.\n\n## Done when\n\n- Not worked out yet.\n\n## Not included\n\n- Nothing named yet.\n",
+    "labels": [
+     "goal"
+    ],
+    "items": []
+   },
+   "board": null,
+   "proven": {},
+   "at": "after",
+   "states": {
+    "after": "open",
+    "run": "done",
+    "plan": "open",
+    "proven": "none",
+    "interview": "none",
+    "place": "open",
+    "handed": "open"
+   }
+  },
+  {
+   "name": "A manual goal with its text and no items",
+   "why": "Its next stage is its items.",
+   "goal": {
+    "repo": "pasta",
+    "number": 12,
+    "state": "OPEN",
+    "body": "Short name: search\nRun: manual\n\n## What I am after\n\nI can find an old paste again.\n\n## Done when\n\n- I type three letters and see the paste.\n- I can search by a day.\n\n## Not included\n\n- Searching pictures.\n",
+    "labels": [
+     "goal",
+     "next"
+    ],
+    "items": []
+   },
+   "board": null,
+   "proven": {},
+   "at": "plan",
+   "states": {
+    "after": "done",
+    "run": "done",
+    "plan": "open",
+    "proven": "none",
+    "interview": "none",
+    "place": "done",
+    "handed": "open"
+   }
+  },
+  {
+   "name": "A manual goal with one item needs no plan",
+   "why": "One item has no order to say.",
+   "goal": {
+    "repo": "pasta",
+    "number": 12,
+    "state": "OPEN",
+    "body": "Short name: search\nRun: manual\n\n## What I am after\n\nI can find an old paste again.\n\n## Done when\n\n- I type three letters and see the paste.\n- I can search by a day.\n\n## Not included\n\n- Searching pictures.\n",
+    "labels": [
+     "goal",
+     "next"
+    ],
+    "items": [
+     {
+      "repo": "pasta",
+      "number": 18,
+      "state": "OPEN",
+      "body": "How hard: usual, a new box.\n\nWhat it is."
+     }
+    ]
+   },
+   "board": null,
+   "proven": {},
+   "at": "handed",
+   "states": {
+    "after": "done",
+    "run": "done",
+    "plan": "done",
+    "proven": "none",
+    "interview": "none",
+    "place": "done",
+    "handed": "open"
+   }
+  },
+  {
+   "name": "A manual goal that the planner has",
+   "why": "Every stage of a manual goal is done: a swarm's two are not its own.",
+   "goal": {
+    "repo": "pasta",
+    "number": 12,
+    "state": "OPEN",
+    "body": "Short name: search\nRun: manual\n\n## What I am after\n\nI can find an old paste again.\n\n## Done when\n\n- I type three letters and see the paste.\n- I can search by a day.\n\n## Not included\n\n- Searching pictures.\n\n## Plan\n\n1. **box**: a box above the list `#18`. It can start now.\n2. **dates**: search by a day `#15`. It waits for box.\n",
+    "labels": [
+     "goal",
+     "now 1"
+    ],
+    "items": [
+     {
+      "repo": "pasta",
+      "number": 18,
+      "state": "OPEN",
+      "body": "How hard: usual, a new box.\n\nWhat it is."
+     },
+     {
+      "repo": "pasta",
+      "number": 15,
+      "state": "OPEN",
+      "body": "How hard: usual, a new box.\n\nWhat it is."
+     }
+    ]
+   },
+   "board": {
+    "goals": [
+     {
+      "name": "search",
+      "issue": {
+       "repo": "pasta",
+       "number": 12
+      }
+     }
+    ]
+   },
+   "proven": {},
+   "at": null,
+   "states": {
+    "after": "done",
+    "run": "done",
+    "plan": "done",
+    "proven": "none",
+    "interview": "none",
+    "place": "done",
+    "handed": "done"
+   }
+  },
+  {
+   "name": "By hand is read as manual",
+   "why": "A goal from before the word changed.",
+   "goal": {
+    "repo": "pasta",
+    "number": 12,
+    "state": "OPEN",
+    "body": "Short name: search\nRun: by hand\n\n## What I am after\n\nI can find an old paste again.\n\n## Done when\n\n- I type three letters and see the paste.\n- I can search by a day.\n\n## Not included\n\n- Searching pictures.\n\n## Plan\n\n1. **box**: a box above the list `#18`. It can start now.\n2. **dates**: search by a day `#15`. It waits for box.\n",
+    "labels": [
+     "goal",
+     "now 2"
+    ],
+    "items": [
+     {
+      "repo": "pasta",
+      "number": 18,
+      "state": "OPEN",
+      "body": "How hard: usual, a new box.\n\nWhat it is."
+     },
+     {
+      "repo": "pasta",
+      "number": 15,
+      "state": "OPEN",
+      "body": "How hard: usual, a new box.\n\nWhat it is."
+     }
+    ]
+   },
+   "board": {
+    "goals": [
+     {
+      "name": "search",
+      "issue": {
+       "repo": "pasta",
+       "number": 12
+      }
+     }
+    ]
+   },
+   "proven": {},
+   "at": null,
+   "states": {
+    "after": "done",
+    "run": "done",
+    "plan": "done",
+    "proven": "none",
+    "interview": "none",
+    "place": "done",
+    "handed": "done"
+   }
+  },
+  {
+   "name": "A goal meant for a swarm, with items and no plan",
+   "why": "A swarm needs the order, also for what a manual goal would not.",
+   "goal": {
+    "repo": "pasta",
+    "number": 12,
+    "state": "OPEN",
+    "body": "Short name: search\nRun: swarm\n\n## What I am after\n\nI can find an old paste again.\n\n## Done when\n\n- I type three letters and see the paste.\n- I can search by a day.\n\n## Not included\n\n- Searching pictures.\n",
+    "labels": [
+     "goal",
+     "next"
+    ],
+    "items": [
+     {
+      "repo": "pasta",
+      "number": 18,
+      "state": "OPEN",
+      "body": "How hard: usual, a new box.\n\nWhat it is."
+     },
+     {
+      "repo": "pasta",
+      "number": 15,
+      "state": "OPEN",
+      "body": "How hard: usual, a new box.\n\nWhat it is."
+     }
+    ]
+   },
+   "board": null,
+   "proven": {
+    "pasta": false
+   },
+   "at": "plan",
+   "states": {
+    "after": "done",
+    "run": "done",
+    "plan": "open",
+    "proven": "open",
+    "interview": "open",
+    "place": "done",
+    "handed": "open"
+   }
+  },
+  {
+   "name": "An item that does not say how hard it is",
+   "why": "A run picks what each lane runs on from that line.",
+   "goal": {
+    "repo": "pasta",
+    "number": 12,
+    "state": "OPEN",
+    "body": "Short name: search\nRun: swarm\n\n## What I am after\n\nI can find an old paste again.\n\n## Done when\n\n- I type three letters and see the paste.\n- I can search by a day.\n\n## Not included\n\n- Searching pictures.\n\n## Plan\n\n1. **box**: a box above the list `#18`. It can start now.\n2. **dates**: search by a day `#15`. It waits for box.\n",
+    "labels": [
+     "goal",
+     "next"
+    ],
+    "items": [
+     {
+      "repo": "pasta",
+      "number": 18,
+      "state": "OPEN",
+      "body": "How hard: usual, a new box.\n\nWhat it is."
+     },
+     {
+      "repo": "pasta",
+      "number": 15,
+      "state": "OPEN",
+      "body": "What it is."
+     }
+    ]
+   },
+   "board": null,
+   "proven": {
+    "pasta": true
+   },
+   "at": "plan",
+   "states": {
+    "after": "done",
+    "run": "done",
+    "plan": "open",
+    "proven": "done",
+    "interview": "open",
+    "place": "done",
+    "handed": "open"
+   }
+  },
+  {
+   "name": "A repo that does not say how a change is proven",
+   "why": "A session there cannot check its own work.",
+   "goal": {
+    "repo": "pasta",
+    "number": 12,
+    "state": "OPEN",
+    "body": "Short name: search\nRun: swarm\n\n## What I am after\n\nI can find an old paste again.\n\n## Done when\n\n- I type three letters and see the paste.\n- I can search by a day.\n\n## Not included\n\n- Searching pictures.\n\n## Plan\n\n1. **box**: a box above the list `#18`. It can start now.\n2. **dates**: search by a day `#15`. It waits for box.\n",
+    "labels": [
+     "goal",
+     "next"
+    ],
+    "items": [
+     {
+      "repo": "pasta",
+      "number": 18,
+      "state": "OPEN",
+      "body": "How hard: usual, a new box.\n\nWhat it is."
+     },
+     {
+      "repo": "pasta",
+      "number": 15,
+      "state": "OPEN",
+      "body": "How hard: usual, a new box.\n\nWhat it is."
+     }
+    ]
+   },
+   "board": null,
+   "proven": {
+    "pasta": false
+   },
+   "at": "proven",
+   "states": {
+    "after": "done",
+    "run": "done",
+    "plan": "done",
+    "proven": "open",
+    "interview": "open",
+    "place": "done",
+    "handed": "open"
+   }
+  },
+  {
+   "name": "A repo with no clone on this machine",
+   "why": "Nobody can say whether an agent can use it.",
+   "goal": {
+    "repo": "pasta",
+    "number": 12,
+    "state": "OPEN",
+    "body": "Short name: search\nRun: swarm\n\n## What I am after\n\nI can find an old paste again.\n\n## Done when\n\n- I type three letters and see the paste.\n- I can search by a day.\n\n## Not included\n\n- Searching pictures.\n\n## Plan\n\n1. **box**: a box above the list `#18`. It can start now.\n2. **dates**: search by a day `#15`. It waits for box.\n",
+    "labels": [
+     "goal",
+     "next"
+    ],
+    "items": [
+     {
+      "repo": "pasta",
+      "number": 18,
+      "state": "OPEN",
+      "body": "How hard: usual, a new box.\n\nWhat it is."
+     },
+     {
+      "repo": "tofu",
+      "number": 15,
+      "state": "OPEN",
+      "body": "How hard: usual, a new box.\n\nWhat it is."
+     }
+    ]
+   },
+   "board": null,
+   "proven": {
+    "pasta": true,
+    "tofu": null
+   },
+   "at": "proven",
+   "states": {
+    "after": "done",
+    "run": "done",
+    "plan": "done",
+    "proven": "open",
+    "interview": "open",
+    "place": "done",
+    "handed": "open"
+   }
+  },
+  {
+   "name": "Planned and usable, not interviewed",
+   "why": "The interview is what is left before it is ready.",
+   "goal": {
+    "repo": "pasta",
+    "number": 12,
+    "state": "OPEN",
+    "body": "Short name: search\nRun: swarm\n\n## What I am after\n\nI can find an old paste again.\n\n## Done when\n\n- I type three letters and see the paste.\n- I can search by a day.\n\n## Not included\n\n- Searching pictures.\n\n## Plan\n\n1. **box**: a box above the list `#18`. It can start now.\n2. **dates**: search by a day `#15`. It waits for box.\n",
+    "labels": [
+     "goal",
+     "next"
+    ],
+    "items": [
+     {
+      "repo": "pasta",
+      "number": 18,
+      "state": "OPEN",
+      "body": "How hard: usual, a new box.\n\nWhat it is."
+     },
+     {
+      "repo": "pasta",
+      "number": 15,
+      "state": "OPEN",
+      "body": "How hard: usual, a new box.\n\nWhat it is."
+     }
+    ]
+   },
+   "board": null,
+   "proven": {
+    "pasta": true
+   },
+   "at": "interview",
+   "states": {
+    "after": "done",
+    "run": "done",
+    "plan": "done",
+    "proven": "done",
+    "interview": "open",
+    "place": "done",
+    "handed": "open"
+   }
+  },
+  {
+   "name": "A line was added to done when after the interview",
+   "why": "The interview saw two lines, and there are three.",
+   "goal": {
+    "repo": "pasta",
+    "number": 12,
+    "state": "OPEN",
+    "body": "Short name: search\nRun: swarm\n\n## What I am after\n\nI can find an old paste again.\n\n## Done when\n\n- I type three letters and see the paste.\n- I can search by a day.\n- I can search by a word.\n\n## Not included\n\n- Searching pictures.\n\n## Decided ahead\n\n<!-- dev-interview at=2026-12-20 done-when=2 agent=2 eyes=0 decided=3 agents=2 kept=0 -->\n\n- The box is above the list.\n\n## Plan\n\n1. **box**: a box above the list `#18`. It can start now.\n2. **dates**: search by a day `#15`. It waits for box.\n",
+    "labels": [
+     "goal",
+     "now 1"
+    ],
+    "items": [
+     {
+      "repo": "pasta",
+      "number": 18,
+      "state": "OPEN",
+      "body": "How hard: usual, a new box.\n\nWhat it is."
+     },
+     {
+      "repo": "pasta",
+      "number": 15,
+      "state": "OPEN",
+      "body": "How hard: usual, a new box.\n\nWhat it is."
+     }
+    ]
+   },
+   "board": {
+    "goals": [
+     {
+      "name": "search",
+      "issue": {
+       "repo": "pasta",
+       "number": 12
+      }
+     }
+    ]
+   },
+   "proven": {
+    "pasta": true
+   },
+   "at": "interview",
+   "states": {
+    "after": "done",
+    "run": "done",
+    "plan": "done",
+    "proven": "done",
+    "interview": "open",
+    "place": "done",
+    "handed": "open"
+   }
+  },
+  {
+   "name": "Ready, and next",
+   "why": "It is handed over once it is now.",
+   "goal": {
+    "repo": "pasta",
+    "number": 12,
+    "state": "OPEN",
+    "body": "Short name: search\nRun: swarm\n\n## What I am after\n\nI can find an old paste again.\n\n## Done when\n\n- I type three letters and see the paste.\n- I can search by a day.\n\n## Not included\n\n- Searching pictures.\n\n## Decided ahead\n\n<!-- dev-interview at=2026-12-20 done-when=2 agent=2 eyes=0 decided=3 agents=2 kept=0 -->\n\n- The box is above the list.\n\n## Plan\n\n1. **box**: a box above the list `#18`. It can start now.\n2. **dates**: search by a day `#15`. It waits for box.\n",
+    "labels": [
+     "goal",
+     "next"
+    ],
+    "items": [
+     {
+      "repo": "pasta",
+      "number": 18,
+      "state": "OPEN",
+      "body": "How hard: usual, a new box.\n\nWhat it is."
+     },
+     {
+      "repo": "pasta",
+      "number": 15,
+      "state": "OPEN",
+      "body": "How hard: usual, a new box.\n\nWhat it is."
+     }
+    ]
+   },
+   "board": null,
+   "proven": {
+    "pasta": true
+   },
+   "at": "handed",
+   "states": {
+    "after": "done",
+    "run": "done",
+    "plan": "done",
+    "proven": "done",
+    "interview": "done",
+    "place": "done",
+    "handed": "open"
+   }
+  },
+  {
+   "name": "Ready and now, and no run is started",
+   "why": "Meant for a swarm is not the same as run by one.",
+   "goal": {
+    "repo": "pasta",
+    "number": 12,
+    "state": "OPEN",
+    "body": "Short name: search\nRun: swarm\n\n## What I am after\n\nI can find an old paste again.\n\n## Done when\n\n- I type three letters and see the paste.\n- I can search by a day.\n\n## Not included\n\n- Searching pictures.\n\n## Decided ahead\n\n<!-- dev-interview at=2026-12-20 done-when=2 agent=2 eyes=0 decided=3 agents=2 kept=0 -->\n\n- The box is above the list.\n\n## Plan\n\n1. **box**: a box above the list `#18`. It can start now.\n2. **dates**: search by a day `#15`. It waits for box.\n",
+    "labels": [
+     "goal",
+     "now 1"
+    ],
+    "items": [
+     {
+      "repo": "pasta",
+      "number": 18,
+      "state": "OPEN",
+      "body": "How hard: usual, a new box.\n\nWhat it is."
+     },
+     {
+      "repo": "pasta",
+      "number": 15,
+      "state": "OPEN",
+      "body": "How hard: usual, a new box.\n\nWhat it is."
+     }
+    ]
+   },
+   "board": {
+    "goals": [
+     {
+      "name": "search",
+      "issue": {
+       "repo": "pasta",
+       "number": 12
+      }
+     }
+    ]
+   },
+   "proven": {
+    "pasta": true
+   },
+   "at": "handed",
+   "states": {
+    "after": "done",
+    "run": "done",
+    "plan": "done",
+    "proven": "done",
+    "interview": "done",
+    "place": "done",
+    "handed": "open"
+   }
+  },
+  {
+   "name": "A swarm runs it",
+   "why": "Every stage is done.",
+   "goal": {
+    "repo": "pasta",
+    "number": 12,
+    "state": "OPEN",
+    "body": "Short name: search\nRun: swarm\n\n## What I am after\n\nI can find an old paste again.\n\n## Done when\n\n- I type three letters and see the paste.\n- I can search by a day.\n\n## Not included\n\n- Searching pictures.\n\n## Decided ahead\n\n<!-- dev-interview at=2026-12-20 done-when=2 agent=2 eyes=0 decided=3 agents=2 kept=0 -->\n\n- The box is above the list.\n\n## Plan\n\n1. **box**: a box above the list `#18`. It can start now.\n2. **dates**: search by a day `#15`. It waits for box.\n",
+    "labels": [
+     "goal",
+     "now 1"
+    ],
+    "items": [
+     {
+      "repo": "pasta",
+      "number": 18,
+      "state": "CLOSED",
+      "body": "How hard: usual, a new box.\n\nWhat it is."
+     },
+     {
+      "repo": "pasta",
+      "number": 15,
+      "state": "OPEN",
+      "body": "How hard: usual, a new box.\n\nWhat it is."
+     }
+    ]
+   },
+   "board": {
+    "goals": [
+     {
+      "name": "search",
+      "issue": {
+       "repo": "pasta",
+       "number": 12
+      },
+      "run": "swarm",
+      "since": "2026-12-22 21:35"
+     }
+    ]
+   },
+   "proven": {
+    "pasta": true
+   },
+   "at": null,
+   "states": {
+    "after": "done",
+    "run": "done",
+    "plan": "done",
+    "proven": "done",
+    "interview": "done",
+    "place": "done",
+    "handed": "done"
+   }
+  },
+  {
+   "name": "A goal that is later",
+   "why": "Its place is the one stage that is open before the hand-over.",
+   "goal": {
+    "repo": "pasta",
+    "number": 12,
+    "state": "OPEN",
+    "body": "Short name: search\nRun: manual\n\n## What I am after\n\nI can find an old paste again.\n\n## Done when\n\n- I type three letters and see the paste.\n- I can search by a day.\n\n## Not included\n\n- Searching pictures.\n\n## Plan\n\n1. **box**: a box above the list `#18`. It can start now.\n2. **dates**: search by a day `#15`. It waits for box.\n",
+    "labels": [
+     "goal"
+    ],
+    "items": [
+     {
+      "repo": "pasta",
+      "number": 18,
+      "state": "OPEN",
+      "body": "How hard: usual, a new box.\n\nWhat it is."
+     },
+     {
+      "repo": "pasta",
+      "number": 15,
+      "state": "OPEN",
+      "body": "How hard: usual, a new box.\n\nWhat it is."
+     }
+    ]
+   },
+   "board": null,
+   "proven": {},
+   "at": "place",
+   "states": {
+    "after": "done",
+    "run": "done",
+    "plan": "done",
+    "proven": "none",
+    "interview": "none",
+    "place": "open",
+    "handed": "open"
+   }
+  },
+  {
+   "name": "A closed goal is at no stage",
+   "why": "Nothing is left to lead anyone through.",
+   "goal": {
+    "repo": "pasta",
+    "number": 12,
+    "state": "CLOSED",
+    "body": "Short name: search\nRun: manual\n\n## What I am after\n\nI can find an old paste again.\n\n## Done when\n\n- I type three letters and see the paste.\n- I can search by a day.\n\n## Not included\n\n- Searching pictures.\n\n## Plan\n\n1. **box**: a box above the list `#18`. It can start now.\n2. **dates**: search by a day `#15`. It waits for box.\n",
+    "labels": [
+     "goal",
+     "now 1"
+    ],
+    "items": [
+     {
+      "repo": "pasta",
+      "number": 18,
+      "state": "CLOSED",
+      "body": "How hard: usual, a new box.\n\nWhat it is."
+     },
+     {
+      "repo": "pasta",
+      "number": 15,
+      "state": "CLOSED",
+      "body": "How hard: usual, a new box.\n\nWhat it is."
+     }
+    ]
+   },
+   "board": null,
+   "proven": {},
+   "at": null,
+   "states": {
+    "after": "done",
+    "run": "done",
+    "plan": "done",
+    "proven": "none",
+    "interview": "none",
+    "place": "done",
+    "handed": "open"
+   }
+  }
+ ]
+}

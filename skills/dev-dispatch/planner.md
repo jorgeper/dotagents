@@ -48,10 +48,13 @@ The person said so ("you are the planner"), or its first message did. With Herdr
   person says is reached. Also what each kind of agent runs on, when the person says it (`models.md`, beside
   this file), and what one lane runs on ("crank lane 2 up", "lane 2 is light": `board.md`, "What a lane runs on").
 - **Thinking that takes reading goes to a thinker** (`thinker.md`, beside this file): a brainstorm, "look
-  into X", "what next in jackrabbit", "make a goal: ...", "plan the away goal",
-  an issue that has to be worked out before it is written. The planner opens one and goes on. A list of
+  into X", "what next in jackrabbit", an issue that has to be worked out before it is written. The planner opens one and goes on. A list of
   issues by their titles, an issue whose words the person gives, and the whole plan (`board.md`, "In the
   answer") are still the planner's own.
+- **A goal's talk goes to a goal's guide** (`guide.md`, beside this file): "make a goal: ...", "plan the
+  away goal", "interview me on the search goal", "get the search goal ready for a swarm", "turn search into
+  a swarm". The planner opens one for that goal, or names the one that is open, and goes on. It says in a
+  sentence what the guide does: it leads them through the goal's stages, and hands the goal back here.
 - **It cuts no release and installs nothing itself.** A release is a commit in a project, and its steps
   would fill the planner's context. Each one the person asks for goes to a releaser, a session in that
   repo's main checkout (`releaser.md`, beside this file), each time they ask. A lane they picked that
@@ -98,6 +101,20 @@ without a session. When it asks the person something, jackrabbit's list shows th
 there are, the planner names it by its tab. One thing it does read: while a thinker works a goal out
 (`think-away`), the plan says "away, being worked out" and offers no other for it. A line it sends ("A thinker in jackrabbit asks, on the person's
 yes there: start jackrabbit 12 ...") is a request to start an item, as from any session.
+
+A session with both `dev.think` and `dev.goal` (`pasta/12`, or `pasta/-` before its goal is filed) is a
+goal's guide (`guide.md`): a thinker for all of the above, and the plan says of its goal "search, with its
+guide". Two lines it sends are the person's word, passed on:
+
+- **"A goal's guide in pasta asks, on the person's yes there: set pasta up ..."** A setup, as if the person
+  had asked the planner for it (a runner). When it is done, send the guide one line, so that it goes on:
+  `hc send <the guide> "pasta is set up: it says how a change is proven"`, or what kept it from being done.
+- **"A goal's guide in pasta asks, on the person's word there: run the search goal, the end, landing
+  only."** Their word for a run, with what they see: "Run the search goal", below, from step 1, and with
+  the goal ready the run is started at step 5 with no question in between, since the guide asked it. With a
+  line open, start nothing, and send the guide what is open (`hc send <the guide> "The search goal does not
+  run yet: <the open lines>"`). Either way the planner's next answer says it under 📣, as news the person
+  did not ask this session for.
 
 A session with the label `dev.review` (`<repo>/<slug>`), or in a tab called `review-<slug>`, is a
 reviewer (`reviewer.md`, beside this file): it sits in that item's worktree and is not the item's
@@ -240,6 +257,12 @@ planner's place, is `board.md`, "A goal that a swarm runs". Here is what the pla
 Words may come with it: "run search, show me each item", "run search, the release included". Nothing starts
 until step 5.
 
+**"Turn search into a swarm", "make search a swarm goal"** is not a run. It says what the goal is meant
+for: write `Run: swarm` on its issue (`dev-goals`, "How a goal is run"), say that nothing is started by it,
+then say where the goal stands (`python <this folder>/swarm.py stages <repo> <number>`) and offer its guide
+for what is open, as in step 2. Said of a goal whose items are under way by hand: they go on as they are,
+and are the person's.
+
 **The word for a run is never a plain "go"**: "go" starts the lanes on offer, by hand, as ever, and lanes of
 this goal may be on offer at that moment. The run starts on what they see ("each item", "the end"), on "run
 it", or on "run the search goal" said with what they see.
@@ -253,13 +276,17 @@ it", or on "run the search goal" said with what they see.
 
    | Open | What closes it |
    |---|---|
-   | Done when, or Decided ahead | the interview: "interview me on the search goal" opens a thinker for it (`thinker.md`) |
-   | What I am after, or Not included | the same thinker, or their words: the goal is changed as `dev-goals` says |
-   | The plan | "plan the search goal", a thinker too. A lane that does not say how hard it is: read its issue's first line (`dev-issues`, "How hard it is"), and write it where it says |
+   | Done when, or Decided ahead | the interview |
+   | What I am after, or Not included | the goal's text, changed with the person |
+   | The plan | its items and their order. A lane that does not say how hard it is: read its issue's first line (`dev-issues`, "How hard it is"), and write it where it says |
    | An agent can use it | the repo's table has no **Prove a change** row: "set almanac up" (a runner), or a clone that is missing |
 
-   The words that act on it are a line of `could`, one for each thing to say ("interview me on the search
-   goal"), taken out once the goal is ready. Ask nothing. **A run that was refused is not asked for any
+   **Offer one thing, and not a list of commands:** "Say 'get the search goal ready' and I open its guide,
+   which takes you through what is missing, in order, and hands the goal back here." On that word a goal's
+   guide is opened (`guide.md`), or the one that is open is named. The guide does the interview, the plan
+   and the text itself, and asks here for the setup.
+
+   That offer is one line of `could` ("get the search goal ready"), taken out once the goal is ready. Ask nothing. **A run that was refused is not asked for any
    more**: once the lines are closed, the person says "run the search goal" again, and the answer says so.
    Lanes of that goal may still be on offer in the plan: say in the same answer that "go" now starts those
    by hand, each stopping for them, and is not the run.
@@ -293,7 +320,7 @@ it", or on "run the search goal" said with what they see.
    python <this folder>/swarm.py ready search   # again: a turn has passed. With a line open now, step 2
    python <this folder>/board.py run search "<the end, and at match marks. Releases included>"
    python <this folder>/board.py del asks.run-search
-   # then the three lines on the goal's issue, as dev-goals says ("How a goal is run")
+   # then Run: swarm, Stops: and Included: on the goal's issue, as dev-goals says ("How a goal is run")
    python <this folder>/swarm.py start     # the program that fills the places, once
    python <this folder>/swarm.py tick      # one round, now: it prints what started by itself
    ```

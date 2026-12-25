@@ -457,8 +457,9 @@ place (`dev-goals`, "How a goal is run"):
 
 > `Run: manual`: a free place waits for the person's "go". A goal that says `by hand` is manual.
 >
-> `Run: swarm`: the person said yes once, to the whole plan. Its lanes start by themselves, in places of the
-> swarm's own ("A goal that a swarm runs").
+> `Run: swarm`: the goal is meant for a swarm. That line starts nothing. Once the person started a run
+> (the file's `run` on the goal), its lanes start by themselves, in places of the swarm's own ("A goal that
+> a swarm runs").
 
 - **The dial is the person's**, and is said in words: "three at once". Three is the usual one. When more run than
   it says, they go on, and nothing is offered until fewer do.
@@ -486,8 +487,8 @@ turn. The first stands alone: with no goal now, none of the others is said. Of t
 
 - **That a goal is reached is the person's word** (`dev-goals`, "Reached"). The planner says what is done and
   no more.
-- **"Plan the away goal" opens a thinker** (`thinker.md`, beside this file). It is a talk, and takes no place on
-  the dial. While its tab is there (`think-away`), the line under 💡 is out, and the first line of the plan
+- **"Plan the away goal" opens the goal's guide** (`guide.md`, beside this file). It is a talk, and takes no place on
+  the dial. While its tab is there (`goal-away`, a terminal whose label `dev.goal` names the goal), the line under 💡 is out, and the first line of the plan
   says "away, being worked out". What it filed is in the plan at the next answer.
 - **When no goal is next**, say so in the place of offering one, with "show me the later ones". A goal that is
   later is offered only where no goal is now.
@@ -690,8 +691,9 @@ list". Its session is told once the lane is taken up again ("On hold"), and the 
 ## A goal that a swarm runs
 
 The same board, the same lanes and the same rule. What changes is who says "go": the person said yes once,
-for the whole plan of a goal whose issue says `Run: swarm` (`dev-goals`, "How a goal is run"), after an
-interview settled ahead what a run would otherwise ask them. What the planner says and asks around a run is in
+for the whole plan of a goal, after an interview settled ahead what a run would otherwise ask them. That a
+goal's issue says `Run: swarm` means only that it is meant for one (`dev-goals`, "How a goal is run"): what
+runs is what this file says. What the planner says and asks around a run is in
 `planner.md`, "A goal that a swarm runs". Here is what the file holds and who does what.
 
 ```sh
@@ -711,7 +713,9 @@ python <this folder>/board.py go "stop at 80%"                   # the line on t
 ```
 
 A goal that runs says so in the file: `run`, `stops`, `included`, `since`. The script writes them (`run`,
-`back`), and they are never `set`. Its issue says the same in three lines, which the planner writes.
+`back`), and they are never `set`. Its issue then has `Stops:` and `Included:` too, which the planner
+writes. **Whether a goal runs is read here and nowhere else**: the issue's `Run: swarm` may be there long
+before a run, and after one was taken back the planner writes `Run: manual`.
 
 ### The swarm's places
 

@@ -30,7 +30,8 @@ depend on the one that started it.
 | was told it is a reviewer, or its terminal has the label `dev.review` | `reviewer.md`, beside this file, from "What a reviewer does", and nothing below |
 | was asked for the walkthrough of a goal ("walk me through the search goal") | `walkthrough.md`, beside this file, "Opening one" |
 | was told it is the walkthrough of a goal, or its terminal has the label `dev.walk` | `walkthrough.md`, beside this file, from "What a walkthrough does", and nothing below |
-| was asked to interview the person on a goal ("interview me on the search goal") | `thinker.md`, beside this file, "Opening one": the thinker follows `interview.md` of the `dev-goals` skill |
+| was asked to make a goal, to plan one, to interview the person on one or to get one ready for a swarm ("make a goal: ...", "plan the away goal", "interview me on the search goal", "turn search into a swarm") | `guide.md`, beside this file, "Opening one": a goal's guide leads the person through the goal's stages |
+| was told it is a goal's guide, or its terminal has the labels `dev.think` and `dev.goal` | `guide.md`, beside this file, from "What a guide is", then `stages.md` of the `dev-goals` skill |
 | was told what a kind of agent runs on, or was asked ("releasers are always Sonnet", "workers are picked for me", "light work runs on Haiku", "what runs on what") | `models.md`, beside this file |
 | was dispatched (`dev-start` and `dev-done` say how it knows), or was given a lane | `dispatched.md`, beside this file, and nothing below. A lane of a goal that a swarm runs (its first message says so, or its terminal has the label `dev.swarm`) has a part of its own there, "A lane of a run" |
 

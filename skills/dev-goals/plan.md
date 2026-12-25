@@ -130,8 +130,9 @@ Has to wait:
 ## Working a goal out
 
 "Plan the away goal", "work out the away goal", said of a vague goal or of one that has items and no plan.
-It is a conversation, and it takes reading: the planner opens a thinker for it (`thinker.md` of the
-`dev-dispatch` skill), and any other session that is asked does it itself.
+It is a conversation, and it takes reading: the planner opens the goal's guide for it (`guide.md` of the
+`dev-dispatch` skill), and any other session that is asked does it itself. It is the third of a goal's
+stages (`stages.md`, beside this file): say what comes after it, and never only what to run.
 
 1. **Read** the goal whole, its items with their comments, and the code they would change. What collides is
    seen in the code, and not in the titles. For a goal that is later, the call is run without its
@@ -186,7 +187,7 @@ release, its lane is written above the release.
 A goal with no plan is given none for this. The line that says where the issue was filed also says the lane
 it joined ("Filed under the search goal `pasta #12`, with the search box.").
 
-**Under a goal that a swarm runs** (`Run: swarm`) the issue joins no lane, whatever it touches: the run
+**Under a goal that a swarm runs** (the planner's file has its `run`) the issue joins no lane, whatever it touches: the run
 works the plan the person said yes to. It is a lane of its own at the end, with what it would collide with
 or needs first when that is plain. The line says so ("Filed under the search goal `pasta #12`, which a
 swarm runs: it is not in the run until you say 'take it in' to the planner."), and the goal is to be

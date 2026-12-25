@@ -1,6 +1,6 @@
 ---
 name: dev-goals
-description: 'Use when the person asks to make a goal ("make a goal: I can find an old paste in Pasta in a few seconds"), to see their goals ("show me my goals", "how far is the search goal", "what is under the kit goal"), asks to be interviewed on one before a swarm runs it ("interview me on the search goal"), says which goals they are on ("count now", "icon first", "fixes later", "search next"), asks for the plan of one ("plan the away goal", "show me the plan of the kit goal"), puts an issue under one or takes it out ("put pasta 18 under the search goal"), or says one is reached ("the search goal is reached"). Also for a session that files an issue, starts work that may be outside the goals that are now, lists what could be worked on next, or says where things stand, when another dev skill sends it here. Not for filing an issue that is no goal (dev-issues), and not for starting work on one (dev-start).'
+description: 'Use when the person asks to make a goal ("make a goal: I can find an old paste in Pasta in a few seconds"), to see their goals ("show me my goals", "how far is the search goal", "what is under the kit goal"), asks to get one ready for a swarm ("interview me on the search goal", "turn search into a swarm"), says which goals they are on ("count now", "icon first", "fixes later", "search next"), asks for the plan of one ("plan the away goal", "show me the plan of the kit goal"), puts an issue under one or takes it out ("put pasta 18 under the search goal"), or says one is reached ("the search goal is reached"). Also for a session that files an issue, starts work that may be outside the goals that are now, lists what could be worked on next, or says where things stand, when another dev skill sends it here. Not for filing an issue that is no goal (dev-issues), and not for starting work on one (dev-start).'
 ---
 
 # Goals
@@ -11,6 +11,10 @@ two ways ("How a goal is run"). **Manual:** the person picks each item and says 
 decide ahead, in an interview, and the planner then starts each item without them. Nothing here starts,
 lands or closes an item.
 
+**The person is led through a goal, and not handed commands**: `stages.md`, beside this file, says the
+stages a goal goes through from an idea to the planner, how to say where it stands, and how the session that
+makes it speaks. Whoever makes a goal, plans one or gets one ready for a swarm goes by it.
+
 | | |
 |---|---|
 | A goal | a GitHub issue with the label `goal`, in the repo most of its work is in |
@@ -18,7 +22,8 @@ lands or closes an item.
 | How far it is | how many of its sub-issues are closed |
 | Its place | **now**, **next** or **later**: a label on its issue ("Now, next and later") |
 | Its plan | its lanes in order, and why one has to wait: the section `## Plan` of its issue (`plan.md`, beside this file) |
-| How it is run | `Run: manual` or `Run: swarm`, a line at the top of its issue ("How a goal is run") |
+| How it is run | `Run: manual`, or `Run: swarm` for one meant for a swarm, a line at the top of its issue ("How a goal is run") |
+| Where it stands | which of its stages are done: worked out from its issue (`stages.md`) |
 | The order between two items | "blocked by" |
 | Its short name | one or two words ("search", "kit"): how it is spoken of ("the search goal") |
 
@@ -191,15 +196,31 @@ Included: landing only
 
 | Line | It says | Values |
 |---|---|---|
-| `Run:` | who fills a free place on the planner's board | `manual`: each one waits for the person's "go". `swarm`: the planner fills it by itself. A goal that says `by hand`, as every goal did before, is read as `manual`, and is not changed for that |
+| `Run:` | who the goal is meant for | `manual`: the person starts each item with "go" and says when it is done. `swarm`: it is meant for a swarm, which builds it once the person starts a run. The line starts nothing. A goal that says `by hand`, as every goal did before, is read as `manual`, and is not changed for that |
 | `Stops:` | what the person sees before an item lands | `each item`, or `the end`. A lane may be named after it: `the end, and at match marks` |
 | `Included:` | what a run does besides landing | `landing only`, `releases`, or `releases and installs` |
 
-- **A manual goal has only the first.** A new goal is manual.
+- **`Run: swarm` says what the goal is meant for, and no more.** It is written on the person's word, by the
+  session they said it to: when the goal is made (`stages.md`, stage 2), or later ("turn search into a
+  swarm", "make search a swarm goal"). Nothing starts by it, and no session writes it without their word.
+  "Take search back", and "make search manual", write `Run: manual`.
+- **A goal that is meant for a swarm is in one of three states**, which are worked out and never written:
+
+  | | It is | Where that is read |
+  |---|---|---|
+  | not ready | a line of its checklist is open | its issue, and the planner's file where it has the goal |
+  | ready | no line is open, and no run is started | the same |
+  | run by a swarm | the person started a run | the planner's file alone: the goal there has `run` |
+
+  Jackrabbit's list shows the three: a bolt on the pill for the first two, with "not ready: ..." or "ready"
+  beside it, and the glow only for a goal that a swarm runs.
+- **`Stops:` and `Included:` are written when a run starts**, by the planner, and changed on the person's
+  word ("show me each item from now on"). A goal that does not run has neither.
 - **A run is asked of the planner**: "run the search goal" (`planner.md` of the `dev-dispatch` skill, "A goal
-  that a swarm runs"). The planner writes the three lines on the person's word for the run, and changes them
-  on their word ("show me each item from now on", "take search back"). Any other session that is asked for a
-  run says that it is the planner's, and what to say there. No session writes `Run: swarm` on a goal by itself.
+  that a swarm runs"), said of a goal meant for a swarm or of a manual one: for a manual one it is also
+  their word that the goal is meant for a swarm now. A goal's guide passes their word for a run on to the
+  planner (`stages.md`, "The hand-over"). Any other session that is asked for a run says that it is the
+  planner's, with what to say there and what it does.
 - **The lines are changed in the text**, and nothing else of it:
 
   ```sh
@@ -230,10 +251,14 @@ them out and says each with what is there or what is missing
 Lines 2 and 4 are the interview's: **"interview me on the search goal"**, said to the planner or to any
 session, is `interview.md`, beside this file. A manual goal can be interviewed too: its sessions then ask less.
 
+The checklist is what a run is refused for. The stages of `stages.md` are the way there, in the order the
+person is led through them: each open line of the checklist is a stage that is not done.
+
 ## Making one
 
-Any session the person asks may make one. The planner opens a thinker for it (`thinker.md` of the
-`dev-dispatch` skill): a goal is worked out in a conversation. A vague one is not: whoever was asked, the
+Any session the person asks may make one. The planner opens a goal's guide for it (`guide.md` of the
+`dev-dispatch` skill): a goal is worked out in a conversation, and the guide leads them from here through
+the rest of the goal's stages (`stages.md`). This is the first stage. A vague one is not: whoever was asked, the
 planner too, files it at once from the words they said, with steps 1 to 3 and the form of step 5. Asking for
 it, or the yes to "Shall I start a goal for it?", is the yes for filing it.
 
@@ -250,7 +275,9 @@ it, or the yes to "Shall I start a goal for it?", is the yes for filing it.
    - **Not included:** what someone might take for granted that it covers.
    - **The short name:** one or two words, in small letters, that no other open goal has.
    - A vague goal has "Nothing named yet." under what is not included, and one sentence of theirs is enough.
-   - **Its place:** next, or now when they say so.
+   - **Its place:** next, or now when they say so. When they did not say, it is asked at the end of the
+     stages (`stages.md`, stage 6), and the goal is filed as next until then.
+   - **Manual or a swarm:** asked when the goal is shown whole (`stages.md`, stage 2).
 5. **Show it whole, with its place, and file it on their yes** (a vague one is filed without this). The
    body has this form, and the two lines at its top are written exactly so: jackrabbit reads them.
 
@@ -271,8 +298,8 @@ it, or the yes to "Shall I start a goal for it?", is the yes for filing it.
    - <what it does not cover>
    ```
 
-   - `Run:` is `manual` for a new goal. A swarm runs it on the person's word to the planner, and that is
-     never said when the goal is made ("How a goal is run").
+   - `Run:` is what they answered at stage 2, and `manual` for a goal that was only noted. `Run: swarm`
+     says what the goal is meant for and starts nothing ("How a goal is run").
    - The title is what the person is after, in a few words, as they would say it.
    - `## Plan` comes after these, once the goal is worked out (`plan.md`), and `## Decided ahead` before
      it, once the goal was interviewed (`interview.md`).
@@ -285,8 +312,9 @@ it, or the yes to "Shall I start a goal for it?", is the yes for filing it.
    - Read the body for secrets and personal data before it leaves, as the global rules say, then
      `gh issue create -R <owner>/<repo> --label goal --title "<title>" --body-file <a file in the scratch folder>`,
      and then the label of its place.
-6. **Say** its short name, its number as a link, and its place. Then offer to work it out: its items and
-   its plan (`plan.md`, "Working a goal out"). Do none of it without a word.
+6. **Say** its short name, its number as a link, and its place. Then where the goal stands, and the next
+   stage with why it is there, as `stages.md` says ("How the session speaks"): its items and its plan
+   (`plan.md`, "Working a goal out"). Ask whether to go on with it now. Do none of it without a word.
 
 A goal is changed as any issue is (`gh issue edit`), on the person's word: a line added to "done when",
 another short name. Say what changed.

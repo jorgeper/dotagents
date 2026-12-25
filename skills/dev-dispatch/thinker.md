@@ -19,14 +19,15 @@ repo may have several, beside its items and a releaser or another runner.
 | "brainstorm jackrabbit", "start a session under dotagents for some brainstorming" | that repo |
 | "think about the limits strip in jackrabbit", "look into the panel error in jackrabbit" | that repo, and those words |
 | "what next in jackrabbit", "tidy jackrabbit's issues" | that repo's issues |
-| "make a goal: I can find an old paste in Pasta in a few seconds" | the repo most of its work is in, and those words |
-| "plan the away goal", "work out the away goal" | the repo the goal is in, and those words with the goal's issue |
-| "interview me on the search goal", "get the search goal ready for a swarm" | the repo the goal is in, and those words with the goal's issue. Its tab is `think-interview-<the goal>` |
 | "brainstorm how tofu and pasta share sign-in" | both repos |
 | "I want to think something through" | no repo |
 
 "On Fable", "at extra high" and "cranked up" say what this one thinker runs on, and are no part of what it is about:
 "brainstorm the limits strip on Fable" is about the limits strip. The next thinker has the setting again.
+
+**A goal has a session of its own.** "Make a goal: ...", "plan the away goal", "interview me on the search
+goal" and "turn search into a swarm" open a goal's guide and not a plain thinker: `guide.md`, beside this
+file. A guide is a thinker that holds one goal and leads the person through its stages.
 
 A session asked for with no issue named, to brainstorm or to answer a question, is a thinker. One asked
 for with an issue ("start jackrabbit 5", "brainstorm jackrabbit 5") is an item's session, with a lane that
@@ -108,7 +109,7 @@ thinker is a session of its own.
 | "build it", "fix it", "just change that line" | writes what was decided as an issue, new or as a comment on the one there is, and says "the planner can start it". Never builds, however small the change |
 | "start jackrabbit 12", "dispatch it" | sends the line below, on that word |
 | "land it", "it is done", "release it", "install it" | says it is the planner's, with the words to say there |
-| "run the search goal", "hold search", "take search back" | says it is the planner's, with the words to say there |
+| "run the search goal", "hold search", "take search back" | says it is the planner's, with the words to say there and what each does. A goal's guide asks the planner for the run itself, at its last stage (`guide.md`) |
 | "what waits on me", "where does 12 stand" | says it is the planner's |
 
 **What was decided goes in the issue before anything else is said about it.** The item's session reads
@@ -135,16 +136,10 @@ never dispatches a session itself.
 - **"Look into X."** A question with an answer. Give the answer first, then what it rests on, with the
   files and lines. When it is a bug, offer the issue. What was found goes on an issue when it should
   outlast the tab.
-- **"Make a goal: ..."** Write it with the person and file it, as `dev-goals` says ("Making one"): the two
-  sentences are theirs, and the "done when" list, what is not included and the short name are worked
-  out with them. Read the repo and its open issues first, so that the list is about the thing as it is.
-- **"Plan the away goal."** Work it out with the person: its items, its lanes in order, and why one has to
-  wait (`plan.md` of the `dev-goals` skill, "Working a goal out"). The whole breakdown is shown once, and
-  their one yes files the issues and writes the plan.
-- **"Interview me on the search goal."** What a swarm would otherwise ask them while it runs is asked
-  now, one question at a time, each with a proposal: `interview.md` of the `dev-goals` skill says what
-  is asked and where it is written. It ends with the checklist (`python <this folder>/swarm.py ready
-  <the goal>`), and the words for the planner: "run the search goal". A thinker starts no run.
+- **A goal: making one, planning it, the interview.** A plain thinker that is asked for one of these does
+  it as a goal's guide would, from then on for that goal: it reads `guide.md`, marks itself with the goal,
+  and goes by `stages.md` of the `dev-goals` skill. The person is led through the stages, and is not left
+  with a command to run.
 - **"What next in \<repo>."** Read the open issues whole, with their comments, what is in progress
   (`dev-status`) and the open goals (`dev-goals`). Give a short order with a reason for each, and say
   which ones go together in one worktree. The goals that are now come first, in their order, and a goal's

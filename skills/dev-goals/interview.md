@@ -8,8 +8,9 @@ by, in place of asking.
 Asked for with "interview me on the search goal", and offered by the planner when "run the search goal"
 finds the goal not ready. A manual goal can be interviewed too: its sessions then ask less.
 
-**Who does it.** A thinker (`thinker.md` of the `dev-dispatch` skill): a session that changes no file and
-writes on issues. The planner opens one for it. A session that is neither does it itself, by this text, and
+**Who does it.** The goal's guide (`guide.md` of the `dev-dispatch` skill), in its own tab: the interview is
+one of the goal's stages (`stages.md`, beside this file), and comes after its plan. The planner opens a
+guide for the goal when there is none. Any other session that is asked does it itself, by this text, and
 changes no file while it does. It is a talk: no parts in the answers, and the mark that the session waits
 is written before each answer that ends with a question (`thinker.md`, "It marks a question": where `hc`
 does not know this terminal, go on without).
@@ -139,13 +140,11 @@ leaves, as the global rules say.
    ```
 3. **Say** what was written, as a count ("2 lines of 'done when' made exact, 1 kept for your eyes, 1 line
    added to 'not included', 5 choices: 3 decided, 1 left to the agents, 1 kept for you"), then each thing
-   that is kept for them, with the lane that stops there and what waits behind it. Then what is next: for
-   a goal that is now (the planner's file has it: `board.py get goals`),
-   `python <the dev-dispatch skill's folder>/swarm.py ready <its short name>` works the checklist out. It
-   also writes it in the planner's file, for the page, and nothing else there. Say "ready for a run", or
-   the lines that are open with what closes each. The line "How it runs" is asked by the planner, and is
-   not open. Then, when no line is open: "Say 'run the search goal' to the planner." The interview starts
-   no run.
+   that is kept for them, with the lane that stops there and what waits behind it. Then where the goal
+   stands and its next stage, as `stages.md` says: its place, when that was not said, and the hand-over to
+   the planner. For a goal that is now (the planner's file has it: `board.py get goals`),
+   `python <the dev-dispatch skill's folder>/swarm.py ready <its short name>` also works the checklist out
+   and writes it in the planner's file, for the page, and nothing else there. The interview starts no run.
 
 ## Again
 

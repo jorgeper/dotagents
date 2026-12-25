@@ -4,6 +4,10 @@
     python swarm.py ready <goal> [<file>]   work out the checklist of a goal that is now, write it in the
                                             planner's file and print it. <file>: the text of the goal's
                                             issue, for when it was read already. Without it, gh reads it
+    python swarm.py stages <repo> <number> [json]
+                                            where a goal stands on the way from an idea to the planner, by
+                                            the stages of stages.md in the dev-goals skill, from its issue
+                                            and the planner's file. For any goal, whatever its place
     python swarm.py week                    how many percent of the week's limit are used, as a session's
                                             status line says it. Nothing when no session shows it
     python swarm.py message <lane>          the first message of a lane's session, as it is sent
@@ -807,6 +811,204 @@ def ready(name, path=None):
     return said
 
 
+# ---- the stages of making a goal ----
+
+# The stages a goal goes through, from what the person is after to the planner's board, and how each is
+# said. stages.md of the dev-goals skill says what happens in each, and the panel draws the same list.
+STAGES = ("after", "run", "plan", "proven", "interview", "place", "handed")
+STAGE_SAYS = {"after": "What you are after", "run": "Manual or a swarm", "plan": "The items and the plan",
+              "proven": "An agent can use it", "interview": "The interview", "place": "Its place",
+              "handed": "Handed to the planner"}
+# The stages that only a goal meant for a swarm goes through.
+FOR_A_SWARM = ("proven", "interview")
+HOW_HARD = re.compile(r"^How hard: (light|usual|hard)\b", re.M)
+
+
+def top_line(body, name):
+    """What a line at the top of a goal's issue says ("Short name:", "Run:"), or ""."""
+    for line in body.replace("\r", "").split("\n"):
+        if line.startswith("## "):
+            break
+        if line.startswith(name):
+            return line[len(name):].strip()
+    return ""
+
+
+def place_of(labels):
+    """A goal's place, by its labels: now, next or later."""
+    low = [x.lower() for x in labels]
+    if any(re.match(r"^now [1-9][0-9]{0,3}$", x) for x in low):
+        return "now"
+    return "next" if "next" in low else "later"
+
+
+def stages_of(goal, b=None, proven=None):
+    """Where a goal stands: each stage with its state (done, open, or none for one it does not go through)
+    and what there is to say of it, and the first that is open.
+
+    goal: repo, number, state, body, labels, and items, each with repo, number, state and body.
+    b: the planner's file, or None where there is none. proven: says of a repo's name whether it says how a
+    change is proven: True, False, or None when it has no clone here."""
+    body = goal.get("body") or ""
+    parts, mark, many = parts_of(body), mark_of(body), board._many
+    run_line = top_line(body, "Run:").lower()
+    swarm = run_line == "swarm"
+    name = top_line(body, "Short name:") or "%s #%s" % (goal["repo"], goal["number"])
+    found = []
+
+    def stage(which, state, says):
+        found.append({"stage": which, "state": state, "says": says})
+
+    after = " ".join(x.strip() for x in parts.get("what i am after", []) if x.strip())
+    done = listed(parts.get("done when", []))
+    low = [x.lower().rstrip(".") for x in done]
+    if not after:
+        stage("after", "open", "nothing is under 'What I am after'")
+    elif not done or low == ["not worked out yet"]:
+        stage("after", "open", "it is noted, and what 'done' means is not worked out yet")
+    elif "not included" not in parts:
+        stage("after", "open", "it does not say what is not included")
+    else:
+        stage("after", "done", "you say it is done" if low == ["i say it is done"] else "%s say when it is done" % many(len(done), "line", "lines"))
+
+    if not run_line:
+        stage("run", "open", "nobody has said whether you work it or a swarm does")
+    elif swarm:
+        stage("run", "done", "a swarm: agents build it, and you decide ahead")
+    else:
+        stage("run", "done", "manual: you start each item and say when it is done")
+
+    items = goal.get("items") or []
+    left = [i for i in items if i.get("state", "OPEN").upper() == "OPEN"]
+    unsaid = ["%s #%s" % (i["repo"], i["number"]) for i in left if not HOW_HARD.search((i.get("body") or "").replace("\r", ""))]
+    planned = bool("".join(parts.get("plan", [])).strip())
+    if not items:
+        stage("plan", "open", "it has no items yet")
+    elif not planned and (swarm or len(left) > 1):
+        stage("plan", "open", "%s, and no plan that says their order" % many(len(left), "item is left", "items are left"))
+    elif swarm and unsaid:
+        stage("plan", "open", "%s %s not say how hard the work is" % (board._and(unsaid), "does" if len(unsaid) == 1 else "do"))
+    else:
+        stage("plan", "done", "%s, %d of them left%s" % (many(len(items), "item", "items"), len(left), "" if planned else ", and no plan is needed for one"))
+
+    repos = []
+    for i in left:
+        if i["repo"] not in repos:
+            repos.append(i["repo"])
+    if not swarm:
+        stage("proven", "none", "only a swarm needs it")
+    elif not left:
+        stage("proven", "open", "no item is left to say which repos it is about")
+    else:
+        known = {r: (proven(r) if proven else None) for r in repos}
+        missing = (["%s has no clone on this machine" % r for r in repos if known[r] is None]
+                   + ["%s does not say how a change is proven" % r for r in repos if known[r] is False])
+        if missing:
+            stage("proven", "open", "; ".join(missing))
+        else:
+            stage("proven", "done", "%s %s how a change is proven" % (board._and(repos), "says" if len(repos) == 1 else "say"))
+
+    if not swarm:
+        stage("interview", "none", "only a swarm needs it")
+    elif mark is None:
+        stage("interview", "open", "not interviewed yet")
+    elif mark.get("done-when") != len(done):
+        stage("interview", "open", "'done when' has %s now, and the interview saw %d: it is asked again" % (many(len(done), "line", "lines"), mark.get("done-when", 0)))
+    else:
+        stage("interview", "done", "%d decided, %d left to the agents, %d kept for you" % (mark.get("decided", 0), mark.get("agents", 0), mark.get("kept", 0)))
+
+    place = place_of(goal.get("labels") or [])
+    if place == "later":
+        stage("place", "open", "later: out of sight until you say it is now or next")
+    else:
+        stage("place", "done", "now: you are on it" if place == "now" else "next: it comes after what you are on")
+
+    theirs = None
+    for g in (b or {}).get("goals", []):
+        issue = g.get("issue") or {}
+        if issue.get("repo") == goal["repo"] and issue.get("number") == goal["number"]:
+            theirs = g
+    if place != "now":
+        stage("handed", "open", "the planner takes it up once it is now")
+    elif b is None:
+        stage("handed", "open", "there is no planner's file on this machine")
+    elif theirs is None:
+        stage("handed", "open", "the planner has not read it yet")
+    elif not swarm:
+        stage("handed", "done", "the planner has it, and offers its lanes")
+    elif theirs.get("run") == "swarm":
+        stage("handed", "done", "a swarm runs it%s%s" % (", since %s" % theirs["since"] if theirs.get("since") else "", ", and it is held" if theirs.get("held") else ""))
+    else:
+        stage("handed", "open", "the planner has it, and no run is started")
+
+    if (goal.get("state") or "OPEN").upper() != "OPEN":
+        at = None
+    else:
+        at = next((s["stage"] for s in found if s["state"] == "open"), None)
+    return {"goal": {"repo": goal["repo"], "number": goal["number"]}, "name": name, "run": "swarm" if swarm else "manual",
+            "closed": (goal.get("state") or "OPEN").upper() != "OPEN", "at": at, "stages": found}
+
+
+def owner_of(repo):
+    """The GitHub owner of a repo, from its clone here."""
+    main = main_of(repo)
+    status, url = run(["git", "-C", main, "remote", "get-url", "origin"]) if main else (1, "")
+    m = re.search(r"github\.com[:/]([^/\s]+)/([^/\s]+?)(?:\.git)?\s*$", url) if status == 0 else None
+    if not m:
+        raise Refused(["%s has no clone here with a GitHub remote" % repo])
+    return m.group(1), m.group(2)
+
+
+GOAL_QUERY = """query($o:String!,$r:String!,$n:Int!){repository(owner:$o,name:$r){issue(number:$n){
+  state body labels(first:50){nodes{name}}
+  subIssues(first:100){nodes{number state body repository{name}}}}}}"""
+
+
+def read_goal(repo, number):
+    """A goal and its items, as stages_of takes them, read with gh."""
+    owner, name = owner_of(repo)
+    status, text = run(["gh", "api", "graphql", "-f", "query=" + GOAL_QUERY, "-F", "o=" + owner, "-F", "r=" + name, "-F", "n=%d" % number])
+    try:
+        issue = json.loads(text)["data"]["repository"]["issue"] if status == 0 else None
+    except (ValueError, KeyError, TypeError):
+        issue = None
+    if not issue:
+        raise Refused(["gh could not read %s #%d: %s" % (repo, number, (text.strip().splitlines() or ["it said nothing"])[-1][:200])])
+    return {"repo": repo, "number": number, "state": issue["state"], "body": issue.get("body") or "",
+            "labels": [x["name"] for x in issue["labels"]["nodes"]],
+            "items": [{"repo": i["repository"]["name"], "number": i["number"], "state": i["state"], "body": i.get("body") or ""}
+                      for i in issue["subIssues"]["nodes"]]}
+
+
+def proven_here(repo):
+    main = main_of(repo)
+    return bool(row(main, "Prove a change")) if main else None
+
+
+def stages(repo, number, form=None):
+    """Where a goal stands, in words, or as JSON for a page."""
+    if not str(number).lstrip("#").isdigit() or form not in (None, "json"):
+        raise Refused(["say it as: stages <repo> <number> [json]"])
+    goal = read_goal(repo, int(str(number).lstrip("#")))
+    try:
+        b = read_board()
+    except (Refused, OSError, ValueError):
+        b = None
+    got = stages_of(goal, b, proven_here)
+    if form == "json":
+        return [json.dumps(got, ensure_ascii=False, indent=1)]
+    said = ["The %s goal %s #%d, %s:" % (got["name"], repo, goal["number"],
+                                        "closed" if got["closed"] else "meant for a swarm" if got["run"] == "swarm" else "manual")]
+    for s in got["stages"]:
+        if s["state"] == "none":
+            continue
+        tag = "done" if s["state"] == "done" else "HERE" if s["stage"] == got["at"] else "then"
+        said.append("  %s  %s: %s" % (tag, STAGE_SAYS[s["stage"]], s["says"]))
+    said.append("Every stage is done." if got["at"] is None and not got["closed"] else
+                "It is closed." if got["closed"] else "It is at: %s." % STAGE_SAYS[got["at"]])
+    return said
+
+
 # ---- the program ----
 
 def running():
@@ -900,7 +1102,7 @@ def watch(every=60, rounds=None, sleep=time.sleep):
 
 
 # Each command, with how few and how many words it takes after its name.
-COMMANDS = {"ready": (1, 2), "week": (0, 0), "message": (1, 1), "tick": (0, 0), "watch": (0, 1), "start": (0, 0), "files": (0, 0)}
+COMMANDS = {"ready": (1, 2), "stages": (2, 3), "week": (0, 0), "message": (1, 1), "tick": (0, 0), "watch": (0, 1), "start": (0, 0), "files": (0, 0)}
 
 
 def main(argv):
@@ -915,6 +1117,8 @@ def main(argv):
     try:
         if cmd == "ready":
             out("\n".join(ready(*args)))
+        elif cmd == "stages":
+            out("\n".join(stages(*args)))
         elif cmd == "week":
             week = week_now(read_board())
             if week is None:

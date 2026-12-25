@@ -86,7 +86,7 @@ Asking for an issue is the yes for filing it. A bug only mentioned in passing is
 
 An issue says whether its work is light, usual or hard, and why, so that a model can be picked for its
 session (`models.md` of the `dev-dispatch` skill). Whoever files or plans it knows the work. The planner
-reads titles only, and cannot know.
+reads the title and this line only, and cannot know.
 
 | | The work |
 |---|---|

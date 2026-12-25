@@ -1,7 +1,7 @@
 # The plan of a goal
 
 The session that breaks a goal down knows what needs what and what would collide. It writes that down
-once, on the goal's issue, so that the planner, which reads titles only, and every other session can go by
+once, on the goal's issue, so that the planner, which reads little more than titles, and every other session can go by
 it. Whoever works the goal takes on the plan that is there, and writes no other.
 
 A **lane** is what one session takes on and the person tries once: one issue, or several small ones that

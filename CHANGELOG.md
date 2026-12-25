@@ -13,11 +13,11 @@ What changed for the people who use dotagents, newest first.
 - A goal may now be vague, an idea kept until you work it out, or a bucket with no end, such as the fixes of one app.
 - The planner's board now holds all that is left in the goals you are on, in order, and for each lane that has to wait, what it needs first or which lane it would collide with. One that would only collide starts when you say "run it anyway".
 - Say "three at once" to the planner to set how many lanes run at once, from one to five: "go 5" is lane 5. "Go" starts the first ones that can start, as many as there are free places, and a lane that waits for you takes a place too.
-- What each kind of agent runs on is now yours to set, in one place, and holds from the next session on: say "releasers are always Sonnet" or "workers are always Opus", and "what runs on what" to see it all. "Light work runs on Haiku at high" changes what is picked for light work. Fable stays at medium there, and goes higher only for one session you name it for.
-- Every issue that is filed or planned says whether its work is light, usual or hard, with the reason in a few words. Say "18 is light" or "lane 2 is hard" to change it. An issue that does not say counts as usual.
+- What each kind of agent runs on is now yours to set, in one place, and holds from the next session on: say "releasers are always Sonnet", "workers are always Opus" or "light work runs on Haiku at high", and "what runs on what" to see it all. Fable stays at medium there, and goes higher only for one session you name it for.
+- Every issue that is filed or planned says whether its work is light, usual or hard, with the reason in a few words, and one that does not say counts as usual. Say "18 is light" or "lane 2 is hard" to change it.
 - A session that writes code now runs on what its work needs, unless you fixed the workers on one model: light work on Sonnet 5.6 at medium, usual work on Opus 5.6 at medium, hard work on Opus 5.6 at high.
 - Each lane the planner offers says what it will run on and why, before you say "go": "Opus high, hard". "Go" opens it on exactly that.
-- Change what one lane runs on in words, and only that one changes: "crank lane 2 up", "lane 2 at extra high", "lane 2 on Fable", "lane 2 is light", and "lane 2 as the rule says" to take it back. A thinker too: "brainstorm the limits strip on Fable".
+- Change what one lane runs on in words, and only that one changes: "crank lane 2 up", "lane 2 at extra high", "lane 2 on Fable", "lane 2 is light", and "lane 2 as the rule says" to take it back. The same goes for one thinker or one item: "brainstorm the limits strip on Fable", "start 5, cranked up".
 
 ### Changed
 
@@ -34,7 +34,7 @@ What changed for the people who use dotagents, newest first.
 - You are no longer warned about having more than three goals open.
 - "Where am I" shows the goals that are now and next, and only counts the later ones.
 - A lane has a number of its own once it is started. Lanes on offer have the lowest numbers that are free, which may change when one lands, and the lanes after them have none.
-- A session opened in Claude Code now runs on a model and an effort of its own: an item's by how hard its work is, a thinker's and a reviewer's on Opus 5.6 at high. A releaser, a cleanup or a setup runs on Sonnet 5.6 at high, and no longer on whatever the machine was last set to. "+ Start" in jackrabbit opens every item as usual work, and does not follow your own settings until it is updated.
+- A session opened in Claude Code no longer runs on whatever the machine was last set to: a thinker and a reviewer run on Opus 5.6 at high, and a releaser, a cleanup or a setup on Sonnet 5.6 at high. "+ Start" in jackrabbit opens every item as usual work, and does not follow your own settings until it is updated.
 - The planner no longer picks which lanes to recommend, and "Why now" is gone: on offer are the first ones that can start.
 - The planner's board file has a new form, version 3, and a board of the form before is carried over at the planner's next change. A terminal app's panel that does not know the new form shows the planner's own answer until it is updated.
 

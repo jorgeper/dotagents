@@ -118,7 +118,7 @@ What it holds, with one of each:
     {"number": 3, "id": "shell", "goal": "tofu", "repo": "tofu", "title": "the shell bug", "issues": [{"repo": "tofu", "number": 8}],
      "how_hard": {"how": "hard", "why": "nobody knows the cause yet"}, "runs": {"model": "opus", "effort": "high", "by": "picked"},
      "steps": [{"name": "start"}, {"name": "review"}, {"name": "fix"}, {"name": "stop for you"}]},
-    {"id": "bar", "goal": "tofu", "repo": "tofu", "title": "the bar on a phone", "issues": [{"repo": "tofu", "number": 9}],
+    {"id": "bar", "goal": "tofu", "repo": "tofu", "title": "the bar on a phone", "issues": [{"repo": "tofu", "number": 9}], "how_hard": {"how": "usual"},
      "runs": {"model": "opus", "effort": "medium", "by": "picked"},
      "steps": [{"name": "start"}, {"name": "review"}, {"name": "fix"}, {"name": "stop for you"}],
      "collides_with": [{"lane": "shell", "both": "both change the shell"}]},
@@ -474,7 +474,7 @@ is picked as before:
 |---|---|
 | "crank lane 2 up" | `board.py runs 2 up`: the same model, one step more effort. It stops at extra high, and does nothing on Fable. Max has to be named |
 | "lane 2 at extra high", "2 at max" | `board.py runs 2 "at extra high"` |
-| "lane 2 on Fable", "lane 2 on Fable at high" | `board.py runs 2 "on Fable"`. A model named alone brings its own effort: Fable is at medium |
+| "lane 2 on Fable", "lane 2 on Fable at high" | `board.py runs 2 "on Fable"`. A model named alone brings its own effort (`models.md`): Fable is at medium, unless light, usual or hard work has it lower |
 | "lane 2 is light", "2 is hard" | the issue first: it is written on each open issue of that lane (`dev-issues`, "How hard it is"), in the place of what stood there. Then `board.py runs 2 light`: the lane is picked by it, also when a model was named for it before. Of a lane with no item, a release or an install, it cannot be said |
 | "lane 2 as the rule says" | `board.py runs 2 rule`: what they said for it is taken back |
 | "crank the bar up", of a lane with no number | the same, with its id: `board.py runs bar up` |
@@ -488,12 +488,17 @@ is picked as before:
   and is written on the issue.
 - **It holds for the lane's own session**: the item's, or in a lane with no item each releaser and runner. A
   reviewer, and the releaser of a lane that also has an item, go by their own settings.
-- **After a change of the settings** ("workers are always Opus"), and when `check` says that lanes are behind them, run
-  `board.py runs`: the lanes that are left follow. What the person said for one lane stays. A page may have changed the
-  settings, so `check` is run before every answer that has the table. When they picked, start that first, as ever: a lane that
-  starts on what its row said, with other settings by now, is said in the news.
+- **A row says the same until the lanes are put in line with the settings**, which `board.py runs` does and no other
+  change: what the person said for one lane stays then too. Run it after a change of the settings ("workers are always
+  Opus"), and when the line after a command says that lanes are behind them: a page may have changed the settings. When
+  that changes what "go" starts something on, the answer says it, under 📋.
+- **When they picked, start that first**, as ever. A lane that then starts on what its row said, with other settings by
+  now, is said in the news.
+- **When `go` or `pick` says that nobody has read how hard an issue is**, from a file of before this, read it before the
+  session is opened, and do what the line says.
 - **Fable is never suggested here.** Its week has a limit of its own, which the planner cannot see: the terminal app's
-  page suggests it. Nor is a lighter model, when little of the week is left.
+  page suggests it. Nor is a lighter model when little of the week is left. Fewer lanes are the answer to that, and the
+  page suggests those too, at its dial.
 - **It is Claude Code's only.** A lane that opens in another harness ("2, with codex"), or whose steps go to a session
   that is open already, runs on what that has: take the field out once it is picked (`board.py del lanes.2.runs`), and
   say nothing of a model.

@@ -393,7 +393,7 @@ nothing that did not.** The board is not said again: it is in the file, where th
   thing that changed**, which says where it is now: a step that finished, an item that landed, a lane that ended
   or began to wait, what was filed on the way. Several reports since the last answer are one line for an item, not
   one for each report.
-- **📋 has one line when a lane ended, or when what "go" starts changed**, and no table. It says which lanes are on
+- **📋 has one line when a lane ended, or when what "go" starts changed, or what it starts it on**, and no table. It says which lanes are on
   offer now, or in a sentence why none is (`board.md`, "How a place is filled" and "When there is little to offer").
   Nothing is started for it.
 

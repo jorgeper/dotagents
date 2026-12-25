@@ -26,10 +26,11 @@ import sys
 BY_HAND, UNTRIED, BY_ITSELF = "by hand", "should, and has not been tried", "by itself"
 # THE ONE PLACE that says what comes back by itself after a restart, once Herdr is open again. The words of
 # the answer follow from it, and SKILL.md does not repeat it.
-#   Claude Code: not yet. Sessions that come back after a restart, dotagents #89, are to make it BY_ITSELF.
-#   Copilot CLI: since 1.0.119, as that issue says. Codex: it seems to, as the same issue says.
+#   Claude Code: one that the terminal was told of, by the status line (statusline_resume.py): see told().
+#   Copilot CLI: tells the terminal itself, seen with 1.0.129. Codex: not on Windows (openai/codex, 68099), and
+#   elsewhere it should.
 # What to type is said for UNTRIED too.
-COMES_BACK = {"claude": BY_HAND, "copilot": UNTRIED, "codex": UNTRIED}
+COMES_BACK = {"claude": BY_ITSELF, "copilot": BY_ITSELF, "codex": BY_HAND if os.name == "nt" else UNTRIED}
 
 NAMES = {"claude": "Claude Code", "copilot": "Copilot CLI", "codex": "Codex"}
 # What is typed when nothing more is known: the last conversation of the folder, or a list to pick from.
@@ -51,9 +52,9 @@ NEVER_SEEN = "Codex, Copilot CLI or an installer outside Herdr, and a script tha
 
 # One agent's session. state: WORKING, BLOCKED, or anything else for one that has
 # stopped. run: what its label dev.run says. ran: what dev.ran says, of a releaser or another runner that has
-# ended. resume: what is typed to have it back. me: the session that asks. herdr: whether it is in a Herdr
+# ended. resume: what is typed to have it back. told: whether the terminal knows how to open it again. me: the session that asks. herdr: whether it is in a Herdr
 # terminal.
-Session = collections.namedtuple("Session", "where harness state doing run ran folder resume me herdr")
+Session = collections.namedtuple("Session", "where harness state doing run ran folder resume told me herdr")
 # What was read. programs: (where, name). changes: (folder, how many). unseen: what could not be read.
 # blind: the sessions themselves could not be read, so there is no yes.
 Facts = collections.namedtuple("Facts", "sessions programs shells changes unseen blind")
@@ -176,6 +177,16 @@ def resume(session):
     return "claude --resume %s%s" % (session["sessionId"], " --effort %s" % known if known else "")
 
 
+def told(entry):
+    """Whether the terminal was told how this Claude session is opened again: the status line leaves a file for each
+    process it told of. One from before the session began was of another process with the same number."""
+    path = os.path.join(os.path.expanduser("~"), ".claude", "cache", "statusline-resume", str(entry.get("pid")))
+    try:
+        return os.path.getmtime(path) >= (entry.get("startedAt") or 0) / 1000
+    except OSError:
+        return False
+
+
 def claude_state(entry):
     """busy, waiting and idle are what is known. Any other word is taken for work, so that it is never missed."""
     word = entry.get("status") or entry.get("state") or "idle"
@@ -191,7 +202,7 @@ def sessions(found, listed, me, my_session):
         status, labels = t.get("status") or {}, t.get("labels") or {}
         state, folder = status.get("state"), t.get("cwd")
         lone = places[kind, slashes(folder).lower()] == 1
-        typed = (LAST if lone else PICK).get(kind, "")
+        typed, known = (LAST if lone else PICK).get(kind, ""), kind != "claude"
         if kind == "claude":
             pid = (t.get("foreground") or {}).get("pid")
             entry = next((e for e in left if e.get("pid") and e["pid"] == pid), None)
@@ -200,18 +211,18 @@ def sessions(found, listed, me, my_session):
                 entry = beside[0]  # started through another program, which is then the one in front
             if entry:
                 left.remove(entry)
-                typed, folder = resume(entry), entry.get("cwd") or folder
+                typed, folder, known = resume(entry), entry.get("cwd") or folder, told(entry)
                 if state not in (WORKING, BLOCKED):
                     state = claude_state(entry)
         result.append(Session("%s (%s)" % (labels.get("where") or t.get("title") or "?", t["address"]), kind, state,
                               status.get("msg") or "", labels.get("dev.run") or "", labels.get("dev.ran") or "",
-                              slashes(folder), typed, t["address"] == me, True))
+                              slashes(folder), typed, known, t["address"] == me, True))
     for entry in left:
         if not entry.get("pid"):
             continue  # a background session with no program running: nothing to cut off
         result.append(Session("%s, not in Herdr" % (entry.get("name") or "a session"), "claude", claude_state(entry),
                               "", "", "",
-                              slashes(entry.get("cwd")), resume(entry), entry["sessionId"] == my_session, False))
+                              slashes(entry.get("cwd")), resume(entry), False, entry["sessionId"] == my_session, False))
     return result
 
 
@@ -338,9 +349,11 @@ def lines(facts):
 
     def typed(s):
         note = ", the session that was asked" if s.me else ", which has ended and is not needed again" if s.ran else ""
+        if s.herdr and not s.told:
+            note += ", which should once it has answered something more"
         return "%s%s: in %s type  %s" % (s.where, note, s.folder, s.resume or "what opens %s again" % s.harness)
     # Outside Herdr nothing comes back by itself, whatever the harness.
-    by_itself = [(s, COMES_BACK.get(s.harness, BY_HAND) if s.herdr else BY_HAND) for s in facts.sessions]
+    by_itself = [(s, COMES_BACK.get(s.harness, BY_HAND) if s.herdr and s.told else BY_HAND) for s in facts.sessions]
     yield from part("Does not come back by itself:", (typed(s) for s, back in by_itself if back == BY_HAND))
     yield from part("Should come back by itself, which has not been tried. If not:",
                     (typed(s) for s, back in by_itself if back == UNTRIED))
@@ -354,10 +367,12 @@ def after(facts, returning):
         yield "Open Herdr: it does not start by itself. Its tabs are there again, each in its folder."
         gone = sorted({NAMES.get(s.harness, s.harness) for s in facts.sessions if s.herdr and s not in returning})
         if gone:
-            yield "The tabs of %s hold a plain shell: type there the line above for each one wanted back." % " and ".join(gone)
+            yield ("The tabs of %s listed above hold a plain shell: type there the line for each one wanted back."
+                   % " and ".join(gone))
         if returning:
-            yield "The sessions of %s should be there with their conversation." % " and ".join(
-                sorted({NAMES[s.harness] for s in returning}))
+            yield "%s of %s should be there with its conversation." % (
+                "Every other session" if gone else "Every session",
+                " and ".join(sorted({NAMES[s.harness] for s in returning})))
     if any(not s.herdr for s in facts.sessions):
         yield "A session that is not in Herdr: open a terminal in its folder, and type its line there."
 

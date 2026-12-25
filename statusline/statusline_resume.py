@@ -21,8 +21,10 @@ import re
 import subprocess
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-TOLD = os.path.join(HERE, "cache", "statusline-resume")   # what was last told: a file for each claude's process id
+# What was last told: a file for each claude's process id. The dev-restart skill reads which are there.
+TOLD = os.path.join(HERE, "cache", "statusline-resume")
 AGAIN = 600        # seconds: the same is told again after this, for a terminal that missed it
+FORGET = 30 * 86400    # seconds: what is kept of a session goes after this
 LONGEST = 2048     # bytes: what every terminal that knows the sequence takes
 CONTROL = re.compile("[\x00-\x1f\x7f-\x9f]")
 
@@ -131,7 +133,7 @@ def keep_told(path, mark, now):
             f.write("%s %d" % (mark, now))
         for name in os.listdir(folder):
             other = os.path.join(folder, name)
-            if now - last_told(other)[1] >= 86400:
+            if now - last_told(other)[1] >= FORGET:
                 os.remove(other)
     except OSError:
         pass

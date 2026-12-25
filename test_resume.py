@@ -139,7 +139,7 @@ class ResumeTest(unittest.TestCase):
     def test_sessions_that_ended_long_ago_are_dropped(self):
         self.report(self.given())
         self.env["CLAUDE_PID"] = "4712"
-        self.report(self.given(), now=1000 + 86400)
+        self.report(self.given(), now=1000 + resume.FORGET)
         self.assertEqual(list(self.kept_files()), ["4712"])
 
     @unittest.skipIf(os.name == "nt", "a pseudo terminal is made with pty, which Windows does not have")

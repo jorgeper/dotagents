@@ -95,7 +95,7 @@ After the computer restarts and Herdr is opened, each Claude Code session is bac
 
 Claude Code does not tell the terminal yet how a session is opened again, so the status line does: after its line is printed, `~/.claude/statusline_resume.py` tells it, with the sequence OSC 7577. It does so at the start of a session, when the conversation, the model or the effort is another one, and now and then again. Any terminal that knows the sequence can use it; in one that does not, nothing happens.
 
-- A session that was open before this was installed is known from its next answer on.
+- A session that was open before this was installed is known from its next answer on. "Can I restart now?" says which ones are not known yet.
 - With the status line off, or in a folder Claude Code does not trust, nothing is told, and the tab comes back as a shell.
 - A task a session had scheduled, such as a `/loop`, goes on when the session is back, as it does after `claude --resume` typed by hand.
 - What a session was started with besides model and effort (`--mcp-config`, `--settings`, `--add-dir`) is not given again.

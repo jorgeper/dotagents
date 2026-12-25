@@ -68,6 +68,7 @@ The person said so ("you are the planner"), or its first message did. With Herdr
 herdr-app ls                 # spaces > tabs > terminals, each with its status
 hc get <t> --json            # one terminal: its labels (dev.item, dev.items, dev.run, dev.ran, dev.think, dev.review, dev.waits, dev.hold), its status, its turn, its folder
 hc read <t> --lines 0        # its screen, as it is now
+python <the dev-restart skill's folder>/after.py   # one line, or what a restart cut off since it was last told: "After a restart"
 python <this folder>/board.py get   # at the first answer: what the planner wrote down. After that, board.py check, for what it counts
 ```
 
@@ -120,7 +121,7 @@ the item it reviews, since the item goes no further until it is answered.
 | `done` or `idle`, and it ended with 👉 | **under 🟠 too.** What it asks is under the 👉 of its last answer. |
 | `done` or `idle`, with no 👉 | what its last answer says it finished, in a few words |
 | `working` | that it is working. With the words "1 shell still running" it has stopped: one of the two rows above, as said below |
-| its program has ended | that the item has no session, and what would start one |
+| its program has ended | that the item has no session, and what would start one. One that a restart ended is opened again in its own tab ("After a restart") |
 
 **A session ended with 👉** when it has stopped (`done` or `idle`) and its `turn` is exactly one more
 than its label `dev.waits`, both in `hc get <t> --json`. It writes its turn there before such an answer,
@@ -471,6 +472,65 @@ planner tells them in its first answer.
 
 It is news and not a question: no 👉 for it, the planner's terminal is not marked as waiting, and the
 answer's last line does not count it.
+
+## After a restart
+
+Herdr brings every tab back in its place, with the address and the labels it had. So the lanes in the file still
+have their terminals, the sessions still have this planner's address, and this planner is still the planner. Most
+Claude Code sessions are back in their tabs by themselves. None goes on by itself, and what they had running has
+ended. A crash of Herdr is the same.
+
+`after.py` ("The sessions", above) knows it. When its first line is `Brought back at ...`, that comes first, in this
+answer, also when the answer is to a session's message:
+
+1. **`TOO EARLY`:** wait as long as it says and run it again, before anything is said or written.
+2. **Read the screen** of each one it says the screen has to tell of, and of each that is back in a lane that was `running`: one
+   that had stopped to wait for something of its own, a build or a helper, was cut off as well. The script cannot
+   see that.
+3. **Write the file.** The lane of a session that was cut off or is not back is `stopped`, with `needs` "a restart cut
+   it off". One that had stopped already, for the person or on hold, stays as it is. One question for all of them
+   goes in `asks`, with the id `restart`: its `story` names each one by its item, so that a planner that is cleared
+   knows which are meant, and its `say` is "set them going again" and "leave them". Never "go on" there, which is too near
+   to "go". With none cut off and all back there is no question.
+4. **Say it.** 📣 has one line that counts who came back, and one for each that did not or was cut off. 👉 has the
+   question. Tabs with nothing to have back are one line under 💡, with the words that close them.
+
+   > 📣 **News:** This computer was restarted. 6 sessions are back, and 2 of them were cut off in the middle.
+   > - Cut off: the upload page `street #12` (lane 1), and the release of Tofu 0.36.0 (lane 3).
+   > - Not back: the shell bug `tofu #8` (lane 2), also cut off.
+   >
+   > 👉 **You decide:**
+   > - A restart cut off lane 1, lane 2 and lane 3, and lane 2's session did not come back. **It asks:** are they to go on?
+   >   Say "set them going again", or "leave them".
+5. **Run the script's last line**, the label `dev.restart`, right before the answer: it is asked once, and the next answers say no
+   more of it than the question that is still open.
+
+**On their yes**, run `after.py --all`, and take only those the question named and that it still lists, less any
+the person left out:
+
+- **One that is not back** is opened again in its own tab, with the line the script gives, and never in a new one:
+
+  ```sh
+  hc send <t> "<its line>"        # typed in the shell there. "started": null is as it should be
+  ```
+
+  Then check that it started (`SKILL.md`, "Starting a session", step 7): `idle`, with its conversation on the screen. One that
+  had stopped is told nothing more.
+- **Its conversation is not known:** say so, with what the script says of it. `claude --resume` in its tab gives the person a
+  list to pick from. Only when there is no conversation to be had does the item get a new session, with the "go
+  back" message (`SKILL.md`, "Starting a session", step 5).
+- **Each one that was cut off** is told so, once it is back and `idle`:
+
+  ```sh
+  hc send <t> "From the person: go on. This computer was restarted, and that cut you off in the middle of a turn. What you had running has ended and may be half done: look at what is there before you run anything again."
+  ```
+
+  One that is `blocked` is sent nothing: what it asks goes under 🟠.
+- **A reviewer** is set going like any other, and its item's session is not told that it is gone. **A releaser** holds its repo until
+  it went on and ended (`releaser.md`, "The repo while a releaser is there").
+- Each lane whose session works again is `running`, and the question is taken out.
+
+**"Leave them":** the question is taken out, and the lanes stay `stopped`. Said later, "set lane 2 going again" is the yes for that one.
 
 ## When its context fills up
 

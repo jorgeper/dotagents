@@ -1,6 +1,6 @@
 ---
 name: dev-restart
-description: 'Use when the person asks whether they can restart, reboot, shut down or update this computer now, or what that would cut off ("can I restart now", "is it safe to reboot", "what would a restart cut off", "what do I lose if I restart", "Windows wants to restart"), and when they ask what to open again after a restart. Answers yes, or what to wait for. Works in any folder and any session. Read-only: it stops nothing and restarts nothing. Not for restarting an app (spacemonkey-install), and not for where work stands (dev-status).'
+description: 'Use when the person asks whether they can restart, reboot, shut down or update this computer now, or what that would cut off ("can I restart now", "is it safe to reboot", "what would a restart cut off", "what do I lose if I restart", "Windows wants to restart"), and when they ask what to open again after a restart, or what the restart cut off. Answers yes, or what to wait for. Works in any folder and any session. Read-only: it stops nothing and restarts nothing. Not for restarting an app (spacemonkey-install), and not for where work stands (dev-status).'
 ---
 
 # Can I restart now?
@@ -61,6 +61,24 @@ Then, each in a line or a short list:
    this conversation is closed: say that the list is to be copied now.
 3. **Not seen:** what the script could not look at, in a few words.
 4. **After the restart:** what the script's last part says, in a line or two.
+
+## After it
+
+"What did the restart cut off", "what do I open again", asked once the computer is back:
+
+```sh
+python <this folder>/after.py --all
+```
+
+It says which sessions came back, which did not, with the line to type in the tab of each, and which were cut off in the middle of something.
+`TOO EARLY`: wait as long as it says, and run it again. Say the ones that were cut off first, then the ones that did not come
+back with their lines whole in a code block, and count the rest. Its last line, a label, is only for the planner.
+
+This session sets nothing going: say that the planner does it ("set them going again", said to the planner), or that
+each can be told to go on in its own tab. When this session is the planner, `planner.md` of the `dev-dispatch` skill, "After a
+restart", says all of it, in place of this.
+
+## The form
 
 The person's words for "no" are not argued with: when they restart all the same, that is theirs. Offer to
 wait and look again only when they ask.

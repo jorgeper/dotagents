@@ -4,6 +4,11 @@ What changed for the people who use dotagents, newest first.
 
 ## Unreleased
 
+### Added
+
+- After a restart the planner's first answer says which sessions came back, which did not, and which were cut off in the middle of something. Say "set them going again" once: each one that is missing is opened in its own tab with its conversation, and each one that was cut off goes on.
+- Ask any session "what did the restart cut off?" for the same list, with what to type for each session that is not back.
+
 ## 1.7.0 - 2026-12-25
 
 ### Added

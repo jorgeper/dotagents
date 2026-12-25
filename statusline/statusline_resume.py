@@ -124,13 +124,13 @@ def last_told(path):
         return None, 0
 
 
-def keep_told(path, mark, now, terminal):
-    """Remember what was told and in which terminal, and drop what sessions that ended long ago left."""
+def keep_told(path, mark, now, terminal, session):
+    """Remember what was told, in which terminal and of which conversation, and drop what sessions that ended long ago left."""
     folder = os.path.dirname(path)
     try:
         os.makedirs(folder, exist_ok=True)
         with open(path, "w", encoding="utf-8") as f:
-            f.write("%s %d %s" % (mark, now, terminal))
+            f.write("%s %d %s %s" % (mark, now, terminal, session))
         for name in os.listdir(folder):
             other = os.path.join(folder, name)
             if now - last_told(other)[1] >= FORGET:
@@ -168,5 +168,5 @@ def report(d, now, env=None, write=None, folder=TOLD):
         pass
     if not write(int(pid), text):
         return False
-    keep_told(path, mark, now, env.get("HC_TERMINAL_ID") or "-")      # its address in Herdr
+    keep_told(path, mark, now, env.get("HC_TERMINAL_ID") or "-", d["session_id"])      # its address in Herdr
     return True

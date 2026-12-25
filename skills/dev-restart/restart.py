@@ -149,16 +149,26 @@ def harness(terminal):
     return next((name for name in NAMES if name in app), app)
 
 
+def records(folder, name):
+    """The files Claude Code keeps of conversations: folder and name as glob patterns."""
+    root = os.environ.get("CLAUDE_CONFIG_DIR") or os.path.join(os.path.expanduser("~"), ".claude")
+    return glob.glob(os.path.join(glob.escape(root), "projects", folder, name + ".jsonl"))
+
+
+def last_lines(path):
+    """The last 2 MB of a conversation's file, as lines. The first of them may be cut."""
+    try:
+        with open(path, "rb") as f:
+            f.seek(max(0, os.path.getsize(path) - 2000000))
+            return f.read().splitlines()
+    except OSError:
+        return []
+
+
 def effort(session):
     """The effort of a Claude session's last answer. A resumed one keeps its model; of the effort nothing says so."""
-    root = os.environ.get("CLAUDE_CONFIG_DIR") or os.path.join(os.path.expanduser("~"), ".claude")
-    for path in glob.glob(os.path.join(glob.escape(root), "projects", "*", glob.escape(session) + ".jsonl")):
-        try:
-            with open(path, "rb") as f:
-                f.seek(max(0, os.path.getsize(path) - 2000000))
-                lines = f.read().splitlines()
-        except OSError:
-            continue
+    for path in records("*", glob.escape(session)):
+        lines = last_lines(path)
         for line in reversed(lines):
             if b'"assistant"' not in line:
                 continue
@@ -177,11 +187,15 @@ def resume(session):
     return "claude --resume %s%s" % (session["sessionId"], " --effort %s" % known if known else "")
 
 
+def told_folder():
+    return os.path.join(os.path.expanduser("~"), ".claude", "cache", "statusline-resume")
+
+
 def told(entry):
     """The terminal that was told how this Claude session is opened again ("-" for one that is not Herdr's), or
     None. The status line leaves a file for each process it told of (statusline_resume.py). One from before the
     session began was of another process with the same number."""
-    path = os.path.join(os.path.expanduser("~"), ".claude", "cache", "statusline-resume", str(entry.get("pid")))
+    path = os.path.join(told_folder(), str(entry.get("pid")))
     try:
         if os.path.getmtime(path) < (entry.get("startedAt") or 0) / 1000:
             return None
@@ -197,6 +211,17 @@ def claude_state(entry):
     return {"busy": WORKING, "waiting": BLOCKED, "idle": "idle", "blocked": BLOCKED, "done": "idle"}.get(word, WORKING)
 
 
+def entry_of(terminal, listed, lone):
+    """What Claude Code's own list says of the session in this terminal, or None. lone: no other one is in its folder."""
+    pid = (terminal.get("foreground") or {}).get("pid")
+    # One that Herdr opened again has a program of Herdr's in front: what the terminal was told says which it is.
+    entry = next((e for e in listed if e.get("pid") and (e["pid"] == pid or told(e) == terminal["address"])), None)
+    beside = [e for e in listed if e.get("pid") and same(e.get("cwd"), terminal.get("cwd"))]
+    if not entry and lone and len(beside) == 1:
+        return beside[0]  # started through another program, which is then the one in front
+    return entry
+
+
 def sessions(found, listed, me, my_session):
     """The Sessions, from Herdr's terminals and Claude Code's own list. A session in both is one."""
     result, left = [], list(listed)
@@ -208,12 +233,7 @@ def sessions(found, listed, me, my_session):
         lone = places[kind, slashes(folder).lower()] == 1
         typed, known = (LAST if lone else PICK).get(kind, ""), kind != "claude"
         if kind == "claude":
-            pid = (t.get("foreground") or {}).get("pid")
-            # One that Herdr opened again has a program of Herdr's in front: what the terminal was told says which it is.
-            entry = next((e for e in left if e.get("pid") and (e["pid"] == pid or told(e) == t["address"])), None)
-            beside = [e for e in left if e.get("pid") and same(e.get("cwd"), folder)]
-            if not entry and lone and len(beside) == 1:
-                entry = beside[0]  # started through another program, which is then the one in front
+            entry = entry_of(t, left, lone)
             if entry:
                 left.remove(entry)
                 typed, folder, known = resume(entry), entry.get("cwd") or folder, told(entry) is not None

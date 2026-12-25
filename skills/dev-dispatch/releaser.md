@@ -65,6 +65,7 @@ hc send <t> "Nothing holds <repo> any more: land, as the person picked."
 |---|---|
 | is at work (its status is `working`, or `blocked` at a question of its harness) | held |
 | stopped, with its release commit on the local `main` and not pushed (`git -C <main> log origin/main..main`) | held: a landing would push half a release |
+| was cut off by a restart (`planner.md`, "After a restart") | held, until it went on and ended, or the person drops it: nothing says how far it came |
 | stopped anywhere else, at a check that failed, say | free: the fix can land. Then it is told to go on, on the person's word, and starts over from the checks |
 | ended, with its tab still open | free: its label is `dev.ran`, and no longer `dev.run` |
 

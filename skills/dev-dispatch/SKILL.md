@@ -50,6 +50,9 @@ be named ("with codex").
    check in `dev-start` ("Starting", step 2).
    - A worktree holds it and a session is in it (step 5 says how sessions are read): start nothing. Say
      which tab has it and what its status is.
+   - A worktree holds it, and a tab of it is a plain shell that a restart left (`python <the dev-restart skill's
+     folder>/after.py --all` names it, with the line to type): open no second one. Its conversation is opened again there,
+     as `planner.md`, "After a restart", says.
    - A worktree holds it and no session is in it: go to step 5 with the "go back" message.
 4. **Make the worktree**, as `dev-start` names it (`<slug>` is the issue's number and two or three words),
    from the local `main`:

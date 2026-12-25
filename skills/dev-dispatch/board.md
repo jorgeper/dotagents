@@ -667,7 +667,8 @@ answer"):
 
 - under 🟠 **Other sessions:**, and in `waits`, when its session asks, which is nearly always;
 - under 👉 **You decide:**, and in `asks`, only when no session does: its session is gone, or a
-  releaser or another runner could not be opened.
+  releaser or another runner could not be opened, or a restart cut sessions off, which is one question for all of
+  them (`planner.md`, "After a restart").
 
 A lane that waits for it is `waiting`, with its number in `waits_for`, and a question of the planner's
 own names every such lane in `lanes`.

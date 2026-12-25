@@ -117,7 +117,7 @@ class ResumeTest(unittest.TestCase):
         self.report(self.given())
         self.env["HC_TERMINAL_ID"] = "t7"
         self.report(self.given(effort="low"))
-        self.assertEqual(self.kept_files()["4711"].split()[1:], ["1000", "t7"])
+        self.assertEqual(self.kept_files()["4711"].split()[1:], ["1000", "t7", "aaaa-1"])
 
     def test_the_token_is_not_sent_or_written_down(self):
         self.report(self.given())

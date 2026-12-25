@@ -36,7 +36,12 @@ counted, and what is dealt with on "enough".
 
 - **One question at a time.** Never a list of them, and never two in one answer.
 - **Each comes with what you would choose, and why in a few words**, so that "yes" is an answer.
-- **The person answers in one of three ways**, and is told so with the first question:
+- **Each is written in the form `stages.md` gives** ("How the session speaks"): the question in bold,
+  "I would take: ...", then the list of what they could say. In the interview that list is always these
+  four, each with what it does for this very question: "yes", "you decide", "ask me then", "enough".
+- **With the first question, say how many there are**, as a count, and the four ways to answer, "enough"
+  among them: that it ends the interview at any point, and what then happens to what was not asked.
+- **The person answers in one of three ways**:
 
   | They say | In a run |
   |---|---|
@@ -48,7 +53,7 @@ counted, and what is dealt with on "enough".
   that waits for it. Name them ("then find by day stops there, and match marks waits behind it").
 - **Say how far it is** with every fifth question: how many are left after it, as a count, and that
   "enough" ends it.
-- **"Enough" ends it** at any point. Of what was not asked, a choice that is costly to undo is kept for the
+- **"Enough" ends it** at any point. A question that got "enough" for its answer was not asked. Of what was not asked, a choice that is costly to undo is kept for the
   person, as if they had said "ask me", and one they would only notice is left to the agents, as if they had
   said "you decide". Say which were kept, and what each stops.
 
@@ -143,9 +148,10 @@ leaves, as the global rules say.
    added to 'not included', 5 choices: 3 decided, 1 left to the agents, 1 kept for you"), then each thing
    that is kept for them, with the lane that stops there and what waits behind it. Then where the goal
    stands and its next stage, as `stages.md` says: its place, when that was not said, and the hand-over to
-   the planner. For a goal that is now (the planner's file has it: `board.py get goals`),
+   the planner. Where the planner's file has the goal (`board.py get goals` names it),
    `python <the dev-dispatch skill's folder>/swarm.py ready <its short name>` also works the checklist out
-   and writes it in the planner's file, for the page, and nothing else there. The interview starts no run.
+   and writes it in the planner's file, for the page, and nothing else there. A goal that is now by its
+   label and not in that file yet is left to the planner. The interview starts no run.
 
 ## Again
 

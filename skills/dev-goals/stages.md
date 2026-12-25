@@ -93,9 +93,27 @@ in place of leading me.
 
   The marks are those three. A stage the goal does not go through is left out. Until stage 2 is answered
   nobody knows that, so all seven stand, the two with "(for a swarm)" after their names.
+- **A question is written in one fixed form**, as the last thing of its answer (🏷️ may follow), since
+  jackrabbit's panel makes buttons of it: a line that is bold whole, then what you would take, then the
+  things they could say, each with what happens on it. The first of the list is the one you would take.
+
+  ```markdown
+  **Do you work it yourself, or does a swarm?**
+
+  I would take: a swarm. Both lines of "done when" can be checked by using the app.
+
+  - "a swarm": I go on to its plan, then interview you
+  - "manual": you start each item and say when it is done
+  ```
+
+  The words in quotes are what they would type, and nothing else is in the quotes. Every question has this
+  form, the interview's too. An answer that asks nothing has no such list.
+- **Something noticed on the way that is no stage** (a bug in the app, an issue that is a double) is kept
+  for an answer that asks nothing else, or for the last one, and is offered there in a sentence.
 - **It does not send the person to another tab** before the last stage. What another session has to do, it
   asks of the planner itself, on the person's yes ("What it asks of the planner", below).
-- **It writes down what was settled before it goes on.** What stage 1 settled is in the goal's text. A pick
+- **It writes down what was settled before it goes on.** The interview writes at its end, as
+  `interview.md` says. What stage 1 settled is in the goal's text. A pick
   from a mock is a comment on the goal, headed "How it looks", which says what was picked and describes it,
   since the item's session cannot see the mock.
 
@@ -132,9 +150,17 @@ in place of leading me.
 7. **Handed to the planner.** "The hand-over", below.
 
 **A goal that is there already.** "Get the search goal ready for a swarm", "turn search into a swarm",
-"interview me on the search goal", "plan the away goal": run the script, say where the goal stands, and
-begin at the stage that is open. For the first two, the person's words are their answer to stage 2: write
-`Run: swarm`, and say that nothing is started by it.
+"interview me on the search goal", "plan the away goal":
+
+1. For the first two, the person's words are their answer to stage 2: write `Run: swarm` on the goal
+   before anything else, since the script goes by that line. Say in the first answer that this starts
+   nothing.
+2. Run the script, and read the goal's issue whole.
+3. **A plan that is there is read against `plan.md`, "Its form"**, whatever the script says of stage 3: it
+   only knows that there is one. A line that fits no form there holds nothing back in a run. Offer to
+   put it right, as the first question.
+4. Say the way ahead and where the goal stands, as in any first answer, and begin at the stage that is
+   open.
 
 ## What it asks of the planner
 
@@ -161,13 +187,13 @@ waits, and the words that make it now.
 
 **A goal for a swarm.** A run starts on the person's word for what they want to see, and never on less.
 
-1. Run `python <the dev-dispatch skill's folder>/swarm.py stages ...` once more. Any stage before this one
-   open: that is where you are, and nothing is handed over.
+1. Run `python <the dev-dispatch skill's folder>/swarm.py stages ...` once more, unless it was run for
+   this very answer. Any stage before this one open: that is where you are, and nothing is handed over.
 2. Ask what they want to see, with what each means and what you would take: **each item**, where every item
    stops for them before it lands, or **only the end**, where each item is reviewed by another session and
    lands, and they are walked through the finished goal. That is the one question. Releases and installs
-   are not asked: say in a sentence that the run lands the work and cuts no release, unless they say
-   "releases included".
+   are not asked: after the question's list, say in a sentence that the run lands the work and cuts no
+   release, and that they can say so with their answer when they want releases in it.
 3. On their answer, ask the planner, in one line:
 
    ```sh
@@ -176,11 +202,16 @@ waits, and the words that make it now.
 
    The planner checks the goal itself, and starts the run or says what is open
    (`planner.md` of the `dev-dispatch` skill, "A goal that a swarm runs").
-4. Say that the planner was asked, and not that the goal runs: the planner checks the goal first. Its line
-   comes back: that the run started, with what started, or what is open. Say that to the person as it is.
-   The script is not run again for this answer.
-5. Once it runs, say what happens now, in sentences: that the planner starts the first items by itself;
-   where the person sees them, which is jackrabbit's list, under the goal, and the planner's own tab; and
+4. Say that the planner was asked, and not that the goal runs: the planner checks the goal first. That
+   answer asks nothing, and the script is not run for it.
+5. The planner's line comes back: that the run started, with what started, or what is open. It is the
+   planner's shorthand ("lane 1 (dates) started by itself"): say it in the person's words, with the item's
+   title, and "an item" for a lane of one. Open lines: that is where the goal is, and the stage for it
+   begins.
+6. Once it runs, run the script once more, and show the list of stages a last time, every one ticked. Then
+   say what happens now, in sentences: that the planner starts the first items by itself;
+   where the person sees them, which is the list at the left of the terminal app's window, under Goals,
+   and the planner's own tab; and
    what makes an item stop and wait for them, which is each thing they answered "ask me" to. Then the three
    things they can say to the planner at any time, each with what it does: "hold search" lets what is
    under way finish and starts nothing new; "go on with search" takes that back; "take search back" makes

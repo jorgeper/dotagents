@@ -242,8 +242,9 @@ change counts it.
   that is only left, too: what stands first in the plan goes first.
 - **Of two that would collide the one with the entry waits**, and the planner puts it on the later one in the
   plan. When goals change their order and that puts the two the other way round, the planner moves it. One
-  that is under way waits for nothing: when the other is still left, or was put back there, the script puts
-  the entry on that one.
+  that is under way waits for nothing. When it was run anyway before the other had started, the script puts the
+  entry on that other one, with the person's word (`anyway`) on it: that word was for the two of them, so that one
+  can still start. One that was given up and put back waits.
 - **Up to the cut-off**, and so on offer, are the first ones that can start, as many as there are free
   places: goal after goal, in the order they stand in. "Go" starts those.
 - **Numbers:** a picked lane keeps its own. The ones up to the cut-off get the lowest that no lane in
@@ -535,10 +536,13 @@ Two lanes that change the same thing run side by side, on the person's word. Tha
 the lane is said back: "Both change the shell: whichever lands second takes the other's work in, and you try that
 one again."
 
-1. **The lane that starts is told**, in its first message, after its steps: "It runs beside \<repo> \<slug>, on
-   the person's word: both \<change the shell>. Whichever lands second takes the other's work in first, as
-   dispatched.md of the dev-dispatch skill says, under 'A lane'." The other one is not told yet: it may be the
-   first to land.
+The other one may not have started yet. Then say the price for when it does: "The shell bug can still start beside
+it. Whichever ..." It keeps its place among what can start, and "go" starts it.
+
+1. **The lane that starts while the other one is under way is told**, in its first message, after its steps: "It
+   runs beside \<repo> \<slug>, on the person's word: both \<change the shell>. Whichever lands second takes the
+   other's work in first, as dispatched.md of the dev-dispatch skill says, under 'A lane'." The other one is not
+   told yet: it may be the first to land.
 2. **When one of the two has landed, the other gets a step more**, "take in \<the shell bug>" by `session`: right
    after "start" when it is still being built, so that its review sees both, and otherwise before its "land" or its
    "stop for you", also when it had stopped there already. Write its `steps` whole

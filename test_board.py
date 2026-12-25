@@ -562,11 +562,12 @@ class Paths(unittest.TestCase):
         board.pick(b, "bar", "run the bar anyway", "x")
         board.settle(b)
         self.assertEqual(board.check(b), [])
-        # It was started first, so the other one is the later of the two now: it waits, or is run anyway.
+        # It was started first, so the other one is the later of the two now. The person's word was for the
+        # two of them, so that one can still start.
         self.assertNotIn("collides_with", b["lanes"][-1])
-        self.assertEqual(board.why(b, board.get(b, "left.shell")), "would collide with bar: both change the shell")
-        board.put(b, "left.shell.collides_with.0.anyway", True)
-        board.pick(b, "shell", "run it anyway", "x")
+        self.assertEqual(board.get(b, "left.shell.collides_with"), [{"lane": "bar", "both": "both change the shell", "anyway": True}])
+        self.assertEqual(board.held(b, board.get(b, "left.shell")), (None, []))
+        board.pick(b, "shell", "go", "x")
         self.assertEqual(b["lanes"][-1]["collides_with"], [{"lane": "bar", "both": "both change the shell", "anyway": True}])
 
     def test_a_lane_run_beside_one_that_is_under_way_says_which(self):

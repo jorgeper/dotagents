@@ -1091,6 +1091,13 @@ def _start(board, lane, number, words, at):
     new = {"number": number}
     new.update((k, lane[k]) for k in ("id", "goal", "repo", "title", "issues") if k in lane)
     beside = [tie for tie in lane.get("collides_with", []) if _is_open(board, tie)]
+    # One that has not started is the later of the two from now on. The person said to run the two side by
+    # side, so it goes on saying that, and can still start.
+    left = {x["id"]: x for x in board["left"]}
+    for tie in [tie for tie in beside if tie["lane"] in left]:
+        beside.remove(tie)
+        ties = left[tie["lane"]].setdefault("collides_with", [])
+        ties[:] = [x for x in ties if x["lane"] != lane["id"]] + [{"lane": lane["id"], "both": tie["both"], "anyway": True}]
     if beside:
         new["collides_with"] = beside
     new["picked"] = {"at": at, "words": words}
@@ -1107,9 +1114,8 @@ def _start(board, lane, number, words, at):
 
 
 def _turn_around(board):
-    """A lane is under way and one it would collide with is left: it was started before that one, or that
-    one was given up and put back. The one that is left is now the later of the two, so it is the one
-    that waits, or is run anyway in its turn."""
+    """A lane is under way and one it was run beside is left again: that one was given up and put back. It
+    is now the later of the two, so it is the one that waits, or is run anyway in its turn."""
     left = {lane["id"]: lane for lane in board["left"]}
     for lane in under_way(board):
         for tie in [tie for tie in lane.get("collides_with", []) if tie["lane"] in left]:

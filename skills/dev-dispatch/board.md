@@ -283,7 +283,7 @@ go: rows, views anyway, 51-lane-numbers. Three at once.
 
 - The ids of the ticked lanes, in the plan's order, with a comma between them. `anyway` stands after one
   the person ran anyway.
-- The dial in words, one to five, also when it was not turned. Turned with nothing to start: "Three at
+- The dial in words, one to eight, also when it was not turned. Turned with nothing to start: "Three at
   once." alone.
 
 It is the person's word, as if typed. Give it to the script as it is: `board.py go "<the line>"` turns the

@@ -245,9 +245,9 @@ class Check(unittest.TestCase):
         b["lanes"][-1].pop("needs")
         self.assertEqual(board.check(b, numbered=False), [])
 
-    def test_the_dial_is_from_one_to_five(self):
-        for wrong in (0, 6, "3", True, None, 2.5):
-            self.refused(lambda b: b["dial"].update(lanes=wrong), "dial.lanes: must be a whole number from 1 to 5")
+    def test_the_dial_is_from_one_to_eight(self):
+        for wrong in (0, 9, "3", True, None, 2.5):
+            self.refused(lambda b: b["dial"].update(lanes=wrong), "dial.lanes: must be a whole number from 1 to 8")
         self.refused(lambda b: b.update(dial=3), "dial: must be an object")
         self.refused(lambda b: b.pop("dial"), "dial is missing")
 
@@ -746,11 +746,12 @@ class Rule(unittest.TestCase):
         for words, want in (("go", ([], None)), ("Go.", ([], None)), ("go all", ([], None)), ("go 1 and 3", ([("1", False), ("3", False)], None)),
                             ("3", ([("3", False)], None)), ("1, 2 and 3", ([("1", False), ("2", False), ("3", False)], None)),
                             ("three at once", (None, 3)), ("Five at once.", (None, 5)), ("2 at once", (None, 2)),
+                            ("Six at once.", (None, 6)), ("seven at once", (None, 7)), ("go: rows. Eight at once.", ([("rows", False)], 8)),
                             ("go: rows. One at once.", ([("rows", False)], 1)),
                             ("go: rows, views anyway, 51-lane-numbers. Three at once.",
                              ([("rows", False), ("views", True), ("51-lane-numbers", False)], 3))):
             self.assertEqual(board.read_go(words), want, words)
-        for words in ("", ".", "six at once", "0 at once", "3, and land it too", "2, it is done", "yes", "rows", "go for it now",
+        for words in ("", ".", "nine at once", "9 at once", "0 at once", "3, and land it too", "2, it is done", "yes", "rows", "go for it now",
                       "one at once. two at once", "go. go", "go: rows,"):
             with self.assertRaises(board.Refused, msg=words):
                 board.read_go(words)
@@ -767,7 +768,7 @@ class Rule(unittest.TestCase):
         self.assertEqual(board.check(b), [])
 
     def test_a_number_that_no_lane_has_may_have_been_meant_for_the_dial(self):
-        for words, said in (("go 5", True), ("5", True), ("go 9", False), ("go: gone", False)):
+        for words, said in (("go 5", True), ("5", True), ("go 8", True), ("go 9", False), ("go: gone", False)):
             with self.subTest(words), self.assertRaises(board.Refused) as e:
                 board.go(whole(), words, "now")
             self.assertEqual("at once" in str(e.exception), said, str(e.exception))

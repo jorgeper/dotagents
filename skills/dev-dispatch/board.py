@@ -69,8 +69,8 @@ VERSION = 3
 STATES = ("running", "waiting", "stopped", "ended")
 BY = ("session", "releaser", "runner", "planner")
 # How many lanes run at once: the least, the usual and the most the dial takes.
-LEAST, USUAL, MOST = 1, 3, 5
-AT_ONCE = ("one", "two", "three", "four", "five")
+LEAST, USUAL, MOST = 1, 3, 8
+AT_ONCE = ("one", "two", "three", "four", "five", "six", "seven", "eight")
 # So many answers a question of the planner's offers at most: as many as there are goals to suggest.
 MOST_ANSWERS = 3
 # Who says what a lane runs on: the rule of its kind of agent, or the person for this lane alone.
@@ -104,7 +104,7 @@ a lane it holds the number alone (2). In words it is always "lane 2", also in a 
 is: its number is not its own until it starts.
 
 dial      how much may run at once. An object, so that a limit of another kind can stand beside:
-  lanes     how many lanes: 1 to 5. 3 is the usual one.
+  lanes     how many lanes: 1 to 8. 3 is the usual one.
 
 goals     the goals that are now, in their order, as many as there are. Each:
   name      its short name ("search").
@@ -1332,7 +1332,7 @@ def read_go(words):
         if m and dial is None:
             dial = AT_ONCE.index(m.group(1)) + 1 if m.group(1) in AT_ONCE else int(m.group(1)) if re.match(r"^\d+$", m.group(1)) else 0
             if not LEAST <= dial <= MOST:
-                raise Refused(["%s: the dial is from one to five" % part])
+                raise Refused(["%s: the dial is from one to eight" % part])
             continue
         m = re.match(r"^go\b:?\s*(.*)$", part)
         names = m.group(1) if m else part

@@ -4,6 +4,10 @@ What changed for the people who use dotagents, newest first.
 
 ## Unreleased
 
+### Changed
+
+- The planner runs up to eight lanes at once, where it stopped at five: say "six at once", "seven at once" or "eight at once". Three is still the usual number.
+
 ## 1.5.0 - 2026-12-25
 
 ### Added

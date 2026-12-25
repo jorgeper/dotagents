@@ -69,6 +69,14 @@ nothing else. "Land it" there is their "it is done".
   the person with the item built. A step that fails before anything is built has nothing to use. A try
   that shows something the session cannot fix stops the lane, like a step that fails: nothing lands with
   "Does not work" on the issue.
+- **A lane that runs beside another one anyway** has a price that the person agreed to: both change the same thing,
+  so whichever lands second takes the other's work in. The first message says it, or the planner does once the other
+  one has landed. Before landing, or as soon as the planner says so, look whether the other's branch is still there
+  (`git branch --list work/<slug>`). When it has landed and its commits are not in this branch yet
+  (`git log --oneline HEAD..main`): commit what is open, `git rebase main`, resolve a conflict for what both sides
+  meant (`dev-done`, "Take in what GitHub and `main` have", says when to stop and ask), run the checks, and use the item again as
+  `dev-prove` says, the part that both change first. Then go on with the lane. A lane that stopped for the person
+  before that stops for them again, and says that this is what changed: they try it anew.
 - **Before landing, look for a releaser or another runner at work in this repo**: a terminal whose label
   `dev.run` starts with `<repo>/`, and that holds the repo as `releaser.md`, beside this file, says ("The
   repo while a releaser is there"), or for a cleanup or a setup `runner.md`

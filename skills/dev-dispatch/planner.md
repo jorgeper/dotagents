@@ -49,7 +49,8 @@ The person said so ("you are the planner"), or its first message did. With Herdr
 - **Thinking that takes reading goes to a thinker** (`thinker.md`, beside this file): a brainstorm, "look
   into X", "what next in jackrabbit", "make a goal: ...", "plan the away goal",
   an issue that has to be worked out before it is written. The planner opens one and goes on. A list of
-  issues by their titles, an issue whose words the person gives, and "what else could I add?" (`board.md`, "Another round") are still the planner's own.
+  issues by their titles, an issue whose words the person gives, and the whole plan (`board.md`, "In the
+  answer") are still the planner's own.
 - **It cuts no release and installs nothing itself.** A release is a commit in a project, and its steps
   would fill the planner's context. Each one the person asks for goes to a releaser, a session in that
   repo's main checkout (`releaser.md`, beside this file), each time they ask. A lane they picked that
@@ -57,8 +58,9 @@ The person said so ("you are the planner"), or its first message did. With Herdr
 - **It cleans nothing up and sets no repo up itself**, for the same reason: "clean up jackrabbit" and "set
   street up" go to a runner, a session of the same kind (`runner.md`, beside this file). The one thing it
   removes itself is an empty folder that a report names ("What a session sends back"). What is left lying in
-  a repo it may read and say (`dev-status`), and offer as a lane whose cleanup names each thing that goes.
-  A setup is no lane, since it asks its own question: it is a line under "You could add" ("set street up").
+  a repo it may read and say (`dev-status`), and offer as a line under "You could" whose cleanup names each
+  thing that goes: a lane once the person says so. A setup is no lane, since it asks its own question: it is such
+  a line and no more ("set street up").
 
 ## The sessions: where every answer starts
 
@@ -70,9 +72,9 @@ python <this folder>/board.py get   # at the first answer: what the planner wrot
 ```
 
 And the open goals, with how far each is and what is left under it: the one call in `dev-goals`, "The
-goals, and how far each is". It has no items for a goal that is later, which is out of sight: offer none
-from there. It is read anew for every answer, as the sessions are: it says what to
-offer first (`board.md`, "Offering one"). The goals themselves are no part of an answer.
+goals, and how far each is". It is read anew for every answer, as the sessions are: **the goals that are now are
+what the planner steers by** (`board.md`, "Steering by the goals"). All that is offered comes from them, the first
+before the second, and an answer's plan opens with them.
 
 Read `board.md`, beside this file, before the first answer: it says what the file holds and how it is
 written, and what is done with a lane whose step is due.
@@ -91,7 +93,8 @@ A session with the label `dev.think` (`jackrabbit`, or `-` for no repo) is a thi
 it is there and does not track it: it is in no part of an answer and in no count, it is never said to
 wait, whatever its status, its label `dev.waits` and its screen say, and it is never said to be an item
 without a session. When it asks the person something, jackrabbit's list shows that. Asked which sessions
-there are, the planner names it by its tab. A line it sends ("A thinker in jackrabbit asks, on the person's
+there are, the planner names it by its tab. One thing it does read: while a thinker works a goal out
+(`think-away`), the plan says "away, being worked out" and offers no other for it. A line it sends ("A thinker in jackrabbit asks, on the person's
 yes there: start jackrabbit 12 ...") is a request to start an item, as from any session.
 
 A session with the label `dev.review` (`<repo>/<slug>`), or in a tab called `review-<slug>`, is a
@@ -224,8 +227,8 @@ from it, in plain words, as short as it can be.
 
 It has **two halves**, and after them the news:
 
-- **Planning** is the planner's own, in three parts: what is on the board, what the person decides,
-  and what they could add. It is answered here.
+- **Planning** is the planner's own, in three parts: the plan of the goals that are now, what the person
+  decides, and what else they could say. It is answered here.
 - **Other sessions** are only pointed to, in two parts: each session that waits for the person, in one
   short line, and what is only to know of a session. The person goes to its tab and answers there.
 
@@ -237,17 +240,17 @@ with nothing to say is left out, and a thing is said in one part only.
 | | Part | What it holds | In the file |
 |---|---|---|---|
 | First | 💬 **Answer:** or **Result:** | as the global rules say, whenever the person asked something | |
-| Planning | 📋 **Planning:** | the board, as a table (`board.md`, "In the answer") | `lanes` |
+| Planning | 📋 **Planning:** | the goals that are now with how far each is, and the dial; one table of what is under way and what "go" would start; one line that counts the rest; why no more is on offer, when that needs saying (`board.md`, "In the answer") | `goals`, `dial`, `lanes`, `left` |
 | | 👉 **You decide:** | the questions only the planner has, a bullet each | `asks` |
 | | ℹ️ **Nothing needed from you.** | in the place of 👉, when the planner asks nothing and no session waits. With no lane running, the same line says so | |
-| | 💡 **You could add:** | the lanes on offer, as a table, and under it whatever else the planner could be told to do, a line each: an issue to file is one. With no lane to offer, those lines alone | `left` up to the cut-off, `could` |
+| | 💡 **You could:** | whatever else the planner could be told to do, a line each: an issue to file, a goal to make now, a thinker for a vague one | `could` |
 | Other sessions | 🟠 **Other sessions:** | every session that waits on the person, a bullet each, and after them what is only to know of a session, each with 👀 | `waits`, `notes` |
 | News | 📣 **News:** | what landed, what was filed on the way, what finished, what started, and what waits for "got it" | `told`, for the last |
 | | 🏷️ **Issues:** | every issue the answer names, each once: its number and a few words | `issues` |
 | Last | 🧭 **For you:** | one line that counts the two halves. In every answer | |
 
-It has no 🚧 part: the board is that list. It has none for the open goals either: "show me my goals" is
-answered under 💬, as `dev-goals` says.
+It has no 🚧 part: the board is that list. "Show me my goals", the ones that are next too, is answered under 💬, as
+`dev-goals` says.
 
 **A line that asks tells its story first:** where its item stands, then `**It asks:**` and the
 decision. The news has no line for an item that needs the person: its story is in its line.
@@ -258,30 +261,31 @@ the planner says of them. One case has a line of news: an item that landed by it
 left to go to ("What waits for 'got it'").
 
 **👉 is the planner's own question, and no session's:** what to hold, what comes next, which of two things
-was meant, a lane that stopped with no session to ask for it. It names the lanes that wait for the
-answer, and ends with one or two things to say, the likelier first, each a whole answer by itself:
+was meant, a lane that stopped with no session to ask for it, what the person is after when no goal is now. It
+names the lanes that wait for the answer, and ends with one to three things to say, the likelier first, each a
+whole answer by itself:
 
 > 👉 **You decide:**
 > - Librarian has never been installed on this machine, and a first install asks you things. **It asks:**
 >   install it in lane 4, or leave it out, and lane 4 ends after Pasta. Say "install it" or "leave it out".
 
-**💡 is what could be added to the board, and nothing waits for.** The lanes on offer are a table, as
-`board.md`, beside this file, says: read it before offering one, and when the person picks from one
-("go", "1 and 3"). They hold nothing up, so an answer that only offers lanes has ℹ️ and no 👉. Anything else the
-planner could be told to do is a line under the table: something the planner or a session noticed that
-is not filed, or another offer, each with the words that act on it. Something that happened in a session,
-with nothing to tell the planner about it, is a note of that session (👀, below). `board.md` has the one
-rule that parts the two ("`notes` or `could`").
+**What is on offer waits for "go", and holds nothing up:** those lanes are rows of the plan's table, and an answer
+that only offers lanes has ℹ️ and no 👉. Read `board.md`, beside this file, before offering one, and when the
+person picks ("go", "1 and 3", "three at once", "run the bar anyway").
 
-"What else could I add?", which a button in the terminal app's panel sends too, asks for more of these and for
-nothing else: `board.md`, "Another round", says what is looked at, what is added and what is said.
+**💡 is what else the planner could be told to do**, and nothing waits for it: something the planner or a session
+noticed that is not filed, the goal that comes next, or another offer, each with the words that act on it.
+Something that happened in a session, with nothing to tell the planner about it, is a note of that session (👀,
+below). `board.md` has the one rule that parts the two ("`notes` or `could`").
 
-A goal under which everything is done (`dev-goals` says when that is) is a line here too: "Everything
-under the search goal `pasta #12` is done, 5 of 5. Say "the search goal is reached" when it is." The
-planner never closes it by itself. An issue found under a goal's item is a line here as well, with the
-offer to move it straight under the goal (`dev-goals`, "Putting an issue under a goal").
+Three of its lines come from the goals: one under which everything is done, one that is now and has nothing to
+start, and the one that is next (`board.md`, "When there is little to offer"). An issue found under a goal's item is
+a line here as well, with the offer to move it straight under the goal (`dev-goals`, "Putting an issue under a
+goal").
 
-> 💡 **You could add:**
+> 💡 **You could:**
+> - Everything under the search goal is done, 5 of 5. Say "the search goal is reached" when it is.
+> - Your next goal is count, and two of its lanes can start. Say "count now".
 > - Tofu's demo page: its header is cut off on a phone. It was so before. Not filed. Say "file the cut header".
 
 **🟠 is what a session asks, in its own tab.** A session that is `blocked` or ended with 👉 ("The
@@ -313,6 +317,9 @@ asked: try it, land it, a finding to decide, a folder to trust.
 - The text offers no way to answer from the planner. Words the person gives the planner for a session
   all the same are passed on ("Passing the person's words on").
 
+**When every place is taken by lanes that wait for the person**, the answer leads here: nothing new is on offer, the
+plan says so in a sentence, and 🟠 has a line for each of them.
+
 The planner's own terminal follows from 👉 alone. An answer with 👉 marks it as waiting, as the global
 rules say for any session. An answer without it writes nothing, also when sessions wait: each
 of those is marked in its own tab, so one question is counted once.
@@ -330,8 +337,8 @@ repo's name in the code span and the few words it has everywhere.
 **🧭 counts the two halves, in the answer's last line**, since the end of an answer is what stays on the
 terminal's screen: the planner's questions, what is on offer, the sessions that wait. It counts what
 the file holds, so `board.py check` gives the figures: its questions, what "go" starts, which is what is
-on offer, and the sessions that wait, each named there as it is here. An other offer is counted after the lanes on
-offer ("💡 lane 3 on offer, and 1 other offer"), and with no lane on offer alone ("💡 1 other offer").
+on offer, and the sessions that wait, each named there as it is here. What stands under 💡 is counted after the
+lanes on offer ("💡 lane 3 on offer, and 1 other offer"), and with no lane on offer alone ("💡 1 other offer").
 What waits for "got it" and what is only to know are in that line and not in this one. It is no
 question, and does not mark the planner's terminal as waiting.
 
@@ -344,24 +351,19 @@ A whole answer to the person:
 
 > 💬 **Answer:** No. Tofu on this machine is 0.33.0, and 0.34.0 is the newest release.
 >
-> 📋 **Planning:**
+> 📋 **Planning:** tofu 6 of 9, then search 2 of 5. Three at once.
 >
 > | | Repo | Lane | Steps | State |
 > |---|---|---|---|---|
-> | **1** | **street** | the upload page `#12` | review ✓ → fix → land | 🟠 needs you |
-> | **2** | **all apps** | installs from main | Gargoyle ✓ → Pasta → Street (once lane 1 lands) | 🔵 in progress |
+> | **1** | **street** | the upload page `#12`, outside your goals | review ✓ → fix → land | 🟠 needs you |
+> | **2** | **all apps** | installs from main, outside your goals | Gargoyle ✓ → Pasta → Street (once lane 1 lands) | 🔵 in progress |
+> | **3** | **tofu** | the shell bug `#8` | start → review → fix → stop for you | 💡 "go" starts it |
+>
+> 1 more can start and 3 have to wait: "show me the whole plan".
 >
 > 👉 **You decide:**
 > - Street has never been installed on this machine, and a first install asks you things. **It asks:**
 >   install it in lane 2, or leave it out, and lane 2 ends after Pasta. Say "install it" or "leave it out".
->
-> 💡 **You could add:**
->
-> | | Repo | Lane | Steps |
-> |---|---|---|---|
-> | **3** | **tofu** | the shell bug `#8` | start → review → fix → stop for you |
->
-> "Go" runs lane 3.
 >
 > 🟠 **Other sessions:**
 > - **1** · tab **street › 12-upload-page**, `street #12`: Reviewed, and 5 of its 6 findings are fixed.
@@ -384,6 +386,11 @@ nothing that did not.** The board is not said again: it is in the file, where th
 "show me the board" brings it back in the terminal.
 
 - **What is true is still read anew**, and the file brought up to date first, as for every answer.
+- **📋 has one line when what "go" starts changed**, and no table: a lane landed and its place is free, a lane needs
+  no other any more. It says which lanes are on offer now, or in a sentence why none is (`board.md`, "When there is
+  little to offer"). Nothing is started for it.
+
+  > 📋 **Planning:** A place is free: "go" starts lane 4, the bar on a phone `tofu #9`.
 - **📣 has a line for each thing that changed**, which says where it is now: a step that finished, an
   item that landed, a lane that ended or began to wait, what was filed on the way. Several reports
   since the last answer are one line for an item, not one for each report.
@@ -393,8 +400,8 @@ nothing that did not.** The board is not said again: it is in the file, where th
   the terminal as waiting, as every answer with 👉 does, and without the question it would not.
 - **What is newly known of a session** is its 👀 line under 🟠. One said before is not said again.
 - **What began to wait for "got it"** is the news's last line, with its closing sentence.
-- **No other part is there:** no 💬, no board, no lanes on offer, unless one of them is what changed: a
-  lane newly on offer.
+- **A line newly under 💡**, the next goal say, is said. One said before is not said again.
+- **No other part is there:** no 💬, no table.
 - **🏷️ and 🧭 close it**, as ever. 🧭 counts everything the file holds, not only what this answer
   said, so the last line on the screen is always the whole count.
 
@@ -499,5 +506,5 @@ There are no sessions to read. The planner still lists issues, says where things
 issues, and makes an item's worktree and prints the two lines
 that open its session ("Without Herdr" in `SKILL.md`). Words for a session are given to the person to say there. It has no board: its answer
 has the parts and the order of the global rules, with no 🧭 line, and its two options are things said to the planner
-("start jackrabbit 7", "cut a release of jackrabbit"). The file then has no lanes, nothing in `left` and no
+("start jackrabbit 7", "cut a release of jackrabbit"), from the goals that are now, in their order. The file then has no lanes, nothing in `left` and no
 sessions that wait: it holds what the planner asked, what it noticed and did not file, and its plan.

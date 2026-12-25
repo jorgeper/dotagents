@@ -12,12 +12,17 @@ What changed for the people who use dotagents, newest first.
 - "Show me the plan of the away goal" says what can start and what has to wait, and why.
 - A goal may now be vague, an idea kept until you work it out, or a bucket with no end, such as the fixes of one app.
 - The planner's board now holds all that is left in the goals you are on, in order, and for each lane that has to wait, what it needs first or which lane it would collide with. One that would only collide starts when you say "run it anyway".
-- Say "three at once" to the planner to set how many lanes run at once, from one to five. "Go" starts the first ones that can start, as many as there are free places, and a lane that waits for you takes a place too.
+- Say "three at once" to the planner to set how many lanes run at once, from one to five: "go 5" is lane 5. "Go" starts the first ones that can start, as many as there are free places, and a lane that waits for you takes a place too.
 - What each kind of agent runs on is now yours to set, in one place, and holds from the next session on: say "releasers are always Sonnet" or "workers are always Opus", and "what runs on what" to see it all. "Light work runs on Haiku at high" is kept for when sessions are picked by how hard the work is. Fable stays at medium there, and goes higher only for one session you name it for.
 - Every issue that is filed or planned says whether its work is light, usual or hard, with the reason in a few words. Say "18 is light" or "lane 2 is hard" to change it. An issue that does not say counts as usual. Sessions are not yet picked by it: every item still runs as usual work.
 
 ### Changed
 
+- The planner steers by the goals you are on. Its plan opens with them, in order, with how far each is, and what it offers comes from them alone: the first goal fills the places, then the second. One table shows what is under way and what "go" would start, and one line counts the rest. Say "show me the whole plan" for all of it, with why each lane has to wait.
+- When a lane lands, the planner offers what could take its place and waits for your "go". When every place is taken by lanes that wait for you, it offers nothing new and leads you to those. When nothing more can start, it says why, and offers the goal that comes next.
+- With everything under a goal done, the planner says so and what to say when it is reached. With no goal now, it asks what you are after and suggests up to three. For a vague goal that is now, it offers a thinker.
+- A lane you run anyway says what it will cost: whichever of the two lands second takes the other's work in, and you try that one again. That is a step of its own on the board.
+- "What else could I add?" is gone, since the whole plan is there. Said all the same, it gives you the whole plan.
 - What you ask for lands under the goal it fits, and a small fix that fits none under that app's fixes goal, which is made when there is none. You are told which, and asked only about something bigger and new: whether to start a goal for it.
 - Work outside the goals that are now is done when you ask for it, and a few words say that it is outside. The planner offers nothing from a goal that is later.
 - You are no longer warned about having more than three goals open.

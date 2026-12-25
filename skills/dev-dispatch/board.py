@@ -60,6 +60,8 @@ LEAST, USUAL, MOST = 1, 3, 5
 AT_ONCE = ("one", "two", "three", "four", "five")
 # So many goals are now at most.
 MOST_GOALS = 3
+# So many answers a question of the planner's offers at most: as many as there are goals to suggest.
+MOST_ANSWERS = 3
 # The field only one state has, which says what the lane waits for or needs.
 STATE_FIELD = (("waits_for", "waiting"), ("needs", "stopped"))
 # What an item of a list is found by in a path, and called in a message.
@@ -142,7 +144,7 @@ asks      the planner's own questions, not answered yet. Each:
   id        a word of its own ("street-install").
   story     where things stand. Left out when there is no story to tell.
   ask       the decision.
-  say       one or two answers, the likelier first, each a whole answer by itself.
+  say       one to three answers, the likelier first, each a whole answer by itself.
   lanes     the lanes that wait for the answer: the number of one that was picked, the id of one
             that is left. May be empty.
 
@@ -491,7 +493,7 @@ def _issues(errs, where, v):
 def _say(errs, where, v, most):
     say = _list(errs, where, v)
     if not 1 <= len(say) <= most:
-        errs.append("%s: must hold %s" % (where, "one answer" if most == 1 else "one or two answers"))
+        errs.append("%s: must hold %s" % (where, "one answer" if most == 1 else "one to three answers"))
     for i, words in enumerate(say):
         _text(errs, "%s.%d" % (where, i), words)
 
@@ -709,7 +711,7 @@ def check(board, numbered=True):
         if "story" in ask:
             _text(errs, w + ".story", ask["story"])
         if "say" in ask:
-            _say(errs, w + ".say", ask["say"], 2)
+            _say(errs, w + ".say", ask["say"], MOST_ANSWERS)
         for lane in _list(errs, w + ".lanes", ask.get("lanes", [])):
             if not isinstance(lane, str):
                 _lane_number(errs, w + ".lanes", lane, known)
@@ -1130,8 +1132,11 @@ def _left(board, name, was=None):
     if len(hits) == 1:
         return board["left"][hits[0]]
     there = _called([lane for lane in board["lanes"] if lane["state"] != "ended"], name)
-    raise Refused(["%s is under way already" % name if there else "%s is no lane that is left%s"
-                   % (name, ", with a number" if str(name).isdigit() else "")])
+    lines = ["%s is under way already" % name if there else "%s is no lane that is left%s"
+             % (name, ", with a number" if str(name).isdigit() else "")]
+    if not there and name.isdigit() and LEAST <= int(name) <= MOST:
+        lines.append('A number is a lane. How many run at once is said "%s at once"' % AT_ONCE[int(name) - 1])
+    raise Refused(lines)
 
 
 def pick(board, name, words, at, was=None):

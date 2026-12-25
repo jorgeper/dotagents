@@ -376,9 +376,9 @@ class Check(unittest.TestCase):
         self.refused(lambda b: b["lanes"][0].update(status="running"), "status is not a field here")
         self.refused(lambda b: b.update(news=[]), "news is not a field here")
 
-    def test_a_question_has_one_or_two_answers(self):
-        self.refused(lambda b: b["asks"][0].update(say=[]), "one or two answers")
-        self.refused(lambda b: b["asks"][0].update(say=["a", "b", "c"]), "one or two answers")
+    def test_a_question_has_one_to_three_answers(self):
+        self.refused(lambda b: b["asks"][0].update(say=[]), "one to three answers")
+        self.refused(lambda b: b["asks"][0].update(say=["a", "b", "c", "d"]), "one to three answers")
 
     def test_a_question_names_lanes_that_are_there(self):
         self.refused(lambda b: b["asks"][0].update(lanes=[7]), "there is no lane 7")
@@ -748,6 +748,20 @@ class Rule(unittest.TestCase):
         b = of_case(next(c for c in CASES["cases"] if c["scenario"] == "The dial" and c["step"] == 2))
         board.go(b, "go 1 and 3", "x")
         self.assertEqual({lane["id"]: lane["number"] for lane in b["lanes"]}, {"rows": 1, "bugs": 3})
+
+    def test_a_question_may_offer_three_goals(self):
+        b = whole()
+        b["asks"].append({"id": "goal-now", "ask": "You are on no goal. What are you after?",
+                          "say": ["fixes now", "icon now", "count now"], "lanes": []})
+        self.assertEqual(board.check(b), [])
+
+    def test_a_number_that_no_lane_has_may_have_been_meant_for_the_dial(self):
+        for words, said in (("go 5", True), ("5", True), ("go 9", False), ("go: gone", False)):
+            with self.subTest(words), self.assertRaises(board.Refused) as e:
+                board.go(whole(), words, "now")
+            self.assertEqual("at once" in str(e.exception), said, str(e.exception))
+        with self.assertRaisesRegex(board.Refused, 'is said "five at once"'):
+            board.go(whole(), "go 5", "now")
 
     def test_go_turns_the_dial_first(self):
         b = of_case(CASES["cases"][0])

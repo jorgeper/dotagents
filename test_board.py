@@ -1351,6 +1351,15 @@ class RunsOn(OnDisk):
         self.assertIn("On Opus high, hard\n", self.run_it("go", "3")[1])
         self.assertEqual(self.runs("shell"), ("opus", "high", "picked"))
 
+    def test_a_lane_nobody_read_the_issue_of_does_not_say_that_it_says_nothing(self):
+        self.path.write_text(json.dumps(second()), encoding="utf-8")
+        said = self.run_it("go", "3")[1]
+        self.assertIn("On Opus medium, as usual work, but nobody has read how hard its issue says it is.", said)
+        self.assertNotIn("does not say", said)
+        # What the script says to do is what puts it right.
+        self.assertEqual(self.run_it("set", "lanes.3.how_hard", '{"how": "hard", "why": "nobody knows the cause yet"}')[0], 0)
+        self.assertIn("Opus high, hard. Only this one.", self.run_it("runs", "3", "rule")[1])
+
     def test_runs_alone_writes_only_when_something_changed(self):
         before = self.path.read_bytes()
         self.assertIn("On Opus high, hard", self.run_it("runs")[1])

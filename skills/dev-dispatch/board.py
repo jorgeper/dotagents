@@ -971,17 +971,27 @@ def behind(board, settings):
     return [lane["id"] for lane, new in zip(board["left"], want["left"]) if lane.get("runs") != new.get("runs")]
 
 
+def model_of(lane):
+    """The model and the effort a lane runs on, in few words: "Opus high"."""
+    model = lane["runs"]["model"]
+    return "%s %s" % (model.capitalize() if model.isalpha() else model, models.in_words(lane["runs"]["effort"]))
+
+
+def because(lane):
+    """Why a lane runs on that, in the words of its row."""
+    by = lane["runs"]["by"]
+    if by != "picked":
+        return {"always": "always", "named": "you said so", "cranked": "cranked up by you"}[by]
+    if "how_hard" in lane:
+        return lane["how_hard"]["how"]
+    if not lane["issues"]:
+        return "usual"
+    return "usual: its issue%s not say" % (" does" if len(lane["issues"]) == 1 else "s do")
+
+
 def runs_on(lane):
-    """What a lane runs on and why, in the words of its row: "Opus high, hard". Empty when it has no runs."""
-    if "runs" not in lane:
-        return ""
-    model, by = lane["runs"]["model"], lane["runs"]["by"]
-    if by == "picked":
-        says = {0: "usual", 1: "usual: its issue does not say"}.get(len(lane["issues"]), "usual: its issues do not say")
-        because = lane["how_hard"]["how"] if "how_hard" in lane else says
-    else:
-        because = {"always": "always", "named": "you said so", "cranked": "cranked up by you"}[by]
-    return "%s %s, %s" % (model.capitalize() if model.isalpha() else model, models.in_words(lane["runs"]["effort"]), because)
+    """What a lane runs on and why, as its row has it: "Opus high, hard"."""
+    return "%s, %s" % (model_of(lane), because(lane))
 
 
 def read_runs(words):
@@ -1011,25 +1021,27 @@ def change_runs(board, settings, name, words, was=None):
     rule = by_rule(settings, lane)
     if rule is None:
         raise Refused(["the planner does %s itself: no session is opened for it" % lane["id"]])
-    no = ""
-    if what in models.LEVELS:
+    now = lane.setdefault("runs", rule)
+    setting = models.on(now["model"], now["effort"])
+    note = "Only this one."
+    if what == "up":
+        setting, why_not = models.cranked(settings, setting)
+        if why_not:
+            note = "Nothing changed: " + why_not
+        else:
+            lane["runs"] = dict(setting, by="cranked")
+    elif what == "one":
+        lane["runs"] = dict(models.for_one(settings, setting, model, effort), by="named")
+    elif what == "rule":
+        lane["runs"] = rule
+    else:
         if kind_of(lane) != "worker":
             raise Refused(["%s does not go by how hard it is: only an item's session does" % lane["id"]])
         lane["how_hard"] = {"how": what, "why": "the person said so"}
-    if what in models.LEVELS + ("rule",):
         lane["runs"] = by_rule(settings, lane)
-        if what != "rule" and lane["runs"]["by"] == "always":
-            no = "The workers are fixed on one model, so how hard it is changes nothing now."
-    elif what == "up":
-        now = lane.get("runs", rule)
-        setting, no = models.cranked(settings, models.on(now["model"], now["effort"]))
-        if not no:
-            lane["runs"] = dict(setting, by="cranked")
-    else:
-        now = lane.get("runs", rule)
-        lane["runs"] = dict(models.for_one(settings, models.on(now["model"], now["effort"]), model, effort), by="named")
-    lane.setdefault("runs", rule)
-    return "%s: %s. %s" % (lane["id"], runs_on(lane), "Nothing changed: " + no if no and what == "up" else ("Only this one. " + no).strip())
+        if lane["runs"]["by"] == "always":
+            note += " The workers are fixed on one model, so how hard it is changes nothing now."
+    return "%s: %s. %s" % (lane["id"], runs_on(lane), note)
 
 
 def argv_of(board, settings, name):
@@ -1502,25 +1514,30 @@ def all_left(board):
     return "\n".join(lines + ([] if plan["can"] or plan["wait"] else ["Nothing is left."]))
 
 
-def started(lane, settings):
-    """What to say of a lane that was just picked."""
+def started(lane, settings, unread):
+    """What to say of a lane that was just picked. `unread`: its row said nothing of what it runs on, nor of
+    how hard it is, so nobody has looked."""
     line = "Lane %d is %s: %s (%s)" % (lane["number"], lane["id"], lane["title"], " → ".join(step["name"] for step in lane["steps"]))
     if "runs" not in lane:
         return line
+    if unread:
+        return line + (". On %s, as usual work, but nobody has read how hard its issue says it is. Read that before its session "
+                       "is opened, and where it says: set lanes.%d.how_hard, then runs %d rule"
+                       % (model_of(lane), lane["number"], lane["number"]))
     line += ". On %s" % runs_on(lane)
     now = by_rule(settings, lane) if settings and lane["runs"]["by"] in BY_RULE else lane["runs"]
     return line if now == lane["runs"] else line + ", as its row said. The settings give %s by now" % runs_on(dict(lane, runs=now))
 
 
-def said(done, board, was, settings, no):
-    """What a command says at its end. `was`: upgrade's, for a file of an older form. `settings` and `no`:
-    what settings_now gave."""
+def said(done, board, was, settings, why_not):
+    """What a command says at its end. `was`: upgrade's, for a file of an older form. `settings` and
+    `why_not`: what settings_now gave."""
     out(done + ": " + summary(board))
     late = behind(board, settings) if settings else []
     if late:
         out("Behind the settings in what they run on: %s. python board.py runs puts that right" % ", ".join(late))
-    if no:
-        out("What the lanes run on is left as it was, since the settings could not be read: %s" % no)
+    if why_not:
+        out("What the lanes run on is left as it was, since the settings could not be read: %s" % why_not)
     if was is not None:
         out(renumbered(was, board))
 
@@ -1557,9 +1574,9 @@ def main(argv, stdin=None):
             was = upgrade(board)
             for k, v in empty().items():
                 board.setdefault(k, v)
-            settings, no = settings_now()
+            settings, why_not = settings_now()
             save(board, path, settings)
-            said("Written", board, was, settings, no)
+            said("Written", board, was, settings, why_not)
             return 0
         board = load(path)
         was = upgrade(board)
@@ -1585,19 +1602,20 @@ def main(argv, stdin=None):
         if cmd == "left":
             out(all_left(board))
             return 0
-        settings, no = settings_now()
-        if no and cmd in ("runs", "argv"):
-            raise Refused(no.splitlines())
+        settings, why_not = settings_now()
+        if why_not and cmd in ("runs", "argv"):
+            raise Refused(why_not.splitlines())
         if cmd == "argv":
             out(json.dumps(argv_of(board, settings, args[0])))
             return 0
         if cmd == "runs" and not args:
             if behind(board, settings):
                 save(board, path, settings)
-                said("Written", board, was, settings, no)
+                said("Written", board, was, settings, why_not)
             out(all_left(board))
             return 0
         before = json.loads(json.dumps(board["left"]))
+        unread = [lane["id"] for lane in before if "runs" not in lane and "how_hard" not in lane and kind_of(lane) == "worker"]
         if cmd in ("go", "pick") and settings:
             # For one from before lanes said what they run on. Any other starts on what its row said.
             follow(board, settings, before)
@@ -1620,8 +1638,8 @@ def main(argv, stdin=None):
             out(line)
         for lane in board["lanes"] if cmd in ("go", "pick") else []:
             if lane["number"] not in there:
-                out(started(lane, settings))
-        said("Written", board, was, settings, no)
+                out(started(lane, settings, lane["id"] in unread))
+        said("Written", board, was, settings, why_not)
         return 0
     except (Refused, models.Refused) as e:
         # What argv prints on the output is given on as it is, so why there is nothing goes beside it.

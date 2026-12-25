@@ -349,9 +349,13 @@ def opened_on(settings, setting):
     return ["claude", "--model", family["models"].get(short, {"id": short})["id"], "--effort", effort_named(family, setting["effort"])]
 
 
-def argv(settings, kind, level=None, model=None, effort=None):
-    """What a session is opened with. `model` and `effort`: what the person named for this one."""
-    return opened_on(settings, for_one(settings, rule(settings, kind, level), model, effort))
+def argv(settings, kind, level=None, model=None, effort=None, up=False):
+    """(what a session is opened with, why "crank it up" did nothing or ""). `model` and `effort`: what the
+    person named for this one. `up`: they said to crank it up."""
+    setting, why_not = for_one(settings, rule(settings, kind, level), model, effort), ""
+    if up:
+        setting, why_not = cranked(settings, setting)
+    return opened_on(settings, setting), why_not
 
 
 def place(settings, what, model):
@@ -431,7 +435,7 @@ def answer(settings, what, setting, was):
     if what == "planner":
         line = "The next planner is to run on %s.%s The one that is open keeps what it started with." % (setting_in_words(settings, setting), before)
         if setting["model"] in settings["families"][CLAUDE]["models"]:
-            line += " No session opens a planner, so start it in a new tab with: %s" % " ".join(argv(settings, "planner"))
+            line += " No session opens a planner, so start it in a new tab with: %s" % " ".join(argv(settings, "planner")[0])
         return line + "\n" + PLUS_START
     also = " and the other runners" if what == "releaser" else ""
     line = "%ss%s always run on %s, from the next one on.%s One that is open keeps what it started with." % (
@@ -493,12 +497,10 @@ def main(args):
         if got.command == "show":
             say(show(settings))
         else:
-            setting = for_one(settings, rule(settings, got.kind, got.level), got.model, got.effort)
-            if got.up:
-                setting, no = cranked(settings, setting)
-                if no:
-                    say(no, sys.stderr)
-            say(json.dumps(opened_on(settings, setting)))
+            opened_with, why_not = argv(settings, got.kind, got.level, got.model, got.effort, got.up)
+            if why_not:
+                say(why_not, sys.stderr)
+            say(json.dumps(opened_with))
         return 0
     except (Refused, OSError) as e:
         # Not on the output: what argv prints there is given on as it is.

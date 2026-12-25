@@ -47,12 +47,12 @@ class Rules(unittest.TestCase):
                            (("reviewer",), opened(OPUS, "high")), (("releaser",), opened(SONNET, "high")),
                            (("worker",), opened(OPUS, "medium")), (("worker", "light"), opened(SONNET, "medium")),
                            (("worker", "usual"), opened(OPUS, "medium")), (("worker", "hard"), opened(OPUS, "high"))):
-            self.assertEqual(models.argv(self.s, *args), want, args)
+            self.assertEqual(models.argv(self.s, *args)[0], want, args)
 
     def test_a_fixed_worker_is_the_same_for_all_work_and_the_table_is_kept(self):
         models.change(self.s, "worker", "opus", "high")
         for level in (None,) + models.LEVELS:
-            self.assertEqual(models.argv(self.s, "worker", level), opened(OPUS, "high"))
+            self.assertEqual(models.argv(self.s, "worker", level)[0], opened(OPUS, "high"))
         self.assertEqual(self.s["families"], models.START["families"])
         models.change(self.s, "worker", "picked")
         self.assertEqual(self.s, models.START)
@@ -88,7 +88,7 @@ class Rules(unittest.TestCase):
                 ("worker", None, "extra high", opened(OPUS, "xhigh")), ("thinker", "Opus 5.6", None, opened(OPUS, "medium")),
                 ("reviewer", "sonnet", "max", opened(SONNET, "max")), ("releaser", None, "low", opened(SONNET, "low")),
                 ("worker", HAIKU, None, opened(HAIKU, "medium")), ("worker", "claude-opus-5-5", None, opened("claude-opus-5-5", "medium"))):
-            self.assertEqual(models.argv(self.s, kind, None, model, effort), want)
+            self.assertEqual(models.argv(self.s, kind, None, model, effort)[0], want)
         self.assertEqual(self.s, models.START)
 
     def test_crank_it_up_is_one_step_more_on_the_same_model(self):
@@ -157,8 +157,8 @@ class Rules(unittest.TestCase):
         text = (SKILL / "SKILL.md").read_text(encoding="utf-8")
         item = re.search(r'^\s*\|\s*Claude Code\s*\|\s*`(\["claude"[^`]*\])`', text, re.M)
         think = re.search(r'A thinker\b[\s\S]{0,240}?`(\["claude"[^`]*\])`', text)
-        self.assertEqual(json.loads(item.group(1)), models.argv(self.s, "worker"))
-        self.assertEqual(json.loads(think.group(1)), models.argv(self.s, "thinker"))
+        self.assertEqual(json.loads(item.group(1)), models.argv(self.s, "worker")[0])
+        self.assertEqual(json.loads(think.group(1)), models.argv(self.s, "thinker")[0])
 
 
 class File(unittest.TestCase):

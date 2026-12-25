@@ -88,7 +88,7 @@ import models  # noqa: E402
 
 VERSION = 3
 STATES = ("running", "waiting", "stopped", "ended")
-BY = ("session", "releaser", "runner", "planner")
+BY = ("session", "releaser", "runner", "planner", "walker")
 # How many lanes run at once: the least, the usual and the most the dial takes.
 LEAST, USUAL, MOST = 1, 3, 8
 AT_ONCE = ("one", "two", "three", "four", "five", "six", "seven", "eight")
@@ -107,7 +107,7 @@ LINE_SAYS = {"after": "What I am after", "done-when": "Done when", "not-included
 EACH_ITEM = ("start", "review", "fix", "stop for you")
 THE_END = ("start", "review by another", "fix", "land")
 # The fields of a goal that only one a swarm runs has.
-OF_A_RUN = ("stops", "stops_at", "included", "held", "since")
+OF_A_RUN = ("stops", "stops_at", "included", "held", "since", "walked")
 # So many answers a question of the planner's offers at most: as many as there are goals to suggest.
 MOST_ANSWERS = 3
 # Who says what a lane runs on: the rule of its kind of agent, or the person for this lane alone.
@@ -161,6 +161,8 @@ goals     the goals that are now, in their order, as many as there are. Each:
   included  with run: what the run does besides landing: "landing only", "releases" or "releases and installs".
   held      true while the person holds the run: nothing new starts for it. Left out otherwise.
   since     with run: when the run began, in this machine's time.
+  walked    true once the walkthrough of the run was started: all of its plan was done. Written by this
+            script (fill), and taken off when a lane is taken in after it, so that another one follows.
   landed    the issues that the run landed without the person, each as in issues. Left out when none.
 
 lanes     the lanes the person picked. Each:
@@ -192,7 +194,8 @@ lanes     the lanes the person picked. Each:
   steps     in the order they run, at least one. Each:
     name      "review", "fix", "land", "release 0.34.0", "install main: pasta", "stop for you".
     done      true once it was checked. Never because a report says so.
-    by        "session", "releaser", "runner" or "planner": who runs it.
+    by        "session", "releaser", "runner" or "planner": who runs it. "walker" for the walkthrough
+              at the end of a run, whose lane this script makes (fill).
     given     true once it was sent to its session, its releaser or its runner. Left out before.
     after     what it waits for: a lane's number (1), or a few words. Left out when nothing.
   state     "running", "waiting", "stopped" or "ended". All but "ended" are under way, and take a place,
@@ -768,8 +771,9 @@ def _goal_run(errs, w, goal):
         for n, word in enumerate(at):
             if not (isinstance(word, str) and LANE_ID.match(word)):
                 errs.append("%s.stops_at.%d: must be a lane's id" % (w, n))
-    if "held" in goal and goal["held"] is not True:
-        errs.append("%s.held: is true, or left out" % w)
+    for k in ("held", "walked"):
+        if k in goal and goal[k] is not True:
+            errs.append("%s.%s: is true, or left out" % (w, k))
     if "since" in goal:
         _text(errs, w + ".since", goal["since"])
     if "landed" in goal:
@@ -1123,7 +1127,10 @@ def kind_of(lane):
     """The kind of agent a lane's session is: a worker as soon as one step is the item's session's, else
     the releaser, which stands for the other runners. None for a lane that the planner does itself."""
     by = [step.get("by", "session") for step in _objects(lane, "steps")]
-    return "worker" if "session" in by else "releaser" if "releaser" in by or "runner" in by else None
+    if "session" in by:
+        return "worker"
+    # The walkthrough takes reading and using, as a review does, so it runs on what a reviewer runs on.
+    return "reviewer" if "walker" in by else "releaser" if "releaser" in by or "runner" in by else None
 
 
 def by_rule(settings, lane):
@@ -1720,6 +1727,8 @@ def take_in(board, name):
     goal = goal_of(board, lane)
     if is_run(goal):
         _steps_of_run(goal, lane)
+        # The plan has grown: once it is done, a walkthrough follows again.
+        goal.pop("walked", None)
     return "%s is in the run of %s from now on." % (lane["id"], lane.get("goal", "no goal"))
 
 
@@ -1783,19 +1792,56 @@ def past_the_line(board, week):
     return "the week is at %d%%, and nothing new starts past %d%%" % (week, line) if week is not None and week >= line else ""
 
 
-def fill(board, at, week=None):
-    """Every lane that a run starts by itself starts. Gives the lanes that started, or why none did."""
+WALK = "walk-"
+
+
+def walk_due(board):
+    """The goals whose run is at its end: a swarm runs them, nothing of their plan is left or under way,
+    and no walkthrough was started for that. A lane that came later and was not taken in is outside the plan."""
+    busy = [lane.get("goal") for lane in under_way(board)] + [lane.get("goal") for lane in board["left"] if not came_later(board, lane)]
+    return [goal for goal in board["goals"] if is_run(goal) and goal.get("held") is not True and goal.get("walked") is not True
+            and goal["name"] not in busy and "issue" in goal]
+
+
+def fill(board, at, week=None, settings=None):
+    """Every lane that a run starts by itself starts, and a run that is at its end gets its walkthrough, a
+    lane this makes. Gives the lanes that started, or why none did."""
     plan = work_out(board)
     why_not = past_the_line(board, week)
-    if why_not or not plan["auto"]:
-        return [], why_not or _swarm_line(board, plan)
+    if why_not:
+        return [], why_not
     taken = set(_numbers(board))
     new = []
     for lane in list(plan["auto"]):
         number = _lowest(taken)
         _start(board, lane, number, "run the %s goal" % lane["goal"], at, by="run")
         new.append(number)
-    return new, ""
+    for goal in walk_due(board)[:max(0, plan["free_swarm"] - len(new))]:
+        number = _lowest(taken)
+        lane = {"number": number, "id": WALK + goal["name"], "goal": goal["name"], "repo": goal["issue"]["repo"],
+                "title": "the walkthrough of the %s goal" % goal["name"], "issues": [dict(goal["issue"])],
+                "picked": {"at": at, "words": "run the %s goal" % goal["name"], "by": "run"},
+                "steps": [{"name": "walk through", "done": False, "by": "walker"}], "state": "running"}
+        if settings:
+            lane["runs"] = by_rule(settings, lane)
+        board["lanes"] = [x for x in board["lanes"] if x.get("id") != lane["id"]] + [lane]
+        goal["walked"] = True
+        new.append(number)
+    return new, "" if new else _swarm_line(board, plan)
+
+
+def gather(board):
+    """What a run landed without the person is listed on its goal, for the end: each issue of a lane that a
+    run started, whose last step is the landing and is done."""
+    for lane in _objects(board, "lanes"):
+        steps = _objects(lane, "steps")
+        goal = goal_of(board, lane)
+        if not (goal and by_run(lane) and lane.get("state") == "ended" and steps and steps[-1].get("name") == "land"
+                and all(step.get("done") is True for step in steps)):
+            continue
+        for issue in lane.get("issues", []):
+            if isinstance(issue, dict) and _issue_key(issue) not in [_issue_key(x) for x in goal.get("landed", [])]:
+                goal.setdefault("landed", []).append(dict(issue))
 
 
 def would(board, name, words, week=None):
@@ -1908,6 +1954,8 @@ def save(board, path, settings=None, before=()):
     for lane in _objects(board, "lanes"):
         if "number" not in lane:
             _number(lane, _lowest(taken))
+    if isinstance(board.get("goals"), list):
+        gather(board)
     errs = check(board, numbered=False)
     if errs:
         raise Refused(errs)
@@ -2162,7 +2210,7 @@ def _main(argv, stdin=None):
         there = [lane["number"] for lane in board["lanes"]] if cmd in ("go", "pick", "fill") else []
         line = ""
         if cmd == "fill":
-            new, line = fill(board, time.strftime("%Y-%m-%d %H:%M"), week)
+            new, line = fill(board, time.strftime("%Y-%m-%d %H:%M"), week, settings)
             if not new:
                 out("Nothing started by itself: %s." % (line or "no goal is run by a swarm"))
                 return 0

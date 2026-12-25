@@ -1034,6 +1034,63 @@ class Swarm(unittest.TestCase):
             with self.assertRaises(board.Refused):
                 board.go(almanac(), words, "x")
 
+    def test_a_run_at_its_end_gets_its_walkthrough_once(self):
+        b = almanac()
+        b["left"] = [lane for lane in b["left"] if lane["id"] in ("box", "typo")]
+        board.start_run(b, "search", "the end", "x")
+        self.assertEqual(board.walk_due(b), [])
+        self.assertEqual(board.fill(b, "x")[0], [1])
+        self.assertEqual(board.fill(b, "x")[0], [])
+        for step in b["lanes"][0]["steps"]:
+            step["done"] = True
+        b["lanes"][0]["state"] = "ended"
+        board.gather(b)
+        self.assertEqual(b["goals"][0]["landed"], [{"repo": "almanac", "number": 14}])
+        board.gather(b)
+        self.assertEqual(len(b["goals"][0]["landed"]), 1)
+        self.assertEqual(board.fill(b, "x", week=99)[0], [])
+        self.assertEqual(board.fill(b, "x", settings=models.START)[0], [2])
+        walk = b["lanes"][-1]
+        self.assertEqual((walk["id"], walk["title"], walk["issues"], walk["steps"], walk["picked"]["by"], walk["state"]),
+                         ("walk-search", "the walkthrough of the search goal", [{"repo": "almanac", "number": 12}],
+                          [{"name": "walk through", "done": False, "by": "walker"}], "run", "running"))
+        self.assertEqual(walk["runs"], dict(models.START["kinds"]["reviewer"], by="always"))
+        self.assertIs(b["goals"][0]["walked"], True)
+        board.settle(b)
+        self.assertEqual(board.check(b), [])
+        self.assertEqual(board.fill(b, "x")[0], [])
+        # "Not yet": what is missing is filed, comes later, and is taken in. Once it is done, another follows.
+        walk["state"] = "ended"
+        walk["steps"][0]["done"] = True
+        lane = {"id": "phone", "repo": "almanac", "title": "search on a phone", "issues": [{"repo": "almanac", "number": 14}], "goal": "search",
+                "steps": [{"name": "start"}, {"name": "stop for you"}]}
+        b["left"].insert(0, lane)
+        board.came_in(b, lane)
+        self.assertEqual(board.fill(b, "x")[0], [])
+        board.take_in(b, "phone")
+        self.assertNotIn("walked", b["goals"][0])
+        self.assertEqual(board.fill(b, "x")[0], [3])
+        self.assertEqual(b["lanes"][-1]["id"], "phone")
+        b["lanes"][-1]["state"] = "ended"
+        self.assertEqual(board.fill(b, "x")[0], [4])
+        self.assertEqual([lane["id"] for lane in b["lanes"]].count("walk-search"), 1)
+        board.settle(b)
+        self.assertEqual(board.check(b), [])
+
+    def test_a_run_that_is_held_or_has_a_lane_waiting_for_go_gets_no_walkthrough(self):
+        b = almanac()
+        b["left"] = [lane for lane in b["left"] if lane["id"] == "almanac-out"]
+        del b["left"][0]["needs_first"]
+        board.start_run(b, "search", "the end", "x")
+        # The release is not included: it waits for "go", and the plan is not done.
+        self.assertEqual(board.fill(b, "x")[0], [])
+        b["left"] = []
+        board.hold(b, "search", True)
+        self.assertEqual(board.fill(b, "x")[0], [])
+        board.hold(b, "search", False)
+        b["dial"]["swarm"] = 1
+        self.assertEqual(board.fill(b, "x")[0], [1])
+
     def test_what_the_file_may_say_of_a_run(self):
         def errs(change):
             b = almanac()

@@ -44,15 +44,24 @@ the rounds itself (`swarm.py tick`) gets the same.
 1. **Read the goal**: `gh issue view <n> --comments`, whole. Its two sentences, the "done when" list,
    what is not included, and `## Decided ahead`. Then its items, in the one call of `dev-goals` ("The
    goals, and how far each is"): which are closed.
-2. **`main` as it is**, per repo the goal's items are in: `git -C <main> log --oneline -1`, read and not
-   moved. What is used is that commit. Something not pushed, or a main checkout with changes that are not
-   committed, is said in the comment.
+2. **`main` as it is**, per repo the goal's items are in, read and not moved: nothing is fetched or pulled.
+
+   ```sh
+   git -C <main> log --oneline -1                    # the commit that is used
+   git -C <main> status --short                      # changes that are not committed: said in the comment
+   git -C <main> log --oneline origin/main..main     # commits that are not pushed: said in the comment
+   ```
+
+   Where there is no `origin/main` to compare with, the comment says that it was not checked.
 3. **Use the thing, for each "done when" line**, as `dev-prove` says ("How the project is used", by each
    repo's own **Prove a change** row): from a copy of `main` in the scratch folder
    (`git clone -q --no-hardlinks <main> <scratch folder>/<repo>-walk`), in a throwaway home or folder,
-   with data made for it. A line an agent can check: do it, and say what was seen. A line that is for the
-   person's eyes ("it feels quick") is not judged: do what leads up to it, and write it under "For your
-   eyes", with what to do to see it.
+   with data made for it. A line that using the thing can settle: do it, and say what was seen. A line that
+   only the person can judge ("it feels quick", "it looks right") is not judged: do what leads up to it, and
+   write "For your eyes", with what to do to see it. Which lines those are is said under `## Decided ahead`,
+   where the goal was interviewed. A line that was decided there into something that can be checked ("the
+   words stand out: in capitals") is checked. A line that works in part does not work: say what does. Remove
+   the copy and the throwaway folders when the try is over.
 4. **Gather what was decided without the person.** For each item that landed (the goal's closed
    sub-issues, and for a run the issues the planner's file lists: `board.py get goals`, `landed`):
 
@@ -62,7 +71,11 @@ the rounds itself (`swarm.py tick`) gets the same.
 
    From the comment headed "Decided on the way": each choice, in a few words. From the last
    `<!-- dev-address` answer: each finding left alone, with its reason. From the `<!-- dev-prove` and
-   `<!-- dev-prove-other` comments: what stands under "Not tried" in both, so that nobody tried it.
+   `<!-- dev-prove-other` comments: what stands under "Not tried" there and that this walkthrough did not
+   try either, so that nobody tried it.
+
+   **A goal that no swarm ran** has the same parts. Its heading is "Decided on the way" in the place of
+   "Decided without you": the person was there when each item landed, and may have read them.
 5. **Write one comment on the goal's issue**, read before it is sent, as the global rules say:
 
    ```markdown
@@ -71,14 +84,14 @@ the rounds itself (`swarm.py tick`) gets the same.
 
    The search goal, on `main` at `<commit, short>`, by a session that built none of it. 4 items landed, 3 of them without you.
 
+   **Does not work**
+
+   3. *A paste from last year is found by its month.* "March" finds nothing; "2025-03" does.
+
    **Done when**
 
    1. *I type three letters and see matching pastes under the box.* Seen: typed "tof" with 40 pastes made for the try, and 6 rows came up under the box before Enter.
    2. *It feels quick.* For your eyes: start it, type in the box.
-
-   **Does not work**
-
-   - *A paste from last year is found by its month.* "March" finds nothing; "2025-03" does.
 
    **Decided without you**
 
@@ -87,28 +100,36 @@ the rounds itself (`swarm.py tick`) gets the same.
 
    **Nobody tried**
 
-   - `#16`: marks on a phone. There is no phone here.
+   - match marks `#16`: marks on a phone. There is no phone here.
    ```
+
+   - **"Does not work" comes first**, when it has a line. Each "done when" line stands once, with the number
+     it has in the goal's list: under "Does not work", or under "Done when" with one of Seen, For your eyes,
+     or Not tried (with why).
+   - **"Without you"** counts the issues the planner's file lists for the run (`landed`). A goal that no
+     swarm ran says only how many landed.
+   - The goal's own list is not ticked: its boxes are the person's.
 
    - **The marker is the first line, exactly in that form**: `seen` counts the "done when" lines that
      were seen, `not` those for the person's eyes or not tried, `broken` those under "Does not work".
-   - **Every "done when" line is there**, in the goal's words, each with one of: Seen, For your eyes, Not
-     tried (with why), or under "Does not work".
    - A part with nothing to say is left out, but "Decided without you" says "Nothing." when that is so.
    - Made-up data, cut output, and no name that is not in the repo already.
-6. **Ask the person**, here, in the form the global rules give: what was seen in a few lines, what does
-   not work first, how many things were decided without them and that they are on the goal's issue. Then
-   under 👉 the one question, with the mark that this session waits:
-   1. "the search goal is reached", which closes the goal, as `dev-goals` says ("Reached");
-   2. "not yet: ...", with what is missing, which is filed under the goal.
-
-   Recommend by what was seen: with something under "Does not work", the second.
-7. **Report one line**, with no double quote in it, to the planner (`dispatched.md`, "What it knows"), or
-   to the session named in its first message:
+6. **Report one line**, with no double quote in it, to the planner (`dispatched.md`, "What it knows"), or
+   to the session named in its first message. It is sent before the person is asked, since the answer ends
+   the turn:
 
    ```sh
-   hc send <address> "The walkthrough of the <short name> goal is on <repo> <n>: <how many> of <how many> lines seen, <how many> do not work, <how many> for the person's eyes. It asks: is the goal reached?"
+   hc send <address> "The walkthrough of the <short name> goal is on <repo> <n>: <how many> of <how many> lines seen, <how many> not working, <how many> for the person's eyes. It asks: is the goal reached?"
    ```
+7. **Ask the person**, here, in the form the global rules give, under 💬 **Result:**: what does not work
+   first, what was seen in a few lines, how many things were decided without them and that they are on the
+   goal's issue. Then under 👉 the one question, with the mark that this session waits (where `hc` knows
+   this terminal: else go on without):
+   1. "the search goal is reached", which closes the goal, as `dev-goals` says ("Reached");
+   2. "not yet: \<what is missing, in a few words>", which files it under the goal.
+
+   Recommend by what was seen: with something under "Does not work", the second, with that line as what
+   is missing.
 
 ## When the person answers
 

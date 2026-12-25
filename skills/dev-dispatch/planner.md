@@ -40,7 +40,7 @@ The person said so ("you are the planner"), or its first message did. With Herdr
   any of them writes the file first.
 - **"Done" is the person's word.** The planner passes it on. It never says it by itself, and never because
   a session reported that the work is finished. Picking a lane that shows "land" is that word, for that
-  item. Their "go" for a run is that word for each item of its plan that lands by itself ("A goal that a
+  item. Their word for a run is that word for each item of its plan that lands by itself ("A goal that a
   swarm runs").
 - **What it may run itself** is what changes no project's files: `dev-issues`, `dev-status`, a dispatch,
   and of `dev-goals` everything that takes no conversation: showing the goals, setting which are now, next
@@ -230,7 +230,7 @@ The planner lands nothing itself, also when the item's session is gone.
 
 ## A goal that a swarm runs
 
-The person decides ahead, and the agents decide the rest: from their "go" for a run the free places of that
+The person decides ahead, and the agents decide the rest: from their word for a run the free places of that
 goal are filled with no "go", and its items land without them, up to the stops they asked for. The planner
 runs every goal: there is no second planner for a run. What the file holds, and what the program does in the
 planner's place, is `board.md`, "A goal that a swarm runs". Here is what the planner says and asks.
@@ -240,12 +240,16 @@ planner's place, is `board.md`, "A goal that a swarm runs". Here is what the pla
 Words may come with it: "run search, show me each item", "run search, the release included". Nothing starts
 until step 5.
 
+**The word for a run is never a plain "go"**: "go" starts the lanes on offer, by hand, as ever, and lanes of
+this goal may be on offer at that moment. The run starts on what they see ("each item", "the end"), on "run
+it", or on "run the search goal" said with what they see.
+
 1. **It is one of the goals that are now.** When it is not, it is made now, as the last (`dev-goals`, "Now,
    next and later"), and that is said. Its lanes are then in `left`, each with how hard its issue says the
    work is (`board.md`, "Steering by the goals").
 2. **Is it ready?** `python <this folder>/swarm.py ready search` works the checklist out, writes it in the
-   file and prints it. With a line open, say the checklist as it was printed, each open line with what closes
-   it, and start nothing:
+   file and prints it. With a line open, say under 💬 that the goal does not run yet, and each open line
+   with what closes it, and start nothing:
 
    | Open | What closes it |
    |---|---|
@@ -254,32 +258,53 @@ until step 5.
    | The plan | "plan the search goal", a thinker too. A lane that does not say how hard it is: read its issue's first line (`dev-issues`, "How hard it is"), and write it where it says |
    | An agent can use it | the repo's table has no **Prove a change** row: "set almanac up" (a runner), or a clone that is missing |
 
-   The words that act on each are a line of `could`. Ask nothing, and say the run again when they come back.
+   The words that act on it are a line of `could`, one for each thing to say ("interview me on the search
+   goal"), taken out once the goal is ready. Ask nothing. **A run that was refused is not asked for any
+   more**: once the lines are closed, the person says "run the search goal" again, and the answer says so.
+   Lanes of that goal may still be on offer in the plan: say in the same answer that "go" now starts those
+   by hand, each stopping for them, and is not the run.
 3. **Show what the run would be, once**, under 💬, from
-   `python <this folder>/board.py would search "<their words>" --week <what swarm.py week printed>`:
-   - its lanes in order, each with what it runs on, and which of them start at once;
+   `python <this folder>/board.py would search "<what they said of it, in the script's words>" --week <what swarm.py week printed>`.
+   The script's words are few, and the planner puts theirs into them: `each item`, `the end`,
+   `the end, and at <a lane>`, `releases included`, `releases and installs`, and nothing when they said none
+   of it.
+   - its lanes in order, each with what it runs on, and which of them start at once. Their steps are said
+     only once what they see is known. That the swarm's count is two does not mean two run: say when the
+     plan lets only one run at a time;
    - what they will see: each item before it lands, or only the end;
    - what is included: landing only, unless they said more;
    - the limits: how many lanes the swarm runs at once, and the line on the week, with where the week stands;
    - what the run cannot do alone and is known now: each line under `## Decided ahead` on the goal that says
-     "ask me", a release or an install that is not included, a first install.
-4. **Ask for their word**, as a question of the planner's own (`asks`, id `run-search`): 'Say "go" to run
-   it.' When they did not say what they see, that is the question, and it stands in the place of "go":
-   'Each item before it lands, or only the end? Say "each item" or "the end".' Their answer to that is the "go".
+     "ask me", with the lane it names and what waits behind that lane, a release or an install that is not
+     included, a first install.
+
+   In this answer the plan's table leaves that goal's lanes out: they are under 💬, as the run would have
+   them.
+4. **Ask for their word**, as a question of the planner's own (`asks`, id `run-search`, with no lanes).
+   When they did not say what they see, that is the question: 'Each item before it lands, or only the end?
+   Say "the end" or "each item".' Their answer starts the run. When they said it already: 'Say "run it".'
+   The question says that a plain "go" would start lanes by hand, when lanes are on offer. Answered with a
+   plain "go" all the same: ask which they meant, once.
 5. **On their word**, in this order:
 
    ```sh
-   python <this folder>/board.py run search "<what they said: the end, and at match marks. Releases included>"
+   python <this folder>/board.py run search "<the end, and at match marks. Releases included>"
+   python <this folder>/board.py del asks.run-search
    # then the three lines on the goal's issue, as dev-goals says ("How a goal is run")
    python <this folder>/swarm.py start     # the program that fills the places, once
-   python <this folder>/swarm.py tick      # only when the program could not be opened: one round, now
+   python <this folder>/swarm.py tick      # one round, now: it prints what started by itself
    ```
 
-   Then answer in a few lines: that the goal runs, what started by itself, and that nothing waits for them.
-   The question is taken out of `asks`.
+   The round is done here always, so that the answer can say what started. "A round is under way already"
+   means the program was quicker: `board.py check` then says what runs. `swarm.py start`, said again later,
+   says when the program did its last round, and that it may be stuck when that was long ago.
 
-**Their "go" is their word for the whole plan:** for starting each lane as a place is free, for landing each
-item when the stops are `the end`, and for each release the plan names when releases are included.
+   Then answer: that the goal runs, what they see and what is included, what started by itself, in which
+   tab, and that nothing waits for them. It is a whole answer, as every answer to the person is.
+
+**Their word for a run is their word for the whole plan:** for starting each lane as a place is free, for
+landing each item when the stops are `the end`, and for each release the plan names when releases are
+included.
 
 **It is never their word for** anything that was not in the plan at that moment, a first install, an install
 that changes the data's tables, a roll back, giving an item up, running two lanes side by side that would
@@ -289,6 +314,9 @@ collide, turning a dial, or saying that the goal is reached. Each of those is as
 
 ### While a goal runs
 
+- **A lane of a run is written by the program**: that it started, its session, that its first step is done,
+  that it stopped or ended. The planner writes what the program cannot know: the entry of `waits`, with what
+  its session asks, and what the person said of it.
 - **The program fills the places, and the planner does what takes judgment.** Before every answer, look
   whether the program runs (`herdr-app ls`: a tab called `swarm`, whose terminal has the label `dev.program`
   with `swarm`). When it does not, open it (`swarm.py start`), and when that is refused do a round yourself
@@ -310,9 +338,13 @@ collide, turning a dial, or saying that the goal is reached. Each of those is as
   minute, and only one of the two rounds finds something to do.
 - **A session of a run that asks** is told under 🟠, as any session is, and answered in its tab. The other
   lanes go on.
+- **A goal's checklist in the file is as old as the last look**: `swarm.py ready <goal>` again before it is
+  said, and before a run is started.
 - **In a whole answer** the goal says "a swarm" after its name, and "held" when it is. The line with the dial
-  says the swarm's count and the line on the week, and one line counts what the run starts next. A lane that
-  a run starts by itself is no row "go" starts.
+  says the swarm's count and the line on the week, and one line counts what the run starts next, or says
+  that it starts nothing while it is held. A lane that a run starts by itself is no row "go" starts.
+- **A free place of the person's that nothing fills is not said while a goal runs**, and no next goal is
+  offered for it (`board.md`, "When there is little to offer"): the run is what they are waiting for.
 
   > 📋 **Planning:** search, a swarm, 2 of 5, 1 landed without you, then fixes 5 of 21. Three at once for
   > you, two for the swarm, and nothing new past 70% of the week.
@@ -330,9 +362,9 @@ Everything they can say in manual work they can say now: start an item, "run the
 
 | Said | Done |
 |---|---|
-| "hold search" | `board.py hold search`: nothing new starts for it. What is under way goes on to its end, landing too |
+| "hold search" | `board.py hold search`: nothing new starts for it. What is under way goes on to its end, landing too. Nothing is written on the goal's issue: it still runs |
 | "go on with search" | `board.py on search` |
-| "take search back" | `board.py back search`: the goal is manual again, and each free place waits for "go". The script names the lanes that would have landed by themselves: tell each one's session, unless its landing is under way, since half a landing is worse than a whole one. Then write `Run: manual` on the goal's issue, and take the other two lines out |
+| "take search back" | `board.py back search`: the goal is manual again, each free place waits for "go", and its lanes under way are the person's from now on: each takes one of their places, and the planner looks after it as after any lane. The script names the lanes that would have landed by themselves: send each one's session the line below, always. Then write `Run: manual` on the goal's issue, and take the other two lines out |
 | "show me each item from now on", "only the end from now on" | `board.py run search "each item"`: the lanes that start after this follow it, and the goal's issue says it. One under way keeps its steps |
 | "2, stop for me" | that lane, under way, ends in "stop for you" in the place of "land": write its `steps`, and tell its session |
 | "start 2 over", of a lane of a run whose session stopped or ended twice | `board.py over 2`: the program opens a new session in its worktree at its next round |
@@ -346,9 +378,14 @@ What a lane is told when its goal is taken back:
 hc send <t> "From the person: the search goal is manual again. Stop for them in the place of landing, unless your landing is under way."
 ```
 
+The session decides whether its landing is under way, since half a landing is worse than a whole one. One
+that lands after all reports it, and is then told as any lane that landed by itself, with an entry of `told`
+("What waits for 'got it'"): no walkthrough will tell it.
+
 Taking a goal back loses nothing: no worktree goes, the items stay under the goal, the plan is as it was, and
 what was decided ahead stays on the goal. Say once, then, what the run landed without them, as a count, with
-the issues it is on (`landed` on the goal). "Run search" starts it again.
+the issues it is on (`landed` on the goal), or that it landed nothing. "Run search" starts a run again, for
+the lanes that are left: one that is under way stays the person's, and stops for them.
 
 ### The end of a run
 

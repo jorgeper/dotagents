@@ -194,7 +194,7 @@ class Ready(InAWorld):
         self.write(almanac())
         self.assertEqual(self.lines(GOAL), {
             "after": (True, "it says what you are after"),
-            "done-when": (True, "2 lines: 1 an agent can check, 1 for your eyes"),
+            "done-when": (True, "2 lines, 1 an agent can check, 1 for your eyes"),
             "not-included": (True, "1 line"),
             "decided": (True, "2 decided, 1 left to the agents, 1 kept for you"),
             "plan": (True, "3 lanes left"),
@@ -235,7 +235,7 @@ class Ready(InAWorld):
         (self.root / "goal.md").write_text(GOAL, encoding="utf-8")
         said = swarm.ready("search", str(self.root / "goal.md"))
         self.assertEqual(said[0], "The search goal, for a swarm:")
-        self.assertIn("  yes   Done when: 2 lines: 1 an agent can check, 1 for your eyes", said)
+        self.assertIn("  yes   Done when: 2 lines, 1 an agent can check, 1 for your eyes", said)
         self.assertIn("  then  How it runs: said when the run is started: each item, or only the end, and what is included", said)
         self.assertEqual(said[-1], "Ready for a run.")
         self.assertEqual([line["line"] for line in self.board()["goals"][0]["ready"]], [x for x in board.LINES if x != "how"])
@@ -300,7 +300,7 @@ class Words(InAWorld):
         text = swarm.first_message(b, box, "Z:/src/almanac-work/14-box", "14-box")
         self.assertEqual(text, "Work on issue #14, as the dev-start skill says. Its worktree is already made and this session is in it: "
                                "Z:/src/almanac-work/14-box, on the branch work/14-box. It is new: run this repo's 'After making a worktree' step if it has one. "
-                               "From the person, who runs the search goal as a swarm and said 'go' to its whole plan: build it, have another session use it "
+                               "From the person, who runs the search goal as a swarm and said yes to its whole plan: build it, have another session use it "
                                "and review it, fix the clear findings, land it, in that order, without stopping in between. Not included: a release, an install. "
                                "This lane lands without them. What was decided ahead, when to ask them, when to stop and what to report is in dispatched.md "
                                "of the dev-dispatch skill, under 'A lane' and 'A lane of a run'.")
@@ -623,14 +623,15 @@ class Rounds(InAWorld):
         self.assertEqual(len(self.world.opened), 2)
         self.assertFalse(Path(os.environ["DEV_SWARM"] + ".lock").exists())
 
-    def test_a_goal_that_is_taken_back_keeps_its_lanes_looked_at_and_starts_nothing(self):
+    def test_a_goal_that_is_taken_back_is_the_persons_and_the_program_leaves_its_lanes_alone(self):
         self.run_goal()
         swarm.tick()
         swarm.change("back", "search")
         self.world.session("t41", state="done", waits=True)
         said, runs = swarm.tick()
-        self.assertTrue(runs)
-        self.assertEqual(said, ["Lane 1 (the search box) stopped for the person: its session waits for them."])
+        self.assertFalse(runs)
+        self.assertEqual(said, ["No goal is run by a swarm."])
+        self.assertEqual(self.lane("box")["state"], "running")
         self.assertEqual(len(self.world.opened), 2)
 
 
@@ -658,7 +659,11 @@ class Program(InAWorld):
         tab = self.world.opened[0]
         self.assertEqual((tab["--name"], json.loads(tab["--argv"])[1:]), ("swarm", [swarm.slash(str(SCRIPT)), "watch"]))
         self.assertIn(("t41", ["dev.program=swarm"]), self.world.labels)
-        self.assertEqual(swarm.start(), "The program runs already, in t41.")
+        self.assertEqual(swarm.start(), "The program runs already, in t41. It has done no round yet.")
+        swarm.remember(dict(swarm.remembered(), round=swarm.time.time() - 40))
+        self.assertRegex(swarm.start(), r"^The program runs already, in t41: its last round was 4\d seconds ago\.$")
+        swarm.remember(dict(swarm.remembered(), round=swarm.time.time() - 900))
+        self.assertEqual(swarm.start(), "The program is in t41, and its last round was 15 minutes ago: it may be stuck. Close its tab, and start it again.")
         said = []
         with patch.object(swarm, "out", said.append):
             self.assertEqual(swarm.watch(), 0)

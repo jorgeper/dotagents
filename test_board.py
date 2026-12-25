@@ -979,8 +979,9 @@ class Swarm(unittest.TestCase):
         board.settle(b)
         self.assertEqual(board.check(b), [])
         plan = board.work_out(b)
-        # What the run started still takes none of the person's places, and nothing starts by itself.
-        self.assertEqual((plan["free"], plan["swarm"], plan["auto"]), (3, 0, []))
+        # What the run started is the person's now: each takes one of their places, and nothing starts by itself.
+        self.assertEqual((plan["free"], plan["swarm"], plan["auto"]), (1, 0, []))
+        self.assertEqual([board.by_run(lane) for lane in b["lanes"]], [False, False])
         with self.assertRaises(board.Refused):
             board.take_back(b, "search")
 
@@ -1650,7 +1651,7 @@ class SwarmCommands(OnDisk):
         status, said = self.run_it("run", "search", "run search, the end")
         self.assertEqual(status, 0, said)
         self.assertIn("search runs as a swarm from now on: only the end, landing only.", said)
-        self.assertIn("a swarm runs search: 2 at once, 2 free · fill starts box, dates · nothing new past 70% of the week", said)
+        self.assertIn("a swarm runs search: 2 at once, 2 free · the run starts box and dates by itself · nothing new past 70% of the week", said)
         self.assertIn('"go" starts 1 typo', said)
         status, said = self.run_it("fill", "--week", "12")
         self.assertEqual(status, 0, said)

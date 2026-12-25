@@ -130,14 +130,19 @@ then closes as `dev-done` says for any other session.
 
 ## A lane of a run
 
-The first message says so: "From the person, who runs the search goal as a swarm and said 'go' to its whole
+The first message says so: "From the person, who runs the search goal as a swarm and said yes to its whole
 plan". Its goal is run by a swarm (`board.md`, beside this file, "A goal that a swarm runs"): the person
 decided ahead, in an interview, and is not there while the lane runs. Everything in "A lane" holds. What is
 different is who decides.
 
-1. **Read what was decided ahead, before anything is built:** the comment headed "Decided ahead" on the
-   item's issue, and the section `## Decided ahead` of its goal's issue, which is the item's parent
-   (`gh issue view <n> --json parent`). The goal's "done when" and "not included" are read with it.
+1. **Read what was decided ahead, before anything is built:** the newest comment headed "Decided ahead" on
+   the item's issue, and the section `## Decided ahead` of its goal's issue, which is the item's parent.
+   The goal's "done when" and "not included" are read with it. An item with no such comment had nothing
+   decided for it alone: the goal's section is then all there is.
+
+   ```sh
+   gh issue view <n> --json parent --jq '.parent.number'     # the goal's issue. Then: gh issue view <that> 
+   ```
 
    | A line there says | Then |
    |---|---|
@@ -164,8 +169,9 @@ different is who decides.
 **A lane that ends in "land" lands without the person, when all of this holds:**
 
 1. It is built, and the project's checks pass.
-2. This session used it, at the commit that lands, and nothing is under "Does not work" (`dev-prove`). A
-   fix after the review changes the item: it is used again after the last one.
+2. This session used it, at the commit that lands, and nothing is under "Does not work" (`dev-prove`):
+   once, after the last step that changes the item, which is the fix when the review found something. Not
+   before the review: the reviewer uses it then.
 3. A session that did not write it used it, with the issue alone to go by, and then reviewed it: the step
    "review by another". Each of its findings is answered on the issue, fixed or left alone with the reason.
 4. Nothing is open that only the person can answer, by the test above.
@@ -179,6 +185,10 @@ which.
   lane never changes back what the person landed. Where both cannot be had, stop and ask: it is the last
   line of the test. After taking something in, run the checks and use the item again, the part that both
   change first.
+- **"Decided on the way" is on the issue before the reviewer is opened**, and again, whole, before the
+  landing's report, when more was decided since.
+- **A bug outside the item is not offered here**: nobody is there to answer. It is a word in the report to
+  the planner ("Noticed: ..."), which offers it to the person.
 - **When its item has landed, it reports and closes its own tab, without asking**: nobody is there to
   answer the offer ("Ending", step 3).
 - **A lane whose goal's stops are `each item`** ends in "stop for you": it reads what was decided ahead and

@@ -51,6 +51,8 @@ Refused = board.Refused
 # How long a session may be silent before it is told to go on, and how long a round may take before
 # another one takes its place, in seconds.
 QUIET = 300
+# A program whose last round is older than this may be stuck.
+STUCK = 300
 # A session whose own status line says that this share of the 5-hour limit is used was stopped by the limit:
 # its silence is not counted, and it is told to go on this often, until it works again.
 LIMIT, LIMIT_EVERY = 97, 1800
@@ -310,7 +312,7 @@ def lane_words(b, lane, steps=None):
     lands = any(step["name"] == "land" for step in steps)
     # One that is still left is the run's when the run would start it.
     of_run = board.is_run(goal) and (board.by_run(lane) or ("picked" not in lane and board.of_run(b, lane)))
-    who = "who runs the %s goal as a swarm and said 'go' to its whole plan" % goal["name"] if of_run else "who picked this lane"
+    who = "who runs the %s goal as a swarm and said yes to its whole plan" % goal["name"] if of_run else "who picked this lane"
     left_out = ([] if lands else ["landing"]) + ["a release", "an install"]
     text = "From the person, %s: %s, in that order, without stopping in between. Not included: %s. " % (who, in_words(steps), ", ".join(left_out))
     if of_run:
@@ -670,6 +672,7 @@ def tick(now=None):
         ids = set(lane["id"] for lane in board.under_way(read_board()))
         for part in ("quiet", "sent", "nudged", "limit"):
             state[part] = {k: v for k, v in state[part].items() if k in ids}
+        state["round"] = time.time()
         remember(state)
         return said, True
     finally:
@@ -728,7 +731,9 @@ def checklist(b, goal, body):
     elif mark.get("done-when") != len(done):
         line("done-when", False, "%s now, and the interview saw %d: it is asked again" % (many(len(done), "line", "lines"), mark.get("done-when", 0)))
     else:
-        line("done-when", True, "%s: %d an agent can check, %d for your eyes" % (many(len(done), "line", "lines"), mark.get("agent", 0), mark.get("eyes", 0)))
+        eyes = mark.get("eyes", 0)
+        line("done-when", True, "%s, %s" % (many(len(done), "line", "lines"), "%d an agent can check, %d for your eyes" % (mark.get("agent", 0), eyes)
+                                            if eyes else "which an agent can check"))
     out_of_it = [x for x in listed(parts.get("not included", [])) if x.lower().rstrip(".") != "nothing named yet"]
     line("not-included", out_of_it, many(len(out_of_it), "line", "lines") if out_of_it else "nothing is named")
     if mark is None:
@@ -821,13 +826,37 @@ def running():
     return ""
 
 
+def space_with(address):
+    """The id of the space a terminal's tab is in, or "" when it is not found."""
+    status, text = run(["herdr-app", "ls"])
+    try:
+        spaces = json.loads(text).get("spaces", []) if status == 0 else []
+    except (ValueError, AttributeError):
+        return ""
+    for space in spaces:
+        for tab in space.get("tabs", []):
+            if any(term.get("terminal") == address for term in tab.get("terminals", [])):
+                return str(space.get("id", ""))
+    return ""
+
+
 def start():
     """Open the program's tab, when it does not run yet."""
     there = running()
     if there:
-        return "The program runs already, in %s." % there
+        last = remembered().get("round")
+        ago = int(time.time() - last) if isinstance(last, (int, float)) else None
+        if ago is None:
+            return "The program runs already, in %s. It has done no round yet." % there
+        if ago > STUCK:
+            return ("The program is in %s, and its last round was %d minutes ago: it may be stuck. Close its tab, and start it again."
+                    % (there, ago // 60))
+        return "The program runs already, in %s: its last round was %d seconds ago." % (there, ago)
     cmd = ["herdr-app", "do", "tab.new", "--name", "swarm", "--folder", slash(home()), "--focus", "false",
            "--argv", json.dumps([sys.executable or "python", slash(os.path.abspath(__file__)), "watch"])]
+    space = space_with(read_board().get("planner") or os.environ.get("HC_TERMINAL_ID"))
+    if space:
+        cmd += ["--space", space]
     status, text = run(cmd)
     try:
         got = json.loads(text)

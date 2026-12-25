@@ -58,7 +58,7 @@ planner never does (`planner.md`, "The sessions").
    > says, change nothing, and report to the session at \<this session's address>.
 
    For a reviewer that uses the item first (a lane's step, or the person asked for the try too), the
-   second sentence from the end reads: "Use it first, with its issue alone to go by, as reviewer.md says,
+   last sentence reads: "Use it first, with its issue alone to go by, as reviewer.md says,
    then review it as the dev-review skill says, change nothing in this folder, and report to the session
    at \<this session's address>."
 
@@ -113,8 +113,10 @@ that "address" said here reads them there. A lane has no such step without Herdr
 ## What a reviewer does
 
 - **It marks itself** before anything else, when the label is not there yet:
-  `hc label "$HC_TERMINAL_ID" dev.review=<repo>/<slug>`, from the worktree it is in. The mark stays for
-  as long as its tab does: a session in this folder without it is taken for the item's own.
+  `hc label "$HC_TERMINAL_ID" dev.review=<repo>/<slug>`, from the worktree it is in: `<slug>` is the name
+  of its folder, and `<repo>` that of the main checkout's (`git worktree list --porcelain | head -1`). The
+  mark stays for as long as its tab does: a session in this folder without it is taken for the item's own.
+  Where `hc` refuses, go on without.
 - **It reviews, by `dev-review`**: its "First", its rules, and steps 1 to 6 of "The review", with every
   check they make. The findings are those of Matt Pocock's `code-review` skill, numbered and written on
   the issue with the marker, as any review is. In the comment, the sentence that names his skill reads
@@ -134,16 +136,24 @@ that "address" said here reads them there. A lane has no such step without Herdr
 
 ## It uses the item first
 
-When its first message says "use it first". Before anything of the change is read: no diff, no commit
+When its first message says "use it first". It comes after the mark and before everything else of
+"What a reviewer does". Before anything of the change is read: no diff, no file of the change, no commit
 message beyond its `Refs` line, no comment of the item's session.
 
 1. **Read the issue, and only that**: the text of each issue the commits name
    (`git log --format=%B main..HEAD | grep -oE "Refs #[0-9]+" | sort -u`), with the decisions in its
-   comments. A comment that starts with a marker (`<!-- dev-prove`, `<!-- dev-review`, `<!-- dev-address`)
-   and one headed "Decided on the way" are the item's session speaking: leave them for the review. From
-   the issue, write down for yourself what a person can do once it is built, each as something to do and
-   what should then be seen.
-2. **Make a copy of its own**, since nothing in this folder may change, and a try writes files:
+   comments. What the item's session wrote there is left for the review: a comment that starts with a
+   marker, and one headed "Decided on the way".
+
+   ```sh
+   gh issue view <n> --json body,comments --jq '.body, (.comments[].body | select((test("^\\s*<!-- dev-") or test("^\\s*#+ Decided on the way")) | not))'
+   ```
+
+   From it, write down for yourself what a person can do once it is built, each as something to do and
+   what should then be seen. Where the issue can be read in two ways, write both.
+2. **Make a copy of its own**, since nothing in this folder may change, and a try writes files. Changes
+   here that are not committed (`git status --short`) are not in the copy: they are not used and not
+   reviewed, and the report says so.
 
    ```sh
    git rev-parse HEAD                                             # <commit>: the commit that is used and reviewed
@@ -151,20 +161,26 @@ message beyond its `Refs` line, no comment of the item's session.
    git -C <scratch folder>/<slug>-try checkout -q --detach <commit>
    ```
 
-   Run the project's **After making a worktree** row there, and never here.
+   The scratch folder is this session's own, or a new folder in the system's temporary folder. A copy left
+   there by an earlier round is removed first. The project's **After making a worktree** row, when it has
+   one, is run in the copy and never here.
 3. **Use it there, as `dev-prove` says**: its rules, "How the project is used", and where the pictures
-   are kept, with `-other` after the slug. Do each thing from step 1 the way a person would. Nothing the
-   person uses is touched, and nothing is installed on this machine.
-4. **Write what was seen** on the issue, as the comment of `dev-prove`, with three differences: the
-   marker is `<!-- dev-prove-other commit=<commit, whole> seen=<n> not=<n> broken=<n> -->`, the heading
-   is ``## Tried by another session `<commit, short>` ``, and the line under it starts "By a session that
-   did not build it, with the issue alone to go by, in a copy of its own."
+   are kept, with `-other` after the slug. Where the project's row names the worktree, that is the copy.
+   Do each thing from step 1 the way a person would. Nothing the person uses is touched, and nothing is
+   installed on this machine. **Nothing is fixed**: where `dev-prove` has its session fix what does not
+   work, this one writes it down.
+4. **Write what was seen** on the issue, as the comment of `dev-prove`, with these differences:
+   - the marker is `<!-- dev-prove-other commit=<commit, whole> seen=<n> not=<n> broken=<n> -->`;
+   - the heading is ``## Tried by another session `<commit, short>` ``;
+   - the line under it reads "By a session that did not build it, with the issue alone to go by, in a copy
+     of its own. Used as: \<the row's name, or what the project is>.";
+   - "Does not work" is numbered as "Seen" is, each line what was done and then what was seen, with the
+     output under it. A thing that did not work stands there and not under "Seen".
 5. **What does not do what the issue says is a finding**: the first ones of the review, each marked
-   **Tried**, with what was done and what was seen in the place of a file and line. It also stands under
-   "Does not work" in the comment of step 4. It is not fixed here.
-6. **Remove the copy**, and stop what was started. Then the review, as below. The report's line says
-   both: "... \<how many> findings, of commit \<commit>. Used first: \<how many> seen, \<how many>
-   not tried."
+   **Tried**, with what was done and what was seen in the place of a file and line. One that rests on one
+   of two ways to read the issue says which, and is marked `(judgement call)`. Something that was seen and
+   that the issue does not speak of is no finding: it is a word in the report's "Noticed".
+6. **Remove the copy**, and stop what was started. Then the review, as above.
 
 - **What could not be tried** is under "Not tried", with why. A try that could not be made at all (the
   project says no way to use it, the copy does not build) is said there in one line, with `seen=0`, and
@@ -180,6 +196,8 @@ message beyond its `Refs` line, no comment of the item's session.
 
    ```sh
    hc send <address> "The review of <repo> <slug> is on issue <n>: <how many> findings, of commit <commit, short>. Noticed: <what the report should say besides, or nothing>."
+   # one that used the item first says so, before "Noticed:"
+   hc send <address> "The review of <repo> <slug> is on issue <n>: <how many> findings, of commit <commit, short>. Used first: <how many> seen, <how many> not working, <how many> not tried. Noticed: <...>."
    hc send <address> "<repo> <slug> could not be reviewed: <what is missing, in a few words>."
    ```
 

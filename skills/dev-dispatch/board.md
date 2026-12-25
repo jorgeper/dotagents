@@ -101,7 +101,7 @@ What it holds, with one of each:
     {"name": "tofu", "issue": {"repo": "tofu", "number": 31}},
     {"name": "search", "issue": {"repo": "pasta", "number": 12},
      "ready": [{"line": "after", "holds": true, "says": "it says what you are after"},
-               {"line": "done-when", "holds": true, "says": "4 lines: 3 an agent can check, 1 for your eyes"},
+               {"line": "done-when", "holds": true, "says": "4 lines, 3 an agent can check, 1 for your eyes"},
                {"line": "not-included", "holds": true, "says": "2 lines"},
                {"line": "decided", "holds": true, "says": "3 decided, 1 left to the agents, 1 kept for you"},
                {"line": "plan", "holds": true, "says": "1 lane left"},
@@ -442,7 +442,7 @@ place (`dev-goals`, "How a goal is run"):
 
 > `Run: manual`: a free place waits for the person's "go". A goal that says `by hand` is manual.
 >
-> `Run: swarm`: the person said "go" once, for the whole plan. Its lanes start by themselves, in places of the
+> `Run: swarm`: the person said yes once, to the whole plan. Its lanes start by themselves, in places of the
 > swarm's own ("A goal that a swarm runs").
 
 - **The dial is the person's**, and is said in words: "three at once". Three is the usual one. When more run than
@@ -674,7 +674,7 @@ list". Its session is told once the lane is taken up again ("On hold"), and the 
 
 ## A goal that a swarm runs
 
-The same board, the same lanes and the same rule. What changes is who says "go": the person said it once,
+The same board, the same lanes and the same rule. What changes is who says "go": the person said yes once,
 for the whole plan of a goal whose issue says `Run: swarm` (`dev-goals`, "How a goal is run"), after an
 interview settled ahead what a run would otherwise ask them. What the planner says and asks around a run is in
 `planner.md`, "A goal that a swarm runs". Here is what the file holds and who does what.
@@ -719,7 +719,7 @@ The first lanes of the goals that run which can start, as many as the swarm has 
 Not started by a run, whatever is free:
 
 - **a lane that came later** (`later`): an issue filed under the goal after the run began. `add left` marks
-  it, and says so. It stands at the end, outside the plan the person said "go" to, and is offered as a line
+  it, and says so. It stands at the end, outside the plan the person said yes to, and is offered as a line
   of `could`, with "take it in" (`board.py in <its id>`). It is never added to a lane of the run;
 - **a release or an install that the goal does not include**, and every cleanup: on offer when it is due, with
   a number, and it waits for "go" as in a manual goal;
@@ -748,10 +748,14 @@ alone, and when it asks the person, is `dispatched.md`, "A lane of a run".
 
 `swarm.py`, beside this file, in a tab of its own called `swarm`. It is a script and no session: it needs no
 model, so a run goes on while the planner is at its limit, was summarized, or is closed. It does a round every
-minute, and ends by itself once no goal runs. `swarm.py start` opens it, once: it says so when it runs already.
+minute, and ends by itself once no goal runs and no lane that a run started is under way. `swarm.py start`
+opens it, once, in the space the planner's tab is in. When it runs already, it says so, and when its last
+round was.
 
 A round does only what takes no judgment, and writes it in the file through `board.py`, under the same lock.
-The file stays the planner's.
+The file stays the planner's: the planner's name in it stays, whoever does a round. One more thing is written
+by a session that is not the planner: `swarm.py ready <goal>`, which a thinker runs after an interview, writes
+that goal's checklist (`goals.<name>.ready`) and nothing else.
 
 | It sees | It does |
 |---|---|

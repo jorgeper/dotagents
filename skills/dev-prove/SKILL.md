@@ -177,6 +177,8 @@ issue alone to go by (`reviewer.md` in the `dev-dispatch` skill's folder, "It us
 follows this file in a copy of its own, and its comment has a marker of its own,
 `<!-- dev-prove-other commit=… seen=… not=… broken=… -->`, under the heading "Tried by another session".
 
+- **It uses a copy and fixes nothing.** Where this file says that the item is used from its worktree, and
+  that what does not work is fixed there, that is for the item's own session.
 - **It does not stand in for this session's try**, and this session's does not stand in for it: "tried
   once for a commit" ("When") counts the marker `dev-prove` alone.
 - **In a lane, the step "review by another" has it.** Outside a lane the person asks for it by name ("have

@@ -11,7 +11,8 @@ finds the goal not ready. A manual goal can be interviewed too: its sessions the
 **Who does it.** A thinker (`thinker.md` of the `dev-dispatch` skill): a session that changes no file and
 writes on issues. The planner opens one for it. A session that is neither does it itself, by this text, and
 changes no file while it does. It is a talk: no parts in the answers, and the mark that the session waits
-is written before each answer that ends with a question.
+is written before each answer that ends with a question (`thinker.md`, "It marks a question": where `hc`
+does not know this terminal, go on without).
 
 ## Read first, and ask nothing that this answers
 
@@ -23,6 +24,13 @@ is written before each answer that ends with a question.
 4. **How a change is proven in each repo:** the **Prove a change** row of its `AGENTS.md`. That is what a
    session can use, and so what it can check.
 
+What the goal, the plan, an item's issue or the thing as it already behaves settles is not asked. One
+exception: a line of the "done when" list that cannot be checked as it stands is the person's own line. When
+an item's issue says how, that is the proposal, and it is still asked.
+
+Before the first question, make the whole list of what you would ask, in the order below. It is what is
+counted, and what is dealt with on "enough".
+
 ## How it is asked
 
 - **One question at a time.** Never a list of them, and never two in one answer.
@@ -33,11 +41,15 @@ is written before each answer that ends with a question.
   |---|---|
   | which one ("as I type") | the lane's session does that, and does not ask |
   | "you decide" | its session decides, and writes it on the issue under "Decided on the way" |
-  | "ask me then" | its session stops there and asks. It is a stop they know of ahead |
+  | "ask me", "ask me then" | its session stops there and asks. It is a stop they know of ahead |
 
-- **Say how far it is** after every five: how many questions are left, as a count, and that "enough" ends it.
-- **"Enough" ends it** at any point. What is open then is kept for the person, as if they had said "ask
-  me then" to each.
+- **"Ask me" has a price, said when they say it**: that lane stops there in a run, and so does every lane
+  that waits for it. Name them ("then find by day stops there, and match marks waits behind it").
+- **Say how far it is** with every fifth question: how many are left after it, as a count, and that
+  "enough" ends it.
+- **"Enough" ends it** at any point. Of what was not asked, a choice that is costly to undo is kept for the
+  person, as if they had said "ask me", and one they would only notice is left to the agents, as if they had
+  said "you decide". Say which were kept, and what each stops.
 
 ## What is asked, in this order
 
@@ -53,13 +65,17 @@ is written before each answer that ends with a question.
      propose what a person would see in its place.
 2. **What is not included.** One question, and only when something a session could take for granted is
    not named: "Search in pictures: in, or out?"
-3. **The choices that can be seen coming**, lane by lane, in the plan's order. Only the ones a session
-   would stop for, which is "The one test for asking" (`dispatched.md` of the `dev-dispatch` skill, "A lane of
-   a run"):
+3. **The choices that can be seen coming.** Only the ones a session would stop for, which is "The one test
+   for asking" (`dispatched.md` of the `dev-dispatch` skill, "A lane of a run"):
    - it is **costly to undo**: data that is changed or deleted, something that is sent or published, a
      format that others read, what a release carries; or
    - the person **would notice it** when they use the thing, and nothing settles it: not the goal, not the
-     plan, not the issue. How a box behaves, what a word on the screen is, what happens on a mistake.
+     plan, not the issue, nor how the thing already behaves. How a box behaves, what a word on the screen
+     is, what happens on a mistake.
+
+   **The costly ones come first**, of every lane: someone who says "enough" after three has then answered
+   what matters most. After them the others, lane by lane, in the plan's order. A question that hangs on
+   one they kept ("ask me") is kept with it, and not asked.
 
 **Not asked:** what is cheap to undo and what they would not notice. A name in the code, where a function
 lives, which of two libraries when the repo already has one, how a test is laid out. A session decides
@@ -93,14 +109,25 @@ leaves, as the global rules say.
    |---|---|
    | `at` | the day of the interview |
    | `done-when` | the lines of the "done when" list as it now is, all of them |
-   | `agent`, `eyes` | how many of those a session can check, and how many are for the person's eyes |
-   | `decided`, `agents`, `kept` | the choices: decided by the person, left to the agents ("you decide"), kept for the person ("ask me then") |
+   | `agent`, `eyes` | how many of those a session can check, and how many are for the person's eyes. Together they are `done-when` |
+   | `decided`, `agents`, `kept` | the choices: decided by the person, left to the agents ("you decide"), kept for the person ("ask me"). Together they are the section's lines, without those on a "done when" line |
 
-   The name in bold is the lane's, as the plan has it, or "the whole goal" for what holds for all of it.
-   A "done when" line that changed is changed in its own section, in the same edit
-   (`gh issue edit <n> -R <owner>/<repo> --body-file <a file in the scratch folder>`).
+   - **The name in bold** is the lane's, as the plan has it, both names for what holds for two lanes
+     ("**find, marks**"), or "the whole goal".
+   - **The lines are in the person's voice**: "I" is the person and "you" is the agent that reads it. A yes
+     to a proposal is written as what was proposed.
+   - **A line that is kept for the person holds the words "ask me"**, and one left to the agents "you
+     decide": the sessions and the planner look for those words.
+   - **A "done when" line that changed** is changed in its own section, in the same edit. A choice that came
+     with it ("in capitals, with no colour") is a line here too, under its lane.
+   - **What they said is not included** is a new line of `## Not included`, in the same edit. It is not
+     counted in the mark.
+   - Read the goal's text right before it is written, since an interview takes a while:
+     `gh issue edit <n> -R <owner>/<repo> --body-file <a file in the scratch folder>`.
 2. **On each item's issue, as one comment** headed "Decided ahead", since that is what its session reads:
-   the lines for its lane, and the ones for the whole goal. An item with none gets no comment.
+   the lines for its lane, and the ones for the whole goal. An item with none gets no comment
+   (`gh issue comment <n> -R <owner>/<repo> --body-file <a file in the scratch folder>`). After a later
+   interview it gets a new comment with all of its lines: its session goes by the newest.
 
    ```markdown
    ## Decided ahead
@@ -110,17 +137,22 @@ leaves, as the global rules say.
    - Search starts as I type, not on Enter.
    - The list's order: you decide.
    ```
-3. **Say** what was written, as a count ("2 lines of 'done when' made exact, 1 kept for your eyes, 5
-   choices: 3 decided, 1 left to the agents, 1 kept for you"), and what is next: for a goal that is now,
-   `python <the dev-dispatch skill's folder>/swarm.py ready <its short name>` says the checklist, and is
-   said back line by line. Then, when no line is open: "Say 'run the search goal' to the planner." The
-   interview starts no run.
+3. **Say** what was written, as a count ("2 lines of 'done when' made exact, 1 kept for your eyes, 1 line
+   added to 'not included', 5 choices: 3 decided, 1 left to the agents, 1 kept for you"), then each thing
+   that is kept for them, with the lane that stops there and what waits behind it. Then what is next: for
+   a goal that is now (the planner's file has it: `board.py get goals`),
+   `python <the dev-dispatch skill's folder>/swarm.py ready <its short name>` works the checklist out. It
+   also writes it in the planner's file, for the page, and nothing else there. Say "ready for a run", or
+   the lines that are open with what closes each. The line "How it runs" is asked by the planner, and is
+   not open. Then, when no line is open: "Say 'run the search goal' to the planner." The interview starts
+   no run.
 
 ## Again
 
-A goal is interviewed again when its "done when" list changed, or an issue was taken into its plan: the
-script then says that the interview saw another count. Ask only what is new, keep what was decided, and
-write the section and its mark anew.
+A goal is interviewed again when its "done when" list changed, or an issue was taken into its plan. The
+script notices the first when the list has another number of lines than the mark says, and nothing else: a
+line that was rewritten, and an issue that was taken in, are the planner's and the person's to notice. Ask
+only what is new, keep what was decided, and write the section and its mark anew.
 
 ## What it cannot do
 

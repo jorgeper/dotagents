@@ -1778,13 +1778,18 @@ def take_back(board, name):
                 lane["steps"] = [{"name": step} for step in EACH_ITEM]
     told = []
     for lane in under_way(board):
+        if lane.get("goal") != goal["name"] or not by_run(lane):
+            continue
+        # It is the person's lane from now on: it takes one of their places, and the planner looks after it.
+        del lane["picked"]["by"]
+        lane.pop("again", None)
         last = lane["steps"][-1]
-        if lane.get("goal") == goal["name"] and by_run(lane) and last["name"] == "land" and not last["done"]:
+        if last["name"] == "land" and not last["done"]:
             last["name"] = "stop for you"
             told.append(lane)
-    line = "%s is manual again: each free place waits for \"go\"." % goal["name"]
+    line = "%s is manual again: each free place waits for \"go\", and its lanes under way are yours." % goal["name"]
     if told:
-        line += " Tell %s to stop for the person in the place of landing, unless its landing is running: %s." % (
+        line += " Tell %s to stop for the person in the place of landing, unless its landing is under way: %s." % (
             "its session" if len(told) == 1 else "each of these sessions",
             ", ".join("lane %d%s" % (lane["number"], " (%s)" % lane["terminal"] if "terminal" in lane else "") for lane in told))
     return line
@@ -1887,7 +1892,8 @@ def would(board, name, words, week=None):
     lines.append("Its lanes, in order:")
     mine = [lane for lane in board["left"] if lane.get("goal") == goal["name"]]
     for lane in mine:
-        lines.append("  %s (%s): %s. %s. %s%s" % (lane["id"], lane["repo"], lane["title"], " → ".join(step["name"] for step in lane["steps"]),
+        steps = " → ".join(step["name"] for step in lane["steps"]) if stops or kind_of(lane) != "worker" else "its steps follow what the person sees"
+        lines.append("  %s (%s): %s. %s. %s%s" % (lane["id"], lane["repo"], lane["title"], steps,
                                                    _says(board, plan, lane), ". On %s" % runs_on(lane) if "runs" in lane else ""))
     if not mine:
         lines.append("  Nothing is left to start in it.")
@@ -1929,7 +1935,7 @@ def _swarm_line(board, plan=None):
     names = [goal["name"] + (", held" if goal.get("held") is True else "") for goal in board["goals"] if is_run(goal)]
     parts = ["a swarm runs %s: %d at once, %s" % (_and(names), plan["swarm"], "%d free" % plan["free_swarm"] if plan["free_swarm"] else "no place free")]
     if plan["auto"]:
-        parts.append("fill starts " + ", ".join(lane["id"] for lane in plan["auto"]))
+        parts.append("the run starts %s by itself" % _and(lane["id"] for lane in plan["auto"]))
     elif plan["free_swarm"]:
         parts.append("nothing of it can start")
     parts.append("nothing new past %d%% of the week" % board["dial"].get("week", USUAL_WEEK))

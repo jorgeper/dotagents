@@ -315,10 +315,11 @@ their numbers, then one for each lane that "go" would start.
   An issue's number stands without its repo's name where the column before it says the repo. Keep a row
   short: the terminal folds one that does not fit. What a 🟠 lane needs is not in its row: it is said further
   down ("When a lane stops"). A lane whose goal is not now, or that has none, says ", outside your goals" after
-  its issues, once at least one goal is now. A lane that runs beside another anyway says "beside lane 1" there
-  too, for as long as that one is under way. The row of one that landed ends in "landed ✓" in the place of "stop for you".
+  its issues, once at least one goal is now. The lane with the entry in
+  `collides_with` says "beside lane 1" there too, for as long as that one is under way; the other one does not. The row of one that landed ends in "landed ✓" in the place of "stop for you".
 - **One line counts the rest**, by what `board.py check` says: "2 more can start and 9 have to wait: "show me
-  the whole plan"." A half with nothing to count is left out, and so is the line when nothing is left.
+  the whole plan"." With no place free it is "2 more can start once a place is free". A half with nothing to count is
+  left out, and so is the line when nothing is left.
 - **One sentence says why no more is on offer** whenever "go" would start nothing, or fewer than there are free
   places, also when nothing is left ("When there is little to offer"). With no goal now there is no such sentence.
 
@@ -357,7 +358,8 @@ every turn.
   they take in.
 - **An item that a session is on already, in no lane, is not put there:** the person started it themselves, and "go"
   would start nothing for it. The sessions' labels say so, or the folder a session is in. It takes no place on the dial. A lane that waits for it, or would collide with
-  it, has it as a `what` in `needs_first`. One that has a branch and no session is an item to go back to, and is put there.
+  it, has it as a `what` in `needs_first`. The answer has it as a 👀 line (`notes`), also in the whole plan, so that
+  what is left adds up. One that has a branch and no session is an item to go back to, and is put there.
 - **A goal's plan has its lanes**, their order and why one has to wait (`plan.md` of the `dev-goals` skill,
   "Reading one"): put them in as it says, and make up no others. "Needs all above first" is an entry of
   `needs_first` for each lane above it that is not done.
@@ -464,6 +466,8 @@ turn. The first stands alone: with no goal now, none of the others is said. Of t
   place holds or that was said in other words. It is then `running`, with no step done. A
   lane they made longer or shorter is changed in `left` first, then picked.
 - **Two things in one sentence** ("three at once, and show me the whole plan") are given to the script one at a time.
+  A number they said is the lane they last read there: with "run the bar anyway, and 3", lane 3 is picked first, since
+  writing `anyway` gives new numbers to what is on offer.
 - **Say each lane back** in one line under 💬, as it will run and with its tab, and start. Ask nothing, unless a change they made is
   not plain or adds a step a lane may not hold.
 - **"Start jackrabbit 7", said while a board runs**, is a lane that is picked as it is said: the one in

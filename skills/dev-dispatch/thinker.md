@@ -98,7 +98,8 @@ thinker is a session of its own.
 **What was decided goes in the issue before anything else is said about it.** The item's session reads
 the issue and nothing of this conversation, and this tab's context is gone when it closes. So the issue
 holds what is wanted, every decision made here, and what is still open. Its line on how hard it is
-(`dev-issues`, "How hard it is") is written, or put right, with it: this session has read the work.
+(`dev-issues`, "How hard it is") is written, or put right, with it: this session has read the work. One that has the person's word is
+theirs: say what you think, and change it on their yes.
 
 On the person's word to start it, ask the planner in one line (`dispatched.md`, "What it knows", says how
 the planner is found and what a message to it may not hold), and go on with the conversation:

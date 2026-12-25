@@ -161,7 +161,8 @@ It is a conversation, and it takes reading: the planner opens a thinker for it (
 6. **On their yes, all of it:** file the new issues under the goal (`dev-issues`, "Filing one"), put those
    that were there under it, write how hard it is on each that does not say or has it wrong, set "blocked
    by" for each `Needs` between two issues, then write the goal's text and its plan in one change
-   ("Changing one"). The one yes is for all of these.
+   ("Changing one"). The one yes is for all of these. A line on how hard it is that has the person's word
+   is changed only when the breakdown named it.
 
 The goal stays in the place it has. When that is later, say that nothing is offered from it until it is next
 or now.

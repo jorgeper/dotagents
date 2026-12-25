@@ -1332,7 +1332,7 @@ def read_go(words):
         if m and dial is None:
             dial = AT_ONCE.index(m.group(1)) + 1 if m.group(1) in AT_ONCE else int(m.group(1)) if re.match(r"^\d+$", m.group(1)) else 0
             if not LEAST <= dial <= MOST:
-                raise Refused(["%s: the dial is from one to eight" % part])
+                raise Refused(["%s: the dial is from %s to %s" % (part, AT_ONCE[LEAST - 1], AT_ONCE[MOST - 1])])
             continue
         m = re.match(r"^go\b:?\s*(.*)$", part)
         names = m.group(1) if m else part

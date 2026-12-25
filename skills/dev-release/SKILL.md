@@ -58,7 +58,8 @@ only when the person names it.
 ## The project has its own command
 
 When the **Release** row names a command, bring the packages up to date ("The main checkout's packages"),
-then run that command and report what it said. Skip "Cutting it"; the rules above still hold.
+then run that command and report what it said. Skip "Cutting it", but for its step 5; the rules above still
+hold.
 
 ## The main checkout's packages
 

@@ -185,7 +185,7 @@ it joined ("Filed under the search goal `pasta #12`, with the search box.").
 ## Changing one
 
 The person's word is needed to change what waits for what, or which lanes there are. Not for an issue
-that joins, and not for a box.
+that comes later, whether it joins a lane or gets one of its own, and not for a box.
 
 ```sh
 gh issue view <n> -R <owner>/<repo> --json body --jq .body > <scratch folder>/goal.md

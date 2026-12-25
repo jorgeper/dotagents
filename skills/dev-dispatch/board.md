@@ -345,7 +345,8 @@ is not on hold, by their numbers, then one for each lane that "go" would start.
 - **One line counts the rest**, by what `board.py check` says: "2 more can start and 9 have to wait: "show me
   the whole plan"." With no place free it is "2 more can start once a place is free". A half with nothing to count is
   left out, and so is the line when nothing is left.
-- **What is on hold has one line**, after the one that counts, in every whole answer, and no row.
+- **What is on hold has one line**, after the one that counts, in every whole answer, and no row. In the whole
+  plan it stands after the lists.
 - **One sentence says why no more is on offer** whenever "go" would start nothing, or fewer than there are free
   places, also when nothing is left ("When there is little to offer"). With no goal now there is no such sentence.
 
@@ -681,11 +682,11 @@ nothing of it is lost. On hold is said of a lane, never of a goal. "Later" is th
 | Said | Done |
 |---|---|
 | "put lane 4 on hold" | `board.py set lanes.4.on_hold true`, and `hc label <t> dev.hold=<its label dev.waits>`, or `-` when it has none: what it had asked by then. Its session is told nothing and its tab stays open; its worktree, its commits, its number, `needs` and its entry in `waits` stay as they are |
-| "take lane 4 up again" | `board.py del lanes.4.on_hold`: it is `stopped` again, with its question where it was, under 🟠 or 👉. Nothing is sent to its session, but for a step "take in" that waits to be given ("Run it anyway", step 2): then that message is, and the lane is `running` |
-| an answer in its session's own tab, or words for it here ("4, it is done") | it is taken up again by that. Words said here are passed on, after the message of a step "take in" that was not given yet. Then its state is what its session does now: `running` takes it off hold, and one that stopped again is taken up as above, with what it asks now |
+| "take lane 4 up again" | `board.py del lanes.4.on_hold`: it is `stopped` again, with its question where it was, under 🟠 or 👉, also in an answer to a session's message: it is as one that began to wait. Its label `dev.hold` means nothing from then on, and stays. Nothing is sent to its session, but for a step "take in" that waits to be given ("Run it anyway", step 2): then that message is, and the lane is `running` |
+| an answer in its session's own tab, or words for it here ("4, it is done") | it is taken up again by that. Words said here are passed on, after the message of a step "take in" that was not given yet. Then its state is what its session does now: `running` takes it off hold, and one that stopped again is taken up as above, with what it asks now. The news says that it is off hold, and why |
 
-- **Only a lane that is `stopped` can be put on hold**, and the script refuses any other. One that works goes on until it
-  stops: say so, and that they can say it again then. It is not put on hold for them later.
+- **Only a lane that is `stopped` can be put on hold**, and the script refuses any other. One that works, or waits for
+  another lane, goes on until it stops for them: say so, and that they can say it again then. It is not put on hold for them later.
 - **Its place is offered** in the same answer, as when a lane lands, and nothing starts by itself. "Put lane 4 on hold, and go"
   is two things: the hold is written first, then "go".
 - **It is no session that waits**: not under 🟠, not in the count of 🧭, also while its status or its label `dev.waits` says it

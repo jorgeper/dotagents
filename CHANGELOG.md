@@ -4,6 +4,10 @@ What changed for the people who use dotagents, newest first.
 
 ## Unreleased
 
+### Added
+
+- Ask any session "can I restart now?" and you get a yes, or what to wait for: which sessions are at work and at what, and a plain no while a release or an install runs. It also says what is not committed, which sessions you have to open again and what to type for each, and what to do after the restart. It stops nothing and restarts nothing.
+
 ## 1.6.0 - 2026-12-25
 
 ### Added

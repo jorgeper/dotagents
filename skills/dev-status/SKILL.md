@@ -1,6 +1,6 @@
 ---
 name: dev-status
-description: Use when the person asks where things stand in a repo, or in all of their repos, or what is left lying ("where am I", "where am I everywhere" and "what did I forget" for every repo, "what's in progress", "which worktrees are there", "is everything pushed", "what's unpushed", "clean up this repo"). Read-only unless they ask for a cleanup by name. Not for the list of issues (dev-issues).
+description: Use when the person asks where things stand in a repo, or in all of their repos, or what is left lying ("where am I", "where am I everywhere" and "what did I forget" for every repo, "what's in progress", "which worktrees are there", "is everything pushed", "what's unpushed", "clean up this repo"). Read-only unless they ask for a cleanup by name. Not for the list of issues (dev-issues), and not for whether the computer can be restarted (dev-restart).
 ---
 
 # Where things stand

@@ -139,6 +139,26 @@ in place of leading me.
 3. **The items and the plan.** `plan.md`, "Working a goal out": the whole breakdown is shown once, and one
    yes files the items and writes the plan. For a swarm, each item says how hard it is. What `dev-issues`
    has a session say after filing ("work on 14") is left out here: the next stage is said in its place.
+   - **Say how the plan came out**, once, in the answer that ends this stage and at no later one: how many
+     items and how many lanes, and why, which is what was moved to "Not included", by name. And that
+     nothing is broken down further later: 'It came out as one item, built as one piece of work: the search
+     box. Search by a day and searching pictures are not in it: you put both under "Not included". Nothing
+     is cut smaller later: the run builds this plan as it is.'
+   - **A goal meant for a swarm that came out as one lane:** say also that a swarm has little to do there,
+     since nothing runs side by side and nothing waits for anything. Then ask, before the next stage,
+     whether to widen it, with a line for each thing from "Not included" that could come back in:
+
+     ```markdown
+     **The search goal is one item. Do you want it wider before I go on?**
+
+     I would take: it is fine as it is. One item is what you described, and a swarm still builds it, has it reviewed and lands it.
+
+     - "it is fine as it is": the plan stays one item, and I go on to the next stage
+     - "take search by a day back in": I take it out of "Not included", and show you the plan again with it
+     ```
+
+     "It is fine as it is" is an answer, and the question is not asked again. Something comes back in: the
+     goal's text is changed with them, and the breakdown is shown and filed again, as before.
 4. **An agent can use it.** For each repo the script names: read how the project is run and tried, and say
    what the missing row would hold, in a sentence. Writing it is a change to the repo, so it is not this
    session's: ask the planner, on the person's yes. Then say that you asked, that it takes a few minutes,

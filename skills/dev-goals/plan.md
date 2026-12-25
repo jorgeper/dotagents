@@ -164,6 +164,10 @@ stages (`stages.md`, beside this file): say what comes after it, and never only 
    by" for each `Needs` between two issues, then write the goal's text and its plan in one change
    ("Changing one"). The one yes is for all of these. A line on how hard it is that has the person's word
    is changed only when the breakdown named it.
+7. **Say how it came out**, once, in full sentences: how many items and how many lanes, why (what the
+   goal's text has under "Not included", by name), and that nothing is broken down further later: whoever
+   works the goal takes the plan as it is. `stages.md`, "Each stage", 3, has the words, and what is asked
+   where a goal meant for a swarm came out as one lane.
 
 The goal stays in the place it has. When that is later, say that nothing is offered from it until it is next
 or now.

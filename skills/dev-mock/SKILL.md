@@ -26,7 +26,8 @@ looked at:** every change is made in the file first, and the artifact is then pu
   ```sh
   grep -nEi "(src|href|srcset|poster)=|url\(|@import|import |fetch\(|file:|localhost|127\.0\.0\.1|[a-z]:[\\/]|/(users|home)/|alert\(|prompt\(|window\.open" <file> | cut -c1-200
   ```
-- **What it shows is made up:** names, messages, addresses, numbers. Never copied from the person's data.
+- **What it shows is made up:** names, messages, addresses, numbers. The person's own data is in it only when they
+  ask for that, and the mock then stays a local file (below).
 
 Look at it in a browser the agent drives, when there is one, before the person does.
 
@@ -44,19 +45,21 @@ in it. It is **not published** when it holds any of these:
   the repo's `AGENTS.md`.
 
 Then the mock stays a local file, and the answer says so and which of these it was, without repeating it
-("Without an artifact"). Do not take the thing out and publish on your own: say what a version without
-it would need, and the person decides.
+("Without an artifact"). It is not committed either: a commit is pushed later. Do not take the thing out
+and publish on your own: offer the version without it, and the person decides.
 
 ## Publishing it
 
 1. **Find the tool.** In Claude Code: the one that publishes an artifact from a file on disk (`Artifact`, or
    `publish_files` of the `claude-artifacts` server). It may have to be looked up first (`ToolSearch`). None there,
    as in Codex and Copilot CLI: "Without an artifact".
-2. **Is it published already?** When this session did it, it has the link. Otherwise list the artifacts
-   and look for the title among the person's own (`list_artifacts` with `query`, `mine`). One found is this mock.
-   Several: the one that changed last.
+2. **Is it published already?** When this session did it, it has the link. Otherwise search the artifacts
+   for the whole title (`list_artifacts` with `query`). This mock is the one that is the person's own (`mine`)
+   and whose title is exactly the file's: the search also finds titles that only hold the words, and publishing
+   over one of those would replace something else of theirs. Several such: the one that changed last.
 3. **Publish the file itself, as an ordinary page.** A tool's guide may offer to start from a type (a design, a
-   deck): not for a mock, since the repo's file would then not be what is shown.
+   deck): not for a mock, since the repo's file would then not be what is shown. What the guide wants in the page
+   itself, such as a `<meta>` tag, is put in the file, never in the published copy alone.
    - **The first time:** a new artifact, with the file's title.
    - **A later round:** the same artifact, named by its link or slug, with the version that is live now. The
      link stays the same, and a page the person has open shows the new round. Never a new
@@ -85,7 +88,7 @@ when it is an earlier round of this file.
 
 ## Without an artifact
 
-No tool, a refused publish, or something in it that stays here: the file's full path, in one line, in the
-form this machine opens it, and why in a few words when it is not simply that there is no tool:
+No tool, a refused publish, or something in it that stays here: the file's full path, in one line where the
+link would be, in the form this machine opens it, and why in a few words when it is not simply that there is no tool:
 
 > The mock: Z:\src\pasta-work\18-search-box\mocks\search-box.html. Not published: it shows a photo of people.

@@ -393,7 +393,7 @@ def answer(settings, what, setting, was):
         line = "The next planner is to run on %s.%s The one that is open keeps what it started with." % (setting_in_words(settings, setting), before)
         if setting["model"] in settings["families"][CLAUDE]["models"]:
             line += " No session opens a planner, so start it in a new tab with: %s" % " ".join(argv(settings, "planner"))
-        return line
+        return line + "\n" + PLUS_START
     also = " and the other runners" if what == "releaser" else ""
     line = "%ss%s always run on %s, from the next one on.%s One that is open keeps what it started with." % (
         what.capitalize(), also, setting_in_words(settings, setting), before)

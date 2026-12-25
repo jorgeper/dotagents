@@ -76,7 +76,8 @@ be named ("with codex").
    that is opened, never remembered, and no other text counts.
    - **`<kind>`** is `worker` for an item's session, `thinker`, `reviewer`, or `releaser`, also for any
      other runner.
-   - **A model or an effort the person names** is for that session only, and is added: "start 5 with opus"
+   - **A model or an effort the person names** is for that session only, and is added. A model named alone brings its
+     own effort, not the kind's (`models.md`): "start 5 with opus"
      is `argv worker --model opus`, "start 5 at extra high" is `argv worker --effort xhigh`, "brainstorm
      jackrabbit on Fable" is `argv thinker --model fable`. After "with" or "on", the name of a harness is a
      harness, and anything else is a model. A Claude model means Claude Code, also when this session runs

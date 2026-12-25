@@ -181,7 +181,8 @@ class File(unittest.TestCase):
         self.assertIn(b"Light work: Haiku 5.5, extra high", self.run_it("show").stdout)
         said = self.run_it("set", "planner", "fable", "max").stdout
         self.assertIn(b"The next planner is to run on Fable 5.2, medium", said)
-        self.assertIn(b"with: claude --model claude-fable-5-2 --effort medium", said)
+        self.assertIn(b"with: claude --model claude-fable-5-2 --effort medium\n", said)
+        self.assertIn(b"+ Start", said)
         for what, follows in (("thinker", False), ("usual", False), ("worker", False), ("reviewer", True), ("light", True)):
             self.assertEqual(b"+ Start" not in self.run_it("set", what, "opus", "low").stdout, follows, what)
         self.run_it("set", "worker", "picked")

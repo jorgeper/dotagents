@@ -354,6 +354,10 @@ every turn.
   is open under one, not landed and in no lane. Small ones that touch the same part are one lane. A
   release and its install are one after the work they belong to, with an entry in `needs_first` for each lane
   they take in.
+- **An item that a session is on already, in no lane, is not put there:** the person started it themselves, and "go"
+  would start nothing for it. The sessions' labels say so, and a branch that holds the issue (`plan.md` of the
+  `dev-goals` skill, "Reading one"). It takes no place on the dial. A lane that waits for it, or would collide with
+  it, has it as a `what` in `needs_first`. A branch that no session is on is an item to go back to, and is put there.
 - **A goal's plan has its lanes**, their order and why one has to wait (`plan.md` of the `dev-goals` skill,
   "Reading one"): put them in as it says, and make up no others. "Needs all above first" is an entry of
   `needs_first` for each lane above it that is not done.

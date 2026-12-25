@@ -31,7 +31,7 @@ says what to leave out (`board.md`, "Running a lane"): what is decided there is 
 1. **The folder.** One repo: its main checkout, `<the folder in ~/.config/dev/home>/<its name>`; not
    there: say so, and stop. Several repos, or none: the clones folder itself.
 2. **Open it** as `SKILL.md`, "Starting a session", step 5 opens a tab, with no worktree made, and with
-   the `argv` its table gives a thinker. The tab is called `think-<two or three words>`
+   the `argv` of a thinker. The tab is called `think-<two or three words>`
    (`think-panel-error`, `think-next`, `think-sign-in`). It goes in the repo's space; with several repos
    or none, in the space the planner's tab is in, or this session's when there is no planner. The first
    message, with no double quote in it:

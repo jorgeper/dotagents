@@ -1,6 +1,6 @@
 ---
 name: dev-dispatch
-description: Use when the person asks for an item to get a session of its own ("start gargoyle 5", "start 5 with codex", "dispatch 22", "open a session for the themes page"), tells a session it is the planner ("you are the planner"), asks the planner about the sessions ("what is waiting on me", "tell daemon 385 it is done") or picks from its board of lanes ("go", "1 and 3", "3, and land it too"), asks for a review by a session that did not write the item ("review it with codex", "have another session review it"), or asks for a session to think with and no issue ("brainstorm jackrabbit", "look into the panel error in jackrabbit", "what next in jackrabbit", "you are a thinker"). Also for a session whose message says it is in a lane, or is a releaser, runner, reviewer or thinker, for a release, install, cleanup or setup asked of the planner, and for a dispatched session, when dev-start or dev-done sends it here. Not for working on an issue in the session that was asked ("work on 22" is dev-start).
+description: Use when the person asks for an item to get a session of its own ("start gargoyle 5", "start 5 with codex", "open a session for the themes page"), tells a session it is the planner ("you are the planner"), asks the planner about the sessions ("what is waiting on me", "tell daemon 385 it is done") or picks from its board of lanes ("go", "3, and land it too"), asks for a review by a session that did not write the item ("review it with codex", "have another session review it"), asks for a session to think with and no issue ("brainstorm jackrabbit", "what next in jackrabbit", "you are a thinker"), or says or asks what agents run on ("releasers are always Sonnet", "what runs on what"). Also for a session whose message says it is in a lane, or is a releaser, runner, reviewer or thinker, for a release, install, cleanup or setup asked of the planner, and for a dispatched session, when dev-start or dev-done sends it here. Not for working on an issue in the session that was asked ("work on 22" is dev-start).
 ---
 
 # A session for each item
@@ -27,6 +27,7 @@ depend on the one that started it.
 | was told it is a thinker, or its terminal has the label `dev.think` | `thinker.md`, beside this file, from "What a thinker does", and nothing below |
 | was asked for a review by a session that did not write the item ("review it with codex", "have another session review it") | `reviewer.md`, beside this file, "Opening one" |
 | was told it is a reviewer, or its terminal has the label `dev.review` | `reviewer.md`, beside this file, from "What a reviewer does", and nothing below |
+| was told what a kind of agent runs on, or was asked ("releasers are always Sonnet", "workers are picked for me", "light work runs on Haiku", "what runs on what") | `models.md`, beside this file, and nothing below |
 | was dispatched (`dev-start` and `dev-done` say how it knows), or was given a lane | `dispatched.md`, beside this file, and nothing below |
 
 **A new kind of session** gets its rows here, and a label from its start that says what the top line of
@@ -63,26 +64,29 @@ be named ("with codex").
 
    | The harness | `argv` |
    |---|---|
-   | Claude Code | `["claude","--model","claude-fable-5-2","--effort","medium"]` |
+   | Claude Code | what `python <this folder>/models.py argv <kind>` prints |
    | Codex | `["codex","--no-daemon"]` |
    | Copilot CLI | `["copilot"]` |
 
    The one the person named; with none named, the one this session runs in.
 
-   **An item's session in Claude Code is given its model and its effort**, in every repo, whatever this
+   **Every session in Claude Code is given its model and its effort**, in every repo, whatever this
    machine's default is: a `/model` typed in one session would otherwise be the next one's. Which they
-   are is said in this table and nowhere else: it is the place to change when a newer model comes.
-   - A model or an effort the person names stands in its place in the `argv`, for that item only: "start
-     5 with opus", "start 5 at high effort". After "with", the name of a harness is a harness, and
-     anything else is a model.
+   are is in one file, which the person sets (`models.md`, beside this file). It is read for each session
+   that is opened, never remembered, and no other text counts.
+   - **`<kind>`** is `worker` for an item's session, `thinker`, `reviewer`, or `releaser`, also for any
+     other runner.
+   - **A model or an effort the person names** is for that session only, and is added: "start 5 with opus"
+     is `argv worker --model opus`, "start 5 at extra high" is `argv worker --effort xhigh`, "brainstorm
+     jackrabbit on Fable" is `argv thinker --model fable`. After "with", the name of a harness is a
+     harness, and anything else is a model.
+   - **An item counts as usual work here**, also when its issue says light or hard: picking by that is not
+     built yet.
+   - **Refused:** it prints no list, and says why. Open nothing, and tell the person.
    - It is Claude Code's only. Codex and Copilot CLI get no model and no effort from here: when one is
      named for them, say that it was not passed on.
-   - A releaser or another runner holds no item: it is opened with `["claude"]` and has the machine's default.
-   - A thinker (`thinker.md`, beside this file) holds no item either, and is opened with
-     `["claude","--model","claude-fable-5-2","--effort","high"]`: thinking is what it is for. A model or
-     an effort the person names stands in its place, as for an item.
-   - A reviewer (`reviewer.md`, beside this file) holds no item, and is opened as an item's session is,
-     on the harness the person named for it, or the one its item's session runs in when they named none.
+   - A reviewer (`reviewer.md`, beside this file) runs on the harness the person named for it, or the one
+     its item's session runs in when they named none.
 
    `herdr-app ls` lists the spaces, their tabs, and each tab's terminals with their status. A session is
    "in" a worktree when its terminal's labels name it (`hc get <t> --json`: `dev.item`, or the list in
@@ -144,9 +148,9 @@ be named ("with codex").
      ```
    - No message in it (the harness is not yet the program in front, or is started another way): it cannot
      be told. Say nothing.
-9. **Say** one or two lines: the item with its issue number, the tab and the space it is in, the harness,
-   whether it started, and, in a few words, that it is outside the goals that are now when it is
-   (`dev-goals`, "Now, next and later"). Then go on with what this session was doing. The item is the new
+9. **Say** one or two lines: the item with its issue number, the tab and the space it is in, the harness
+   with its model and effort, whether it started, and, in a few words, that it is outside the goals that
+   are now when it is (`dev-goals`, "Now, next and later"). Then go on with what this session was doing. The item is the new
    session's from here: do not read its issue, and do not work on it.
 
 Several items asked for at once ("start jackrabbit 5 and 7") are a session each, unless the person says
@@ -162,9 +166,20 @@ cd <folder>
 <harness> "<first message> You were dispatched: when the item lands, end as the dev-dispatch skill says."
 ```
 
-`<harness>` is `claude` with the model and the effort that the table of "Starting a session", step 5,
-gives it, written as a command (`claude --model … --effort …`). Another harness is its name alone,
+`<harness>` is `claude` with the model and the effort that "Starting a session", step 5, gives it,
+written as a command (`claude --model … --effort …`). Another harness is its name alone,
 `codex` or `copilot`. Nothing can be checked from here: say so.
+
+## What jackrabbit still reads here
+
+"+ Start" in jackrabbit takes a model and an effort from the two lists below, until it reads the file. They
+are what the file starts with, and do not follow it. No agent goes by them.
+
+| An item's session | |
+|---|---|
+| Claude Code | `["claude","--model","claude-opus-5-6","--effort","medium"]` |
+
+A thinker: `["claude","--model","claude-opus-5-6","--effort","high"]`
 
 ## Left for later
 

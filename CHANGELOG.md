@@ -13,6 +13,7 @@ What changed for the people who use dotagents, newest first.
 - A goal may now be vague, an idea kept until you work it out, or a bucket with no end, such as the fixes of one app.
 - The planner's board now holds all that is left in the goals you are on, in order, and for each lane that has to wait, what it needs first or which lane it would collide with. One that would only collide starts when you say "run it anyway".
 - Say "three at once" to the planner to set how many lanes run at once, from one to five. "Go" starts the first ones that can start, as many as there are free places, and a lane that waits for you takes a place too.
+- What each kind of agent runs on is now yours to set, in one place, and holds from the next session on: say "releasers are always Sonnet", "workers are always Opus" or "light work runs on Haiku at high", and "what runs on what" to see it all. Fable stays at medium there, and goes higher only for one session you name it for.
 
 ### Changed
 
@@ -21,6 +22,7 @@ What changed for the people who use dotagents, newest first.
 - You are no longer warned about having more than three goals open.
 - "Where am I" shows the goals that are now and next, and only counts the later ones.
 - A lane has a number of its own once it is started. Lanes on offer have the lowest numbers that are free, which may change when one lands, and the lanes after them have none.
+- A session opened in Claude Code now runs on Opus 5.6: an item's at medium effort, a thinker's and a reviewer's at high. A releaser, a cleanup or a setup runs on Sonnet 5.6 at high, and no longer on whatever the machine was last set to. "+ Start" in jackrabbit starts from the same, and does not follow your own settings until it is updated.
 - The planner no longer picks which lanes to recommend, and "Why now" is gone: on offer are the first ones that can start.
 - The planner's board file has a new form, version 3, and a board of the form before is carried over at the planner's next change. A terminal app's panel that does not know the new form shows the planner's own answer until it is updated.
 

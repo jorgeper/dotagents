@@ -1,0 +1,415 @@
+#!/usr/bin/env python3
+"""What each kind of agent runs on, as data: ~/.config/dev/models.json.
+
+A setting is a model with an effort. The workers, the sessions that write the code, may be picked in its
+place, from how hard the work is: light, usual or hard.
+
+    python models.py show                      what every kind runs on, in words
+    python models.py argv <kind> [<level>]     what a session of that kind is opened with in Claude Code,
+                                               as a JSON list: the model and the effort are always named
+    python models.py argv <kind> --model <model> --effort <effort>
+                                               the same for one session the person named something for.
+                                               Either may be left out, and nothing is written
+    python models.py set <kind> <model> [<effort>]     "releasers are always Sonnet"
+    python models.py set <level> <model> [<effort>]    "light work runs on Haiku at high"
+    python models.py set worker picked                 "workers are picked for me"
+    python models.py fields                    what the file holds
+
+<kind>    planner, thinker, worker, reviewer, or releaser, which stands for the other runners too.
+<level>   light, usual or hard. For argv: of a worker. Left out, the work is usual.
+<model>   opus, "Opus 5.6" or claude-opus-5-6. For argv also the whole id of one that is not listed.
+<effort>  low, medium, high, xhigh ("extra high") or max. Left out beside a model, it is the one that light,
+          usual or hard work gives that model, and medium when none of them does.
+
+A setting never has Fable above medium: set brings it down and says so. For one session argv takes what
+the person named.
+
+The file is made by the first command that needs it. A page may write it too: whole, and in one step. One
+that is not in order is refused and left as it is. The file is $DEV_MODELS when that is set, for a try
+that must not touch the real one.
+
+Python 3.7, the standard library only. Read and written as UTF-8 bytes, whatever the code page.
+"""
+import argparse
+import copy
+import json
+import os
+import re
+import sys
+import tempfile
+import time
+
+VERSION = 1
+KINDS = ("planner", "thinker", "worker", "reviewer", "releaser")
+LEVELS = ("light", "usual", "hard")
+PICKED = {"picked": True}
+# The one family there is a way to open a session for.
+CLAUDE = "claude"
+
+
+def on(model, effort):
+    return {"model": model, "effort": effort}
+
+
+# What the file starts with. The models of a family and its efforts are this script's: a newer model is
+# changed here, and every file that names it by its word goes along.
+START = {
+    "version": VERSION,
+    "kinds": {
+        "planner": on("opus", "high"),
+        "thinker": on("opus", "high"),
+        "worker": PICKED,
+        "reviewer": on("opus", "high"),
+        "releaser": on("sonnet", "high"),
+    },
+    "families": {
+        CLAUDE: {
+            "name": "Claude Code",
+            "light": on("sonnet", "medium"),
+            "usual": on("opus", "medium"),
+            "hard": on("opus", "high"),
+            "efforts": ["low", "medium", "high", "xhigh", "max"],
+            "models": {
+                "fable": {"id": "claude-fable-5-2", "name": "Fable 5.2", "most": "medium",
+                          "best": "the hardest and longest work; a weekly limit of its own"},
+                "opus": {"id": "claude-opus-5-6", "name": "Opus 5.6", "best": "most work on code"},
+                "sonnet": {"id": "claude-sonnet-5-6", "name": "Sonnet 5.6", "best": "quick, for work that is clear"},
+                "haiku": {"id": "claude-haiku-5-5", "name": "Haiku 5.5", "best": "the quickest, for small checks"},
+            },
+        },
+    },
+}
+SCRIPTS_OWN = ("name", "efforts", "models")
+
+FIELDS = """\
+version    1.
+
+kinds      what each kind of agent runs on: planner, thinker, worker, reviewer and releaser, which stands
+           for the other runners too. All five are there. Each is a setting:
+  model      a model of one of the families, by its word ("opus").
+  effort     one of that family's efforts, and not above the model's "most".
+           The worker's may be {"picked": true} in its place: from how hard the work is.
+
+families   the families of models, by a word of their own. "claude" is the one that is filled in. Each:
+  light, usual, hard
+             a setting each, with a model of this family: what a worker that is picked runs on. They are
+             kept while the workers are fixed.
+  name       "Claude Code".            }  These three are the script's own for the family claude, which it
+  efforts    the least first.          }  puts right when it has newer ones. Whoever else writes the file
+  models     by their word. Each:      }  leaves them as they are.
+    id         what the harness takes ("claude-opus-5-6").
+    name       "Opus 5.6".
+    best       what it is best at, in a few words.
+    most       the highest effort it may have in a setting. Left out when it may have any. One session may
+               have more, when the person named it for that one.
+
+A word names one model over all families.
+"""
+
+
+class Refused(Exception):
+    pass
+
+
+# ---- the file ----
+
+def models_path():
+    return os.environ.get("DEV_MODELS") or os.path.join(os.path.expanduser("~"), ".config", "dev", "models.json")
+
+
+def load(path):
+    """The settings, in order. A file that is not there is made, and one with older models put right."""
+    try:
+        with open(path, "rb") as f:
+            raw = f.read()
+    except FileNotFoundError:
+        settings, was = copy.deepcopy(START), None
+    except OSError as e:
+        raise Refused("%s cannot be read: %s" % (path, e))
+    else:
+        try:
+            settings = json.loads(raw.decode("utf-8-sig"))
+        except ValueError as e:
+            raise Refused("%s is not JSON: %s" % (path, e))
+        was = copy.deepcopy(settings)
+        try:
+            settings["families"][CLAUDE].update((k, copy.deepcopy(START["families"][CLAUDE][k])) for k in SCRIPTS_OWN)
+        except (KeyError, TypeError, AttributeError):
+            pass  # check says what is wrong with it
+    errs = check(settings)
+    if errs:
+        raise Refused("%s is not in order:\n  %s" % (path, "\n  ".join(errs)))
+    if settings != was:
+        try:
+            save(settings, path)
+        except (OSError, Refused) as e:
+            # What was asked can be answered all the same.
+            say("The file could not be written: %s" % e, sys.stderr)
+    return settings
+
+
+def check(settings):
+    """What is wrong with it, a line each."""
+    if not isinstance(settings, dict):
+        return ["it does not hold an object"]
+    if settings.get("version") != VERSION:
+        return ["version is %s, and this script knows %d" % (json.dumps(settings.get("version")), VERSION)]
+    families, kinds = settings.get("families"), settings.get("kinds")
+    if not isinstance(families, dict) or CLAUDE not in families:
+        return ["families has to hold claude"]
+    if not isinstance(kinds, dict):
+        return ["kinds has to be an object"]
+    errs, words = [], set()
+    for word, family in families.items():
+        where = "families.%s" % word
+        if not _family(family):
+            errs.append("%s has to have a name, efforts, and models that each have an id and a name" % where)
+            continue
+        errs += ["%s.models.%s is in another family too" % (where, model) for model in family["models"] if model in words]
+        words.update(family["models"])
+    if errs:
+        return errs
+    for word, family in families.items():
+        for level in LEVELS:
+            errs += _setting("families.%s.%s" % (word, level), family.get(level), {word: family})
+    for kind in KINDS:
+        if kind != "worker" or kinds.get(kind) != PICKED:
+            errs += _setting("kinds.%s" % kind, kinds.get(kind), families)
+    errs += ["kinds.%s is no kind of agent" % kind for kind in kinds if kind not in KINDS]
+    return errs
+
+
+def _family(family):
+    """Whether its name, its efforts and its models can be read."""
+    if not isinstance(family, dict) or not isinstance(family.get("name"), str):
+        return False
+    efforts, models = family.get("efforts"), family.get("models")
+    return (isinstance(efforts, list) and bool(efforts) and all(isinstance(e, str) for e in efforts)
+            and isinstance(models, dict) and bool(models)
+            and all(isinstance(m, dict) and isinstance(m.get("id"), str) and isinstance(m.get("name"), str)
+                    and m.get("most", efforts[-1]) in efforts for m in models.values()))
+
+
+def _setting(where, setting, families):
+    if not isinstance(setting, dict) or set(setting) != {"model", "effort"}:
+        return ["%s has to be a model and an effort%s" % (where, ', or {"picked": true}' if where == "kinds.worker" else "")]
+    family = next((f for f in families.values() if isinstance(setting["model"], str) and setting["model"] in f["models"]), None)
+    if family is None:
+        return ["%s.model is %s, and has to be one of %s" % (
+            where, json.dumps(setting["model"]), ", ".join(m for f in families.values() for m in f["models"]))]
+    if setting["effort"] not in family["efforts"]:
+        return ["%s.effort is %s, and has to be one of %s" % (where, json.dumps(setting["effort"]), ", ".join(family["efforts"]))]
+    if capped(family, setting["model"], setting["effort"]) != setting["effort"]:
+        model = family["models"][setting["model"]]
+        return ["%s has %s at %s, and a setting has it at %s at most" % (where, model["name"], in_words(setting["effort"]), model["most"])]
+    return []
+
+
+def save(settings, path):
+    """Write it whole, or not at all: beside the file, then put in its place in one step."""
+    folder = os.path.dirname(os.path.abspath(path))
+    os.makedirs(folder, exist_ok=True)
+    raw = (json.dumps(settings, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+    fd, tmp = tempfile.mkstemp(dir=folder, prefix=".models-", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as f:
+            f.write(raw)
+        _replace(tmp, path)
+    except BaseException:
+        try:
+            os.remove(tmp)
+        except OSError:
+            pass
+        raise
+
+
+def _replace(tmp, path, tries=20, wait=0.1):
+    """On Windows this fails while a reader has the old file open: try again for a couple of seconds."""
+    for left in range(tries - 1, -1, -1):
+        try:
+            os.replace(tmp, path)
+            return
+        except PermissionError as e:
+            if not left:
+                raise Refused("%s could not be written, something holds it open: %s" % (path, e))
+            time.sleep(wait)
+
+
+# ---- models and efforts ----
+
+def capped(family, model, effort):
+    """The effort a setting may have for a model: the one asked for, or the most it may have."""
+    most = family["models"][model].get("most", family["efforts"][-1])
+    return min(effort, most, key=family["efforts"].index)
+
+
+def model_named(settings, named):
+    """(the family's word, the model's word) for "opus", "Opus 5.6" or "claude-opus-5-6". None for no such."""
+    low = named.strip().lower()
+    for word, family in settings["families"].items():
+        for model, about in family["models"].items():
+            if low in (model.lower(), about["name"].lower(), about["id"].lower()):
+                return word, model
+    return None
+
+
+def effort_named(family, named):
+    effort = re.sub(r"[\s-]+", " ", named.strip().lower())
+    effort = "xhigh" if effort in ("extra high", "x high") else effort
+    if effort not in family["efforts"]:
+        raise Refused("%s is no effort of %s: %s" % (named, family["name"], ", ".join(family["efforts"])))
+    return effort
+
+
+def effort_of(family, model):
+    """The effort of a model that was named alone."""
+    return next((family[level]["effort"] for level in ("usual", "light", "hard") if family[level]["model"] == model),
+                capped(family, model, "medium"))
+
+
+def rule(settings, kind, level=None):
+    """The setting a session of a kind goes by."""
+    if level and kind != "worker":
+        raise Refused("only a worker is picked by how hard the work is, and no %s" % kind)
+    setting = settings["kinds"][kind]
+    return settings["families"][CLAUDE][level or "usual"] if setting == PICKED else setting
+
+
+def no_such_model(settings, named):
+    return Refused("%s is no model that is known: %s" % (
+        named, ", ".join(about["name"] for family in settings["families"].values() for about in family["models"].values())))
+
+
+def argv(settings, kind, level=None, model=None, effort=None):
+    """What a session is opened with. `model` and `effort`: what the person named for this one."""
+    setting = rule(settings, kind, level)
+    word, short = model_named(settings, model or setting["model"]) or (None, None)
+    if word is None:
+        # One that is not listed, an older one say, for this session only.
+        if not re.match(r"^claude-[a-z0-9.-]+$", model):
+            raise no_such_model(settings, model)
+        word, name, own = CLAUDE, model, "medium"
+    else:
+        family = settings["families"][word]
+        name, own = family["models"][short]["id"], effort_of(family, short) if model else setting["effort"]
+    if word != CLAUDE:
+        raise Refused("a session on %s cannot be opened from here yet" % settings["families"][word]["name"])
+    return ["claude", "--model", name, "--effort", effort_named(settings["families"][word], effort) if effort else own]
+
+
+def change(settings, what, model, effort=None):
+    """Set a kind or a level, in place. Gives what to say of it besides, or an empty text."""
+    if model.strip().lower() == "picked":
+        if what != "worker" or effort:
+            raise Refused("only the workers can be picked, and then without an effort: set worker picked")
+        settings["kinds"]["worker"] = dict(PICKED)
+        return ""
+    found = model_named(settings, model)
+    if not found:
+        raise no_such_model(settings, model)
+    word, short = found
+    family = settings["families"][word]
+    asked = effort_named(family, effort) if effort else effort_of(family, short)
+    setting = on(short, capped(family, short, asked))
+    if what in LEVELS:
+        family[what] = setting
+    else:
+        settings["kinds"][what] = setting
+    if setting["effort"] == asked:
+        return ""
+    return "%s stops at %s in a setting: more is only for one session that the person names it for." % (
+        family["models"][short]["name"], in_words(setting["effort"]))
+
+
+# ---- words ----
+
+def in_words(effort):
+    return "extra high" if effort == "xhigh" else effort
+
+
+def says(settings, setting):
+    """A setting in words: "Opus 5.6, high"."""
+    name = next(f["models"][setting["model"]]["name"] for f in settings["families"].values() if setting["model"] in f["models"])
+    return "%s, %s" % (name, in_words(setting["effort"]))
+
+
+def show(settings):
+    kinds, picked = settings["kinds"], settings["kinds"]["worker"] == PICKED
+    lines = []
+    for kind in KINDS:
+        also = " and the other runners" if kind == "releaser" else ""
+        lines.append("%s%s: %s" % (kind.capitalize(), also, "picked, from how hard the work is" if kinds[kind] == PICKED
+                                   else says(settings, kinds[kind])))
+        if kind == "worker":
+            if not picked:
+                lines.append("  Kept, and not used while the workers are fixed:")
+            for word, family in settings["families"].items():
+                of = "" if len(settings["families"]) == 1 else " of %s" % family["name"]
+                lines += ["  %s work%s: %s" % (level.capitalize(), of, says(settings, family[level])) for level in LEVELS]
+    return "\n".join(lines)
+
+
+def changed(settings, what, model):
+    """What a change came to, in a sentence or two."""
+    if what in LEVELS:
+        family = settings["families"][model_named(settings, model)[0]]
+        line = "%s work runs on %s, from the next worker on." % (what.capitalize(), says(settings, family[what]))
+        return line if settings["kinds"]["worker"] == PICKED else line + " It is kept and not used now: the workers are fixed on %s." % (
+            says(settings, settings["kinds"]["worker"]))
+    setting = settings["kinds"][what]
+    if setting == PICKED:
+        return "Workers are picked from how hard the work is, from the next one on."
+    if what == "planner":
+        return "The next planner runs on %s. One that is open keeps what it started with." % says(settings, setting)
+    also = " and the other runners" if what == "releaser" else ""
+    return "%ss%s always run on %s, from the next one on. One that is open keeps what it started with." % (
+        what.capitalize(), also, says(settings, setting))
+
+
+def say(text, to=None):
+    to = to or sys.stdout
+    to.buffer.write((text + "\n").encode("utf-8"))
+    to.buffer.flush()
+
+
+def main(args):
+    if not args or args[0] in ("-h", "--help", "help"):
+        say(__doc__.strip())
+        return 0 if args else 2
+    parser = argparse.ArgumentParser(prog="models.py", add_help=False, allow_abbrev=False)
+    commands = parser.add_subparsers(dest="command", metavar="show, argv, set or fields")
+    commands.add_parser("show", add_help=False)
+    commands.add_parser("fields", add_help=False)
+    opened = commands.add_parser("argv", add_help=False)
+    opened.add_argument("kind", choices=KINDS)
+    opened.add_argument("level", nargs="?", choices=LEVELS)
+    opened.add_argument("--model")
+    opened.add_argument("--effort")
+    put = commands.add_parser("set", add_help=False)
+    put.add_argument("what", choices=KINDS + LEVELS)
+    put.add_argument("model")
+    put.add_argument("effort", nargs="*")
+    got = parser.parse_args(args)
+    if got.command == "fields":
+        say(FIELDS.rstrip())
+        return 0
+    path = models_path()
+    try:
+        settings = load(path)
+        if got.command == "show":
+            say(show(settings))
+        elif got.command == "argv":
+            say(json.dumps(argv(settings, got.kind, got.level, got.model, got.effort)))
+        else:
+            besides = change(settings, got.what, got.model, " ".join(got.effort))
+            save(settings, path)
+            say(" ".join(filter(None, [changed(settings, got.what, got.model), besides])))
+        return 0
+    except (Refused, OSError) as e:
+        # Not on the output: what argv prints there is given on as it is.
+        say("Refused, and nothing was changed: %s" % e, sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

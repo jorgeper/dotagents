@@ -45,7 +45,7 @@ planner never does (`planner.md`, "The sessions").
    or `blocked` is at work: open no second, and say which tab it is in. One that has stopped is not in
    the way.
 4. **Open it** in the item's worktree, as `SKILL.md`, "Starting a session", step 5 opens a tab, with the
-   `argv` its table gives an item's session on that harness. The tab is called `review-<slug>`, in the
+   `argv` of a reviewer on that harness. The tab is called `review-<slug>`, in the
    repo's space. The first message, with no double quote in it:
 
    > You are a reviewer, as reviewer.md of the dev-dispatch skill says: read it first. This session is

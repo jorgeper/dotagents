@@ -1,0 +1,64 @@
+# What each kind of agent runs on
+
+A setting for each kind of agent, a model with an effort, which the person chooses. It is kept in one file,
+`~/.config/dev/models.json` on this machine, and every session is opened by it ("Starting a session" in
+`SKILL.md`, step 5). The person changes it in words, to any session, or on the settings page of the
+terminal app, once that has one.
+
+```sh
+python <this folder>/models.py show                       # what every kind runs on, in words
+python <this folder>/models.py set releaser sonnet high   # a kind, or light, usual or hard work
+python <this folder>/models.py set worker picked          # from how hard the work is
+python <this folder>/models.py argv thinker               # what a session of a kind is opened with
+python <this folder>/models.py fields                     # what the file holds, for whoever reads or writes it
+```
+
+The first command makes the file. It is changed through the script and never with an editor: the script
+checks a change and writes the file whole, in one step.
+
+## The kinds
+
+| Kind | Which sessions |
+|---|---|
+| `planner` | the one the person talks to about all of their items |
+| `thinker` | a brainstorm or a question |
+| `worker` | an item's session: it writes the code |
+| `reviewer` | one that reads another session's code |
+| `releaser` | a release or an install, and the other runners: a cleanup, a setup |
+
+**The workers may be picked**, and start so: light, usual and hard work each have a setting of their own,
+and the issue says how hard it is (`dev-issues`, "How hard it is"). The table of the three is kept while the
+workers are fixed on one model.
+
+**Picking is not built yet.** Every worker is opened as usual work, whatever its issue says. So when the
+person changes light or hard, say that it is kept, and shows once lanes are picked.
+
+## What was said, and what is done
+
+| Said | Run |
+|---|---|
+| "what runs on what", "what do reviewers run on" | `show`, and say it, as a table when it is all of them |
+| "releasers are always Sonnet" | `set releaser sonnet` |
+| "reviewers on Opus at extra high" | `set reviewer opus xhigh` |
+| "workers are always Opus" | `set worker opus` |
+| "workers are picked for me" | `set worker picked` |
+| "light work runs on Haiku at high" | `set light haiku high` |
+| "start 5 with opus", "brainstorm this on Fable" | one session, and no setting: `argv` with `--model`. Nothing is written |
+
+- **What they say is the yes.** Run it, and say what the script answered: which kind runs on what now, from
+  the next session on.
+- **A model named alone comes with an effort**, which the script gives: the one that light, usual or hard
+  work has for that model, and medium when none of them does. Say the effort, since they did not.
+- **Fable never goes above medium in a setting.** The script brings it down and says so: say it too. For
+  one session it may, when the person names the effort for that one.
+- **An open session is not changed**, the planner too: a new planner setting is for the next one.
+- **`+ Start` in jackrabbit does not follow a change** for as long as `SKILL.md` has the section "What
+  jackrabbit still reads here". Say so when the workers or the thinkers were changed.
+- **It holds for this machine**, for every repo and goal. For one repo or one goal there is no setting: say so.
+- Codex and Copilot CLI have their own models, and none is set here.
+
+**No other text counts.** A memory or a note that says what sessions run on is from before this file. Go by
+the file, tell the person once what the note says and what the file says, and offer to take the note away.
+
+**Refused:** the script says why. A file that is not in order, since someone wrote it by hand, is not
+written over: say what the script said, and ask. Open no Claude Code session meanwhile.

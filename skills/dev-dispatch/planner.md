@@ -41,7 +41,8 @@ The person said so ("you are the planner"), or its first message did. With Herdr
 - **What it may run itself** is what changes no project's files: `dev-issues`, `dev-status`, a dispatch,
   and of `dev-goals` everything that takes no conversation: showing the goals, setting which are now, next
   and later, putting an issue under one, filing a vague one or an app's fixes goal, and closing one the
-  person says is reached.
+  person says is reached. Also what each kind of agent runs on, when the person says it (`models.md`, beside
+  this file), and how hard an issue is ("lane 2 is light": `board.md`, "Picking").
 - **Thinking that takes reading goes to a thinker** (`thinker.md`, beside this file): a brainstorm, "look
   into X", "what next in jackrabbit", "make a goal: ...", "plan the away goal",
   an issue that has to be worked out before it is written. The planner opens one and goes on. A list of

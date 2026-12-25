@@ -582,6 +582,9 @@ is picked as before:
    them": "build it, review it, fix the clear findings, and then stop for them". A lane of several issues names them
    all ("Work on issues #18, #21 and #22"), in one worktree.
 
+   A lane whose row says "cranked up by you" or "you said so" has the sentence for that at the very end
+   (`SKILL.md`, "Starting a session", step 5).
+
    "Not included" names what the person might take for granted: landing too, when the lane does not land.
    The lane's text holds no double quotes, whichever way it is sent (`SKILL.md`, "Starting a session",
    step 5): what the person added in their own words stands in single ones.

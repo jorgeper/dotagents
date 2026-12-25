@@ -87,6 +87,11 @@ be named ("with codex").
      (`board.md`, "What a lane runs on"). After "with" or "on", the name of a harness is a
      harness, and anything else is a model. A Claude model means Claude Code, also when this session runs
      in another harness.
+   - **A worker is told that the person said so**, as the last sentence of its first message, in exactly these
+     words: `The person cranked this session up.` when it was opened one step higher, and `The person named what
+     this session runs on.` when they named a model or an effort, also when they said both. A lane has it when its row
+     says "cranked up by you" or "you said so". The issue then says why, once the item lands (`ran.py` reads it).
+     In no other case is there such a sentence, and never one for another harness.
    - **Refused:** it prints no list, and says why. Open nothing, and tell the person.
    - It is Claude Code's only. Codex and Copilot CLI get no model and no effort from here: when one is
      named for them, say that it was not passed on.
@@ -120,7 +125,8 @@ be named ("with codex").
    > is #\<n>. Read where it stands and say so. Change nothing yet.
 
    For an item in a lane the person picked, the lane's steps are added to either message (`board.md`,
-   "Running a lane"), and "Change nothing yet." is left out of the second.
+   "Running a lane"), and "Change nothing yet." is left out of the second. Whatever is added, the sentence that the
+   person said what it runs on, when there is one, comes last.
 
    **No first message holds a double quote**, on any machine. On Windows the session is started through
    Windows PowerShell 5.1, which cuts a message at each one: the session gets the part before the first,

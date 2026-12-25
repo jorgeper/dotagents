@@ -73,6 +73,17 @@ is done. Landing one alone means splitting its commits out, and only when they a
    said first in the report. This is said and asks nothing too: landing does not wait for a try. A session in a
    lane tries the item before it gets here (`dispatched.md` in the `dev-dispatch` skill's folder, "A
    lane").
+   **And what it ran on**, for the comment in step 8:
+
+   ```sh
+   python <the dev-dispatch skill's folder>/ran.py <the worktree's folder> <level> [<level> ...]
+   ```
+
+   A level for each issue the commits name: `light`, `usual` or `hard` as the issue says (`dev-issues`, "How
+   hard it is", has the command), and `unsaid` for one that does not say. It has to run before the item is on `main`. It
+   prints one line, which says what the sessions that made the commits ran on. **When it prints none, it is
+   not known:** the comment has no such line, and nothing is said of it. Never write one yourself, from what you
+   believe you run on or were opened with.
 3. **Take in what GitHub and `main` have.** `git -C <main> fetch origin`. When `origin/main` has commits
    the local `main` lacks, `git -C <main> merge --ff-only origin/main`; when that refuses, the two have
    parted: stop and say. Then `git rebase main` in the worktree. A conflict under `## Unreleased` in
@@ -104,7 +115,8 @@ is done. Landing one alone means splitting its commits out, and only when they a
    not pushed: say so and go on.
 8. **Close each issue the commits name**, with a comment: what was built for it, how it was checked,
    whether its session used it (the try line from step 2), what was left out on purpose, and its own
-   commits.
+   commits. The line on what it ran on, from step 2, is a paragraph of its own in it, word for word, on each of
+   the issues. It is never a comment by itself.
 
    ```sh
    gh issue close <n> --comment "<the comment>"

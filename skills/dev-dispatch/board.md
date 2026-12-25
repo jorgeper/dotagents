@@ -314,6 +314,20 @@ what is typed in the same way: "go", "go 1 and 3", "3", "three at once". What it
 lane that landed or started since, one that has to wait, more than there are places. Say that to the
 person, and do no part of it unasked: the dial is not turned either. Any other words the planner takes up itself, with `set` and `pick`.
 
+For a goal's run the page has buttons that send plain words, the same the person types, with the goal's
+short name in them. They are the person's word, and are taken up as `planner.md` says ("A goal that a swarm
+runs"):
+
+| The page sends | From |
+|---|---|
+| `run the search goal` | "Run it as a swarm" on a goal whose checklist holds, and "Ready for a swarm?" on one with no checklist yet. It starts nothing: it is the first word of "Run the search goal" |
+| `interview me on the search goal` | "Interview me", under a checklist with its "done when" or "decided ahead" line open |
+| `hold search`, `go on with search`, `take search back` | "Hold", "Go on" and "Take it back" on a goal that runs |
+| `take search on a phone in` | "Take it in" on a lane that came later, by its title |
+
+The page starts no run by itself: what the person sees of it ("each item", "the end") is asked by the
+planner and answered in words.
+
 ## In the answer
 
 The goals that are now and the dial are one line, and under it is one table: a row for each lane in `lanes` that

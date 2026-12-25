@@ -675,6 +675,16 @@ class Program(InAWorld):
             swarm.start()
         self.assertIn("python swarm.py tick", e.exception.lines[1])
 
+    def test_the_program_opens_in_the_space_the_planners_tab_is_in(self):
+        self.world.spaces = [{"id": "sp1", "name": "almanac", "tabs": []},
+                             {"id": "sp9", "name": "home", "tabs": [{"name": "planner", "terminals": [{"terminal": "t7"}]}]}]
+        with patch.dict(os.environ, {"HC_TERMINAL_ID": "t7"}):
+            self.write(almanac())
+            swarm.start()
+        self.assertEqual(self.world.opened[0].get("--space"), "sp9")
+        # Where the planner's tab is not found, the terminal app picks the place.
+        self.assertEqual(swarm.space_with("t99"), "")
+
     def test_the_commands(self):
         self.run_goal()
         said = []

@@ -373,7 +373,8 @@ is not on hold, by their numbers, then one for each lane that "go" would start.
 - **What is on hold has one line**, after the one that counts, in every whole answer, and no row. In the whole
   plan it stands after the lists.
 - **One sentence says why no more is on offer** whenever "go" would start nothing, or fewer than there are free
-  places, also when nothing is left ("When there is little to offer"). With no goal now there is no such sentence.
+  places, also when nothing is left ("When there is little to offer"). With no goal now there is no such sentence,
+  and none while a swarm runs a goal and the free place is the person's (`planner.md`, "While a goal runs").
 
 **"Show me the whole plan"** gives all of it, once: in the place of the line that counts there are two lists,
 from `board.py left`. The plan is the answer, so there is no 💬. A lane there has no number. It is told by a few

@@ -660,6 +660,9 @@ class Program(InAWorld):
         self.assertEqual((tab["--name"], json.loads(tab["--argv"])[1:]), ("swarm", [swarm.slash(str(SCRIPT)), "watch"]))
         self.assertIn(("t41", ["dev.program=swarm"]), self.world.labels)
         self.assertEqual(swarm.start(), "The program runs already, in t41. It has done no round yet.")
+        # A round that the planner does says nothing of the program: only its own are written down.
+        swarm.tick()
+        self.assertEqual(swarm.start(), "The program runs already, in t41. It has done no round yet.")
         swarm.remember(dict(swarm.remembered(), round=swarm.time.time() - 40))
         self.assertRegex(swarm.start(), r"^The program runs already, in t41: its last round was 4\d seconds ago\.$")
         swarm.remember(dict(swarm.remembered(), round=swarm.time.time() - 900))

@@ -672,7 +672,6 @@ def tick(now=None):
         ids = set(lane["id"] for lane in board.under_way(read_board()))
         for part in ("quiet", "sent", "nudged", "limit"):
             state[part] = {k: v for k, v in state[part].items() if k in ids}
-        state["round"] = time.time()
         remember(state)
         return said, True
     finally:
@@ -886,6 +885,8 @@ def watch(every=60, rounds=None, sleep=time.sleep):
             said, runs = tick()
         except Refused as e:
             said, runs = ["Refused: " + " ".join(line.strip() for line in e.lines)], True
+        # Only the program's own rounds are written down: one that the planner does says nothing of the program.
+        remember(dict(remembered(), round=time.time()))
         idle = 0 if runs else idle + 1
         for line in said if runs else []:
             out("%s  %s" % (time.strftime("%H:%M"), line))

@@ -1133,6 +1133,10 @@ class Swarm(unittest.TestCase):
         self.assertIn("Ready: yes.", lines)
         self.assertIn("box (almanac): the search box. start → review by another → fix → land. starts by itself", lines)
         self.assertIn("marks (almanac): match marks. start → review → fix → stop for you. would collide with box", lines)
+        self.assertNotIn("and not beside", lines)
+        # One that needs another first says what it would collide with too.
+        board.get(b, "left.marks")["needs_first"] = [{"lane": "dates"}]
+        self.assertIn("needs dates first, and not beside box: they would collide", "\n".join(board.would(b, "search", "the end")))
         self.assertIn("two at once for the swarm, and nothing new once 70% of the week are used, which is at 12% now", lines)
         self.assertIn("Not by itself, each waits for the person's word: almanac-out.", lines)
         b["goals"][0]["ready"] = ready(but=("done-when",))

@@ -197,7 +197,7 @@ Included: landing only
 
 - **A manual goal has only the first.** A new goal is manual.
 - **A run is asked of the planner**: "run the search goal" (`planner.md` of the `dev-dispatch` skill, "A goal
-  that a swarm runs"). The planner writes the three lines on the person's "go" for the run, and changes them
+  that a swarm runs"). The planner writes the three lines on the person's word for the run, and changes them
   on their word ("show me each item from now on", "take search back"). Any other session that is asked for a
   run says that it is the planner's, and what to say there. No session writes `Run: swarm` on a goal by itself.
 - **The lines are changed in the text**, and nothing else of it:

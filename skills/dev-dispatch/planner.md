@@ -276,18 +276,21 @@ it", or on "run the search goal" said with what they see.
    - the limits: how many lanes the swarm runs at once, and the line on the week, with where the week stands;
    - what the run cannot do alone and is known now: each line under `## Decided ahead` on the goal that says
      "ask me", with the lane it names and what waits behind that lane, a release or an install that is not
-     included, a first install.
+     included, a first install. One that names no lane is said as it is: the lane that comes to it stops.
 
-   In this answer the plan's table leaves that goal's lanes out: they are under 💬, as the run would have
-   them.
+   The plan's table is as ever in this answer: a lane of that goal that "go" would start is still on offer,
+   by hand, with the steps it has today. What the run would make of it is under 💬.
 4. **Ask for their word**, as a question of the planner's own (`asks`, id `run-search`, with no lanes).
    When they did not say what they see, that is the question: 'Each item before it lands, or only the end?
    Say "the end" or "each item".' Their answer starts the run. When they said it already: 'Say "run it".'
    The question says that a plain "go" would start lanes by hand, when lanes are on offer. Answered with a
-   plain "go" all the same: ask which they meant, once.
+   plain "go" all the same: start nothing, and ask which they meant, once, in the same question (its id
+   stays): 'Say "the end" or "each item" for the run, or "go, by hand" for lane 1 alone.' "Go, by hand", or
+   a second plain "go", is then the lanes on offer, by hand: `board.py go "go"`.
 5. **On their word**, in this order:
 
    ```sh
+   python <this folder>/swarm.py ready search   # again: a turn has passed. With a line open now, step 2
    python <this folder>/board.py run search "<the end, and at match marks. Releases included>"
    python <this folder>/board.py del asks.run-search
    # then the three lines on the goal's issue, as dev-goals says ("How a goal is run")
@@ -299,8 +302,10 @@ it", or on "run the search goal" said with what they see.
    means the program was quicker: `board.py check` then says what runs. `swarm.py start`, said again later,
    says when the program did its last round, and that it may be stuck when that was long ago.
 
-   Then answer: that the goal runs, what they see and what is included, what started by itself, in which
-   tab, and that nothing waits for them. It is a whole answer, as every answer to the person is.
+   Then answer, under 💬 **Result:**: that the goal runs, what they see and what is included, what started
+   by itself, in which tab, and that nothing waits for them. It is a whole answer, as every answer to the
+   person is. Where the goal's issue could not be written, the file is what counts: say so, and write the
+   lines at the next turn.
 
 **Their word for a run is their word for the whole plan:** for starting each lane as a place is free, for
 landing each item when the stops are `the end`, and for each release the plan names when releases are
@@ -342,7 +347,8 @@ collide, turning a dial, or saying that the goal is reached. Each of those is as
   said, and before a run is started.
 - **In a whole answer** the goal says "a swarm" after its name, and "held" when it is. The line with the dial
   says the swarm's count and the line on the week, and one line counts what the run starts next, or says
-  that it starts nothing while it is held. A lane that a run starts by itself is no row "go" starts.
+  that it starts nothing while it is held, or why it starts nothing more yet ("The run starts nothing more
+  yet: 2 of its lanes have to wait for lane 1."). A lane that a run starts by itself is no row "go" starts.
 - **A free place of the person's that nothing fills is not said while a goal runs**, and no next goal is
   offered for it (`board.md`, "When there is little to offer"): the run is what they are waiting for.
 
@@ -377,6 +383,10 @@ What a lane is told when its goal is taken back:
 ```sh
 hc send <t> "From the person: the search goal is manual again. Stop for them in the place of landing, unless your landing is under way."
 ```
+
+The lane keeps the steps it has but for the last, and its session keeps the label `dev.swarm`, which says
+what started it. Its first step is marked done by the planner, where the program had not yet. The
+program's tab ends by itself within a few minutes.
 
 The session decides whether its landing is under way, since half a landing is worse than a whole one. One
 that lands after all reports it, and is then told as any lane that landed by itself, with an entry of `told`

@@ -1893,8 +1893,12 @@ def would(board, name, words, week=None):
     mine = [lane for lane in board["left"] if lane.get("goal") == goal["name"]]
     for lane in mine:
         steps = " → ".join(step["name"] for step in lane["steps"]) if stops or kind_of(lane) != "worker" else "its steps follow what the person sees"
-        lines.append("  %s (%s): %s. %s. %s%s" % (lane["id"], lane["repo"], lane["title"], steps,
-                                                   _says(board, plan, lane), ". On %s" % runs_on(lane) if "runs" in lane else ""))
+        says = _says(board, plan, lane)
+        # What it would collide with is said also where it waits for something else first: it tells how many run at once.
+        beside = [] if "collide" in says else [tie["lane"] for tie in lane.get("collides_with", []) if not tie.get("anyway")]
+        lines.append("  %s (%s): %s. %s. %s%s%s" % (lane["id"], lane["repo"], lane["title"], steps, says,
+                                                     ", and not beside %s: they would collide" % _and(beside) if beside else "",
+                                                     ". On %s" % runs_on(lane) if "runs" in lane else ""))
     if not mine:
         lines.append("  Nothing is left to start in it.")
     busy = [lane for lane in plan["under_way"] if lane.get("goal") == goal["name"]]

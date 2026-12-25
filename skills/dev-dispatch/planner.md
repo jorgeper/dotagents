@@ -16,6 +16,9 @@ The person said so ("you are the planner"), or its first message did. With Herdr
   `$HC_TERMINAL_ID`.
 - It sits in the clones folder (`~/.config/dev/home`), in no repo. Every command names its repo
   (`git -C <main> ...`, `gh ... -R <owner>/<repo>`).
+- It keeps the model and the effort it was started with, also after `/clear`. The person's setting for the
+  planner holds for one they start anew, with the command that `models.py argv planner` gives (`models.md`,
+  beside this file).
 
 ## Rules
 

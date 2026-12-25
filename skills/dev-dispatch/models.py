@@ -373,6 +373,10 @@ def show(settings):
     return "\n".join(lines)
 
 
+# True until jackrabbit reads the file: it goes with the last lists in SKILL.md.
+PLUS_START = '"+ Start" in jackrabbit does not follow this yet.'
+
+
 def answer(settings, what, setting, was):
     """What to say of a change: the setting there is now, and the one before it."""
     before = "" if was == setting else " It was %s." % ("picked" if was == PICKED else setting_in_words(settings, was))
@@ -381,15 +385,19 @@ def answer(settings, what, setting, was):
         if settings["kinds"]["worker"] != PICKED:
             return line + " It is kept and not used now: the workers are fixed on %s." % setting_in_words(settings, settings["kinds"]["worker"])
         # Until the planner picks by how hard an issue says the work is.
-        return line + (" It holds from the next worker on." if what == "usual" else
+        return line + (" It holds from the next worker on. " + PLUS_START if what == "usual" else
                        " It is kept and not used yet: every worker is opened as usual work.")
     if setting == PICKED:
         return "Workers are picked from how hard the work is, from the next one on.%s Not built yet: until then every one is opened as usual work." % before
     if what == "planner":
-        return "The next planner runs on %s.%s One that is open keeps what it started with." % (setting_in_words(settings, setting), before)
+        line = "The next planner is to run on %s.%s The one that is open keeps what it started with." % (setting_in_words(settings, setting), before)
+        if setting["model"] in settings["families"][CLAUDE]["models"]:
+            line += " No session opens a planner, so start it in a new tab with: %s" % " ".join(argv(settings, "planner"))
+        return line
     also = " and the other runners" if what == "releaser" else ""
-    return "%ss%s always run on %s, from the next one on.%s One that is open keeps what it started with." % (
+    line = "%ss%s always run on %s, from the next one on.%s One that is open keeps what it started with." % (
         what.capitalize(), also, setting_in_words(settings, setting), before)
+    return line + " " + PLUS_START if what in ("thinker", "worker") else line
 
 
 def say(text, to=None):

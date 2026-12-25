@@ -49,12 +49,12 @@ change of light or hard is kept and does nothing for now: the script says so, an
 - **What they say is the yes.** Run it, and say what the script answered: which kind runs on what now, and
   what it was when that changed.
 - **A model named alone comes with an effort**, which the script gives: the one that usual, light or hard
-  work has for that model, the first of them in that order, and medium when none of them does. It may be lower than what the kind had. Say
-  the effort, since they did not.
+  work has for that model, the first of them in that order, and medium when none of them does. It may be
+  lower than what the kind had. Say the effort, since they did not.
 - **Fable never goes above medium in a setting.** The script brings it down and says so: say it too. For
   one session it may, when the person names the effort for that one.
 - **An open session is not changed**, the planner too: a new planner setting is for the next one. No session
-  opens a planner, the person does: give them the list of `argv planner` as a command, for a new tab.
+  opens a planner, the person does: the script gives the command for it, so pass that on.
 - **"+ Start" in jackrabbit does not follow a change** for as long as `SKILL.md` has the section "What
   jackrabbit still reads here", and a planner it opens has the machine's default. Say so when the planner,
   the thinkers, the workers or usual work were changed.

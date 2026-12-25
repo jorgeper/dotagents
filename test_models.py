@@ -179,7 +179,12 @@ class File(unittest.TestCase):
         self.assertIn(b"Haiku 5.5, extra high. It was Sonnet 5.6, medium. It is kept and not used yet", said)
         self.assertIn(b"from the next worker on", self.run_it("set", "usual", "sonnet").stdout)
         self.assertIn(b"Light work: Haiku 5.5, extra high", self.run_it("show").stdout)
-        self.assertIn(b"The next planner runs on Fable 5.2, medium", self.run_it("set", "planner", "fable", "max").stdout)
+        said = self.run_it("set", "planner", "fable", "max").stdout
+        self.assertIn(b"The next planner is to run on Fable 5.2, medium", said)
+        self.assertIn(b"with: claude --model claude-fable-5-2 --effort medium", said)
+        for what, follows in (("thinker", False), ("usual", False), ("worker", False), ("reviewer", True), ("light", True)):
+            self.assertEqual(b"+ Start" not in self.run_it("set", what, "opus", "low").stdout, follows, what)
+        self.run_it("set", "worker", "picked")
         self.assertIn(b"It was picked.", self.run_it("set", "worker", "opus", "high").stdout)
         self.assertIn(b"not used now", self.run_it("set", "hard", "opus", "xhigh").stdout)
         self.assertIn(b"not used", self.run_it("show").stdout)

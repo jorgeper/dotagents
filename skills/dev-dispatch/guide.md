@@ -21,6 +21,7 @@ person never asks for "a guide": they say what they want of a goal.
 | "plan the away goal", "work out the away goal" | that goal |
 | "interview me on the search goal" | that goal |
 | "get the search goal ready for a swarm", "turn search into a swarm", "make search a swarm goal" | that goal, and those words: they are the person's answer to "manual or a swarm" |
+| "open the search goal's guide", "open the guide for search", "where does the search goal stand" | that goal, at whatever stage it is, also once it is handed over and a swarm runs it. These are the words for a guide whose tab was closed |
 
 A goal the person only wants noted ("just note it", "for later") gets no guide: whoever was asked files it
 at once (`dev-goals`, "Making one").
@@ -28,6 +29,8 @@ at once (`dev-goals`, "Making one").
 1. **Is there one already?** A terminal whose label `dev.goal` names this goal (`hc ls`, which prints JSON
    when it is piped): say which tab it is, and that the person can go on there. Open no second one.
    One whose session has ended is closed first, and a new one opened: it goes on from where the goal stands.
+   Asked to open a guide again when none is there, say with it that nothing was lost when the tab was
+   closed: the goal, its plan and what was decided are on its issue.
 2. **The folder:** the main checkout of the goal's repo, `<the folder in ~/.config/dev/home>/<its name>`.
    Not there: say so, and stop.
 3. **Open it** as `SKILL.md`, "Starting a session", step 5 opens a tab, with no worktree made, and with the
@@ -81,6 +84,9 @@ neither the planner nor holds an item, is one from then on. It marks itself wher
 
 ## Ending
 
-When the goal is handed to the planner, the guide says that its tab can be closed. It has no end of its
+When the goal is handed to the planner, the guide says that its tab can be closed, and with it two things
+(`stages.md`, "The hand-over", has the words): that the goal and everything settled stay when the tab is
+gone, and what to say to have a guide for it again, "open the search goal's guide". It has no end of its
 own: the person closes it, as a thinker's (`thinker.md`, "Ending"). It reports nothing to the planner
-besides the lines above. Nothing of the goal is lost with the tab: where the goal stands is on its issue.
+besides the lines above. Nothing of the goal is lost with the tab: where the goal stands is on its issue,
+and a run is the planner's.

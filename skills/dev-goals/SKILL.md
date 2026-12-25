@@ -1,6 +1,6 @@
 ---
 name: dev-goals
-description: 'Use when the person asks to make a goal ("make a goal: I can find an old paste in Pasta in a few seconds"), to see their goals ("show me my goals", "how far is the search goal", "what is under the kit goal"), asks to get one ready for a swarm ("interview me on the search goal", "turn search into a swarm"), says which goals they are on ("count now", "icon first", "fixes later", "search next"), asks for the plan of one ("plan the away goal", "show me the plan of the kit goal"), puts an issue under one or takes it out ("put pasta 18 under the search goal"), or says one is reached ("the search goal is reached"). Also for a session that files an issue, starts work that may be outside the goals that are now, lists what could be worked on next, or says where things stand, when another dev skill sends it here. Not for filing an issue that is no goal (dev-issues), and not for starting work on one (dev-start).'
+description: 'Use when the person asks to make a goal ("make a goal: I can find an old paste in Pasta in a few seconds"), to see their goals ("show me my goals", "how far is the search goal", "what is under the kit goal"), asks to get one ready for a swarm ("interview me on the search goal", "turn search into a swarm") or for its guide again ("open the guide for search"), says which goals they are on ("count now", "icon first", "fixes later", "search next"), asks for the plan of one ("plan the away goal", "show me the plan of the kit goal"), puts an issue under one or takes it out ("put pasta 18 under the search goal"), or says one is reached ("the search goal is reached"). Also for a session that files an issue, starts work that may be outside the goals that are now, lists what could be worked on next, or says where things stand, when another dev skill sends it here. Not for filing an issue that is no goal (dev-issues), and not for starting work on one (dev-start).'
 ---
 
 # Goals
@@ -14,6 +14,10 @@ lands or closes an item.
 **The person is led through a goal, and not handed commands**: `stages.md`, beside this file, says the
 stages a goal goes through from an idea to the planner, how to say where it stands, and how the session that
 makes it speaks. Whoever makes a goal, plans one or gets one ready for a swarm goes by it.
+
+**"Open the search goal's guide", "open the guide for search", "where does the search goal stand"**, said to
+any session: that goal's guide is opened, or the tab it is in is named (`guide.md` of the `dev-dispatch`
+skill, "Opening one"), at whatever stage the goal is, also once it is handed over and a swarm runs it.
 
 | | |
 |---|---|

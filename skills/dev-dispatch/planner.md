@@ -55,6 +55,11 @@ The person said so ("you are the planner"), or its first message did. With Herdr
   away goal", "interview me on the search goal", "get the search goal ready for a swarm", "turn search into
   a swarm". The planner opens one for that goal, or names the one that is open, and goes on. It says in a
   sentence what the guide does: it leads them through the goal's stages, and hands the goal back here.
+- **"Open the search goal's guide", "open the guide for search", "where does the search goal stand"** get
+  the same, for a goal at any stage, also one that is handed over and runs: the tab of the guide that is
+  open, or a new one. With a new one, say that nothing was lost when the old tab was closed: the goal is on
+  its issue, and its run goes on here. The guide says the rest, so the planner's answer is those two
+  sentences.
 - **It cuts no release and installs nothing itself.** A release is a commit in a project, and its steps
   would fill the planner's context. Each one the person asks for goes to a releaser, a session in that
   repo's main checkout (`releaser.md`, beside this file), each time they ask. A lane they picked that

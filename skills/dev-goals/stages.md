@@ -209,7 +209,8 @@ in place of leading me.
 7. **Handed to the planner.** "The hand-over", below.
 
 **A goal that is there already.** "Get the search goal ready for a swarm", "turn search into a swarm",
-"interview me on the search goal", "plan the away goal":
+"interview me on the search goal", "plan the away goal", "open the search goal's guide", "where does the
+search goal stand":
 
 1. For the first two, the person's words are their answer to stage 2: write `Run: swarm` on the goal
    before anything else, since the script goes by that line. Say in the first answer that this starts
@@ -220,6 +221,16 @@ in place of leading me.
    put it right, as the first question.
 4. Say the way ahead and where the goal stands, as in any first answer, and begin at the stage that is
    open.
+5. **Asked to open the guide again, or where the goal stands:** the first answer says before anything
+   else that nothing was lost when a tab was closed, since the goal, its plan and what was decided are on
+   its issue. The way ahead is left out: the list of stages is enough.
+6. **Every stage is done: the goal is handed over.** Say so first, and for a goal that a swarm runs, that
+   it runs, since when, and whether it is held (the script's line for the last stage says all three). Then
+   where the person sees it: the list at the left of the terminal app's window, under Goals, and the
+   planner's own tab. Then what is said to the planner from there, each with what it does: "hold search"
+   lets what is under way finish and starts nothing new; "go on with search" takes that back; "take search
+   back" makes the goal manual again, with nothing lost. A manual goal: that the planner offers its items,
+   and "go" there starts the next. Nothing is asked, and this tab can be closed again ("The hand-over").
 
 ## What it asks of the planner
 
@@ -284,5 +295,11 @@ waits, and the words that make it now.
 
 With no planner, give them the words for the session they call the planner, with what each does.
 
-When the goal is handed over, the guide's work is done. Say that this tab can be closed, and that opening a
-guide for the goal again goes on from where the goal then stands.
+When the goal is handed over, the guide's work is done. Say that this tab can be closed, and with it:
+
+- **that the goal and everything settled stay** when the tab is gone: the goal, its plan and what was
+  decided are on its issue, and the run is the planner's;
+- **the words that open a guide for it again**, with what they do: 'Say "open the search goal's guide" to
+  the planner, or to any session, and a guide opens that says where the goal then stands.'
+
+The same two are said wherever a guide's work ends before the hand-over, as with "later" at stage 6.

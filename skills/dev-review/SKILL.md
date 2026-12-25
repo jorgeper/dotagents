@@ -47,6 +47,7 @@ The issue is the record. The person reads the review in the conversation, never 
 |---|---|
 | "review this", "review it again", a lane's step "review" | this session, by the rest of this file |
 | "review it with codex", "have another session review it", a lane's step "review by another" or "review with codex" | a reviewer: a session of its own, opened in the item's worktree, that did not write the code. `reviewer.md` in the `dev-dispatch` skill's folder, "Opening one", says how it is opened and what is done when it reports |
+| "have another session try it and review it", "try and review it with codex", and every lane's step "review by another" | the same reviewer, which uses the item before it reads the code, with the issue alone to go by, and writes what it saw on the issue (`reviewer.md`, "It uses the item first") |
 
 A reviewer is asked for by name, and never opened in the place of a plain "review it". A session that is
 one (its first message said so, or its terminal has the label `dev.review`) follows this file as
@@ -88,7 +89,9 @@ one (its first message said so, or its terminal has the label `dev.review`) foll
 
    When his skill says its own setup is missing (`/setup-matt-pocock-skills`), stop and tell the person: that
    setup is theirs to run.
-5. **Number the findings**, from his two reports, the worst first. For each:
+5. **Number the findings**, from his two reports, the worst first. A reviewer that used the item first
+   puts what did not do what the issue says before them, each marked **Tried** (`reviewer.md`, "It uses
+   the item first"): those are its own, and the only ones that are not his skill's. For each:
    - which report it is from: **Spec** or **Standards**;
    - the file and line;
    - what is wrong, and why it matters, in a sentence or two;

@@ -169,6 +169,21 @@ are. Something that does not work is said first, and a commit the try added is s
 read it. Then the answer goes on as the skill that sent the session here says, or, when the person
 asked, ends in the form the global rules give. In a lane, go on to what the lane says next.
 
+## A try by a session that did not build it
+
+The item's own session tries what it built, and that is not always what was asked for: a session that
+misread the issue sees its own reading work. So a reviewer can be asked to use the item first, with the
+issue alone to go by (`reviewer.md` in the `dev-dispatch` skill's folder, "It uses the item first"). It
+follows this file in a copy of its own, and its comment has a marker of its own,
+`<!-- dev-prove-other commit=… seen=… not=… broken=… -->`, under the heading "Tried by another session".
+
+- **It does not stand in for this session's try**, and this session's does not stand in for it: "tried
+  once for a commit" ("When") counts the marker `dev-prove` alone.
+- **In a lane, the step "review by another" has it.** Outside a lane the person asks for it by name ("have
+  another session try it and review it").
+- **What it could not make work** comes back as a finding of the review, and is answered as findings are
+  (`dev-address`).
+
 ## A later round
 
 The item changed since it was tried: the whole try again, from the top, since a fix can break something

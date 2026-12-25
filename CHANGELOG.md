@@ -33,6 +33,24 @@ What changed for the people who use dotagents, newest first.
 
 - A mock made in Claude Code comes with a link to press: it is shown as a Claude artifact that only you can see. A new round has the same link, and a page you have open shows it. The planner gives you the link too.
 - A mock that holds a secret, personal data, a photo of people or anything you said stays on this computer is not published. You get the file's path and why, and in Codex and Copilot CLI the path as before.
+- A swarm can run a goal: say "run the search goal" to the planner. It says what is missing, or shows once what the run would be, and after your "go" the goal's lanes start by themselves and land without you. Your other goals stay manual.
+- Say what you see of a run when you start it: "show me each item" stops each one for you before it lands, "only the end" lands them all, and "the end, and at match marks" stops at the lanes you name. "Releases included" lets the run cut the releases its plan names.
+- "Interview me on the search goal" asks you ahead what a swarm would otherwise stop to ask, one question at a time, each with a proposal: what "done" means, what is not included, and the choices it sees coming. Your answers are written on the goal and on each item, where the lanes read them.
+- A goal has a checklist of seven lines that says whether a swarm can run it, and what closes each open line. A run is refused until none is open.
+- A swarm has places of its own, beside yours: "two for the swarm". You go on working while a goal runs, and neither waits for the other.
+- A line on the week: "stop at 80%". Past that share of the week's limit a run starts nothing new, what is under way finishes, and your own "go" still works.
+- "Hold search" stops a run from starting anything new, "go on with search" takes that back, and "take search back" makes the goal manual again, with nothing lost.
+- A run ends with a walkthrough: a session that built none of it uses the whole thing on `main`, line by line of the goal's "done when" list, gathers what the lanes decided without you, and asks whether the goal is reached. "Walk me through the search goal" gives you one for any goal.
+- A session that did not build an item can use it before it reviews it, with the issue alone to go by: "have another session try it and review it", "try and review it with codex". What it could not make work comes back as a finding. A lane's step "review by another" now does this.
+- A run goes on while the planner is at its limit or closed: a small program in a tab of its own fills the places, tells a session that stopped without a word to go on, and opens a new one for a session that ended.
+- When a lane of a run and your own work change the same file, the planner is told once, before either lands.
+
+### Changed
+
+- A goal that said `Run: by hand` is manual. Nothing else about it changes.
+- Your own work wins over a swarm's lane: a lane of a run takes in what you landed and never changes it back, and asks you where both cannot be had.
+- An issue filed under a goal that runs is not started by the run: it was not in the plan you said "go" to. "Take it in" adds it.
+- What a run landed without you is not told item by item for a "got it": the goal counts it, and the walkthrough tells it once.
 
 ## 1.4.0 - 2026-12-24
 

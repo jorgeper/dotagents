@@ -1,6 +1,6 @@
 ---
 name: dev-dispatch
-description: Use when the person asks for an item to get a session of its own ("start gargoyle 5", "start 5 with codex", "dispatch 22", "open a session for the themes page"), tells a session it is the planner ("you are the planner"), asks the planner about the sessions ("what is waiting on me", "tell daemon 385 it is done") or picks from its board of lanes ("go", "three at once", "crank lane 2 up"), asks for a review by another session ("review it with codex", "have another session review it"), asks for a session to think with and no issue ("brainstorm jackrabbit", "what next in jackrabbit", "you are a thinker"), or says or asks what agents run on ("releasers are always Sonnet", "what runs on what"). Also for a session whose message says it is in a lane, or is a releaser, runner, reviewer or thinker, for a release, install, cleanup or setup asked of the planner, and for a dispatched session, when dev-start or dev-done sends it here. Not for work in the session that was asked ("work on 22" is dev-start).
+description: Use when the person asks for an item to get a session of its own ("start gargoyle 5", "start 5 with codex"), tells a session it is the planner ("you are the planner"), asks the planner about the sessions ("what is waiting on me", "tell daemon 385 it is done"), picks from its board of lanes ("go", "three at once", "crank lane 2 up") or has a swarm run a goal ("run the search goal", "walk me through the search goal"), asks for a review by another session ("review it with codex"), asks for a session to think with and no issue ("brainstorm jackrabbit", "what next in jackrabbit", "you are a thinker"), or says or asks what agents run on ("releasers are always Sonnet", "what runs on what"). Also for a session whose message says it is in a lane, or is a releaser, runner, reviewer, thinker or walkthrough, for a release, install, cleanup or setup asked of the planner, and for a dispatched session, when dev-start or dev-done sends it here. Not for work in the session that was asked ("work on 22" is dev-start).
 ---
 
 # A session for each item
@@ -19,6 +19,7 @@ depend on the one that started it.
 | was asked to start an item's session | "Starting a session", below |
 | is the planner, or was told to be | `planner.md`, beside this file, then "Starting a session" when it starts one |
 | is the planner, and shows its plan, or was told "go", a lane's number, "three at once", "run it anyway", or what a lane is to run on ("crank lane 2 up", "lane 2 on Fable") | `board.md`, beside this file |
+| is the planner, and was told to have a swarm run a goal, to hold one or to take it back ("run the search goal", "hold search", "take search back"), or a goal runs | `planner.md`, "A goal that a swarm runs", and the part of `board.md` with the same name |
 | is the planner, and a release or an install is due | `releaser.md`, beside this file, "Opening one" |
 | is the planner, and a cleanup or a setup of a repo is due | `runner.md`, beside this file, "Opening one" |
 | was told it is a runner, or its terminal has the label `dev.run` for a cleanup or a setup (`<repo>/cleanup`, `<repo>/setup`) | `runner.md`, beside this file, from "What every runner does", and nothing below |
@@ -27,8 +28,11 @@ depend on the one that started it.
 | was told it is a thinker, or its terminal has the label `dev.think` | `thinker.md`, beside this file, from "What a thinker does", and nothing below |
 | was asked for a review by a session that did not write the item ("review it with codex", "have another session review it") | `reviewer.md`, beside this file, "Opening one" |
 | was told it is a reviewer, or its terminal has the label `dev.review` | `reviewer.md`, beside this file, from "What a reviewer does", and nothing below |
+| was asked for the walkthrough of a goal ("walk me through the search goal") | `walkthrough.md`, beside this file, "Opening one" |
+| was told it is the walkthrough of a goal, or its terminal has the label `dev.walk` | `walkthrough.md`, beside this file, from "What a walkthrough does", and nothing below |
+| was asked to interview the person on a goal ("interview me on the search goal") | `thinker.md`, beside this file, "Opening one": the thinker follows `interview.md` of the `dev-goals` skill |
 | was told what a kind of agent runs on, or was asked ("releasers are always Sonnet", "workers are picked for me", "light work runs on Haiku", "what runs on what") | `models.md`, beside this file |
-| was dispatched (`dev-start` and `dev-done` say how it knows), or was given a lane | `dispatched.md`, beside this file, and nothing below |
+| was dispatched (`dev-start` and `dev-done` say how it knows), or was given a lane | `dispatched.md`, beside this file, and nothing below. A lane of a goal that a swarm runs (its first message says so, or its terminal has the label `dev.swarm`) has a part of its own there, "A lane of a run" |
 
 **A new kind of session** gets its rows here, and a label from its start that says what the top line of
 its row in jackrabbit's list needs: what it does, and of which repo (`dev.run=jackrabbit/cleanup`). What is

@@ -1,7 +1,9 @@
 import importlib.util
+import io
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -66,9 +68,11 @@ class World(object):
         self.refuse_tab = False
         self.n = 40
 
-    def session(self, address, state="working", waits=False, gone=False, argv=None):
-        self.sessions[address] = {"address": address, "state": "live", "exit_code": 1 if gone else None, "finished_ms": None, "turn": 3,
-                                  "status": {"app": "claude-code", "state": state}, "labels": {"dev.waits": "3"} if waits else {},
+    def session(self, address, state="working", waits=False, gone=False, argv=None, turn=3, msg=""):
+        """`waits`: the turn it wrote in its label before it stopped, or True for one turn before this one."""
+        label = {} if waits is False else {"dev.waits": str(turn - 1 if waits is True else waits)}
+        self.sessions[address] = {"address": address, "state": "live", "exit_code": 1 if gone else None, "finished_ms": None, "turn": turn,
+                                  "status": {"app": "claude-code", "state": state, "msg": msg}, "labels": label,
                                   "foreground": {"argv": argv or []}}
 
     def run(self, argv, cwd=None, wait=120):
@@ -87,7 +91,7 @@ class World(object):
                     self.sessions[argv[2]]["labels"].update(dict(x.split("=", 1) for x in argv[3:]))
                 return 0, ""
             if argv[1] == "ls":
-                return 0, json.dumps([s for s in self.sessions.values() if s["labels"].get("dev.swarm") == "1"])
+                return 0, json.dumps([s for s in self.sessions.values() if s["labels"].get("dev.program") == "swarm"])
         if argv[0] == "herdr-app":
             if argv[1] == "ls":
                 return 0, json.dumps({"spaces": self.spaces})
@@ -271,6 +275,24 @@ class Words(InAWorld):
             self.assertEqual(swarm.main(["week"]), 0)
         self.assertEqual(said, ["12"])
 
+    def test_when_a_session_waits_for_the_person(self):
+        def how(**session):
+            self.world.session("t9", **session)
+            return swarm.how_it_is(swarm.session("t9"))
+
+        self.assertEqual(how(), "working")
+        self.assertEqual(how(state="blocked"), "blocked")
+        self.assertEqual(how(state="done"), "silent")
+        self.assertEqual(how(state="idle", turn=10, waits=9), "waits")
+        self.assertEqual(how(state="done", turn=10, waits=10), "waits")
+        self.assertEqual(how(state="done", turn=11, waits=9), "silent")
+        self.assertEqual(how(state="working", turn=10, waits=9), "working")
+        # A shell left in the background: it has stopped, and that stop moved no turn.
+        self.assertEqual(how(state="working", msg="1 shell still running", turn=10, waits=10), "waits")
+        self.assertEqual(how(state="working", msg="1 shell still running", turn=10, waits=9), "silent")
+        self.assertEqual(how(gone=True), "gone")
+        self.assertEqual(swarm.how_it_is(swarm.session("t77")), "gone")
+
     def test_a_lane_of_a_run_is_told_its_steps_and_where_its_rules_are(self):
         self.run_goal("the end, and at marks")
         b = self.board()
@@ -310,6 +332,45 @@ class Words(InAWorld):
         self.assertIsNone(swarm.worktree_of(str(self.main), item("x", "x", 2)))
 
 
+class Rules(unittest.TestCase):
+    """What the program tells a session names parts of the rules by their headings."""
+
+    def read(self, *name):
+        with io.open(os.path.join(str(HERE), "skills", *name), encoding="utf-8") as f:
+            return f.read()
+
+    def test_the_parts_a_lane_is_sent_to_are_there(self):
+        dispatched = self.read("dev-dispatch", "dispatched.md")
+        self.assertIn("\n## A lane\n", dispatched)
+        self.assertIn("\n## A lane of a run\n", dispatched)
+        with io.open(str(SCRIPT), encoding="utf-8") as f:
+            self.assertIn("under 'A lane' and 'A lane of a run'", f.read())
+        walk = self.read("dev-dispatch", "walkthrough.md")
+        self.assertIn("\n## What a walkthrough does\n", walk)
+        self.assertIn("<!-- dev-walk commit=", walk)
+        self.assertIn("<!-- dev-walk commit=", self.read("dev-goals", "SKILL.md"))
+
+    def test_the_rules_name_commands_that_the_scripts_have(self):
+        text = self.read("dev-dispatch", "board.md") + self.read("dev-dispatch", "planner.md") + self.read("dev-goals", "SKILL.md") + \
+            self.read("dev-goals", "interview.md") + self.read("dev-dispatch", "thinker.md")
+        said = set(re.findall(r"swarm\.py (\w+)", text))
+        self.assertTrue(said, "no command of swarm.py is named")
+        self.assertEqual(said - set(swarm.COMMANDS), set())
+        for command in ("would", "run", "hold", "on", "back", "in", "fill"):
+            self.assertIn("board.py %s " % command, text)
+
+    def test_the_interviews_mark_is_the_one_the_script_reads(self):
+        text = self.read("dev-goals", "interview.md")
+        mark = swarm.MARK.search(text)
+        self.assertTrue(mark, "interview.md shows no mark")
+        self.assertEqual(sorted(swarm.mark_of(text)), ["agent", "agents", "at", "decided", "done-when", "eyes", "kept"])
+
+    def test_the_checklists_lines_are_the_boards(self):
+        text = self.read("dev-goals", "SKILL.md")
+        for number, line in enumerate(board.LINES, 1):
+            self.assertIn("| %d | %s |" % (number, board.LINE_SAYS[line]), text)
+
+
 class Rounds(InAWorld):
     def test_with_no_run_a_round_does_nothing(self):
         self.write(almanac())
@@ -334,7 +395,7 @@ class Rounds(InAWorld):
         self.assertEqual(json.loads(tab["--argv"]), models.opened_on(models.START, b["lanes"][0]["runs"]))
         self.assertIn("who runs the search goal as a swarm", tab["--task"])
         self.assertNotIn('"', tab["--task"])
-        self.assertIn(("t41", ["dev.item=almanac/14-box", "dev.run=search", "dev.planner=t5"]), self.world.labels)
+        self.assertIn(("t41", ["dev.item=almanac/14-box", "dev.swarm=search", "dev.planner=t5"]), self.world.labels)
         self.assertIn("work/14-box", self.git("branch", "--list", "work/*"))
         # Nothing more starts: the swarm's two places are taken, and "go" is the person's.
         self.assertEqual(swarm.tick()[0], [])
@@ -486,7 +547,7 @@ class Rounds(InAWorld):
         self.assertEqual(json.loads(tab["--argv"]), models.opened_on(models.START, dict(models.START["kinds"]["reviewer"], by="always")))
         self.assertEqual(tab["--task"], "You are the walkthrough of the search goal, issue #12 of almanac: a session that holds no item and changes no file. "
                                         "Read walkthrough.md in the dev-dispatch skill's folder, and do what it says. It is lane 2 of the planner's board.")
-        self.assertIn(("t42", ["dev.walk=almanac/search", "dev.run=search", "dev.planner=t5"]), self.world.labels)
+        self.assertIn(("t42", ["dev.walk=almanac/search", "dev.swarm=search", "dev.planner=t5"]), self.world.labels)
         self.assertEqual(self.git("worktree", "list").count("\n"), 1)
         self.world.session("t42", state="done", waits=True)
         self.assertEqual(swarm.tick()[0], ["Lane 2 (the walkthrough of the search goal) stopped for the person: its session waits for them."])
@@ -543,7 +604,7 @@ class Program(InAWorld):
         said = []
         with patch.object(swarm, "out", said.append):
             self.assertEqual(swarm.watch(every=7, rounds=2, sleep=lambda s: said.append("slept %d" % s)), 0)
-        self.assertIn(("t5", ["dev.swarm=1"]), self.world.labels)
+        self.assertIn(("t5", ["dev.program=swarm"]), self.world.labels)
         self.assertEqual(len(self.world.opened), 2)
         self.assertEqual(said.count("slept 7"), 2)
         self.assertTrue(any("Lane 1 (the search box) started by itself" in line for line in said))
@@ -552,7 +613,7 @@ class Program(InAWorld):
         with patch.object(swarm, "out", said.append):
             self.assertEqual(swarm.watch(every=1, sleep=lambda s: None), 0)
         self.assertTrue(said[-1].endswith("No goal is run by a swarm any more: the program ends."))
-        self.assertIn(("t5", ["dev.swarm=0"]), self.world.labels)
+        self.assertIn(("t5", ["dev.program=ended"]), self.world.labels)
 
     def test_the_program_is_opened_once(self):
         self.write(almanac())
@@ -560,14 +621,14 @@ class Program(InAWorld):
         self.assertEqual(said, "The program runs in t41, in the tab 'swarm': a round every minute, until no goal is run by a swarm.")
         tab = self.world.opened[0]
         self.assertEqual((tab["--name"], json.loads(tab["--argv"])[1:]), ("swarm", [swarm.slash(str(SCRIPT)), "watch"]))
-        self.assertIn(("t41", ["dev.swarm=1"]), self.world.labels)
+        self.assertIn(("t41", ["dev.program=swarm"]), self.world.labels)
         self.assertEqual(swarm.start(), "The program runs already, in t41.")
         said = []
         with patch.object(swarm, "out", said.append):
             self.assertEqual(swarm.watch(), 0)
         self.assertEqual(said, ["The program runs already, in t41."])
         self.world.session("t41", gone=True)
-        self.world.sessions["t41"]["labels"]["dev.swarm"] = "1"
+        self.world.sessions["t41"]["labels"]["dev.program"] = "swarm"
         self.world.refuse_tab = True
         with self.assertRaises(swarm.Refused) as e:
             swarm.start()

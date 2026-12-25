@@ -61,6 +61,7 @@ python <this folder>/board.py runs 2 "on Fable at high"          # what one lane
 python <this folder>/board.py runs                               # what every lane that is left runs on, put in line with the settings
 python <this folder>/board.py argv 2                             # what Claude Code is started with for a lane's session
 python <this folder>/board.py write < <a file with the whole board>   # all of it at once: for carrying over an older planner's files. A first board needs none: the first set or add makes it
+python <this folder>/board.py run search "the end"               # a swarm runs a goal from now on, and the other commands for one ("A goal that a swarm runs")
 python <this folder>/board.py fields                             # every field, and what it holds
 ```
 
@@ -95,10 +96,18 @@ What it holds, with one of each:
 
 ```json
 {
-  "dial": {"lanes": 3},
+  "dial": {"lanes": 3, "swarm": 2, "week": 70},
   "goals": [
     {"name": "tofu", "issue": {"repo": "tofu", "number": 31}},
-    {"name": "search", "issue": {"repo": "pasta", "number": 12}}
+    {"name": "search", "issue": {"repo": "pasta", "number": 12},
+     "ready": [{"line": "after", "holds": true, "says": "it says what you are after"},
+               {"line": "done-when", "holds": true, "says": "4 lines: 3 an agent can check, 1 for your eyes"},
+               {"line": "not-included", "holds": true, "says": "2 lines"},
+               {"line": "decided", "holds": true, "says": "3 decided, 1 left to the agents, 1 kept for you"},
+               {"line": "plan", "holds": true, "says": "1 lane left"},
+               {"line": "proven", "holds": true, "says": "pasta says how a change is proven"},
+               {"line": "how", "holds": true, "says": "only the end, landing only"}],
+     "run": "swarm", "stops": "the end", "included": "landing only", "since": "2026-12-22 21:35"}
   ],
   "lanes": [
     {"number": 1, "id": "upload", "goal": "street", "repo": "street", "title": "the upload page",
@@ -136,7 +145,7 @@ What it holds, with one of each:
      "needs_first": [{"lane": "shell"}, {"lane": "bar"}]},
     {"id": "dates", "goal": "search", "repo": "pasta", "title": "search by date", "issues": [{"repo": "pasta", "number": 18}],
      "how_hard": {"how": "usual", "why": "a new box and its list"}, "runs": {"model": "fable", "effort": "medium", "by": "named"},
-     "steps": [{"name": "start"}, {"name": "review"}, {"name": "fix"}, {"name": "stop for you"}],
+     "steps": [{"name": "start"}, {"name": "review by another"}, {"name": "fix"}, {"name": "land"}],
      "needs_first": [{"lane": "tofu-out", "why": "its date box is new in that release"}, {"what": "the list of day words you are to send"}]}
   ],
   "asks": [
@@ -179,8 +188,8 @@ numbers, their order and what they run on (`runs`).
 
 | Part | Holds | Put in | Taken out |
 |---|---|---|---|
-| `dial` | how many lanes run at once: 3 is the usual | when the person says another number | never |
-| `goals` | the goals the person is on now, in their order (`dev-goals`), as many as there are. Empty when there is none | when a goal is made now, or their order changes | when it is now no more, with its lanes in `left` in the same change |
+| `dial` | how many lanes run at once: 3 is the usual. And what the swarms may take: how many lanes of their own, and the line on the week ("A goal that a swarm runs") | when the person says another number | never |
+| `goals` | the goals the person is on now, in their order (`dev-goals`), as many as there are. Empty when there is none. One that a swarm runs says so here, with its checklist | when a goal is made now, or their order changes | when it is now no more, with its lanes in `left` in the same change |
 | `lanes` | the lanes the person picked | at the pick, before the first step starts | once its ended row was shown to the person |
 | `left` | all that is left in those goals, and not picked: also what has to wait, and why | when it is known: an item is filed under one of them, a goal is made now | when it is picked (it becomes a lane), or is nothing to do any more |
 | `asks` | the planner's own questions, each with one to three answers | when it asks | when the person answered |
@@ -256,7 +265,8 @@ change counts it.
 - **Under way** is every lane that was picked and has not ended: one that works, one that waits for
   another, one that waits for the person, and one outside the goals that are now. Each takes a place, but
   for one that is on hold ("On hold"). A thinker is no lane, and takes none.
-- **Free** is the dial less those. More may be under way than the dial says: nothing is stopped for it.
+- **Free** is the dial less those, the lanes that a run started not counted: they take the swarm's places
+  ("A goal that a swarm runs"). More may be under way than the dial says: nothing is stopped for it.
 - **What can start** is what waits for nothing. A lane waits for each lane in its `needs_first` until that
   one ended, for what is no lane there (`what`) until the planner takes it out, and for each in its
   `collides_with` until that one ended or the person said to run it anyway (`anyway`). It waits for a lane
@@ -267,7 +277,8 @@ change counts it.
   entry on that other one, with the person's word (`anyway`) on it: that word was for the two of them, so that one
   can still start. One that was given up and put back waits.
 - **Up to the cut-off**, and so on offer, are the first ones that can start, as many as there are free
-  places: goal after goal, in the order they stand in. "Go" starts those.
+  places: goal after goal, in the order they stand in. "Go" starts those. A lane that a run starts by itself
+  is none of them: it has no number until it starts, and its line says "starts by itself".
 - **Numbers:** a picked lane keeps its own. The ones up to the cut-off get the lowest that no lane in
   `lanes` has, in their order. One that ended has its number for as long as its row is in the file.
 
@@ -426,12 +437,13 @@ every turn.
 ### How a place is filled
 
 **One rule, whoever says "go":** the lanes up to the cut-off start, as many as there are free places ("What the
-script works out"). The planner chooses none and holds none back. One line says who fills a place:
+script works out"). The planner chooses none and holds none back. One line on the goal's issue says who fills a
+place (`dev-goals`, "How a goal is run"):
 
-> `Run: by hand` on the goal's issue: a free place waits for the person's "go".
-
-That is every goal today. One whose `Run:` line says anything else is filled in the same way, and the news says
-once that running it without them is not built yet.
+> `Run: manual`: a free place waits for the person's "go". A goal that says `by hand` is manual.
+>
+> `Run: swarm`: the person said "go" once, for the whole plan. Its lanes start by themselves, in places of the
+> swarm's own ("A goal that a swarm runs").
 
 - **The dial is the person's**, and is said in words: "three at once". Three is the usual one. When more run than
   it says, they go on, and nothing is offered until fewer do.
@@ -585,6 +597,7 @@ is picked as before:
 | release, install | a releaser: a session in the repo's main checkout, opened when the step is due (`releaser.md`, "Opening one"). A release and its install in one repo are one releaser; installs of several apps are one each, one at a time | `releaser` |
 | cleanup | a runner: the same kind of session for a chore, opened when the step is due (`runner.md`, "Opening one"). The step names each thing that goes. One for each repo. A setup is no step: it asks its own question | `runner` |
 | filing an issue, or anything else the planner does itself | the planner | `planner` |
+| walk through | the walkthrough at the end of a run: a session in the main checkout of the goal's repo, on what a reviewer runs on (`walkthrough.md`, beside this file). Its lane is made by the script | `walker` |
 
 1. **Give the item's session all of its steps at once.** No session yet: dispatch it ("Starting a
    session" in `SKILL.md`), on what its lane said (`board.py argv <its number>` prints the `argv`), with this added
@@ -658,6 +671,135 @@ When one of the two is given up, the other takes nothing in.
 A lane on hold gets that step too, and stays on hold: its state is left as it is, and the step is not `given`. Its name says all that
 the message needs, since the other lane may be out of the file by then: "take in the upload page (street 12-upload-page): both change the
 list". Its session is told once the lane is taken up again ("On hold"), and the news says so.
+
+## A goal that a swarm runs
+
+The same board, the same lanes and the same rule. What changes is who says "go": the person said it once,
+for the whole plan of a goal whose issue says `Run: swarm` (`dev-goals`, "How a goal is run"), after an
+interview settled ahead what a run would otherwise ask them. What the planner says and asks around a run is in
+`planner.md`, "A goal that a swarm runs". Here is what the file holds and who does what.
+
+```sh
+python <this folder>/swarm.py ready search                       # the checklist: worked out, written in the file, and said line by line
+python <this folder>/board.py would search "the end"             # what a run would be. It changes nothing
+python <this folder>/board.py run search "the end, and at match marks"   # the run begins, in the person's words. Refused while a line of the checklist is open
+python <this folder>/swarm.py start                              # the program that fills its places, in a tab of its own
+python <this folder>/swarm.py tick                               # one round of it, done by the planner while the program does not run
+python <this folder>/board.py fill --week 41                     # what a round starts, as picked lanes. A round does it: the planner never needs to
+python <this folder>/board.py hold search                        # nothing new starts for it
+python <this folder>/board.py on search                          # it is filled again
+python <this folder>/board.py back search                        # the goal is manual again
+python <this folder>/board.py in phone                           # a lane that came later is in the run from now on
+python <this folder>/board.py go "two for the swarm"             # how many lanes the swarms run at once
+python <this folder>/board.py go "stop at 80%"                   # the line on the week
+```
+
+A goal that runs says so in the file: `run`, `stops`, `included`, `since`. The script writes them (`run`,
+`back`), and they are never `set`. Its issue says the same in three lines, which the planner writes.
+
+### The swarm's places
+
+The swarms have a count of their own, `dial.swarm`, beside the person's (`dial.lanes`): "three for me, two
+for the swarm". Two is the usual one.
+
+- **A lane that a run started takes one of the swarm's places**, and none of the person's: its `picked.by` is
+  `run`. A lane the person picked takes one of theirs, also a lane of a swarm goal that they started by name.
+- **Neither count waits for the other.** A lane that is on offer for "go" holds none of the swarm's places,
+  and a run takes none of the person's.
+- **With more than one goal that runs** the swarm's places are filled goal after goal, in the order of the
+  goals that are now.
+- **What would collide holds across both counts**: it is the plan's entry, whoever started the other lane. A
+  run never starts a lane beside one it would collide with. "Run it anyway" stays the person's word.
+
+### What a run starts by itself
+
+The first lanes of the goals that run which can start, as many as the swarm has free places.
+`board.py left` says "starts by itself" for each, and the line after every change says what `fill` would start.
+Not started by a run, whatever is free:
+
+- **a lane that came later** (`later`): an issue filed under the goal after the run began. `add left` marks
+  it, and says so. It stands at the end, outside the plan the person said "go" to, and is offered as a line
+  of `could`, with "take it in" (`board.py in <its id>`). It is never added to a lane of the run;
+- **a release or an install that the goal does not include**, and every cleanup: on offer when it is due, with
+  a number, and it waits for "go" as in a manual goal;
+- **anything of a goal that is held** (`held`);
+- **anything at all once the week is past the line** ("The limits").
+
+A first install, a roll back, giving an item up, running two lanes side by side that would collide, turning a
+dial and saying that a goal is reached are never a run's: each is asked of the person, as ever.
+
+### A lane's steps follow the goal's stops
+
+The script writes them when the run begins, for each item's lane that is left. A lane under way keeps the
+steps it has.
+
+| The goal's stops | Its lanes' steps |
+|---|---|
+| `each item` | start → review → fix → stop for you. The usual lane: only its start needs no "go" |
+| `the end` | start → review by another → fix → land |
+| `the end`, and a lane named after it | that lane as with `each item`, the others as with `the end` |
+
+"Review by another" is a session that did not write the item: it uses the item before it reads the code, and
+then reviews it (`reviewer.md`). A lane that lands by itself always has it. What its session may decide
+alone, and when it asks the person, is `dispatched.md`, "A lane of a run".
+
+### The program that fills the places
+
+`swarm.py`, beside this file, in a tab of its own called `swarm`. It is a script and no session: it needs no
+model, so a run goes on while the planner is at its limit, was summarized, or is closed. It does a round every
+minute, and ends by itself once no goal runs. `swarm.py start` opens it, once: it says so when it runs already.
+
+A round does only what takes no judgment, and writes it in the file through `board.py`, under the same lock.
+The file stays the planner's.
+
+| It sees | It does |
+|---|---|
+| a lane's item is on `main`, and its worktree is gone | the lane has `ended`, with every step `done`. The script lists its issues on the goal, in `landed`, for the walkthrough |
+| a session of a run waits for the person: the mark of the global rules | its lane is `stopped`, with `needs` "its session waits for you", and the planner is sent a line |
+| a session waits at a question of its harness | its lane is `stopped`, with "its session waits at a question of its harness", and the planner is sent a line |
+| a session stopped with no word, and stays so for five minutes: its turn ended, or a usage limit stopped it | it is told to go on, once (`again` is 1). The second time its lane is `stopped`: "its session stopped twice without a word" |
+| a session ended | a new one is opened in the same worktree, once, with the steps that are left. The second time its lane is `stopped` |
+| a lane that a run started has no session | its worktree, named `<its issues' numbers>-<its id>`, and its session, on what its row says, with all of its steps in the first message (`swarm.py message <lane>` prints it). The steps are then `given`, and the lane has its `terminal`. The session has the labels `dev.item`, `dev.planner` and `dev.swarm`, the goal's name |
+| a release or an install that the run includes is due | the planner is sent a line: a releaser is the planner's to open ("Running a lane") |
+| all of a goal's plan is done | the walkthrough's lane, `walk-<the goal>`, which `fill` makes, and its session (`walkthrough.md`) |
+| a lane of a run and other work change the same file | a note on each, once ("The person's own work beside a run") |
+
+- **A lane that the program stopped, in its own words, is set going by it** when its session works again: the
+  person may have answered in the session's tab. A lane the planner stopped is the planner's.
+- **It decides nothing.** Answering a session, changing the plan, turning a dial, a release, a first install,
+  the news and every question to the person stay the planner's.
+- **While the program does not run**, since no tab could be opened or it ended, the planner does a round itself,
+  before every answer while a goal runs: `swarm.py tick`. It says what the round did, a line each. Only one
+  round runs at a time, whoever asks for it.
+- **What it remembers besides** is in `swarm.json`, beside the board: how long a session has been silent, and
+  what it has said already. Nobody else reads it.
+
+### The limits
+
+- **How many at once:** the swarm's own count. "Two for the swarm", "four for the swarm".
+- **The line on the week,** `dial.week`: "stop at 80%", "nothing new past 70%". 70 is the usual one. Once that
+  share of the week's limit is used, a run starts nothing new. What is under way finishes, and the person's own
+  "go" still starts a lane. It is said once a day, and is no question.
+- **How much of the week is used** is read where a session shows it, on its status line (`swarm.py week`). When
+  no session shows it, that is said once, and the run goes by the count alone.
+- **The 5-hour limit** stops every session where it is, the planner too. Nothing is lost. The program is no
+  session: when the limit starts anew, it tells each session that stopped to go on.
+- **No estimate at the start.** What a run would take is said as a count: how many lanes, on which models.
+
+### The person's own work beside a run
+
+The person goes on working while a goal runs, in the same repo too.
+
+- **What the plan knows** is as ever: a lane of theirs that would collide with one of a run's is said when
+  they say "go", and "run it anyway" is their word.
+- **What no plan knows** shows when the second of the two lands. Each item has its own worktree, so nothing
+  breaks before that.
+- **Theirs wins.** A run's lane never changes back what the person landed or is working on. It takes it in,
+  runs the checks and uses the item again (`dispatched.md`, "A lane of a run").
+- **It is seen earlier.** A round reads which files each lane of a run has changed, in its worktree, and which
+  every other worktree of that repo has. Where both change a file it writes a note on the run's lane, and on the
+  other when that is a lane, and sends the planner one line. Nobody is stopped.
+- **Before a big change of their own** the person says "hold search", and "go on with search" after it.
 
 ## When a lane stops
 

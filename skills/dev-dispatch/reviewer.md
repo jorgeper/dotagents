@@ -6,6 +6,10 @@ Claude Code wrote, or the other way round). It sits in the item's worktree, chan
 its findings on the item's issue as `dev-review` does, says so to the session that opened it, and then
 its tab goes.
 
+Asked to, it **uses the item before it reads the code**, with the issue alone to go by ("It uses the item
+first"). An item's own session tries what it built, which is not always what was asked for. A session that
+has only the issue tries what was asked for.
+
 It is asked for by name. "Review it" and "review it again" alone are still the review in the session
 that was asked.
 
@@ -18,7 +22,8 @@ The first part is for the session that opens one. The rest is for the reviewer i
 | "review it with codex", "review 22 with copilot" | a reviewer on that harness |
 | "review it with opus", "review it at high effort" | a reviewer in Claude Code, with that model or effort |
 | "have another session review it", "a review by another session" | a reviewer on the harness this session runs in |
-| a lane's step "review by another", or "review with codex" | the same, opened by the item's session when the step is due |
+| a lane's step "review by another", or "review with codex" | the same, opened by the item's session when the step is due. It uses the item first |
+| "have another session try it and review it", "try and review it with codex" | a reviewer that uses the item first |
 
 After "with", the name of a harness is a harness, and anything else is a model, as for an item
 (`SKILL.md`, "Starting a session", step 5).
@@ -52,6 +57,11 @@ planner never does (`planner.md`, "The sessions").
    > in the worktree of \<slug>, \<folder>, and did not write its code. Review it as the dev-review skill
    > says, change nothing, and report to the session at \<this session's address>.
 
+   For a reviewer that uses the item first (a lane's step, or the person asked for the try too), the
+   second sentence from the end reads: "Use it first, with its issue alone to go by, as reviewer.md says,
+   then review it as the dev-review skill says, change nothing in this folder, and report to the session
+   at \<this session's address>."
+
    The address is `$HC_TERMINAL_ID`. A later round by a reviewer ("review it again with codex") is the
    same message, in a new tab.
 5. **Mark it** at once, and with no other `dev.` label: `dev.item` and `dev.items` say that a session
@@ -82,7 +92,10 @@ gh issue view <n> --json comments --jq '.comments[].body'
 
 - **One review more than was counted in step 2, of the commit noted there, whose line says "in a
   session of its own":** go on as `dev-review` does from its step 7: show the person the numbered list.
-  In a lane that names the next step, go on to it.
+  In a lane that names the next step, go on to it. A reviewer that was to use the item first has also
+  left a comment that starts with `<!-- dev-prove-other commit=<that commit> ...`: without it the item
+  was reviewed and not used by another session. Say so. In a lane of a run that keeps the lane from
+  landing by itself (`dispatched.md`, "A lane of a run").
 - **Anything else:** the review did not happen. An earlier review of the same commit is not it. Say so,
   with what the report said it needs. Do not review in its place: the person asked for another
   session. In a lane it is a step that failed.
@@ -118,6 +131,47 @@ that "address" said here reads them there. A lane has no such step without Herdr
 - **It holds no item.** It does not run `dev-start`, writes neither `dev.item` nor `dev.items`, and
   starts, fixes, lands and files nothing. A bug it notices outside the item's change is a line of its
   report.
+
+## It uses the item first
+
+When its first message says "use it first". Before anything of the change is read: no diff, no commit
+message beyond its `Refs` line, no comment of the item's session.
+
+1. **Read the issue, and only that**: the text of each issue the commits name
+   (`git log --format=%B main..HEAD | grep -oE "Refs #[0-9]+" | sort -u`), with the decisions in its
+   comments. A comment that starts with a marker (`<!-- dev-prove`, `<!-- dev-review`, `<!-- dev-address`)
+   and one headed "Decided on the way" are the item's session speaking: leave them for the review. From
+   the issue, write down for yourself what a person can do once it is built, each as something to do and
+   what should then be seen.
+2. **Make a copy of its own**, since nothing in this folder may change, and a try writes files:
+
+   ```sh
+   git rev-parse HEAD                                             # <commit>: the commit that is used and reviewed
+   git clone -q --no-hardlinks . <scratch folder>/<slug>-try     # no worktree is made: nothing shows in the repo
+   git -C <scratch folder>/<slug>-try checkout -q --detach <commit>
+   ```
+
+   Run the project's **After making a worktree** row there, and never here.
+3. **Use it there, as `dev-prove` says**: its rules, "How the project is used", and where the pictures
+   are kept, with `-other` after the slug. Do each thing from step 1 the way a person would. Nothing the
+   person uses is touched, and nothing is installed on this machine.
+4. **Write what was seen** on the issue, as the comment of `dev-prove`, with three differences: the
+   marker is `<!-- dev-prove-other commit=<commit, whole> seen=<n> not=<n> broken=<n> -->`, the heading
+   is ``## Tried by another session `<commit, short>` ``, and the line under it starts "By a session that
+   did not build it, with the issue alone to go by, in a copy of its own."
+5. **What does not do what the issue says is a finding**: the first ones of the review, each marked
+   **Tried**, with what was done and what was seen in the place of a file and line. It also stands under
+   "Does not work" in the comment of step 4. It is not fixed here.
+6. **Remove the copy**, and stop what was started. Then the review, as below. The report's line says
+   both: "... \<how many> findings, of commit \<commit>. Used first: \<how many> seen, \<how many>
+   not tried."
+
+- **What could not be tried** is under "Not tried", with why. A try that could not be made at all (the
+  project says no way to use it, the copy does not build) is said there in one line, with `seen=0`, and
+  the review is made all the same.
+- **It is one session for both.** No third session is opened for the try.
+- **The item's own session tries it too**, as before (`dev-prove`). The two comments stand side by side,
+  and `dev-done` reads both.
 
 ## Ending
 

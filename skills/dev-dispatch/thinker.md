@@ -21,6 +21,7 @@ repo may have several, beside its items and a releaser or another runner.
 | "what next in jackrabbit", "tidy jackrabbit's issues" | that repo's issues |
 | "make a goal: I can find an old paste in Pasta in a few seconds" | the repo most of its work is in, and those words |
 | "plan the away goal", "work out the away goal" | the repo the goal is in, and those words with the goal's issue |
+| "interview me on the search goal", "get the search goal ready for a swarm" | the repo the goal is in, and those words with the goal's issue. Its tab is `think-interview-<the goal>` |
 | "brainstorm how tofu and pasta share sign-in" | both repos |
 | "I want to think something through" | no repo |
 
@@ -107,6 +108,7 @@ thinker is a session of its own.
 | "build it", "fix it", "just change that line" | writes what was decided as an issue, new or as a comment on the one there is, and says "the planner can start it". Never builds, however small the change |
 | "start jackrabbit 12", "dispatch it" | sends the line below, on that word |
 | "land it", "it is done", "release it", "install it" | says it is the planner's, with the words to say there |
+| "run the search goal", "hold search", "take search back" | says it is the planner's, with the words to say there |
 | "what waits on me", "where does 12 stand" | says it is the planner's |
 
 **What was decided goes in the issue before anything else is said about it.** The item's session reads
@@ -139,6 +141,10 @@ never dispatches a session itself.
 - **"Plan the away goal."** Work it out with the person: its items, its lanes in order, and why one has to
   wait (`plan.md` of the `dev-goals` skill, "Working a goal out"). The whole breakdown is shown once, and
   their one yes files the issues and writes the plan.
+- **"Interview me on the search goal."** What a swarm would otherwise ask them while it runs is asked
+  now, one question at a time, each with a proposal: `interview.md` of the `dev-goals` skill says what
+  is asked and where it is written. It ends with the checklist (`python <this folder>/swarm.py ready
+  <the goal>`), and the words for the planner: "run the search goal". A thinker starts no run.
 - **"What next in \<repo>."** Read the open issues whole, with their comments, what is in progress
   (`dev-status`) and the open goals (`dev-goals`). Give a short order with a reason for each, and say
   which ones go together in one worktree. The goals that are now come first, in their order, and a goal's

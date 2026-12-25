@@ -73,6 +73,16 @@ is done. Landing one alone means splitting its commits out, and only when they a
    said first in the report. This is said and asks nothing too: landing does not wait for a try. A session in a
    lane tries the item before it gets here (`dispatched.md` in the `dev-dispatch` skill's folder, "A
    lane").
+
+   **And the try by a session that did not build it**, from the last `<!-- dev-prove-other commit=… -->`,
+   read the same way: there is none, or it used the item, at this commit or at another. It is said after the
+   try line.
+
+   **A lane of a run that lands by itself** is the one case where these hold the landing up: nobody said "it
+   is done" for this item, so it lands only when it was used by its session at the commit that lands with
+   nothing broken, used and reviewed by a session that did not build it, with each finding answered, and
+   nothing is open that only the person can answer (`dispatched.md`, "A lane of a run"). With one missing,
+   stop for the person and say which.
 3. **Take in what GitHub and `main` have.** `git -C <main> fetch origin`. When `origin/main` has commits
    the local `main` lacks, `git -C <main> merge --ff-only origin/main`; when that refuses, the two have
    parted: stop and say. Then `git rebase main` in the worktree. A conflict under `## Unreleased` in

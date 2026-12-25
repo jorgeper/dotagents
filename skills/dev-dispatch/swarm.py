@@ -198,14 +198,22 @@ def session(address):
 
 
 def how_it_is(got):
-    """A session, in one word: gone, working, blocked, waits (for the person) or silent."""
+    """A session, in one word: gone, working, blocked, waits (for the person) or silent. It waits when it
+    stopped one turn past the turn it wrote in its label dev.waits, or at that turn itself."""
     if not got or got.get("state") != "live" or got.get("exit_code") is not None or got.get("finished_ms"):
         return "gone"
-    state = (got.get("status") or {}).get("state")
-    if state in ("working", "blocked"):
+    status = got.get("status") or {}
+    state = status.get("state")
+    # Claude Code says "working" for as long as a shell it left in the background runs: it has stopped,
+    # and that stop moved no turn (planner.md, "The sessions").
+    shell = state == "working" and re.search(r"\b\d+ shells? still running\b", str(status.get("msg", "")))
+    if state == "blocked" or (state == "working" and not shell):
         return state
-    labels = got.get("labels") or {}
-    return "waits" if "dev.waits" in labels and str(labels["dev.waits"]) == str(got.get("turn")) else "silent"
+    try:
+        past = int(got.get("turn")) - int((got.get("labels") or {}).get("dev.waits"))
+    except (TypeError, ValueError):
+        return "silent"
+    return "waits" if past == 0 or (past == 1 and not shell) else "silent"
 
 
 def week_of(screen):
@@ -515,7 +523,7 @@ def open_lane(b, lane, state, settings):
         stop(lane, e.lines[0][:200])
         return ["%s stopped: %s." % (name_of(lane, True), e.lines[0])]
     labels = ["dev.walk=%s/%s" % (lane["repo"], lane.get("goal", ""))] if walk else ["dev.item=%s/%s" % (lane["repo"], slug)]
-    labels += ["dev.run=%s" % lane.get("goal", "")] + (["dev.planner=%s" % b["planner"]] if b.get("planner") else [])
+    labels += ["dev.swarm=%s" % lane.get("goal", "")] + (["dev.planner=%s" % b["planner"]] if b.get("planner") else [])
     run(["hc", "label", address] + labels)
     steps = [dict(step, given=True) for step in lane["steps"]]
     change("set", "lanes.%d.terminal" % lane["number"], "=" + address, "lanes.%d.steps" % lane["number"], json.dumps(steps))
@@ -773,7 +781,7 @@ def ready(name, path=None):
 
 def running():
     """The terminal the program runs in, or "" when it does not run."""
-    status, text = run(["hc", "ls", "--label", "dev.swarm=1", "--json"])
+    status, text = run(["hc", "ls", "--label", "dev.program=swarm", "--json"])
     try:
         found = json.loads(text) if status == 0 else []
     except ValueError:
@@ -802,7 +810,7 @@ def start():
     if status != 0 or not isinstance(got, dict) or not got.get("terminal"):
         raise Refused(["the terminal app opened no tab for the program: %s" % (text.strip().splitlines() or ["it said nothing"])[-1],
                        "Until it runs, the planner does a round itself before each answer: python swarm.py tick"])
-    run(["hc", "label", str(got["terminal"]), "dev.swarm=1"])
+    run(["hc", "label", str(got["terminal"]), "dev.program=swarm"])
     return "The program runs in %s, in the tab 'swarm': a round every minute, until no goal is run by a swarm." % got["terminal"]
 
 
@@ -814,7 +822,7 @@ def watch(every=60, rounds=None, sleep=time.sleep):
         if there:
             out("The program runs already, in %s." % there)
             return 0
-        run(["hc", "label", me, "dev.swarm=1"])
+        run(["hc", "label", me, "dev.program=swarm"])
     out("%s  The program that fills a run's places. A round every %d seconds." % (time.strftime("%H:%M"), every))
     idle = done = 0
     while rounds is None or done < rounds:
@@ -829,15 +837,19 @@ def watch(every=60, rounds=None, sleep=time.sleep):
         if idle >= 3:
             out("%s  No goal is run by a swarm any more: the program ends." % time.strftime("%H:%M"))
             if me:
-                run(["hc", "label", me, "dev.swarm=0"])
+                run(["hc", "label", me, "dev.program=ended"])
             return 0
         sleep(every)
     return 0
 
 
+# Each command, with how few and how many words it takes after its name.
+COMMANDS = {"ready": (1, 2), "week": (0, 0), "message": (1, 1), "tick": (0, 0), "watch": (0, 1), "start": (0, 0), "files": (0, 0)}
+
+
 def main(argv):
     cmd, args = (argv[0], argv[1:]) if argv else ("", [])
-    takes = {"ready": (1, 2), "week": (0, 0), "message": (1, 1), "tick": (0, 0), "watch": (0, 1), "start": (0, 0), "files": (0, 0)}
+    takes = COMMANDS
     if cmd in ("-h", "--help", "help", ""):
         out(__doc__.strip())
         return 0 if cmd else 2

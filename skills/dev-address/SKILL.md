@@ -77,6 +77,18 @@ finding with no answer when the rest is done stays `open`.
 A finding you think is wrong is not asked about. Leave the code alone and say why: the person can overrule
 you.
 
+**A finding marked Tried** is what a session that did not build the item saw when it used it, with the
+issue alone to go by (`reviewer.md` in the `dev-dispatch` skill's folder, "It uses the item first"). It is
+checked by doing what that session did, not by reading the code alone. When the item does what its session
+meant and not what the issue says, the issue is right: fix the item.
+
+**In a lane of a run** (the session's first message said that a swarm runs its goal) the person is not
+there to be asked, and decided ahead what they could. In the place of the two points above, go by "the one
+test for asking" (`dispatched.md` in the `dev-dispatch` skill's folder, "A lane of a run"): what the goal,
+what was decided ahead or the issue settles is fixed that way, what is cheap to undo and would not be
+noticed is decided and written under "Decided on the way", and only what is left is asked, as a stop of
+the lane.
+
 ## The fixes
 
 - **Commits on the item's branch**, each naming its issue (`Refs #<n>`, never `Fixes` or `Closes`), one

@@ -107,7 +107,12 @@ in place of leading me.
   ```
 
   The words in quotes are what they would type, and nothing else is in the quotes. Every question has this
-  form, the interview's too. An answer that asks nothing has no such list.
+  form, the interview's too. An answer that asks nothing has no such list. The panel reads it strictly:
+  - **The question's line is bold whole**, with nothing else on it.
+  - **Each line of the list** starts with `-`, then the words in double quotes, a colon, and what happens.
+    Never numbered, and no line of it without quotes.
+  - **Nothing comes after the list** but 🏷️. Whatever else the answer says, the list of stages too, stands
+    above the question.
 - **Something noticed on the way that is no stage** (a bug in the app, an issue that is a double) is kept
   for an answer that asks nothing else, or for the last one, and is offered there in a sentence.
 - **It does not send the person to another tab** before the last stage. What another session has to do, it
@@ -192,7 +197,7 @@ waits, and the words that make it now.
 2. Ask what they want to see, with what each means and what you would take: **each item**, where every item
    stops for them before it lands, or **only the end**, where each item is reviewed by another session and
    lands, and they are walked through the finished goal. That is the one question. Releases and installs
-   are not asked: after the question's list, say in a sentence that the run lands the work and cuts no
+   are not asked: before the question, say in a sentence that the run lands the work and cuts no
    release, and that they can say so with their answer when they want releases in it.
 3. On their answer, ask the planner, in one line:
 

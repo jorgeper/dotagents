@@ -30,7 +30,7 @@ dotagents 1.4.0, on 25 December 2026:
 | The lead breaks the goal down, and the person approves that once | A goal has a plan: its lanes in order, what needs what, what would collide. A thinker works it out with the person, on one yes | The breakdown is the plan. A run works the plan that is there |
 | The person says what they are after, once | A goal is made in a short talk: what the person is after, "done when", "not included". Nothing asks whether an agent could check it, or what a session will have to ask | **The interview**, and a checklist that says whether a goal is ready |
 | The next item starts without "go" | The planner's script works out what can start, in order, up to the dial. One line of the rules says who fills a free place, and that anything but "by hand" is not built | That line is what gets built |
-| An item lands on proof and on a check by a second session | Both are built: a session uses what it built and writes "Tried" on the issue, and a lane can have a "review by another". A lane can land by itself today, when the person picks it so | A lane of a run is today's lane. New is only when its session may ask |
+| An item lands on proof and on a check by a second session | Both are built: a session uses what it built and writes "Tried" on the issue, and a lane can have a "review by another". A lane can land by itself today, when the person picks it so | A lane of a run is today's lane. New is when its session may ask, and that the second session uses the item too (`#82`) |
 | The stops are a dial of three | A lane ends in "stop for you" or in "land" | Two settings, and any lane by its name |
 | What a run may take: open | The dial is kept as an object, made to hold a second limit. Each Claude Code session is told how much of the week is used, and the terminal app shows it | A line on the week |
 | Who warns when two goals would change the same thing: open | The plan and the planner's file hold "would collide", also between two goals | As today. A run never runs two such lanes side by side by itself |
@@ -192,6 +192,8 @@ land anything itself, or say that a goal is reached.
 | `the end` | start → review by another → fix → land |
 | `the end, and at <lane>` | that lane as with `each item`, the others as with `the end` |
 
+The session of "review by another" uses the item before it reads its code, once `#82` is built.
+
 A lane of the plan that is a release or an install runs when it is due and included. When it is not
 included it is on offer when it is due, and waits for "go".
 
@@ -199,8 +201,8 @@ included it is on offer when it is due, and waits for "go".
 
 1. It is built, and the project's checks pass.
 2. Its session used it, at the commit that lands, and nothing is under "Does not work".
-3. A session that did not write it reviewed it, and each finding is answered on the issue: fixed, or left
-   alone with the reason.
+3. A session that did not write it used it, with the issue alone to go by, and then reviewed it (`#82`).
+   Each finding is answered on the issue: fixed, or left alone with the reason.
 4. Nothing is open that only the person can answer.
 
 Then it lands as any item does, its session reports to the planner and closes its own tab. What its
@@ -270,6 +272,10 @@ that ran out. So while a goal runs, something has to give the planner a turn whe
 - **A run outlasts the planner's context.** Everything a run needs is in the planner's file already. A
   planner that was cleared or summarized reads its rules and the file again before it does anything.
 
+`#83` goes further, and was filed on the person's word: a program, and not the planner that was woken,
+fills each free place. A run then goes on while the planner is at its limit or closed, and the planner is
+left with what takes judgment.
+
 ## Holding a run, and taking a goal back
 
 | Said | What happens |
@@ -335,8 +341,12 @@ page, the page of goals. The diamond in the pill gives way to **the swarm's mark
 the run is held, and a goal that is reached has its diamond back. In the planner's lines in the terminal,
 which are text, the goal says "a swarm" after its name.
 
-With the mark there, the word "by hand" under a goal goes. Whether a word stands there at all, and which
-mark in which colour, are picks: scenario 12 of the walk has every mark in every colour, side by side.
+**The person picked the bolt in the glow**, on 25 December 2026: the pill of a goal that a swarm runs is
+filled, pink into violet, with a bolt where the diamond stood. Scenario 12 of the walk has every mark in
+every colour, side by side.
+
+With the mark there, the word "by hand" under a goal goes. Whether a word stands there at all is still a
+pick.
 
 ### The walk
 
@@ -362,12 +372,13 @@ sentence what just happened. Everything on the page can be pressed, and the term
 ### To pick
 
 Each is a switch in the mock, and changes it at once. The first of each is what this spec recommends and
-describes.
+describes. **1 and 2 are picked**, by the person on 25 December 2026: the bolt, in the glow. The mock
+opens on the first of each until its next round.
 
 | | The pick | The choices |
 |---|---|---|
-| 1 | The swarm's mark, in a goal's pill | **A bolt**: it runs by itself, and it is the plainest shape at that size. Or a swarm of dots, a cell of a hive, an orbit that turns while the run is on, or a fast forward |
-| 2 | Its colour | **The same** as every goal's pill: one colour still means "a goal". Or a violet of its own. Or a glow from pink to violet, which draws the eye also when nothing needs the person |
+| 1 | The swarm's mark, in a goal's pill | **A bolt**, picked: it runs by itself, and it is the plainest shape at that size. Not picked: a swarm of dots, a cell of a hive, an orbit that turns while the run is on, a fast forward |
+| 2 | Its colour | **A glow from pink to violet**, picked, over what this spec recommended: it draws the eye also when nothing needs the person. Not picked: the same colour as every goal's pill, where one colour still means "a goal", and a violet of its own |
 | 3 | The word under a goal | **None**: the pill says it. Or "manual" or "swarm", where "by hand" stands today |
 | 4 | The stops I can name | **Two, and any lane by name.** Or three: also "what I would see", where an item that gets a changelog line stops and the others land |
 | 5 | Where I answer a session of a run | **On the planner's page**, with its own choices as buttons, and my words are passed on. Or in its tab, as today |
@@ -408,7 +419,8 @@ describes.
 - Sessions that work without asking for each command: the harness's own setting. For Codex and Copilot
   that is `#71` and `#72`.
 - The planner's file as it is: the plan of each goal, the dial, the lanes with their numbers.
-- `dev-prove`, the reviewer and the thinker, as they are.
+- `dev-prove` and the thinker, as they are, and the reviewer as `#82` leaves it: it uses the item before
+  it reads its code.
 
 ## The goal's own text, proposed for `#67`
 
@@ -423,10 +435,12 @@ this goal is built in manual mode, and each stage is tried on a real goal before
 - I say "run the search goal", see once what the run would be, and say "go".
 - From then on the next lane starts without my "go", as many at once as I allow. Nothing new starts once
   the week is past the line I set.
+- A run goes on while the planner's session is at its limit or closed: no model is needed for the next
+  lane to start.
 - I choose what I see: each item before it lands, or only the end. Nothing else stops for me unless I
   kept it for myself, it is costly to undo, or I would notice it when I use the thing.
-- An item that lands without me was used by its session and reviewed by one that did not write it, and
-  both are on its issue.
+- An item that lands without me was used by its session, and then used and reviewed by one that did not
+  write it, and all of it is on its issue.
 - I tell a goal that a swarm runs from a manual one at a glance, wherever its pill stands.
 - At the end I am walked through my "done when" list, each line with what was seen, and told what was
   decided without me.
@@ -450,6 +464,14 @@ this goal is built in manual mode, and each stage is tried on a real goal before
 Seventeen issues, in two stages. They are filed under the goal `#67` on the person's yes, and not before:
 nine here, eight in the terminal app's repo. Each stage ends with a real goal run that way.
 
+**Two more are filed already**, under the goal, on the person's word of 25 December 2026, after their way
+of working was held against what others do:
+
+| | Issue | Repo | How hard | What it means for the seventeen |
+|---|---|---|---|---|
+| `#82` | A second session uses an item before it reads its code | dotagents | hard | 9 needs it first. It works in manual mode by itself, so it can be built at any time |
+| `#83` | A run goes on when the planner cannot: a program fills its free places | dotagents | hard | Stage 2. It takes over a part of 4, 11 and 14, whose texts are written again when they are filed |
+
 **Stage 1: a goal that is ready, and a run with a stop at each item.** The person is still the check at
 every item, so nothing lands that they did not see.
 
@@ -468,7 +490,7 @@ every item, so nothing lands that they did not see.
 
 | | Issue | Repo | How hard | Needs first |
 |---|---|---|---|---|
-| 9 | An item of a run lands without me: on its try and another session's review. Its session holds to what was decided ahead, and asks only what the test says | dotagents | usual | 2, 4 |
+| 9 | An item of a run lands without me: on its try, and on another session's try and review. Its session holds to what was decided ahead, and asks only what the test says | dotagents | usual | 2, 4, `#82` |
 | 10 | A line on the week: a swarm starts nothing new past it | dotagents | usual | 3, 4 |
 | 11 | A run goes on when nobody speaks: a session that died is started over, and a limit that ran out is waited for | dotagents | hard, nobody knows yet what a session looks like when a limit runs out | 4 |
 | 12 | The walkthrough: at the end of a run I am walked through my "done when" list | dotagents | hard, a new kind of session | 9 |
@@ -510,6 +532,7 @@ every item, so nothing lands that they did not see.
   "done when" line can be checked is a judgment, not a count).
 - How many questions an interview may ask before it is a burden: the first real one will say.
 - What a session looks like to the planner when a limit ran out, and how it is told to go on.
+- With `#83`: where the program runs, and what the planner is still woken for.
 - Whether the page's ticks, which the file does not know until "Go", may give a place to a swarm lane.
 - What the walkthrough does for a goal whose items are in several repos: one try in each, by each repo's
   own row.

@@ -1,0 +1,889 @@
+#!/usr/bin/env python3
+"""A goal that a swarm runs: whether it is ready for one, and the program that fills its places.
+
+    python swarm.py ready <goal> [<file>]   work out the checklist of a goal that is now, write it in the
+                                            planner's file and print it. <file>: the text of the goal's
+                                            issue, for when it was read already. Without it, gh reads it
+    python swarm.py week                    how many percent of the week's limit are used, as a session's
+                                            status line says it. Nothing when no session shows it
+    python swarm.py message <lane>          the first message of a lane's session, as it is sent
+    python swarm.py tick                    one round: look at each lane a run started, start what a run
+                                            starts by itself, open the sessions, and say what happened
+    python swarm.py watch [<seconds>]       a round every so often, 60 seconds when not said, until no goal
+                                            is run by a swarm. This is the program: it runs in a tab of its
+                                            own, and needs no model
+    python swarm.py start                   open that tab, when the program does not run yet
+    python swarm.py files                   which lanes of a run change a file that other work changes too
+
+A round does only what takes no judgment, by the rules of board.md ("A goal that a swarm runs"):
+
+- a lane a run started whose item is on main, with its worktree gone, has ended;
+- a session that ended, or stopped without a word, is started over or told to go on, once. The second time
+  its lane stops for the person;
+- a session that waits for the person, or at a question of its harness, has its lane stopped;
+- every lane that a run starts by itself starts (board.py fill), unless the week is past the line;
+- a lane with no session gets its worktree and its session, with all of its steps in the first message;
+- a release or an install that a run includes is left to the planner, which is told that it is due.
+
+The planner's file says what was done: a lane's state, its terminal, how often it was started over. What the
+program has to remember besides, how long a session has been silent say, is in a file of its own beside
+it, swarm.json. The planner is sent one line when a lane stopped for the person, and for nothing else.
+
+The files are $DEV_BOARD and $DEV_SWARM when those are set, for a try that must not touch the real ones.
+
+Python 3.7, the standard library only. Read and written as UTF-8 bytes, whatever the code page.
+"""
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+
+# board.py and models.py stand beside this script, in a folder that is installed as it is.
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import board  # noqa: E402
+
+models = board.models
+Refused = board.Refused
+
+# How long a session may be silent before it is told to go on, and how long a round may take before
+# another one takes its place, in seconds.
+QUIET = 300
+ROUND = 600
+# What a lane needs, in the words the program writes. Only a lane that says one of these is set going
+# again by the program: any other was stopped by the planner or the person.
+WAITS = "its session waits for you"
+ASKS = "its session waits at a question of its harness"
+TWICE = "its session stopped twice without a word"
+WALKED = "the walkthrough is written: is the goal reached?"
+OURS = (WAITS, ASKS, WALKED)
+# A lane's steps, as its session is told them.
+IN_WORDS = {"start": "build it", "build": "build it", "review": "review it", "fix": "fix the clear findings",
+            "review by another": "have another session use it and review it", "land": "land it"}
+STOP = "stop for you"
+MARK = re.compile(r"<!--\s*dev-interview\b([^>]*?)-->")
+
+
+def run(argv, cwd=None, wait=120):
+    """A command, as (its status, what it printed). A program that is not there gives 127."""
+    try:
+        done = subprocess.run(argv, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, timeout=wait)
+        return done.returncode, done.stdout.decode("utf-8", "replace")
+    except (OSError, subprocess.SubprocessError) as e:
+        return 127, str(e)
+
+
+def out(text):
+    board.out(text)
+
+
+# ---- where things are on this machine ----
+
+def home():
+    """The folder the person's clones live in."""
+    try:
+        with open(os.path.expanduser("~/.config/dev/home"), "rb") as f:
+            named = f.read().decode("utf-8-sig").strip().splitlines()
+        if named and named[0].strip():
+            return os.path.expanduser(named[0].strip())
+    except OSError:
+        pass
+    return os.path.expanduser("~/src")
+
+
+def main_of(repo):
+    """A repo's main checkout, or "" when it has no clone here."""
+    folder = os.path.join(home(), repo)
+    return folder if os.path.exists(os.path.join(folder, ".git")) else ""
+
+
+def row(main, name):
+    """What the project's table says in the row of that name ("How work is done here"), or ""."""
+    try:
+        with open(os.path.join(main, "AGENTS.md"), "rb") as f:
+            text = f.read().decode("utf-8-sig")
+    except OSError:
+        return ""
+    if "## How work is done here" not in text:
+        return ""
+    for line in text.split("## How work is done here", 1)[1].split("\n## ", 1)[0].splitlines():
+        m = re.match(r"^\|\s*%s\s*\|(.*)\|\s*$" % re.escape(name), line.strip())
+        if m:
+            return m.group(1).strip()
+    return ""
+
+
+def set_up(main):
+    """Whether a repo is set up for the dev skills."""
+    try:
+        with open(os.path.join(main, "AGENTS.md"), "rb") as f:
+            return "## How work is done here" in f.read().decode("utf-8-sig")
+    except OSError:
+        return False
+
+
+def slash(path):
+    """A folder as it is written in a message: no backslash, which a first message must not end in."""
+    return os.path.abspath(path).replace("\\", "/")
+
+
+def worktrees_folder(main):
+    """Where a repo's worktrees are made: what its Worktrees row says, or beside it, as dev-start has it."""
+    m = re.search(r"`([^`]*)/<slug>`", row(main, "Worktrees"))
+    if m:
+        return slash(os.path.normpath(os.path.join(main, m.group(1))))
+    return slash(main) + "-work"
+
+
+def numbers(lane):
+    """The numbers of a lane's issues in its own repo."""
+    return [issue["number"] for issue in lane.get("issues", []) if issue.get("repo", "").lower() == lane["repo"].lower()]
+
+
+def slug_of(lane):
+    """What a lane's worktree is called: its issues' numbers, then its id."""
+    return "-".join([str(n) for n in numbers(lane)] + [lane["id"]])
+
+
+def worktrees(main):
+    """A repo's worktrees but the main checkout, as [(folder, branch)]."""
+    status, text = run(["git", "-C", main, "worktree", "list", "--porcelain"])
+    found, folder = [], None
+    for line in text.splitlines() if status == 0 else []:
+        if line.startswith("worktree "):
+            folder = line[len("worktree "):].strip()
+        elif line.startswith("branch ") and folder:
+            found.append((slash(folder), line[len("branch refs/heads/"):].strip()))
+            folder = None
+    return found[1:]
+
+
+def worktree_of(main, lane):
+    """The worktree that holds a lane's item, as (folder, slug), or None: the one the program would make, or
+    one that someone made for one of its issues, which is named for the issue's number."""
+    want = slug_of(lane)
+    for folder, branch in worktrees(main):
+        name = os.path.basename(folder)
+        if name == want or branch == "work/" + want or any(re.match(r"^(?:\d+-)*%d-" % n, name) for n in numbers(lane)):
+            return folder, name
+    return None
+
+
+def landed(main, lane):
+    """Whether a lane's item is on main: its worktree is gone, and a commit on main names each of its
+    issues. A lane with no issue is never taken as landed by the program."""
+    if not numbers(lane) or worktree_of(main, lane):
+        return False
+    for n in numbers(lane):
+        status, text = run(["git", "-C", main, "log", "--oneline", "-1", "-E", "--grep", r"Refs #%d\b" % n, "main"])
+        if status != 0 or not text.strip():
+            return False
+    return True
+
+
+# ---- the sessions ----
+
+def session(address):
+    """What the terminal app says of a session, or None when it is gone."""
+    status, text = run(["hc", "get", address, "--json"])
+    if status != 0:
+        return None
+    try:
+        got = json.loads(text)
+    except ValueError:
+        return None
+    return got if isinstance(got, dict) else None
+
+
+def how_it_is(got):
+    """A session, in one word: gone, working, blocked, waits (for the person) or silent."""
+    if not got or got.get("state") != "live" or got.get("exit_code") is not None or got.get("finished_ms"):
+        return "gone"
+    state = (got.get("status") or {}).get("state")
+    if state in ("working", "blocked"):
+        return state
+    labels = got.get("labels") or {}
+    return "waits" if "dev.waits" in labels and str(labels["dev.waits"]) == str(got.get("turn")) else "silent"
+
+
+def week_of(screen):
+    """How many percent of the week's limit a status line says are used, or None."""
+    found = re.findall(r"\bweek\b[^%\n]*?(\d{1,3})%", screen)
+    return int(found[-1]) if found and int(found[-1]) <= 100 else None
+
+
+def week_now(b):
+    """How much of the week is used, from the first session that shows it, or None."""
+    for address in [b.get("planner")] + [lane.get("terminal") for lane in board.under_way(b)]:
+        if not address:
+            continue
+        status, text = run(["hc", "read", address, "--lines", "0"])
+        if status == 0 and week_of(text) is not None:
+            return week_of(text)
+    return None
+
+
+def tell(b, text):
+    """One line to the planner. It may not be there, or may refuse: the file says the same."""
+    if b.get("planner"):
+        run(["hc", "send", b["planner"], "From the program that fills a run's places: " + text])
+
+
+def space_of(repo):
+    """The id of the space that is called after a repo, or ""."""
+    status, text = run(["herdr-app", "ls"])
+    try:
+        spaces = json.loads(text).get("spaces", []) if status == 0 else []
+    except ValueError:
+        spaces = []
+    for space in spaces:
+        if isinstance(space, dict) and str(space.get("name", "")).lower() == repo.lower():
+            return str(space.get("id", ""))
+    return ""
+
+
+def open_tab(name, repo, folder, argv, task):
+    """A new tab with a session in it, in the repo's space. Gives the terminal's address."""
+    space = space_of(repo)
+    if space:
+        cmd = ["herdr-app", "do", "tab.new", "--name", name, "--space", space]
+    else:
+        cmd = ["herdr-app", "do", "space.new", "--name", repo, "--tab", name, "--machine", ""]
+    cmd += ["--folder", folder, "--argv", json.dumps(argv), "--focus", "false"] + (["--task", task] if task else [])
+    status, text = run(cmd)
+    try:
+        got = json.loads(text)
+    except ValueError:
+        got = {}
+    if status != 0 or not isinstance(got, dict) or not got.get("terminal"):
+        raise Refused(["the terminal app opened no session: %s" % (text.strip().splitlines() or ["it said nothing"])[-1]])
+    return str(got["terminal"])
+
+
+# ---- what a session is told ----
+
+def in_words(steps):
+    """A lane's steps as its session is told them: "build it, review it, and then stop for them"."""
+    said = [IN_WORDS.get(step["name"], step["name"]) for step in steps if step["name"] != STOP]
+    if any(step["name"] == STOP for step in steps):
+        said.append("and then stop for them")
+    return ", ".join(said)
+
+
+def issues_in_words(lane):
+    ns = ["#%d" % n for n in numbers(lane)]
+    if not ns:
+        return "the item '%s'" % lane["title"].replace('"', "'")
+    return "issue " + ns[0] if len(ns) == 1 else "issues " + board._and(ns)
+
+
+def lane_words(b, lane, steps=None):
+    """What is added to a lane's first message: who asked, its steps, and where its rules are."""
+    goal = board.goal_of(b, lane)
+    steps = lane["steps"] if steps is None else steps
+    lands = any(step["name"] == "land" for step in steps)
+    # One that is still left is the run's when the run would start it.
+    of_run = board.is_run(goal) and (board.by_run(lane) or ("picked" not in lane and board.of_run(b, lane)))
+    who = "who runs the %s goal as a swarm and said 'go' to its whole plan" % goal["name"] if of_run else "who picked this lane"
+    left_out = ([] if lands else ["landing"]) + ["a release", "an install"]
+    text = "From the person, %s: %s, in that order, without stopping in between. Not included: %s. " % (who, in_words(steps), ", ".join(left_out))
+    if of_run:
+        text += ("This lane lands without them. " if lands else "") + \
+            "What was decided ahead, when to ask them, when to stop and what to report is in dispatched.md of the dev-dispatch skill, under 'A lane' and 'A lane of a run'."
+    else:
+        text += "When to stop and what to report is in dispatched.md of the dev-dispatch skill, under 'A lane'."
+    by = (lane.get("runs") or {}).get("by")
+    if by in ("cranked", "named"):
+        text += " " + ("The person cranked this session up." if by == "cranked" else "The person named what this session runs on.")
+    return text
+
+
+def first_message(b, lane, folder, slug, new=True, over=False):
+    """The first message of a lane's session. `new`: its worktree was just made. `over`: the session before
+    this one ended without a word."""
+    if lane["id"].startswith(board.WALK):
+        goal = board.goal_of(b, lane)
+        issue = (goal or {}).get("issue") or (lane["issues"] or [{}])[0]
+        return ("You are the walkthrough of the %s goal, issue #%s of %s: a session that holds no item and changes no file. "
+                "Read walkthrough.md in the dev-dispatch skill's folder, and do what it says. It is lane %d of the planner's board."
+                % (lane.get("goal", ""), issue.get("number", "?"), issue.get("repo", lane["repo"]), lane["number"]))
+    if new:
+        text = ("Work on %s, as the dev-start skill says. Its worktree is already made and this session is in it: %s, on the "
+                "branch work/%s. It is new: run this repo's 'After making a worktree' step if it has one. "
+                % (issues_in_words(lane), folder, slug))
+        return text + lane_words(b, lane)
+    ns = ["#%d" % n for n in numbers(lane)]
+    its = "It has no issue" if not ns else "Its issue is " + ns[0] if len(ns) == 1 else "Its issues are " + board._and(ns)
+    text = "Go back to %s, as the dev-start skill says: this session is in its worktree, %s. %s. Read where it stands and say so. " % (slug, folder, its)
+    if over:
+        text += "The session before this one ended without a word: read on its issue what is done already, and go on from there. "
+    return text + lane_words(b, lane, [step for step in lane["steps"] if not step.get("done")] or lane["steps"])
+
+
+def go_on(b, lane):
+    """What a session that stopped without a word is told."""
+    goal = lane.get("goal", "")
+    return ("From the program that fills the places of the %s goal's run: this session stopped without a word to the planner. "
+            "Go on with the steps of your lane. If you wait for the person, say so as the global rules say, with the mark that "
+            "you wait. If a usage limit had stopped you, it has started anew." % goal)
+
+
+# ---- the program's own file ----
+
+def swarm_path():
+    return os.environ.get("DEV_SWARM") or os.path.join(os.path.dirname(os.path.abspath(board.board_path())), "swarm.json")
+
+
+def remembered():
+    try:
+        with open(swarm_path(), "rb") as f:
+            got = json.loads(f.read().decode("utf-8-sig"))
+    except (OSError, ValueError):
+        got = {}
+    got = got if isinstance(got, dict) else {}
+    for key in ("quiet", "sent", "told"):
+        if not isinstance(got.get(key), dict):
+            got[key] = {}
+    return got
+
+
+def remember(state):
+    path = swarm_path()
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    tmp = path + ".tmp"
+    with open(tmp, "wb") as f:
+        f.write((json.dumps(state, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
+    board._replace(tmp, path)
+
+
+# ---- the planner's file ----
+
+def read_board():
+    """The planner's file, in order, or a Refused that says what is wrong with it."""
+    b = board.load(board.board_path())
+    board.upgrade(b)
+    errs = board.check(b, numbered=False)
+    if errs:
+        raise Refused(["the planner's file is not in order:"] + ["  " + e for e in errs[:5]])
+    return b
+
+
+def change(*argv):
+    """One change of the planner's file, through its script, which checks it. The planner stays the one
+    the file names. Gives what the script said; refused, it raises."""
+    said = []
+
+    class Sink(object):
+        class buffer(object):
+            write = staticmethod(lambda raw: said.append(raw.decode("utf-8")))
+            flush = staticmethod(lambda: None)
+
+    kept, was = sys.stdout, os.environ.get("DEV_BOARD_KEEPS_PLANNER")
+    os.environ["DEV_BOARD_KEEPS_PLANNER"] = "1"
+    sys.stdout = Sink()
+    try:
+        status = board.main(list(argv), stdin=lambda: "")
+    finally:
+        sys.stdout = kept
+        if was is None:
+            del os.environ["DEV_BOARD_KEEPS_PLANNER"]
+        else:
+            os.environ["DEV_BOARD_KEEPS_PLANNER"] = was
+    text = "".join(said)
+    if status != 0:
+        raise Refused(text.strip().splitlines())
+    return text
+
+
+def stop(lane, needs):
+    change("set", "lanes.%d.state" % lane["number"], "stopped", "lanes.%d.needs" % lane["number"], "=" + needs)
+
+
+def name_of(lane, first=False):
+    """A lane as it is said in a line: "lane 2 (the search box)". `first`: at the start of a sentence."""
+    return "%s %d (%s)" % ("Lane" if first else "lane", lane["number"], lane["title"])
+
+
+# ---- a round ----
+
+def look(b, lane, state, now):
+    """One lane that a run started and that has a session: what became of it. Gives what to say, a line or none."""
+    key, address = lane["id"], lane["terminal"]
+    walk = lane["id"].startswith(board.WALK)
+    main = main_of(lane["repo"])
+    if not walk and main and landed(main, lane):
+        steps = [dict(step, done=True) for step in lane["steps"]]
+        change("set", "lanes.%d.steps" % lane["number"], json.dumps(steps), "lanes.%d.state" % lane["number"], "ended")
+        for part in ("quiet", "sent"):
+            state[part].pop(key, None)
+        return ["%s landed." % name_of(lane, True)]
+    got = session(address)
+    how = how_it_is(got)
+    again = lane.get("again", 0)
+    if how != "silent":
+        state["quiet"].pop(key, None)
+    if how == "working":
+        said = []
+        sent = state["sent"].pop(key, None)
+        argv = ((got.get("foreground") or {}).get("argv") or []) if sent else []
+        if sent and len(argv) > 1 and sent not in argv and any(sent.startswith(str(part)) for part in argv[1:]):
+            run(["hc", "send", address, "The first message of this session arrived cut short. Whole, it reads: " + sent])
+            said.append("%s got its first message cut short, and was sent it whole." % name_of(lane, True))
+        first = lane["steps"][0]
+        sets = []
+        if first["name"] in ("start", "build") and not first.get("done"):
+            sets += ["lanes.%d.steps.0.done" % lane["number"], "true"]
+        if lane["state"] == "stopped" and lane.get("needs") in OURS:
+            sets += ["lanes.%d.state" % lane["number"], "running"]
+        if sets:
+            change("set", *sets)
+        return said
+    if lane["state"] != "running":
+        return []
+    if how == "waits":
+        stop(lane, WALKED if walk else WAITS)
+        tell(b, "%s stopped for the person: its session waits for them, in %s." % (name_of(lane), address))
+        return ["%s stopped for the person: its session waits for them." % name_of(lane, True)]
+    if how == "blocked":
+        stop(lane, ASKS)
+        tell(b, "%s stopped: its session waits at a question of its harness, in %s." % (name_of(lane), address))
+        return ["%s stopped: its session waits at a question of its harness." % name_of(lane, True)]
+    if how == "silent":
+        since = state["quiet"].setdefault(key, now)
+        if now - since < QUIET:
+            return []
+        state["quiet"].pop(key, None)
+        if again:
+            stop(lane, TWICE)
+            tell(b, "%s stopped for the person: its session stopped twice without a word, in %s." % (name_of(lane), address))
+            return ["%s stopped for the person: its session stopped twice without a word." % name_of(lane, True)]
+        run(["hc", "send", address, go_on(b, lane)])
+        change("set", "lanes.%d.again" % lane["number"], "1")
+        return ["%s was silent for %d minutes, and was told to go on." % (name_of(lane, True), QUIET // 60)]
+    # Gone: its program ended, or its terminal is no more.
+    if again:
+        stop(lane, TWICE)
+        tell(b, "%s stopped for the person: its session ended twice without a word." % name_of(lane))
+        return ["%s stopped for the person: its session ended twice without a word." % name_of(lane, True)]
+    change("set", "lanes.%d.again" % lane["number"], "1")
+    change("del", "lanes.%d.terminal" % lane["number"])
+    return ["The session of %s ended without a word: it is started over, once." % name_of(lane)]
+
+
+def open_lane(b, lane, state, settings):
+    """A lane that a run started and that has no session gets one. Gives what to say."""
+    over = bool(lane.get("again"))
+    kind = board.kind_of(lane)
+    if kind == "releaser" or kind is None:
+        if state["told"].get(lane["id"]) != lane["picked"]["at"]:
+            state["told"][lane["id"]] = lane["picked"]["at"]
+            tell(b, "%s is due, and the run includes it: run its steps as board.md says." % name_of(lane))
+            return ["%s is due: the planner was told, since a release or an install is the planner's to open." % name_of(lane, True)]
+        return []
+    walk = lane["id"].startswith(board.WALK)
+    main = main_of(lane["repo"])
+    if not main:
+        stop(lane, "its repo, %s, has no clone on this machine" % lane["repo"])
+        return ["%s stopped: its repo has no clone on this machine." % name_of(lane, True)]
+    if not set_up(main):
+        stop(lane, "its repo, %s, is not set up for the dev skills" % lane["repo"])
+        return ["%s stopped: its repo is not set up for the dev skills." % name_of(lane, True)]
+    new = False
+    if walk:
+        folder, slug = slash(main), lane["id"]
+    else:
+        held = worktree_of(main, lane)
+        if held:
+            folder, slug = held
+        else:
+            slug = slug_of(lane)
+            folder = worktrees_folder(main) + "/" + slug
+            status, text = run(["git", "-C", main, "worktree", "add", "-b", "work/" + slug, folder, "main"])
+            if status != 0:
+                stop(lane, "its worktree could not be made: %s" % (text.strip().splitlines() or ["git said nothing"])[-1][:200])
+                return ["%s stopped: its worktree could not be made." % name_of(lane, True)]
+            new = True
+    if "runs" not in lane:
+        lane = dict(lane, runs=board.by_rule(settings, lane))
+    argv = models.opened_on(settings, lane["runs"])
+    task = first_message(b, lane, folder, slug, new, over)
+    try:
+        address = open_tab(slug, lane["repo"], folder, argv, task)
+    except Refused as e:
+        stop(lane, e.lines[0][:200])
+        return ["%s stopped: %s." % (name_of(lane, True), e.lines[0])]
+    labels = ["dev.walk=%s/%s" % (lane["repo"], lane.get("goal", ""))] if walk else ["dev.item=%s/%s" % (lane["repo"], slug)]
+    labels += ["dev.run=%s" % lane.get("goal", "")] + (["dev.planner=%s" % b["planner"]] if b.get("planner") else [])
+    run(["hc", "label", address] + labels)
+    steps = [dict(step, given=True) for step in lane["steps"]]
+    change("set", "lanes.%d.terminal" % lane["number"], "=" + address, "lanes.%d.steps" % lane["number"], json.dumps(steps))
+    state["sent"][lane["id"]] = task
+    return ["%s %s, in %s: %s." % (name_of(lane, True), "was started over" if over else "started by itself", address,
+                                   " → ".join(step["name"] for step in lane["steps"]))]
+
+
+def changed(folder):
+    """The files a worktree changes: what its branch has that main has not, and what is not committed."""
+    files = set()
+    status, text = run(["git", "-C", folder, "diff", "--name-only", "main...HEAD"])
+    if status == 0:
+        files.update(line.strip() for line in text.splitlines() if line.strip())
+    status, text = run(["git", "-C", folder, "status", "--porcelain"])
+    if status == 0:
+        files.update(line[3:].strip().split(" -> ")[-1].strip('"') for line in text.splitlines() if len(line) > 3)
+    return files
+
+
+def same_files(b):
+    """Where a lane of a run and other work change the same file, as [(the run's lane, the other worktree's
+    name, the other's lane or None, the files)]. Other work is every worktree of the repo that no run started."""
+    theirs, others, found = {}, {}, []
+    lanes = board.under_way(b)
+    for lane in lanes:
+        main = main_of(lane["repo"])
+        held = worktree_of(main, lane) if main and not lane["id"].startswith(board.WALK) else None
+        if held:
+            (theirs if board.by_run(lane) else others)[held[0]] = lane
+    for folder, lane in sorted(theirs.items()):
+        mine = None
+        for other, _branch in worktrees(main_of(lane["repo"])):
+            if other in theirs:
+                continue
+            mine = changed(folder) if mine is None else mine
+            both = sorted(mine & changed(other)) if mine else []
+            if both:
+                found.append((lane, os.path.basename(other), others.get(other), both))
+    return found
+
+
+def about(lane):
+    """Which session a note is about, for a lane: by its number, and by what it holds."""
+    return dict({"lane": lane["number"]}, **({"issues": lane["issues"]} if lane["issues"] else {"holds": lane["title"]}))
+
+
+def note_same_files(b):
+    """Say once, on both lanes, that a lane of a run and work of the person's change the same file."""
+    said = []
+    for lane, other, theirs, files in same_files(b):
+        key = "same-%s-%s" % (lane["id"], re.sub(r"[^a-z0-9-]+", "-", other.lower()).strip("-"))
+        if any(note.get("id") == key for note in b.get("notes", [])):
+            continue
+        what = "%s%s" % (files[0], " and %d more" % (len(files) - 1) if len(files) > 1 else "")
+        text = "It changes %s, and so does %s, which no run started. Whichever lands second takes the other in, and the person's work wins." % (what, other)
+        change("add", "notes", json.dumps(dict(about(lane), id=key, text=text)))
+        if theirs:
+            change("add", "notes", json.dumps(dict(about(theirs), id=key + "-too",
+                                                   text="It changes %s, and so does %s, a lane of a run. The run's lane takes this one in." % (what, name_of(lane)))))
+        line = "%s and %s both change %s." % (name_of(lane, True), "lane %d" % theirs["number"] if theirs else "the worktree " + other, what)
+        tell(b, line + " Nobody is stopped: it is a note on the board.")
+        said.append(line)
+    return said
+
+
+def round_lock(wait=0.0):
+    """One round at a time, whoever asks for it: the program, or the planner in its place."""
+    lock = swarm_path() + ".lock"
+    os.makedirs(os.path.dirname(os.path.abspath(lock)), exist_ok=True)
+    try:
+        if time.time() - os.path.getmtime(lock) > ROUND:
+            os.remove(lock)
+    except OSError:
+        pass
+    try:
+        os.close(os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY))
+        return lock
+    except (FileExistsError, PermissionError):
+        return ""
+
+
+def tick(now=None):
+    """One round. Gives (what to say, whether a goal is run by a swarm or a lane of one is under way)."""
+    now = time.time() if now is None else now
+    b = read_board()
+    theirs = [lane for lane in board.under_way(b) if board.by_run(lane)]
+    if not theirs and not any(board.is_run(goal) for goal in b["goals"]):
+        return ["No goal is run by a swarm."], False
+    lock = round_lock()
+    if not lock:
+        return ["A round is under way already."], True
+    try:
+        state, said = remembered(), []
+        for lane in theirs:
+            if "terminal" in lane:
+                said += look(b, lane, state, now)
+        b = read_board()
+        week = week_now(b)
+        text = change(*(["fill"] + (["--week", str(week)] if week is not None else [])))
+        if "nothing new starts past" in text:
+            day = time.strftime("%Y-%m-%d", time.localtime(now))
+            if state["told"].get("week") != day:
+                state["told"]["week"] = day
+                said.append(text.strip().splitlines()[0])
+        elif week is None and state["told"].get("no week") is None and any(board.is_run(goal) for goal in b["goals"]):
+            state["told"]["no week"] = "said"
+            said.append("No session shows how much of the week is used: the run goes by the count alone.")
+        b = read_board()
+        settings, why_not = board.settings_now()
+        for lane in [lane for lane in board.under_way(b) if board.by_run(lane) and "terminal" not in lane and lane["state"] == "running"]:
+            if not settings:
+                stop(lane, "the settings of what agents run on could not be read")
+                said.append("%s stopped: %s" % (name_of(lane, True), why_not.splitlines()[0] if why_not else "no settings"))
+                continue
+            said += open_lane(b, lane, state, settings)
+        said += note_same_files(read_board())
+        ids = set(lane["id"] for lane in board.under_way(read_board()))
+        for part in ("quiet", "sent"):
+            state[part] = {k: v for k, v in state[part].items() if k in ids}
+        remember(state)
+        return said, True
+    finally:
+        try:
+            os.remove(lock)
+        except OSError:
+            pass
+
+
+# ---- whether a goal is ready ----
+
+def parts_of(body):
+    """A goal's text by its headings, each as its lines, and the lines of its lists."""
+    parts, at = {}, None
+    for line in body.replace("\r", "").split("\n"):
+        if line.startswith("## "):
+            at = line[3:].strip().lower()
+            parts[at] = []
+        elif at is not None:
+            parts[at].append(line)
+    return parts
+
+
+def listed(lines):
+    return [m.group(1).strip() for m in (re.match(r"^\s*(?:[-*]|\d+[.)])\s+(?:\[[ xX]\]\s+)?(.+)$", line) for line in lines) if m]
+
+
+def mark_of(body):
+    """What the interview wrote of itself on the goal, as numbers by their names, or None when there was none."""
+    m = MARK.search(body)
+    if not m:
+        return None
+    return {k: int(v) for k, v in re.findall(r"([a-z-]+)=(\d+)", m.group(1))}
+
+
+def checklist(b, goal, body):
+    """The six lines of the checklist that are worked out, for a goal of the planner's file and its issue's text."""
+    parts, mark = parts_of(body), mark_of(body)
+    many = board._many
+    lines = []
+
+    def line(name, holds, says):
+        lines.append({"line": name, "holds": bool(holds), "says": says})
+
+    after = " ".join(x.strip() for x in parts.get("what i am after", []) if x.strip())
+    line("after", after, "it says what you are after" if after else "nothing is under 'What I am after'")
+    done = listed(parts.get("done when", []))
+    vague = not done or [x.lower().rstrip(".") for x in done] == ["not worked out yet"]
+    bucket = [x.lower().rstrip(".") for x in done] == ["i say it is done"]
+    if vague:
+        line("done-when", False, "not worked out yet")
+    elif bucket:
+        line("done-when", False, "a bucket has no end to walk through: a run of one is for later")
+    elif mark is None:
+        line("done-when", False, "%s, and nobody has asked whether an agent can check each: the interview does" % many(len(done), "line", "lines"))
+    elif mark.get("done-when") != len(done):
+        line("done-when", False, "%s now, and the interview saw %d: it is asked again" % (many(len(done), "line", "lines"), mark.get("done-when", 0)))
+    else:
+        line("done-when", True, "%s: %d an agent can check, %d for your eyes" % (many(len(done), "line", "lines"), mark.get("agent", 0), mark.get("eyes", 0)))
+    out_of_it = [x for x in listed(parts.get("not included", [])) if x.lower().rstrip(".") != "nothing named yet"]
+    line("not-included", out_of_it, many(len(out_of_it), "line", "lines") if out_of_it else "nothing is named")
+    if mark is None:
+        line("decided", False, "not interviewed yet")
+    else:
+        line("decided", True, "%d decided, %d left to the agents, %d kept for you" % (mark.get("decided", 0), mark.get("agents", 0), mark.get("kept", 0)))
+    left = [lane for lane in b["left"] if lane.get("goal") == goal["name"]]
+    busy = [lane for lane in board.under_way(b) if lane.get("goal") == goal["name"]]
+    unsaid = [lane["id"] for lane in left if board.kind_of(lane) == "worker" and "how_hard" not in lane and lane.get("issues")]
+    if not "".join(parts.get("plan", [])).strip():
+        line("plan", False, "it has no plan: 'plan the %s goal' makes one" % goal["name"])
+    elif not left and not busy:
+        line("plan", False, "nothing of its plan is on the planner's board")
+    elif unsaid:
+        line("plan", False, "%s %s not say how hard the work is" % (board._and(unsaid), "does" if len(unsaid) == 1 else "do"))
+    else:
+        line("plan", True, "%s left%s" % (many(len(left), "lane", "lanes"), ", %d under way" % len(busy) if busy else ""))
+    repos, missing = [], []
+    for lane in left + busy:
+        if board.kind_of(lane) == "worker" and lane["repo"] not in repos:
+            repos.append(lane["repo"])
+            main = main_of(lane["repo"])
+            if not main:
+                missing.append("%s has no clone on this machine" % lane["repo"])
+            elif not row(main, "Prove a change"):
+                missing.append("%s does not say how a change is proven: dev-setup adds the row" % lane["repo"])
+    if missing:
+        line("proven", False, "; ".join(missing))
+    elif not repos:
+        line("proven", False, "no item of its plan is on the planner's board")
+    else:
+        line("proven", True, "%s %s how a change is proven" % (board._and(repos), "says" if len(repos) == 1 else "say"))
+    return lines
+
+
+def goal_body(goal):
+    """The text of a goal's issue, read with gh from the repo its clone names."""
+    issue = goal.get("issue") or {}
+    main = main_of(issue.get("repo", ""))
+    status, url = run(["git", "-C", main, "remote", "get-url", "origin"]) if main else (1, "")
+    m = re.search(r"github\.com[:/]([^/\s]+)/([^/\s]+?)(?:\.git)?\s*$", url) if status == 0 else None
+    if not m:
+        raise Refused(["the repo of the %s goal, %s, has no clone here with a GitHub remote: give the issue's text as a file" % (goal["name"], issue.get("repo", "?"))])
+    status, text = run(["gh", "issue", "view", str(issue["number"]), "-R", "%s/%s" % (m.group(1), m.group(2)), "--json", "body", "--jq", ".body"])
+    if status != 0:
+        raise Refused(["gh could not read the goal's issue: %s" % (text.strip().splitlines() or ["it said nothing"])[-1]])
+    return text
+
+
+def ready(name, path=None):
+    """Work out a goal's checklist, write it in the planner's file, and give it in words."""
+    b = read_board()
+    goal = board._goal(b, name)
+    if path:
+        try:
+            with open(path, "rb") as f:
+                body = f.read().decode("utf-8-sig")
+        except OSError as e:
+            raise Refused(["%s cannot be read: %s" % (path, e)])
+    else:
+        body = goal_body(goal)
+    lines = checklist(b, goal, body)
+    lines += [line for line in goal.get("ready", []) if line["line"] == "how"]
+    change("set", "goals.%s.ready" % goal["name"], json.dumps(lines))
+    said = ["The %s goal, for a swarm:" % goal["name"]]
+    for line in lines:
+        said.append("  %s  %s: %s" % ("yes " if line["holds"] else "OPEN", board.LINE_SAYS[line["line"]], line["says"]))
+    if "how" not in [line["line"] for line in lines]:
+        said.append("  %s  %s: %s" % ("OPEN", board.LINE_SAYS["how"], "said when the run is started: each item, or only the end, and what is included"))
+    missing = [line for line in lines if not line["holds"]]
+    said.append("Ready for a run." if not missing else "Not ready: %s open." % board._many(len(missing), "line is", "lines are"))
+    return said
+
+
+# ---- the program ----
+
+def running():
+    """The terminal the program runs in, or "" when it does not run."""
+    status, text = run(["hc", "ls", "--label", "dev.swarm=1", "--json"])
+    try:
+        found = json.loads(text) if status == 0 else []
+    except ValueError:
+        found = []
+    found = found.get("terminals", []) if isinstance(found, dict) else found
+    me = os.environ.get("HC_TERMINAL_ID")
+    for got in found if isinstance(found, list) else []:
+        address = got.get("address") or got.get("terminal") if isinstance(got, dict) else None
+        if address and address != me and how_it_is(dict(got, state=got.get("state", "live"))) != "gone":
+            return str(address)
+    return ""
+
+
+def start():
+    """Open the program's tab, when it does not run yet."""
+    there = running()
+    if there:
+        return "The program runs already, in %s." % there
+    cmd = ["herdr-app", "do", "tab.new", "--name", "swarm", "--folder", slash(home()), "--focus", "false",
+           "--argv", json.dumps([sys.executable or "python", slash(os.path.abspath(__file__)), "watch"])]
+    status, text = run(cmd)
+    try:
+        got = json.loads(text)
+    except ValueError:
+        got = {}
+    if status != 0 or not isinstance(got, dict) or not got.get("terminal"):
+        raise Refused(["the terminal app opened no tab for the program: %s" % (text.strip().splitlines() or ["it said nothing"])[-1],
+                       "Until it runs, the planner does a round itself before each answer: python swarm.py tick"])
+    run(["hc", "label", str(got["terminal"]), "dev.swarm=1"])
+    return "The program runs in %s, in the tab 'swarm': a round every minute, until no goal is run by a swarm." % got["terminal"]
+
+
+def watch(every=60, rounds=None, sleep=time.sleep):
+    """A round every so often, until no goal is run by a swarm three rounds in a row."""
+    me = os.environ.get("HC_TERMINAL_ID")
+    if me:
+        there = running()
+        if there:
+            out("The program runs already, in %s." % there)
+            return 0
+        run(["hc", "label", me, "dev.swarm=1"])
+    out("%s  The program that fills a run's places. A round every %d seconds." % (time.strftime("%H:%M"), every))
+    idle = done = 0
+    while rounds is None or done < rounds:
+        done += 1
+        try:
+            said, runs = tick()
+        except Refused as e:
+            said, runs = ["Refused: " + " ".join(line.strip() for line in e.lines)], True
+        idle = 0 if runs else idle + 1
+        for line in said if runs else []:
+            out("%s  %s" % (time.strftime("%H:%M"), line))
+        if idle >= 3:
+            out("%s  No goal is run by a swarm any more: the program ends." % time.strftime("%H:%M"))
+            if me:
+                run(["hc", "label", me, "dev.swarm=0"])
+            return 0
+        sleep(every)
+    return 0
+
+
+def main(argv):
+    cmd, args = (argv[0], argv[1:]) if argv else ("", [])
+    takes = {"ready": (1, 2), "week": (0, 0), "message": (1, 1), "tick": (0, 0), "watch": (0, 1), "start": (0, 0), "files": (0, 0)}
+    if cmd in ("-h", "--help", "help", ""):
+        out(__doc__.strip())
+        return 0 if cmd else 2
+    if cmd not in takes or not takes[cmd][0] <= len(args) <= takes[cmd][1] or (cmd == "watch" and args and not args[0].isdigit()):
+        out("Not a command of swarm.py: %s\n\n%s" % (" ".join(argv), __doc__.strip()))
+        return 2
+    try:
+        if cmd == "ready":
+            out("\n".join(ready(*args)))
+        elif cmd == "week":
+            week = week_now(read_board())
+            if week is None:
+                out("No session shows how much of the week is used.")
+                return 1
+            out(str(week))
+        elif cmd == "message":
+            b = read_board()
+            lanes = board.under_way(b) + b["left"]
+            hits = board._called(lanes, args[0])
+            if len(hits) != 1:
+                raise Refused(["there is no lane %s" % args[0]])
+            lane = lanes[hits[0]]
+            lane = dict(lane, number=lane.get("number", 0))
+            main_folder = main_of(lane["repo"])
+            held = worktree_of(main_folder, lane) if main_folder else None
+            folder, slug = held or ((worktrees_folder(main_folder) if main_folder else "<the worktrees folder>") + "/" + slug_of(lane), slug_of(lane))
+            out(first_message(b, lane, folder, slug, new=not held))
+        elif cmd == "tick":
+            out("\n".join(tick()[0]) or "Nothing to say.")
+        elif cmd == "watch":
+            return watch(int(args[0]) if args else 60)
+        elif cmd == "start":
+            out(start())
+        elif cmd == "files":
+            found = same_files(read_board())
+            for lane, other, theirs, files in found:
+                out("%s and %s: %s" % (name_of(lane), "lane %d" % theirs["number"] if theirs else other, ", ".join(files)))
+            if not found:
+                out("No lane of a run changes a file that other work changes too.")
+        return 0
+    except (Refused, models.Refused) as e:
+        out("Refused:")
+        for line in e.lines if isinstance(e, Refused) else str(e).splitlines():
+            out("  " + line)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

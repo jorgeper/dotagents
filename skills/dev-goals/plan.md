@@ -138,7 +138,9 @@ It is a conversation, and it takes reading: the planner opens a thinker for it (
    `del(.open, .plan)` line.
 2. **Finish the goal's text** with the person, where it is still vague: "Making one", step 4, in `SKILL.md`.
 3. **The items it needs:** each something the person could notice or try, or that another one needs first.
-   An issue that is there already and fits is used, and not filed again.
+   An issue that is there already and fits is used, and not filed again. Say of each whether it is light,
+   usual or hard, and why (`dev-issues`, "How hard it is"): the code was read for this, and the planner
+   will not read it.
 4. **The lanes:**
    - **Small things that touch the same part are one lane**, tried once. A lane is no bigger than the
      person can try in one go.
@@ -154,11 +156,12 @@ It is a conversation, and it takes reading: the planner opens a thinker for it (
    - **The order** is the one the person would want when only one could run at a time: first what others
      need, then what they feel most.
 5. **Show the whole breakdown once**, before anything is filed: the goal's text where it changed, the lanes
-   with their issues, those that are new with the title each would get, and why each one that waits does. Say
-   in a sentence how many can start at once.
+   with their issues, those that are new with the title each would get, which work is light or hard, and
+   why each one that waits does. Say in a sentence how many can start at once.
 6. **On their yes, all of it:** file the new issues under the goal (`dev-issues`, "Filing one"), put those
-   that were there under it, set "blocked by" for each `Needs` between two issues, then write the
-   goal's text and its plan in one change ("Changing one"). The one yes is for all of these.
+   that were there under it, write how hard it is on each that does not say, set "blocked by" for each
+   `Needs` between two issues, then write the goal's text and its plan in one change ("Changing one").
+   The one yes is for all of these.
 
 The goal stays in the place it has. When that is later, say that nothing is offered from it until it is next
 or now.

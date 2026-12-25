@@ -1,6 +1,6 @@
 ---
 name: dev-issues
-description: Use when the person asks to see or browse a repo's GitHub issues ("show me the issues", "the open issues", "show me the video issues", "show me issue 19") or to file one ("file an issue for that", "create an issue for the banner that stays up", "add that to issue 19"). Not for starting work on one (dev-start).
+description: Use when the person asks to see or browse a repo's GitHub issues ("show me the issues", "the open issues", "show me the video issues", "show me issue 19"), to file one ("file an issue for that", "create an issue for the banner that stays up", "add that to issue 19"), or says how hard one is ("18 is light", "that one is hard work"). Not for starting work on one (dev-start).
 ---
 
 # The issues
@@ -66,6 +66,7 @@ Asking for an issue is the yes for filing it. A bug only mentioned in passing is
 1. **Look for one that already says it:** `gh issue list --state all --search "<words>"`. When there is
    one, name it and ask whether to add to it (`gh issue comment <n>`) or file a new one.
 2. **Write it** for someone who was not in this conversation:
+   - its first line, and an empty line after it: how hard the work is ("How hard it is", below);
    - the title: what a person sees go wrong, or what they could do, in a few words;
    - the body: what happens and what should, how to see it, and every decision already made about it in
      this conversation. Leave out how to build it unless that was decided.
@@ -75,7 +76,54 @@ Asking for an issue is the yes for filing it. A bug only mentioned in passing is
 4. **Read it for secrets and personal data** before it leaves, as the global rules say, then
    `gh issue create -R <owner>/<repo> --title "<title>" --body-file <a file in the scratch folder> --parent <the goal's url>`,
    with `--label bug` where step 2 says so, and without `--parent` when it goes under no goal.
-5. **Say** its number as a link and what it is, then in one line the goal it was filed under, by its short
-   name, and that this goal is next or later when it is not now. Filed under none, say that. Then what
-   could be done next: "work on <n>" to start it (with the others of its lane, when it joined one), or nothing,
-   when the person said it is for later or it has to wait for another one.
+5. **Say** its number as a link and what it is, with how hard you wrote that it is when that is not usual.
+   Then in one line the goal it was filed under, by its short name, and that this goal is next or later when
+   it is not now. Filed under none, say that. Then what could be done next: "work on <n>" to start it (with
+   the others of its lane, when it joined one), or nothing, when the person said it is for later or it has
+   to wait for another one.
+
+## How hard it is
+
+An issue says whether its work is light, usual or hard, and why, so that a model can be picked for its
+session. Whoever files or plans it has read the work. The planner reads titles only, and cannot know.
+
+| | The work |
+|---|---|
+| `light` | a wording fix, or a clear bug in one place |
+| `hard` | the cause is unknown, or several parts change at once |
+| `usual` | everything else, and whenever you cannot tell |
+
+It is the **first line of the issue's body**, written exactly so, since a script reads it:
+
+```markdown
+How hard: hard, nobody knows the cause yet.
+```
+
+- **The reason is a few words** about the work, on the same line.
+- **No issue says which model or effort to work it with**, in this line or below: what light, usual and hard
+  work runs on is the person's setting. Only when the person named one for this very issue does the text say
+  so, in a sentence of its own and as their word.
+- **An issue with no such line is usual.** Do not go through old ones to add it. One that is planned or
+  worked out anew gets it, since it was read for that.
+- **A goal has none:** nobody works on a goal itself.
+- **The person's word counts over the one that is there.** "18 is light" is the yes for writing it, with their
+  reason, or `the person said so`. No model changes in a session that is open already.
+
+For a script, the first line of the body that fits is the one that counts:
+
+```
+^How hard: (light|usual|hard)(?:, (.+?))?\.?$
+```
+
+```sh
+# reading it, with the title and without the rest of the text. null: it does not say, so it is usual
+gh issue view <n> -R <owner>/<repo> --json title,state,body --jq \
+  '{title, state, how_hard: [.body | gsub("\r";"") | split("\n")[] | select(test("^How hard: (light|usual|hard)\\b"))][0]}'
+# writing it on an issue that is there: put the line first with an empty line after it,
+# or in the place of the one it has, and change nothing else
+gh issue view <n> -R <owner>/<repo> --json body --jq .body > <scratch folder>/issue.md
+gh issue edit <n> -R <owner>/<repo> --body-file <scratch folder>/issue.md
+```
+
+Read it right before it is written, and read it back after. On Windows run these in Git Bash: Windows
+PowerShell's `>` puts a mark before the first line, and the line is then no longer found.

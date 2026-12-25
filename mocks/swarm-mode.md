@@ -170,10 +170,11 @@ that would collide, turning the dial, or reaching the goal.
 
 - **It fills each free place.** When a place is free, the lanes of a swarm goal up to the cut-off start
   with no "go". What can start, in which order and why another has to wait is worked out as today.
-- **One dial for everything.** The places are filled goal after goal, in the order of the goals that are
-  now. A lane of a manual goal up to the cut-off is on offer and waits for "go", and keeps its place
-  while it does. So the order of the goals says who gets a free place: "search first" gives it to the
-  swarm.
+- **The swarm has places of its own**, picked by the person on 25 December 2026: a count for manual work
+  and a count for the swarms ("three for me, two for the swarm"). Neither waits for the other: a manual
+  lane that is on offer holds none of the swarm's places, and a swarm takes none of the person's. With
+  more than one swarm goal the swarm's places are filled goal after goal, in the order of the goals that
+  are now. What would collide holds across both counts.
 - **It opens each lane's session** on what its row says, with the steps that the goal's stops give.
 - **It checks what a session reports**, as today: landed is read from the repo, a release from its tag.
 - **It starts a session over, once.** A lane whose session ended without a word gets a new one in the same
@@ -229,6 +230,23 @@ A run works the plan the person approved. An issue that is filed under the goal 
 started by the run, and is not added to one of its lanes. It stands at the end, outside the plan, and the
 planner offers it: "take it in", or leave it for after.
 
+### The person's own work beside a run
+
+The person goes on working while a goal runs, in the same repo too. Picked by them on 25 December 2026.
+
+- **What the plan knows** is as today: a lane of theirs that would collide with one of the swarm's is
+  said when they say "go", and "run it anyway" is their word. A swarm starts no lane beside one of theirs
+  that it would collide with.
+- **What no plan knows** shows when the second of the two lands. Each item has its own worktree, so
+  nothing breaks before that.
+- **Theirs wins.** A swarm's lane never changes back what the person landed or is working on. It takes it
+  in, runs the checks and uses the item again, at the commit that lands. Where both cannot be had it
+  stops and asks: that is the last line of the test above.
+- **The planner sees it earlier.** It reads which files each lane under way has changed, from the lane's
+  worktree, and says once when a lane of the person's and one of a swarm's change the same file. It says
+  so on both lanes, and stops nobody.
+- **Before a big change of their own** the person says "hold search", and "go on with search" after it.
+
 ## Where a run stops for the person
 
 | | What | Where it shows |
@@ -247,7 +265,7 @@ the planner's page or in its tab is one of the picks.
 
 ## What limits a run
 
-- **How many at once**: the dial, as today.
+- **How many at once**: the swarm's own count, beside the person's. "Two for the swarm" sets it.
 - **A line on the week.** Beside the count: "nothing new past 70%". Once that share of the week's limit is
   used, a swarm starts nothing. What is under way finishes. The person's own "go" still starts a lane. It
   is said in words: "stop at 80%".
@@ -362,7 +380,7 @@ sentence what just happened. Everything on the page can be pressed, and the term
 | 4 | It runs by itself | a place is filled with no "Go", and the plan's rules still hold |
 | 5 | It asks me | what nobody saw coming: the test, and where the person answers |
 | 6 | A stop at each item | the same run with every item shown. It is also the night that `#41` asks for |
-| 7 | Beside my manual work | one dial for a manual goal and a swarm |
+| 7 | Beside my manual work | a manual goal and a swarm at once. The picked one, places of its own for the swarm, is under the switch "The places" until the mock's next round |
 | 8 | Something comes up | an issue that comes later, and a session that died |
 | 9 | The limits | the line on the week, and the 5-hour limit in the night |
 | 10 | Hold it, or take it back | one sentence each, and what happens to each lane |
@@ -372,8 +390,8 @@ sentence what just happened. Everything on the page can be pressed, and the term
 ### To pick
 
 Each is a switch in the mock, and changes it at once. The first of each is what this spec recommends and
-describes. **1 and 2 are picked**, by the person on 25 December 2026: the bolt, in the glow. The mock
-opens on the first of each until its next round.
+describes. **1, 2 and 6 are picked**, by the person on 25 December 2026: the bolt, in the glow, and
+places of its own for the swarm. The mock opens on the first of each until its next round.
 
 | | The pick | The choices |
 |---|---|---|
@@ -382,7 +400,7 @@ opens on the first of each until its next round.
 | 3 | The word under a goal | **None**: the pill says it. Or "manual" or "swarm", where "by hand" stands today |
 | 4 | The stops I can name | **Two, and any lane by name.** Or three: also "what I would see", where an item that gets a changelog line stops and the others land |
 | 5 | Where I answer a session of a run | **On the planner's page**, with its own choices as buttons, and my words are passed on. Or in its tab, as today |
-| 6 | The places | **One dial for everything.** Or places of its own for the swarm, beside the manual ones |
+| 6 | The places | **Places of its own for the swarm**, picked, beside the manual ones, over what this spec recommended: the person works on while a goal runs, and neither waits for the other. Not picked: one dial for everything |
 | 7 | What holds a run back | **A line on the week.** Or a share for this run ("search may take 15%"), which counts my other work in, since nobody can tell the two apart. Or the count alone |
 | 8 | What landed without me | **Gathered for the end**: one line counts it, and the list is a press away. Or told as each one lands, each waiting for "got it" |
 | 9 | A run's sessions in the list | **One line that counts them**, which unfolds. Or a row each, as today |

@@ -131,6 +131,7 @@ class Rules(unittest.TestCase):
         self.assertIn("kinds.worker.effort", bad(lambda s: s["kinds"].update(worker=models.on("sol", "max"))))
         self.assertIn("families.claude.hard", bad(lambda s: s["families"]["claude"].pop("hard")))
         self.assertIn("families.codex", bad(lambda s: s["families"].update(codex=[])))
+        self.assertIn("medium", bad(lambda s: s["families"]["codex"].update(efforts=["low", "high"])))
         self.assertIn("another family", bad(lambda s: s["families"]["codex"]["models"].update(opus={"id": "x", "name": "X"})))
         self.assertIn("claude", bad(lambda s: s["families"].pop("claude")))
         for junk in ([], None, "x", {"version": 1}, {"version": 1, "families": {"claude": 3}, "kinds": {}}):
@@ -228,7 +229,7 @@ class File(unittest.TestCase):
         self.assertEqual([p.name for p in self.path.parent.iterdir()], ["models.json"])
 
     def test_words_that_are_no_command(self):
-        for args in ((), ("argv", "cook"), ("set", "worker"), ("argv", "worker", "easy"), ("sets",)):
+        for args in ((), ("argv", "cook"), ("set", "worker"), ("argv", "worker", "easy"), ("argv", "worker", "--mod", "opus"), ("sets",)):
             self.assertEqual(self.run_it(*args).returncode, 2, args)
         self.assertFalse(self.path.exists())
         self.assertIn(b"kinds", self.run_it("fields").stdout)

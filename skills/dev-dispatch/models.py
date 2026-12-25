@@ -95,8 +95,9 @@ families   the families of models, by a word of their own. "claude" is the one t
              a setting each, with a model of this family: what a worker that is picked runs on. They are
              kept while the workers are fixed.
   name       "Claude Code".            }  These three are the script's own for the family claude, which it
-  efforts    the least first.          }  puts right when it has newer ones. Whoever else writes the file
-  models     by their word. Each:      }  leaves them as they are.
+  efforts    the least first, with     }  puts right when it has newer ones. Whoever else writes the file
+             medium among them.        }  leaves them as they are.
+  models     by their word. Each:      }
     id         what the harness takes ("claude-opus-5-6").
     name       "Opus 5.6".
     best       what it is best at, in a few words.
@@ -178,7 +179,7 @@ def check(settings):
     for word, family in families.items():
         where = "families.%s" % word
         if not _family(family):
-            errs.append("%s has to have a name, efforts, and models that each have an id and a name" % where)
+            errs.append("%s has to have a name, efforts with medium among them, and models that each have an id and a name" % where)
             continue
         errs += ["%s.models.%s is in another family too" % (where, model) for model in family["models"] if model in words]
         words.update(family["models"])
@@ -199,7 +200,7 @@ def _family(family):
     if not isinstance(family, dict) or not isinstance(family.get("name"), str):
         return False
     efforts, models = family.get("efforts"), family.get("models")
-    return (isinstance(efforts, list) and bool(efforts) and all(isinstance(e, str) for e in efforts)
+    return (isinstance(efforts, list) and "medium" in efforts and all(isinstance(e, str) for e in efforts)
             and isinstance(models, dict) and bool(models)
             and all(isinstance(m, dict) and isinstance(m.get("id"), str) and isinstance(m.get("name"), str)
                     and m.get("most", efforts[-1]) in efforts for m in models.values()))
@@ -417,11 +418,11 @@ def main(args):
     if not args or args[0] in ("-h", "--help", "help"):
         say(__doc__.strip())
         return 0 if args else 2
-    parser = argparse.ArgumentParser(prog="models.py", add_help=False, allow_abbrev=False)
+    parser = argparse.ArgumentParser(prog="models.py", add_help=False)
     commands = parser.add_subparsers(dest="command", metavar="show, argv, set or fields")
     commands.add_parser("show", add_help=False)
     commands.add_parser("fields", add_help=False)
-    opened = commands.add_parser("argv", add_help=False)
+    opened = commands.add_parser("argv", add_help=False, allow_abbrev=False)
     opened.add_argument("kind", choices=KINDS)
     opened.add_argument("level", nargs="?", choices=LEVELS)
     opened.add_argument("--model")

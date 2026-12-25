@@ -55,6 +55,7 @@ def line($l): [.body | split("\n")[] | select(startswith($l)) | ltrimstr($l) | g
   open: [.subIssues.nodes[] | select(.state=="OPEN") | {item: "\(.repository.nameWithOwner)#\(.number)", title,
     waits_for: [.blockedBy.nodes[] | select(.state=="OPEN") | "\(.repository.nameWithOwner)#\(.number)"]}],
   plan: ([.body | gsub("\r";"") | split("\n## ")[] | select(startswith("Plan\n")) | ltrimstr("Plan\n")][0])}
+| .boxes = [.plan // "" | split("\n")[] | select(startswith("- [ ] ")) | ltrimstr("- [ ] ")]
 | if .place == "later" then del(.open, .plan) else . end
 | if $s.issueCount > $read then .goals_not_read = $s.issueCount - $read else . end'
 ```
@@ -67,14 +68,15 @@ def line($l): [.body | split("\n")[] | select(startswith($l)) | ltrimstr($l) | g
 - **`place`** is what counts, and `label` what its issue has ("Now, next and later").
 - **`open`** is what is left under it, and `waits_for` what an item is blocked by.
 - **`plan`** is the text of its plan, or null. `plan.md` says how it is read, and what can start.
+- **`boxes`** names each lane of its plan that has something left to do which no issue says, a release or an
+  install.
 - **A goal that is later has neither `open` nor `plan`**: later is out of sight, and every answer would
   carry it. When one of those is asked about or is about to be changed, leave out the line with
   `del(.open, .plan)`.
 - **`below`** names each item, open or closed, that has open issues under it, and how many. It is empty
   where the rule was kept ("Putting an issue under a goal"). Where it is not: "An issue found under a
   goal's item".
-- **Everything under a goal is done** when `done` is `of`, `of` is not 0, `below` is empty, and no lane of
-  its plan has an open box.
+- **Everything under a goal is done** when `done` is `of`, `of` is not 0, and `below` and `boxes` are empty.
 - **Nothing is cut short unseen.** The call reads 50 goals, and all the items of each: GitHub takes no more
   than 100 under one issue. With more than 50 goals open, each line has `goals_not_read`. Say then how many
   were not read, and that goals which are reached or were given up could be closed. Say no order and no
@@ -96,7 +98,7 @@ one line that counts the rest. An empty group is said in a word ("Now: none").
 
 ```
 Now:
-1. **fixes** `jackrabbit #49`: 5 of 21 done.
+1. **fixes** `street #30`: 5 of 21 done.
 2. **icon** `spacemonkey #44`: 0 of 7 done.
 
 Next:
@@ -161,8 +163,9 @@ an issue among the `open` of no goal that is now. With no goal now, nothing is o
 ## Making one
 
 Any session the person asks may make one. The planner opens a thinker for it (`thinker.md` of the
-`dev-dispatch` skill): a goal is worked out in a conversation. A vague one takes no conversation, and is
-filed by whoever was asked, the planner too.
+`dev-dispatch` skill): a goal is worked out in a conversation. A vague one is not: whoever was asked, the
+planner too, files it at once from the words they said, with steps 1 to 3 and the form of step 5. Asking for
+it, or the yes to "Shall I start a goal for it?", is the yes for filing it.
 
 1. **What kind is it?** One with an end; a bucket ("everything that is wrong in Pasta"); or a vague one,
    when the person wants it kept and not worked out now ("just note it", "for later").
@@ -234,12 +237,13 @@ it. Read the open goals first, the later ones too, and take the first of these t
 2. **It is a small fix that fits none:** it goes under that app's **fixes goal**, the open goal in the app's
    repo whose short name is `fixes` or ends in ` fixes`. The app is the one the person sees go wrong, also
    when the change is in another repo. They are told, not asked. With no such goal, make it first ("A fixes
-   goal").
+   goal", below).
 3. **It is bigger and new:** something they could not do before, that takes several issues or a talk to
    settle, and that no goal is after. Only then ask, once, before anything is filed: "That is new, and fits
    none of your goals. Shall I start a goal for it, for next or for now?" On a yes it is filed as a goal
-   ("Making one"): vague, in their words, unless they want to work it out at once. On a no, nothing is
-   filed, unless they want the issue all the same: then it is filed with no goal, and that is said.
+   ("Making one"): vague, in their words, unless they want to work it out at once. On a no there is no goal:
+   an issue they had asked for is filed under none, and that is said. An idea they only mentioned is not
+   filed.
 
 What is neither small nor new, a change to something that is there, goes with the fixes when it is one
 issue. When you cannot tell a fix from something bigger, it is a fix: under the wrong goal it is moved with
@@ -258,7 +262,9 @@ gh issue create ... --parent <the goal's url>
   there and that it fits, or is filed as ever: no goal is made there and nothing is asked.
 
 **A fixes goal** is made without a question, the first time an app needs one, in the app's repo and by the
-form in "Making one", with no label for its place, so it is later:
+form in "Making one", with no label for its place, so it is later. Look first in the repo itself, since the
+search may not know one that was made a moment ago:
+`gh issue list -R <owner>/<repo> --label goal --state open --json number,body`.
 
 - the title `Fix what is wrong in <app>`, and the short name `<app> fixes`;
 - "What I am after": "Small things that are wrong in \<app>, listed as I come across them and worked
@@ -323,7 +329,7 @@ line, and what to say when it is reached.
    gh search issues "reason:completed" --owner <owner> --label goal --state closed --json repository,number,title,body,closedAt
    ```
 2. **Name what is still open under it**, before anything else: each item, a few words and its number,
-   what is open below an item (`below`), and a lane of its plan whose box is not ticked.
+   what is open below an item (`below`), and what is in `boxes`.
 3. **Close it**, with a comment:
 
    ```sh

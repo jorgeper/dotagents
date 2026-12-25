@@ -94,8 +94,7 @@ uncommitted changes: that is work in progress, running where the app is really u
   install is not installed until the person says so.
 - **A worktree's build is a try.** Say that the app now runs work in progress, and that "install main" or
   "install the release" ends the try. `dev-done` offers it when the worktree is landed.
-- **A release that was installed** may be what a lane with a box in a goal's plan stands for: tick it then
-  (`plan.md` of the `dev-goals` skill, "Changing one").
+- **After a release's install:** `plan.md` of the `dev-goals` skill, "Ticking a box".
 - **Never work around a refusal.** A flag that skips a check is the person's to say.
 - **A releaser** (its first message said so, or its terminal has the label `dev.run`) ends as `releaser.md`
   in the `dev-dispatch` skill's folder says, with no options.

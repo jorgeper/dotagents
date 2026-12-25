@@ -233,6 +233,9 @@ is left under each (`dev-goals`, "The goals, and how far each is").
   an open issue blocks comes after both, and its `why` says what it waits for. What blocks an item
   under no goal is not read. This sets the order of what is offered and recommended, and holds nothing
   back: the person may start anything.
+- **Nothing is offered from a goal that is later:** it is out of sight until the person asks. The call has
+  no items for such a goal, so an issue that is in none of its goals may still be under one: `gh issue view
+  <n> -R <owner>/<repo> --json parent` says so.
 - **Why now** is one short sentence. A lane whose item is under a goal names the goal first, by its
   short name: "Serves the search goal. Nothing else touches Pasta." That is for the answer: the
   file's `why` leaves the goal out, since the panel finds it from the lane's issues and shows it.
@@ -273,7 +276,8 @@ beside what was on offer already.
      --jq '.[] | select([.labels[].name] | index("goal") | not) | "\(.repository.name) #\(.number) \(.title)"'
    ```
 
-   - Not a find: what a lane, an offer or a line of `could` has already, an item a session is on, and an
+   - Not a find: what a lane, an offer or a line of `could` has already, an item a session is on, an item of
+     a goal that is later (run the call for the goals without its `del(.open, .plan)` line, to know them), and an
      issue of a repo that is not in the clones folder or not set up for the dev skills, since no session
      can be started for it.
    - A find like any other: an item whose worktree has no session, what `plan` holds that can start by now,

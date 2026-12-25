@@ -241,7 +241,7 @@ with nothing to say is left out, and a thing is said in one part only.
 | | 🏷️ **Issues:** | every issue the answer names, each once: its number and a few words | `issues` |
 | Last | 🧭 **For you:** | one line that counts the two halves. In every answer | |
 
-It has no 🚧 part: the board is that list. It has none for the open goals either: "show me the goals" is
+It has no 🚧 part: the board is that list. It has none for the open goals either: "show me my goals" is
 answered under 💬, as `dev-goals` says.
 
 **A line that asks tells its story first:** where its item stands, then `**It asks:**` and the

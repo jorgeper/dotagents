@@ -6,14 +6,17 @@ What changed for the people who use dotagents, newest first.
 
 ### Added
 
-- Your goals now have a place: now (three at most, in an order), next, or later. Say it to any session: "count now", "icon first", "fixes later". A fourth cannot be made now: you are asked which one goes. "Show me my goals" gives the ones that are now, in order, then the next ones, and counts the later ones. The place is a label on the goal's issue (`now 1`, `now 2`, `now 3`, `next`), so it is the same on every machine. The goals you have today are later until you say otherwise.
-- A goal can have a plan. Say "plan the away goal", and a session works it out with you: its lanes in order, which one needs another one first, and which would collide because both change the same thing, with what that is. You see the whole breakdown once, and one yes files the issues and writes the plan on the goal's issue, where you can read it on GitHub. "Show me the plan of the away goal" says what can start and what has to wait, and why.
-- A goal may now be vague, an idea you want kept until you work it out, or a bucket with no end, such as the fixes of one app.
+- Say which goals you are on, to any session: "count now", "icon first", "fixes later". Three at most are now, in an order, and the others are next or later; the goals you have today are later until you say otherwise.
+- "Show me my goals" gives the ones that are now, in order, then the next ones, and only counts the later ones.
+- A goal can have a plan: say "plan the away goal", and a session works out its lanes with you, in order, with which one needs another first and which would collide. One yes files the issues and writes the plan on the goal's issue.
+- "Show me the plan of the away goal" says what can start and what has to wait, and why.
+- A goal may now be vague, an idea kept until you work it out, or a bucket with no end, such as the fixes of one app.
 
 ### Changed
 
-- What you ask for lands under a goal without your doing it. It goes under the goal it fits, and a small fix that fits none goes under that app's fixes goal, which is made when there is none. You are told which, and not asked. Only something bigger and new is asked about, once: whether to start a goal for it, for next or for now. Before, an issue that plainly served no goal was filed under none.
-- Work outside the goals that are now is done when you ask for it, and a few words say that it is outside. You are no longer warned about having more than three goals open.
+- What you ask for lands under the goal it fits, and a small fix that fits none under that app's fixes goal, which is made when there is none. You are told which, and asked only about something bigger and new: whether to start a goal for it.
+- Work outside the goals that are now is done when you ask for it, and a few words say that it is outside. The planner offers nothing from a goal that is later.
+- You are no longer warned about having more than three goals open.
 - "Where am I" shows the goals that are now and next, and only counts the later ones.
 
 ## 1.3.0 - 2026-12-24

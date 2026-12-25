@@ -100,8 +100,7 @@ run it in the main checkout.
    When the **Release** row says a workflow makes the release, leave `gh release create` to it: watch its
    run (`gh run watch --exit-status <id>`) and check that every file the row lists is on the release.
 5. **Check it is there:** `gh release view vX.Y.Z --json url,tagName`. Only then say it is released, with
-   the link. When this release is a lane with a box in a goal's plan, and nothing more is to be done in
-   that lane, tick it (`plan.md` of the `dev-goals` skill, "Changing one").
+   the link. Then `plan.md` of the `dev-goals` skill, "Ticking a box".
 6. **When a step after the tag fails**, say what failed and the choices: fix it on `main` and cut the next
    version, or delete the tag and the release. Do neither unasked.
 

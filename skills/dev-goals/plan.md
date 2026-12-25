@@ -15,18 +15,18 @@ may read it, and the person reads the same lines on GitHub:
 ```markdown
 ## Plan
 
-- **rows**: every session has the same two-line row.
-  - Issues: jorgeper/jackrabbit#48, jorgeper/jackrabbit#51, jorgeper/jackrabbit#53
-- **planner page**: the planner's page in four sections.
-  - Issues: jorgeper/jackrabbit#47, jorgeper/jackrabbit#54
-- **goals view**: count, close and reopen a goal there.
-  - Issues: jorgeper/jackrabbit#45, jorgeper/jackrabbit#58
-  - Would collide with **rows**: both change how a row is drawn.
-- **lane numbers**: the planner writes its lanes by number.
-  - Issues: jorgeper/dotagents#51
-  - Needs **planner page** first: its look has to be picked.
-- [ ] **release**: release jackrabbit and install it.
-  - Needs the rest first.
+- **search box**: a box above the list that finds a paste as I type.
+  - Issues: jorgeper/pasta#18, jorgeper/pasta#21, jorgeper/pasta#22
+- **dates**: say a day or a month, and see the pastes of then.
+  - Issues: jorgeper/pasta#19, jorgeper/pasta#24
+- **match marks**: the words that were found are marked in the list.
+  - Issues: jorgeper/pasta#20
+  - Would collide with **search box**: both change how a row of the list is drawn.
+- **shared parser**: tofu reads a date in words, for every app.
+  - Issues: jorgeper/tofu#31
+  - Needs **dates** first: its words have to be picked.
+- [ ] **release**: release pasta and install it.
+  - Needs all above first.
 ```
 
 | Line | Its form |
@@ -35,7 +35,7 @@ may read it, and the person reads the same lines on GitHub:
 | A lane with something to do that no issue says, a release or an install | the same, with a box first: `- [ ] **<name>**: ...`. Ticked (`- [x]`) once that is done |
 | Its issues | `  - Issues: <owner>/<repo>#<n>, <owner>/<repo>#<n>`. Always with the owner and the repo: GitHub shows it as a link, and short where it can |
 | It needs another lane first | `  - Needs **<name>** first: <why>.` A line for each lane it needs. The reason may be left out: `  - Needs **<name>** first.` |
-| It needs every other lane first | `  - Needs the rest first.` One lane that is not done may say it, since two would wait for each other |
+| It needs every lane that stands above it | `  - Needs all above first.` For a release, which takes in what was planned before it |
 | It would collide with another | `  - Would collide with **<name>**: <what both change>.` A line for each. What both change is never left out: it is what running them side by side will cost |
 
 - **A name** is one to three words in small letters, with no `*` in it, and no other lane of the plan has
@@ -54,7 +54,7 @@ For a script, line by line, where `<issue>` is `[\w.-]+/[\w.-]+#\d+` and `<what>
 ```
 ^- (?:\[([ xX])\] )?\*\*([^*]+)\*\*: (.+)$
 ^  - Issues: (<issue>(?:, <issue>)*)$
-^  - Needs (?:<what>|the rest) first(?:: (.+))?\.$
+^  - Needs (?:<what>|all above) first(?:: (.+))?\.$
 ^  - Would collide with (?:<what>): (.+)\.$
 ```
 
@@ -78,10 +78,12 @@ A lane that is not done **has to wait** for the first of these that holds, and o
    - A `Needs` line names a lane that is not done and has a box, or the lane it stands in has a box.
      Between two lanes that are issues and no more, the line only says why, and GitHub's "blocked by"
      is what holds the lane back.
-   - It needs the rest, and another lane is not done, one that the plan does not have included.
-2. **It would collide with another one** that is not done, since both change the same thing. The person may
-   say "run it anyway". The line stands once, on the lane that comes later in the plan, and is true of
-   both: when that one was started first, the other waits for it.
+   - It needs all above, and a lane that stands above it in the plan is not done. An item that the plan
+     does not have stands at the end, so it holds no release up: a fixes goal gets new ones all the time.
+2. **It would collide with another one**, since both change the same thing. The person may say "run it
+   anyway". The line stands once, on the later of the two in the plan. That lane waits until the one it
+   names is done. The one it names waits only while the later one is under way, because it was started
+   first.
 
 An issue named in the place of a lane is done when it is closed.
 
@@ -93,19 +95,19 @@ away goal".
 
 ## Showing one
 
-"Show me the plan of the fixes goal": what is left, in order, in two groups. A lane is a line: its name,
+"Show me the plan of the search goal": what is left, in order, in two groups. A lane is a line: its name,
 a few words and its issues. A group with nothing in it is left out, unless it is the first: then say in a
 sentence why nothing can start.
 
 ```
 Can start:
-- **rows**: every session has the same two-line row, `jackrabbit #48`, `#51`, `#53`
-- **planner page**: the planner's page in four sections, `jackrabbit #47`, `#54`
+- **search box**: a box above the list that finds a paste as I type, `pasta #18`, `#21`, `#22`
+- **dates**: say a day or a month, and see the pastes of then, `pasta #19`, `#24`
 
 Has to wait:
-- **goals view**: count, close and reopen a goal there, `jackrabbit #45`, `#58`. Would collide with rows: both change how a row is drawn. You may run it anyway.
-- **lane numbers**: the planner writes its lanes by number, `dotagents #51`. Needs planner page first: its look has to be picked.
-- **release**: release jackrabbit and install it. Needs the rest first.
+- **match marks**: the words that were found are marked in the list, `pasta #20`. Would collide with search box: both change how a row of the list is drawn. You may run it anyway.
+- **shared parser**: tofu reads a date in words, for every app, `tofu #31`. Needs dates first: its words have to be picked.
+- **release**: release pasta and install it. Needs all above first.
 ```
 
 ## Working a goal out
@@ -126,8 +128,8 @@ It is a conversation, and it takes reading: the planner opens a thinker for it (
      nicer afterwards is no reason.
    - **Would collide** where both change the same thing: the same part of a page, the same function, the
      same section of a text. The same repo is not enough.
-   - **A release and its install** are a lane at the end of the work they belong to. It says `Needs the rest
-     first.` when that is everything in the goal, and names the lanes when it is not.
+   - **A release and its install** are a lane right after the work they belong to, and say `Needs all above
+     first.` Where only some of what is above belongs to it, the line names those lanes.
    - **No circle:** a lane never waits, through others, for itself.
    - **The order** is the one the person would want when only one could run at a time: first what others
      need, then what they feel most.
@@ -150,10 +152,12 @@ nothing:
 - **That lane is under way** (a `work/*` branch names one of its issues, or an issue in it is closed): it
   takes no more. The new issue is a lane of its own that would collide with it, with what both change.
 - **It needs another one first:** set "blocked by", as `SKILL.md` says ("The order").
-- **Anything else** is a lane of its own at the end. Write nothing: it is read as one without a line.
+- **Anything else** is a lane of its own at the end. Write nothing: it is read as one without a line. A
+  release that is in the plan does not wait for it. When the person wants it in that release, write its
+  lane above the release.
 
 A goal with no plan is given none for this. The line that says where the issue was filed also says the lane
-it joined ("Filed under the fixes goal `jackrabbit #49`, with the small bugs.").
+it joined ("Filed under the search goal `pasta #12`, with the search box.").
 
 ## Changing one
 
@@ -170,10 +174,17 @@ gh issue edit <n> -R <owner>/<repo> --body-file <scratch folder>/goal.md
   it back, and look that the whole text is there.
 - On Windows run these in Git Bash: Windows PowerShell's `>` puts a mark before the first line, and
   `Short name:` is then no longer found.
-- **A box is ticked by the session that ran what it stands for**, once that was checked: a release is on
-  GitHub, an install says its version. When the lane has a release and an install, both. A lane that
-  was only released keeps its open box.
 - **A lane is taken out** only when the person gives it up. One that is done stays. The lines that name
   a lane that is taken out go with it.
-- More work after the release that ended a plan gets a new lane for the next one, under another name
+- More work after a release in the plan gets a new lane for the next one, under another name
   ("release 2").
+
+## Ticking a box
+
+The session that ran a release or an install ticks the box that stands for it, with no question, once it was
+checked that it is there: the release is on GitHub, the install says its version. A releaser is such a
+session.
+
+`boxes`, in the call of `SKILL.md`, names every open one, of the goals that are later too. None that is about
+this app: nothing is to be done or said. A lane that stands for a release and an install is ticked after both, and
+keeps its open box after the first. It is one line of the plan: `- [ ]` becomes `- [x]` ("Changing one").

@@ -48,7 +48,7 @@ Newest first. One row per issue, nothing wrapped onto a second line where it can
   |---|---|
   | `in progress` and the worktree's name | a `work/*` branch's commits name it |
   | `built in part` | open, and commits on `main` name it: `git log --oneline -E --grep "#<n>\b" main` |
-  | `goal`, its place and how far it is ("goal, now: 2 of 5") | the label `goal`: `gh issue view <n> --json subIssuesSummary`. Its place is the label `now 1` to `now 3` or `next`, and later without one |
+  | `goal`, its place and how far it is ("goal, now: 2 of 5") | the label `goal`: its `place`, `done` and `of` in the one call of `dev-goals` |
   | `bug` | the label |
   | `open` | none of the above |
   | `closed` and the date | closed |
@@ -71,9 +71,7 @@ Asking for an issue is the yes for filing it. A bug only mentioned in passing is
      this conversation. Leave out how to build it unless that was decided.
    - the label `bug` for something that goes wrong, when the repo has that label.
 3. **Look at the open goals**, in one call, and find the one it goes under, as `dev-goals` says ("Putting
-   an issue under a goal"): the goal it fits, else the app's fixes goal for a small fix, straight under the
-   goal and never under one of its items. The person is told which, not asked. Only something bigger and
-   new, that fits none, is asked about first, once: whether to start a goal for it.
+   an issue under a goal"). That is nearly always told and not asked: it says when there is a question.
 4. **Read it for secrets and personal data** before it leaves, as the global rules say, then
    `gh issue create --title "<title>" --body-file <a file in the scratch folder>`.
 5. **Say** its number as a link and what it is, then in one line the goal it was filed under, by its short

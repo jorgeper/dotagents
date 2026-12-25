@@ -784,8 +784,8 @@ that goal's checklist (`goals.<name>.ready`) and nothing else.
 | a session of a run waits for the person: the mark of the global rules | its lane is `stopped`, with `needs` "its session waits for you", and the planner is sent a line |
 | a session waits at a question of its harness | its lane is `stopped`, with "its session waits at a question of its harness", and the planner is sent a line |
 | a session stopped with no word, and stays so for five minutes | it is told to go on, once. The second time its lane is `stopped`: "its session stopped twice without a word" |
-| a session stopped with no word, and a reviewer is at work on its item (a terminal with the label `dev.review` for its worktree) | nothing: it waits to be told, as `reviewer.md` says, and is not silent until the reviewer is through |
 | the same, and its own status line says that the 5-hour limit is used up | the limit stopped it: it is told to go on every half hour, until it works again, and that is not counted |
+| a session stopped with no word, and a reviewer is at work on its item (a terminal with the label `dev.review` for its worktree) | nothing: it waits to be told, as `reviewer.md` says, and is not silent until the reviewer is through |
 | a session ended | a new one is opened in the same worktree, once (`again` is 1), with the steps that are left. The second time its lane is `stopped`: "its session ended twice without a word" |
 | a lane that a run started has no session | its worktree, named `<its issues' numbers>-<its id>`, and its session, on what its row says, with all of its steps in the first message (`swarm.py message <lane>` prints it). The steps are then `given`, and the lane has its `terminal`. The session has the labels `dev.item`, `dev.planner` and `dev.swarm`, the goal's name |
 | a release or an install that the run includes is due | the planner is sent a line: a releaser is the planner's to open ("Running a lane") |

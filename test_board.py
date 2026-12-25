@@ -84,7 +84,12 @@ def of_case(case):
     there = set(case["under_way"]) | set(case["left"])
     b = board.empty()
     b["dial"]["lanes"] = case["dial"]
+    if "swarm" in case:
+        b["dial"]["swarm"] = case["swarm"]
     b["goals"] = [{"name": name, "issue": {"repo": "jackrabbit", "number": n}} for n, name in enumerate(case["goals"], 900)]
+    for goal in b["goals"]:
+        if goal["name"] in case.get("run", {}):
+            goal.update(dict({"run": "swarm", "stops": "the end", "included": "landing only", "since": "x"}, **case["run"][goal["name"]]))
 
     def lane(word):
         new = dict(copy.deepcopy(CASES["lanes"][word]), id=word)
@@ -101,14 +106,14 @@ def of_case(case):
             new.pop("collides_with", None)
         for tie in new.get("collides_with", []):
             tie["anyway"] = True
-        new.update(number=now["number"], state=now["state"], picked={"at": "x", "words": "go"},
+        new.update(number=now["number"], state=now["state"], picked=dict({"at": "x", "words": "go"}, **({"by": now["by"]} if "by" in now else {})),
                    steps=[dict(step, done=False, by="session") for step in new["steps"]])
         if now["state"] == "stopped":
             new["needs"] = "its item is not landed"
         if now.get("on_hold"):
             new["on_hold"] = True
         b["lanes"].append(new)
-    b["left"] = [lane(word) for word in case["left"]]
+    b["left"] = [dict(lane(word), **({"later": True} if word in case.get("later", []) else {})) for word in case["left"]]
     named = {(i["repo"], i["number"]) for _, i in board._named_issues(b)}
     b["issues"] = [{"repo": repo, "number": number, "title": "x"} for repo, number in sorted(named)]
     board.settle(b)
@@ -804,6 +809,280 @@ class Rule(unittest.TestCase):
             self.assertIn(why, str(e.exception))
 
 
+def ready(but=()):
+    """A checklist with every line that someone else than the script writes, each holding but those named."""
+    return [{"line": line, "holds": line not in but, "says": "what is there"} for line in board.LINES if line != "how"]
+
+
+def almanac():
+    """A board with a goal that is ready for a swarm and one that is manual. Made up."""
+    def item(word, title, number, goal="search", **more):
+        return dict({"id": word, "repo": "almanac", "title": title, "issues": [{"repo": "almanac", "number": number}], "goal": goal,
+                     "steps": [{"name": "start"}, {"name": "review"}, {"name": "fix"}, {"name": "stop for you"}]}, **more)
+
+    b = board.empty()
+    b["goals"] = [{"name": "search", "issue": {"repo": "almanac", "number": 12}, "ready": ready()},
+                  {"name": "fixes", "issue": {"repo": "almanac", "number": 30}}]
+    b["left"] = [
+        item("box", "the search box", 14),
+        item("dates", "search by date", 15),
+        item("marks", "match marks", 16, collides_with=[{"lane": "box", "both": "the list's rows"}]),
+        item("speed", "fast with many notes", 17, needs_first=[{"lane": "box", "why": "it measures the box"}]),
+        {"id": "almanac-out", "repo": "almanac", "title": "the release of Almanac", "issues": [], "goal": "search",
+         "steps": [{"name": "release 0.9.0", "by": "releaser"}], "needs_first": [{"lane": "speed"}, {"lane": "marks"}, {"lane": "dates"}]},
+        item("typo", "a typo in the footer", 31, goal="fixes"),
+    ]
+    b["issues"] = [{"repo": "almanac", "number": n, "title": "x"} for n in (12, 14, 15, 16, 17, 30, 31)]
+    board.settle(b)
+    return b
+
+
+class Swarm(unittest.TestCase):
+    """A goal that a swarm runs: what the file may say of it, and what follows."""
+
+    def test_what_follows_at_each_step(self):
+        for case in CASES["swarm"]:
+            with self.subTest("%s, step %d" % (case["scenario"], case["step"])):
+                b = of_case(case)
+                self.assertEqual(board.check(b), [])
+                plan = board.work_out(b)
+                self.assertEqual((plan["free"], plan["free_swarm"]), (case["free"], case["free_swarm"]))
+                self.assertEqual([lane["id"] for lane in plan["can"]], case["can"])
+                self.assertEqual([lane["id"] for lane in plan["auto"]], case["auto"])
+                self.assertEqual(told_by(b["left"], lambda lane: "number" in lane), case["go"])
+                wait = {lane["id"]: {board.held(b, lane)[0]: sorted(tie["lane"] for tie in board.held(b, lane)[1])} for lane in plan["wait"]}
+                self.assertEqual(wait, {k: {x: sorted(y) for x, y in v.items()} for k, v in case["wait"].items()})
+
+    def test_fill_starts_what_a_run_starts_by_itself_and_a_go_what_is_the_persons(self):
+        for case in CASES["swarm"]:
+            with self.subTest("%s, step %d" % (case["scenario"], case["step"])):
+                b = of_case(case)
+                new, why_not = board.fill(b, "x")
+                self.assertEqual(len(new), len(case["auto"]))
+                self.assertEqual(bool(why_not), bool(case["run"]) and not case["auto"])
+                started = [lane for lane in b["lanes"] if lane["id"] in case["auto"]]
+                self.assertEqual([lane["id"] for lane in sorted(started, key=lambda lane: lane["number"])], case["auto"])
+                self.assertTrue(all(board.by_run(lane) for lane in started))
+                board.settle(b)
+                self.assertEqual(board.check(b), [])
+                # What the run started took none of the person's places.
+                self.assertEqual(board.work_out(b)["free"], case["free"])
+                self.assertEqual(set(told_by(b["left"], lambda lane: "number" in lane)), set(case["go"]))
+                self.assertEqual(board.fill(b, "x")[0], [])
+
+    def test_a_board_with_no_run_says_nothing_of_a_swarm(self):
+        b = whole()
+        plan = board.work_out(b)
+        self.assertEqual((plan["swarm"], plan["free_swarm"], plan["auto"]), (0, 0, []))
+        self.assertEqual(board.fill(b, "x"), ([], ""))
+        self.assertNotIn("swarm", board.summary(b))
+
+    def test_a_run_is_refused_while_a_line_of_the_checklist_is_open(self):
+        b = almanac()
+        b["goals"][0]["ready"] = ready(but=("decided",))
+        with self.assertRaises(board.Refused) as e:
+            board.start_run(b, "search", "the end", "x")
+        self.assertIn("Decided ahead: what is there", "\n".join(e.exception.lines))
+        del b["goals"][0]["ready"]
+        with self.assertRaises(board.Refused) as e:
+            board.start_run(b, "search", "the end", "x")
+        self.assertEqual(len([line for line in e.exception.lines if "nobody has looked" in line]), 6)
+        self.assertNotIn("run", b["goals"][0])
+
+    def test_a_run_needs_the_persons_word_on_what_they_see(self):
+        b = almanac()
+        with self.assertRaises(board.Refused) as e:
+            board.start_run(b, "search", "run the search goal", "x")
+        self.assertIn("each item, or only the end", e.exception.lines[0])
+        with self.assertRaises(board.Refused):
+            board.start_run(b, "fixes", "the end", "x")
+        with self.assertRaises(board.Refused):
+            board.start_run(b, "nothing", "the end", "x")
+
+    def test_a_run_writes_what_the_person_said_and_the_steps_that_follow(self):
+        b = almanac()
+        said = board.start_run(b, "search", "Run search, the end, and at match marks. Releases included", "2026-12-25 21:10")
+        goal = b["goals"][0]
+        self.assertEqual((goal["run"], goal["stops"], goal["stops_at"], goal["included"], goal["since"]),
+                         ("swarm", "the end", ["marks"], "releases", "2026-12-25 21:10"))
+        self.assertEqual(goal["ready"][-1], {"line": "how", "holds": True, "says": "only the end, and a stop at marks, releases"})
+        self.assertIn("runs as a swarm from now on", said)
+        steps = {lane["id"]: [step["name"] for step in lane["steps"]] for lane in b["left"]}
+        self.assertEqual(steps["box"], list(board.THE_END))
+        self.assertEqual(steps["marks"], list(board.EACH_ITEM))
+        self.assertEqual(steps["almanac-out"], ["release 0.9.0"])
+        self.assertEqual(steps["typo"], list(board.EACH_ITEM))
+        board.settle(b)
+        self.assertEqual(board.check(b), [])
+        plan = board.work_out(b)
+        self.assertEqual([lane["id"] for lane in plan["auto"]], ["box", "dates"])
+        self.assertEqual([lane["id"] for lane in plan["go"]], ["typo"])
+
+    def test_the_words_of_a_run(self):
+        b = almanac()
+        goal = b["goals"][0]
+        for words, want in (("each item", ("each item", [], None)), ("show me each item", ("each item", [], None)),
+                            ("run search, only the end", ("the end", [], None)), ("the end, with the release included", ("the end", [], "releases")),
+                            ("the end; releases and installs", ("the end", [], "releases and installs")),
+                            ("the end, and at the box, at dates", ("the end", ["box", "dates"], None)),
+                            ("the end, and at match marks", ("the end", ["marks"], None)),
+                            ("the end, and at Fast with many notes", ("the end", ["speed"], None)),
+                            ("only the end from now on", ("the end", [], None)), ("landing only", (None, [], "landing only"))):
+            self.assertEqual(board.read_run(b, goal, words), want, words)
+        for words in ("the end, and at the moon", "as fast as you can"):
+            with self.assertRaises(board.Refused):
+                board.read_run(b, goal, words)
+
+    def test_a_run_is_changed_for_the_lanes_that_start_from_now_on(self):
+        b = almanac()
+        board.start_run(b, "search", "the end", "x")
+        board.fill(b, "x")
+        said = board.start_run(b, "search", "show me each item from now on", "y")
+        self.assertIn("changed for the lanes that start from now on", said)
+        self.assertEqual((b["goals"][0]["stops"], b["goals"][0]["since"]), ("each item", "x"))
+        self.assertEqual([step["name"] for step in b["lanes"][0]["steps"]], list(board.THE_END))
+        self.assertEqual([step["name"] for step in board.get(b, "left.marks")["steps"]], list(board.EACH_ITEM))
+        with self.assertRaises(board.Refused):
+            board.start_run(b, "search", "run search", "z")
+
+    def test_hold_and_go_on(self):
+        b = almanac()
+        with self.assertRaises(board.Refused):
+            board.hold(b, "search", True)
+        board.start_run(b, "search", "the end", "x")
+        self.assertIn("nothing new starts", board.hold(b, "search", True))
+        self.assertEqual(board.work_out(b)["auto"], [])
+        self.assertEqual(board.fill(b, "x")[0], [])
+        self.assertIn("held", board.fill(b, "x")[1])
+        board.settle(b)
+        self.assertEqual(board.check(b), [])
+        self.assertTrue(board.hold(b, "search", True).startswith("Nothing changed"))
+        self.assertIn("filled again", board.hold(b, "search", False))
+        self.assertNotIn("held", b["goals"][0])
+        self.assertTrue(board.hold(b, "search", False).startswith("Nothing changed"))
+        self.assertEqual(len(board.fill(b, "x")[0]), 2)
+
+    def test_taking_a_goal_back_makes_it_manual_and_tells_the_lanes_that_would_have_landed(self):
+        b = almanac()
+        board.start_run(b, "search", "the end", "x")
+        board.fill(b, "x")
+        b["lanes"][0]["terminal"] = "t9"
+        b["lanes"][1]["steps"][-1]["done"] = True
+        said = board.take_back(b, "search")
+        self.assertIn("lane 1 (t9)", said)
+        self.assertNotIn("lane 2", said)
+        self.assertEqual([k for k in b["goals"][0] if k in ("run",) + board.OF_A_RUN], [])
+        self.assertEqual([line["line"] for line in b["goals"][0]["ready"]], [line for line in board.LINES if line != "how"])
+        self.assertEqual(b["lanes"][0]["steps"][-1]["name"], "stop for you")
+        self.assertEqual(b["lanes"][1]["steps"][-1]["name"], "land")
+        self.assertEqual([step["name"] for step in board.get(b, "left.speed")["steps"]], list(board.EACH_ITEM))
+        board.settle(b)
+        self.assertEqual(board.check(b), [])
+        plan = board.work_out(b)
+        # What the run started still takes none of the person's places, and nothing starts by itself.
+        self.assertEqual((plan["free"], plan["swarm"], plan["auto"]), (3, 0, []))
+        with self.assertRaises(board.Refused):
+            board.take_back(b, "search")
+
+    def test_an_issue_that_comes_later_is_not_started_until_it_is_taken_in(self):
+        b = almanac()
+        board.start_run(b, "search", "the end", "x")
+        lane = {"id": "phone", "repo": "almanac", "title": "search on a phone", "issues": [{"repo": "almanac", "number": 19}], "goal": "search",
+                "steps": [{"name": "start"}, {"name": "stop for you"}]}
+        b["issues"].append({"repo": "almanac", "number": 19, "title": "x"})
+        b["left"].insert(0, lane)
+        self.assertIn("python board.py in phone", board.came_in(b, lane))
+        self.assertIs(lane["later"], True)
+        self.assertEqual(board.came_in(b, lane), "")
+        board.settle(b)
+        self.assertEqual(board.check(b), [])
+        plan = board.work_out(b)
+        self.assertNotIn("phone", [x["id"] for x in plan["auto"] + plan["go"]])
+        self.assertIn("take it in", board.all_left(b))
+        self.assertIn("in the run of search", board.take_in(b, "phone"))
+        self.assertEqual([step["name"] for step in lane["steps"]], list(board.THE_END))
+        self.assertEqual(board.work_out(b)["auto"][0]["id"], "phone")
+        with self.assertRaises(board.Refused):
+            board.take_in(b, "phone")
+        # Under a manual goal nothing comes later.
+        other = dict(lane, id="footer", goal="fixes")
+        self.assertEqual(board.came_in(b, other), "")
+        self.assertNotIn("later", other)
+
+    def test_past_the_line_on_the_week_nothing_starts_by_itself(self):
+        b = almanac()
+        board.start_run(b, "search", "the end", "x")
+        self.assertEqual(board.fill(b, "x", week=70), ([], "the week is at 70%, and nothing new starts past 70%"))
+        b["dial"]["week"] = 80
+        self.assertEqual(len(board.fill(b, "x", week=79)[0]), 2)
+        # The person's own "go" still starts a lane.
+        board.settle(b)
+        board.go(b, "go", "x")
+        self.assertEqual([lane["id"] for lane in b["lanes"]], ["box", "dates", "typo"])
+
+    def test_the_words_that_turn_what_a_swarm_may_take(self):
+        b = almanac()
+        board.go(b, "Two for the swarm", "x")
+        board.go(b, "stop at 80%. four for the swarm", "x")
+        self.assertEqual(b["dial"], {"lanes": 3, "swarm": 4, "week": 80})
+        board.go(b, "nothing new past 65 %", "x")
+        self.assertEqual(b["dial"]["week"], 65)
+        self.assertEqual(b["lanes"], [])
+        board.go(b, "go. One for the swarm", "x")
+        self.assertEqual(([lane["id"] for lane in b["lanes"]], b["dial"]["swarm"]), (["box", "dates", "typo"], 1))
+        for words in ("six for the swarm", "stop at 0%", "stop at 140%"):
+            with self.assertRaises(board.Refused):
+                board.go(almanac(), words, "x")
+
+    def test_what_the_file_may_say_of_a_run(self):
+        def errs(change):
+            b = almanac()
+            board.start_run(b, "search", "the end, and at marks", "x")
+            board.fill(b, "x")
+            board.settle(b)
+            change(b)
+            return board.check(b)
+
+        self.assertEqual(errs(lambda b: None), [])
+        for change, word in (
+                (lambda b: b["goals"][0].update(run="hive"), "goals.search.run"),
+                (lambda b: b["goals"][0].update(stops="never"), "goals.search.stops"),
+                (lambda b: b["goals"][0].pop("included"), "says included"),
+                (lambda b: b["goals"][0].update(held=False), "goals.search.held"),
+                (lambda b: b["goals"][0].update(stops_at=[]), "goals.search.stops_at"),
+                (lambda b: b["goals"][0].update(stops_at=["Match Marks"]), "goals.search.stops_at.0"),
+                (lambda b: b["goals"][1].update(stops="the end"), "this one is manual"),
+                (lambda b: b["goals"][0]["ready"].append({"line": "plan", "holds": True, "says": "x"}), "plan is there twice"),
+                (lambda b: b["goals"][0]["ready"][0].update(line="mood"), "ready.0.line"),
+                (lambda b: b["goals"][0]["ready"][0].update(holds="yes"), "ready.0.holds"),
+                (lambda b: b["goals"][0].update(landed=[{"repo": "almanac", "number": 99}]), "almanac #99"),
+                (lambda b: b["dial"].update(swarm=0), "dial.swarm"),
+                (lambda b: b["dial"].update(week=0), "dial.week"),
+                (lambda b: b["lanes"][0]["picked"].update(by="me"), "picked.by"),
+                (lambda b: b["lanes"][0].update(again=0), "again"),
+                (lambda b: b["left"][0].update(later=False), "later")):
+            said = "\n".join(errs(change))
+            self.assertIn(word, said)
+        self.assertEqual(errs(lambda b: b["goals"][0].update(landed=[{"repo": "almanac", "number": 14}])), [])
+        self.assertEqual(errs(lambda b: b["lanes"][0].update(again=1)), [])
+
+    def test_what_a_run_would_be_changes_nothing(self):
+        b = almanac()
+        before = copy.deepcopy(b)
+        lines = "\n".join(board.would(b, "search", "the end, and at marks", week=12))
+        self.assertEqual(b, before)
+        self.assertIn("only the end, and a stop at marks, landing only", lines)
+        self.assertIn("Ready: yes.", lines)
+        self.assertIn("box (almanac): the search box. start → review by another → fix → land. starts by itself", lines)
+        self.assertIn("marks (almanac): match marks. start → review → fix → stop for you. would collide with box", lines)
+        self.assertIn("two at once for the swarm, and nothing new once 70% of the week are used, which is at 12% now", lines)
+        self.assertIn("Not by itself, each waits for the person's word: almanac-out.", lines)
+        b["goals"][0]["ready"] = ready(but=("done-when",))
+        lines = "\n".join(board.would(b, "search", ""))
+        self.assertIn("Not ready. Open on its checklist:\n  Done when: what is there", lines)
+        self.assertIn("what the person sees is not said yet", lines)
+
+
 class Upgrade(unittest.TestCase):
     """A file of an older form, met by a planner of this one."""
 
@@ -1273,6 +1552,115 @@ class Commands(OnDisk):
         self.assertEqual(self.read()["lanes"][0]["title"], "the café page →")
         done = subprocess.run([sys.executable, str(SCRIPT), "get", "lanes.1.title"], stdout=subprocess.PIPE, env=env)
         self.assertEqual(done.stdout.decode("utf-8").strip(), '"the café page →"')
+
+
+class SwarmCommands(OnDisk):
+    def start(self):
+        b = almanac()
+        b.pop("version")
+        status, said = self.run_it("write", stdin=json.dumps(b))
+        self.assertEqual(status, 0, said)
+
+    def test_a_run_from_its_first_word_to_taking_it_back(self):
+        self.start()
+        status, said = self.run_it("would", "search", "the end")
+        self.assertEqual(status, 0, said)
+        self.assertIn("Ready: yes.", said)
+        self.assertNotIn("run", self.read()["goals"][0])
+        status, said = self.run_it("run", "search", "run search, the end")
+        self.assertEqual(status, 0, said)
+        self.assertIn("search runs as a swarm from now on: only the end, landing only.", said)
+        self.assertIn("a swarm runs search: 2 at once, 2 free · fill starts box, dates · nothing new past 70% of the week", said)
+        self.assertIn('"go" starts 1 typo', said)
+        status, said = self.run_it("fill", "--week", "12")
+        self.assertEqual(status, 0, said)
+        self.assertIn("Lane 1 is box: the search box (start → review by another → fix → land)", said)
+        self.assertIn("Lane 2 is dates", said)
+        b = self.read()
+        self.assertEqual([(lane["id"], lane["picked"]["by"], lane["picked"]["words"]) for lane in b["lanes"]],
+                         [("box", "run", "run the search goal"), ("dates", "run", "run the search goal")])
+        self.assertEqual(b["left"][-1]["number"], 3)
+        status, said = self.run_it("fill")
+        self.assertEqual(status, 0, said)
+        self.assertIn("Nothing started by itself: a swarm runs search: 2 at once, no place free", said)
+        left = self.run_it("left")[1]
+        self.assertIn("marks (search, almanac): match marks. would collide with box", left)
+        self.assertIn('typo (fixes, almanac): a typo in the footer. lane 3, "go" starts it', left)
+        status, said = self.run_it("go", "three for the swarm. Stop at 80%")
+        self.assertEqual(status, 0, said)
+        self.assertEqual(self.read()["dial"], {"lanes": 3, "swarm": 3, "week": 80})
+        self.assertIn("a swarm runs search: 3 at once, 1 free · nothing of it can start · nothing new past 80% of the week", said)
+        status, said = self.run_it("hold", "search")
+        self.assertEqual(status, 0, said)
+        self.assertIn("search is held", said)
+        self.assertIn("a swarm runs search, held", said)
+        self.assertIn("Nothing changed", self.run_it("hold", "search")[1])
+        self.assertIn("search goes on", self.run_it("on", "search")[1])
+        status, said = self.run_it("back", "search")
+        self.assertEqual(status, 0, said)
+        self.assertIn("search is manual again", said)
+        self.assertIn("lane 1, lane 2", said)
+        self.assertNotIn("swarm", said.split("\n")[-2])
+        self.assertEqual(self.run_it("check")[0], 0)
+
+    def test_fill_past_the_line_and_with_no_run(self):
+        self.start()
+        self.assertIn("Nothing started by itself: no goal is run by a swarm.", self.run_it("fill")[1])
+        self.run_it("run", "search", "each item")
+        before = self.path.read_bytes()
+        status, said = self.run_it("fill", "--week", "71%")
+        self.assertEqual(status, 0, said)
+        self.assertIn("the week is at 71%, and nothing new starts past 70%", said)
+        self.assertEqual(self.path.read_bytes(), before)
+
+    def test_a_run_that_is_not_ready_is_refused_and_says_how_the_checklist_is_written(self):
+        self.start()
+        self.run_it("set", "goals.search.ready", json.dumps(ready(but=("proven",))))
+        before = self.path.read_bytes()
+        status, said = self.run_it("run", "search", "the end")
+        self.assertEqual(status, 1)
+        self.assertIn("An agent can use it: what is there", said)
+        self.assertIn("set goals.search.ready", said)
+        self.assertEqual(self.path.read_bytes(), before)
+
+    def test_a_lane_added_under_a_goal_that_runs_came_later(self):
+        self.start()
+        self.run_it("run", "search", "the end")
+        self.run_it("add", "issues", '{"repo": "almanac", "number": 19, "title": "search on a phone"}')
+        status, said = self.run_it("add", "left", json.dumps({"id": "phone", "repo": "almanac", "title": "search on a phone", "goal": "search",
+                                                               "issues": [{"repo": "almanac", "number": 19}], "steps": [{"name": "start"}, {"name": "stop for you"}]}))
+        self.assertEqual(status, 0, said)
+        self.assertIn("phone came after the run of search began", said)
+        self.assertIs(board.get(self.read(), "left.phone")["later"], True)
+        self.assertNotIn("phone", self.run_it("fill")[1])
+        status, said = self.run_it("in", "phone")
+        self.assertEqual(status, 0, said)
+        self.assertNotIn("later", board.get(self.read(), "left.phone"))
+
+    def test_the_program_keeps_the_planners_name_on_the_file(self):
+        self.start()
+        self.run_it("run", "search", "the end")
+        with patch.dict(os.environ, {"HC_TERMINAL_ID": "t40", "DEV_BOARD_KEEPS_PLANNER": "1"}):
+            self.assertEqual(self.run_it("fill")[0], 0)
+        self.assertEqual(self.read()["planner"], "t5")
+        with patch.dict(os.environ, {"HC_TERMINAL_ID": "t40"}):
+            self.run_it("hold", "search")
+        self.assertEqual(self.read()["planner"], "t40")
+
+    def test_a_change_waits_for_the_lock_and_takes_over_one_left_behind(self):
+        self.start()
+        lock = Path(str(self.path) + ".lock")
+        lock.write_bytes(b"")
+        self.assertEqual(board._lock(str(self.path), wait=0.2), "")
+        old = lock.stat().st_mtime - 120
+        os.utime(str(lock), (old, old))
+        self.assertEqual(self.run_it("add", "plan", "Start Kiln next.")[0], 0)
+        self.assertFalse(lock.exists())
+        self.assertEqual(self.read()["plan"], ["Start Kiln next."])
+        # Reading takes no lock.
+        lock.write_bytes(b"")
+        self.assertEqual(self.run_it("left")[0], 0)
+        self.assertTrue(lock.exists())
 
 
 class RunsOn(OnDisk):

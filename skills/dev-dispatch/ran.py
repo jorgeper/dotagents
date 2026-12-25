@@ -180,7 +180,7 @@ def named(settings, setting):
 def why(session):
     """Why a session ran on that, when that is known to be no rule's: "cranked up by the person"."""
     said = [words for sentence, words in BY_PERSON.items() if sentence in session.first][:1]
-    return " and ".join(said + (["changed while it was open"] if len(session.settings) > 1 else []))
+    return ", then ".join(said + (["changed while it was open"] if len(session.settings) > 1 else []))
 
 
 def work(levels):

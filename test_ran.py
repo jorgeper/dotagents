@@ -51,7 +51,7 @@ class Line(unittest.TestCase):
         self.assertEqual(self.line([session((SONNET, "medium"), (OPUS, "high"))], "light"),
                          "Ran on Sonnet 5.6 at medium, then Opus 5.6 at high. Light work, changed while it was open.")
         self.assertEqual(self.line([session((SONNET, "high"), (OPUS, "high"), first=CRANKED)], "light"),
-                         "Ran on Sonnet 5.6 at high, then Opus 5.6 at high. Light work, cranked up by the person and changed while it was open.")
+                         "Ran on Sonnet 5.6 at high, then Opus 5.6 at high. Light work, cranked up by the person, then changed while it was open.")
 
     def test_a_reason_that_is_not_known_is_not_guessed(self):
         self.assertEqual(self.line([session((OPUS, "high"))], "light"),

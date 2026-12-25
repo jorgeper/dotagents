@@ -45,7 +45,7 @@ be named ("with codex").
    **Worktrees** row. Without the section: say "this project is not set up for the dev skills yet", and
    stop. Every command below is given that folder (`git -C <main> ...`): this session stays where it is.
 2. **Read the issue's title and how hard it is, and no more**, with the command in `dev-issues`, "How hard it
-   is". The new session reads the rest. A closed issue: say so, and ask before going on.
+   is": a lane of the board has that already. The new session reads the rest. A closed issue: say so, and ask before going on.
 3. **Is it started already?** `git -C <main> worktree list`, and for an issue in no worktree's name the
    check in `dev-start` ("Starting", step 2).
    - A worktree holds it and a session is in it (step 5 says how sessions are read): start nothing. Say
@@ -82,7 +82,8 @@ be named ("with codex").
      is `argv worker --model opus`, "start 5 at extra high" is `argv worker --effort xhigh`, "brainstorm
      jackrabbit on Fable" is `argv thinker --model fable`. "Crank it up" is the same model with one step more
      effort: "start 5, cranked up" is `argv worker --up`. Where that does nothing, on Fable say, the list is
-     printed all the same, and why stands beside it: tell the person. For a lane it is said to the board first
+     printed all the same, and why stands beside it: tell the person. With an effort they named there is no
+     `--up`. For a lane it is said to the board first
      (`board.md`, "What a lane runs on"). After "with" or "on", the name of a harness is a
      harness, and anything else is a model. A Claude model means Claude Code, also when this session runs
      in another harness.
@@ -153,7 +154,8 @@ be named ("with codex").
    - No message in it (the harness is not yet the program in front, or is started another way): it cannot
      be told. Say nothing.
 9. **Say** one or two lines: the item with its issue number, the tab and the space it is in, the harness
-   with its model and effort and why ("Sonnet medium, light"), whether it started, and, in a few words, that it is outside the goals that
+   with its model and effort and why, in the words of a lane's row ("Sonnet medium, light"; `board.md`, "What a lane
+   runs on"), whether it started, and, in a few words, that it is outside the goals that
    are now when it is (`dev-goals`, "Now, next and later"). Then go on with what this session was doing. The item is the new
    session's from here: do not read its issue, and do not work on it.
 

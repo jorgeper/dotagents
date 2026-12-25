@@ -20,7 +20,8 @@ lane and nothing else**.
   that is free, and that may be another after the next change. Any other lane that is left has none, and is
   told by its id.
 - **The numbers the person says are the ones they last saw.** So what they picked is started before
-  anything else is changed in the file, also before a lane that ended is taken out of it.
+  anything else is changed in the file, also before a lane that ended is taken out of it. Only what a lane is to
+  run on is changed before that, when they said it with the pick: it moves no number.
 - **A number is free once its lane is out of the file.** A lane that ended is taken out only after its row
   was shown as ended ("Picking").
 - **The planner numbers nothing else:** no numbered options, no numbered list, also not beside a board.
@@ -489,10 +490,11 @@ is picked as before:
 - **It holds for the lane's own session**: the item's, or in a lane with no item each releaser and runner. A
   reviewer, and the releaser of a lane that also has an item, go by their own settings.
 - **A row says the same until the lanes are put in line with the settings**, which `board.py runs` does and no other
-  change: what the person said for one lane stays then too. Run it after a change of the settings ("workers are always
+  change: a model or an effort that the person said for one lane stays then too. How hard they said it is does not hold
+  a lane against a setting: with the workers fixed, it runs as they all do. Run it after a change of the settings ("workers are always
   Opus"), and when the line after a command says that lanes are behind them: a page may have changed the settings. When
   that changes what "go" starts something on, the answer says it, under 📋.
-- **When they picked, start that first**, as ever. A lane that then starts on what its row said, with other settings by
+- **When they picked, start that before the lanes are put in line.** A lane that then starts on what its row said, with other settings by
   now, is said in the news.
 - **When `go` or `pick` says that nobody has read how hard an issue is**, from a file of before this, read it before the
   session is opened, and do what the line says.
@@ -584,7 +586,8 @@ is picked as before:
    The lane's text holds no double quotes, whichever way it is sent (`SKILL.md`, "Starting a session",
    step 5): what the person added in their own words stands in single ones.
 
-   Its steps are then all `given`, and the lane has its `terminal`. "start" is `done` once the
+   Its steps are then all `given`, and the lane has its `terminal`: written as soon as the session is opened, since
+   until then what the lane runs on can still be changed. "start" is `done` once the
    session was seen to work (step 2), and "stop for you" never is: the lane ends when its item is
    landed or given up. Which step the session is at is
    read from its status, the markers on the issue and git, not from the file. The

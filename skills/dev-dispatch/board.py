@@ -998,7 +998,7 @@ def read_runs(words):
     """What the person said a lane is to run on, as (what, model, effort): what is "up", "rule", "one" or
     how hard the work is. The model and the effort are there with "one", at least one of them."""
     low = " ".join(words.split()).rstrip(".!").lower()
-    if low in ("up", "crank it up"):
+    if re.match(r"^(crank it )?up( again)?$", low):
         return "up", None, None
     if low in ("rule", "as the rule says"):
         return "rule", None, None
@@ -1017,7 +1017,7 @@ def change_runs(board, settings, name, words, was=None):
     lane = under_way(board)[picked[0]] if picked else _left(board, name, was)
     # One whose first step was given has its session, or is about to.
     if picked and ("terminal" in lane or any(step.get("given") for step in lane["steps"])):
-        raise Refused(["%s is under way, and a session that is open is not changed" % name])
+        raise Refused(["lane %s is under way, and a session that is open is not changed" % lane["number"]])
     rule = by_rule(settings, lane)
     if rule is None:
         raise Refused(["the planner does %s itself: no session is opened for it" % lane["id"]])
@@ -1629,7 +1629,11 @@ def main(argv, stdin=None):
         elif cmd == "add":
             add(board, args[0], value_of(args[1], stdin))
         elif cmd == "runs":
+            lanes = json.dumps(board["lanes"] + board["left"])
             line = change_runs(board, settings, args[0], " ".join(args[1:]), was)
+            if json.dumps(board["lanes"] + board["left"]) == lanes:
+                out(line)
+                return 0
         else:
             for where, arg in zip(args[0::2], args[1::2]):
                 put(board, where, value_of(arg, stdin))

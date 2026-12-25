@@ -1306,7 +1306,10 @@ class RunsOn(OnDisk):
 
     def test_crank_it_up_stops_at_extra_high_and_does_nothing_on_fable(self):
         self.run_it("runs", "3", "up")
-        status, said = self.run_it("runs", "3", "up")
+        before = self.path.read_bytes()
+        status, said = self.run_it("runs", "3", "up again")
+        self.assertEqual(self.path.read_bytes(), before)
+        self.assertNotIn("Written", said)
         self.assertEqual((status, self.runs("shell")), (0, ("opus", "xhigh", "cranked")))
         self.assertIn('Nothing changed: Opus 5.6 is at extra high, and "crank it up" goes no further. Max has to be named.', said)
         self.assertNotIn("Only this one", said)
@@ -1341,7 +1344,7 @@ class RunsOn(OnDisk):
         self.run_it("set", "lanes.3.steps.0.given", "true")
         status, said = self.run_it("runs", "3", "up")
         self.assertEqual(status, 1)
-        self.assertIn("a session that is open is not changed", said)
+        self.assertIn("lane 3 is under way, and a session that is open is not changed", said)
 
     def test_a_lane_from_before_has_what_the_rule_gives_once_it_starts(self):
         b = self.read()

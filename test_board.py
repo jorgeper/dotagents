@@ -19,6 +19,7 @@ sys.dont_write_bytecode = True
 spec = importlib.util.spec_from_file_location("board", str(SCRIPT))
 board = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(board)
+models = board.models
 
 
 def whole():
@@ -44,7 +45,8 @@ def whole():
         ],
         "left": [
             {"number": 3, "id": "shell", "goal": "paste", "repo": "tofu", "title": "the shell bug",
-             "issues": [{"repo": "tofu", "number": 8}],
+             "issues": [{"repo": "tofu", "number": 8}], "how_hard": {"how": "hard", "why": "nobody knows the cause yet"},
+             "runs": {"model": "opus", "effort": "high", "by": "picked"},
              "steps": [{"name": "start"}, {"name": "review"}, {"name": "fix"}, {"name": "stop for you"}]},
             {"id": "bar", "goal": "paste", "repo": "tofu", "title": "the bar on a phone", "issues": [],
              "steps": [{"name": "start"}, {"name": "stop for you"}],
@@ -471,6 +473,11 @@ class Check(unittest.TestCase):
         for part in board.empty():
             if part != "version":
                 self.assertTrue(b[part], part)
+        # What its lanes run on is what the script would write, with the settings there are at first.
+        self.assertEqual(board.behind(b, models.START), [])
+        by = {lane["runs"]["by"] for lane in b["lanes"] + b["left"]}
+        self.assertEqual(by, set(board.BY_RULE + board.BY_PERSON))
+        self.assertIn('"go" starts it on %s |' % board.runs_on(b["left"][0]), text)
 
 
 class Paths(unittest.TestCase):
@@ -915,12 +922,15 @@ class Values(unittest.TestCase):
             self.assertEqual(board.value_of("@" + str(p), lambda: ""), {"title": "the café"})
 
 
-class Commands(unittest.TestCase):
+class OnDisk(unittest.TestCase):
+    """A board file and the settings beside it, both of its own, and a way to run a command on them."""
+
     def setUp(self):
         self.dir = tempfile.TemporaryDirectory()
         self.addCleanup(self.dir.cleanup)
         self.path = Path(self.dir.name) / "dev" / "board.json"
-        env = patch.dict(os.environ, {"DEV_BOARD": str(self.path), "HC_TERMINAL_ID": "t5"})
+        env = patch.dict(os.environ, {"DEV_BOARD": str(self.path), "HC_TERMINAL_ID": "t5",
+                                      "DEV_MODELS": str(Path(self.dir.name) / "models" / "models.json")})
         env.start()
         self.addCleanup(env.stop)
 
@@ -933,6 +943,8 @@ class Commands(unittest.TestCase):
     def read(self):
         return json.loads(self.path.read_bytes().decode("utf-8"))
 
+
+class Commands(OnDisk):
     def test_write_makes_the_file_and_its_folder_and_stamps_it(self):
         status, said = self.run_it("write", stdin=json.dumps(whole()))
         self.assertEqual(status, 0, said)
@@ -940,7 +952,7 @@ class Commands(unittest.TestCase):
         self.assertEqual(b["planner"], "t5")
         self.assertRegex(b["written"], r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$")
         self.assertIn("2 lanes: 1 stopped, 2 waiting", said)
-        self.assertIn('3 at once, 1 free · "go" starts 3 shell · 2 have to wait', said)
+        self.assertIn('3 at once, 1 free · "go" starts 3 shell (Opus high, hard) · 2 have to wait', said)
         self.assertIn("1 session waits: lane 1", said)
         self.assertIn("2 only to know", said)
         b = whole()
@@ -985,7 +997,7 @@ class Commands(unittest.TestCase):
         self.run_it("write", stdin=json.dumps(whole()))
         status, said = self.run_it("pick", "3", "go")
         self.assertEqual(status, 0, said)
-        self.assertIn("Lane 3 is shell: the shell bug (start → review → fix → stop for you)", said)
+        self.assertIn("Lane 3 is shell: the shell bug (start → review → fix → stop for you). On Opus high, hard\n", said)
         b = self.read()
         self.assertEqual([l["number"] for l in b["lanes"]], [1, 2, 3])
         self.assertRegex(b["lanes"][2]["picked"]["at"], r"^\d{4}-\d\d-\d\d \d\d:\d\d$")
@@ -1012,9 +1024,9 @@ class Commands(unittest.TestCase):
         status, said = self.run_it("left")
         self.assertEqual(status, 0, said)
         self.assertEqual(said.splitlines()[1:], [
-            'shell (paste, tofu): the shell bug. lane 3, "go" starts it',
-            "bar (paste, tofu): the bar on a phone. would collide with shell: both change the shell",
-            "tofu-out (paste, tofu): the release of Tofu. needs shell, bar and a quiet evening (it restarts every app) first"])
+            'shell (paste, tofu): the shell bug. lane 3, "go" starts it. On Opus high, hard',
+            "bar (paste, tofu): the bar on a phone. would collide with shell: both change the shell. On Opus medium, usual",
+            "tofu-out (paste, tofu): the release of Tofu. needs shell, bar and a quiet evening (it restarts every app) first. On Sonnet high, always"])
         self.run_it("set", "dial.lanes", "5", "left.bar.collides_with.0.anyway", "true")
         self.assertIn('bar (paste, tofu): the bar on a phone. lane 4, "go" starts it, beside shell anyway', self.run_it("left")[1])
         self.run_it("write", stdin="{}")
@@ -1076,8 +1088,8 @@ class Commands(unittest.TestCase):
         b = whole()
         for word in ("one", "two"):
             b["left"].append(dict(b["left"][0], id=word))
-        self.assertIn('3 at once, 1 free · "go" starts 3 shell · 2 more can start · 2 have to wait', self.run_it("write", stdin=json.dumps(b))[1])
-        self.assertIn('4 at once, 2 free · "go" starts 3 shell · 2 have to wait · nothing else can start', self.run_it("write", stdin=json.dumps(dict(whole(), dial={"lanes": 4})))[1])
+        self.assertIn('3 at once, 1 free · "go" starts 3 shell (Opus high, hard) · 2 more can start · 2 have to wait', self.run_it("write", stdin=json.dumps(b))[1])
+        self.assertIn('4 at once, 2 free · "go" starts 3 shell (Opus high, hard) · 2 have to wait · nothing else can start', self.run_it("write", stdin=json.dumps(dict(whole(), dial={"lanes": 4})))[1])
         self.assertIn("3 at once, 3 free · nothing can start", self.run_it("write", stdin="{}")[1])
 
     def test_a_lane_as_a_value_is_its_number(self):
@@ -1216,6 +1228,160 @@ class Commands(unittest.TestCase):
         self.assertEqual(self.read()["lanes"][0]["title"], "the café page →")
         done = subprocess.run([sys.executable, str(SCRIPT), "get", "lanes.1.title"], stdout=subprocess.PIPE, env=env)
         self.assertEqual(done.stdout.decode("utf-8").strip(), '"the café page →"')
+
+
+class RunsOn(OnDisk):
+    """What each lane runs on, as a planner writes and reads it."""
+
+    def setUp(self):
+        super().setUp()
+        self.run_it("write", stdin=json.dumps(whole()))
+
+    def runs(self, word):
+        b = self.read()
+        lane = next(lane for lane in b["left"] + b["lanes"] if lane["id"] == word)
+        return tuple(lane["runs"][k] for k in ("model", "effort", "by")) if "runs" in lane else None
+
+    def settings(self, *args):
+        with patch.object(models.sys, "stdout", type("O", (), {"buffer": io.BytesIO()})()):
+            self.assertEqual(models.main(["set"] + list(args)), 0)
+
+    def argv(self, name):
+        said, beside = io.BytesIO(), io.BytesIO()
+        with patch.object(board.sys, "stdout", type("O", (), {"buffer": said})()), \
+                patch.object(board.sys, "stderr", type("O", (), {"buffer": beside})()):
+            status = board.main(["argv", name])
+        return status, said.getvalue().decode("utf-8"), beside.getvalue().decode("utf-8")
+
+    def test_the_script_picks_from_how_hard_the_issue_says_it_is(self):
+        self.assertEqual(self.runs("shell"), ("opus", "high", "picked"))
+        self.assertEqual(self.runs("bar"), ("opus", "medium", "picked"))
+        self.assertEqual(self.runs("tofu-out"), ("sonnet", "high", "always"))
+        # What was picked before has none, and gets none.
+        self.assertIsNone(self.runs("installs"))
+        self.run_it("set", "left.shell.how_hard", '{"how": "light", "why": "a wording fix"}')
+        self.assertEqual(self.runs("shell"), ("sonnet", "medium", "picked"))
+        # Written by hand it is the script's to put right.
+        self.run_it("set", "left.shell.runs.model", "haiku")
+        self.assertEqual(self.runs("shell"), ("sonnet", "medium", "picked"))
+        self.assertEqual(self.run_it("set", "left.shell.how_hard", '{"how": "light", "why": null}')[0], 0)
+        self.run_it("del", "left.shell.how_hard")
+        self.assertEqual(self.runs("shell"), ("opus", "medium", "picked"))
+        self.assertIn("lane 3, \"go\" starts it. On Opus medium, usual: its issue does not say", self.run_it("left")[1])
+        self.run_it("set", "left.shell.steps", '[{"name": "file it", "by": "planner"}]')
+        self.assertIsNone(self.runs("shell"))
+        self.assertIn("no session is opened", self.run_it("runs", "3", "up")[1])
+
+    def test_what_the_person_says_for_one_lane_changes_only_that_one(self):
+        others = [self.runs("bar"), self.runs("tofu-out")]
+        for words, want in (("on Fable", ("fable", "medium", "named")), ("on Fable at high", ("fable", "high", "named")),
+                            ("at extra high.", ("fable", "xhigh", "named")), ("with Opus 5.6 at low", ("opus", "low", "named")),
+                            ("up", ("opus", "medium", "cranked")), ("at max", ("opus", "max", "named")),
+                            ("on claude-opus-5-5", ("claude-opus-5-5", "medium", "named")), ("crank it up", ("claude-opus-5-5", "high", "cranked")),
+                            ("as the rule says", ("opus", "high", "picked"))):
+            status, said = self.run_it("runs", "3", words)
+            self.assertEqual(status, 0, said)
+            self.assertIn("Only this one", said)
+            self.assertEqual(self.runs("shell"), want, words)
+        self.assertEqual([self.runs("bar"), self.runs("tofu-out")], others)
+        self.assertIn("shell: Opus extra high, cranked up by you. Only this one.", self.run_it("runs", "3", "up")[1])
+        # The settings change, and what the person said stays. So it does when the plan is written anew.
+        self.settings("worker", "sonnet", "high")
+        self.run_it("runs")
+        self.assertEqual((self.runs("shell"), self.runs("bar")), (("opus", "xhigh", "cranked"), ("sonnet", "high", "always")))
+        self.run_it("set", "left.shell.how_hard", '{"how": "light"}')
+        self.assertEqual(self.runs("shell"), ("opus", "xhigh", "cranked"))
+        self.run_it("runs", "3", "rule")
+        self.assertEqual(self.runs("shell"), ("sonnet", "high", "always"))
+        # A lane that is not on offer has no number, and is named by its id. A releaser's too.
+        self.run_it("runs", "tofu-out", "on opus at high")
+        self.assertEqual(self.runs("tofu-out"), ("opus", "high", "named"))
+
+    def test_crank_it_up_stops_at_extra_high_and_does_nothing_on_fable(self):
+        self.run_it("runs", "3", "up")
+        status, said = self.run_it("runs", "3", "up")
+        self.assertEqual((status, self.runs("shell")), (0, ("opus", "xhigh", "cranked")))
+        self.assertIn('Nothing changed: Opus 5.6 is at extra high, and "crank it up" goes no further. Max has to be named.', said)
+        self.assertNotIn("Only this one", said)
+        self.run_it("runs", "3", "on fable")
+        said = self.run_it("runs", "3", "up")[1]
+        self.assertEqual(self.runs("shell"), ("fable", "medium", "named"))
+        self.assertIn("Fable 5.2 stays at medium", said)
+
+    def test_how_hard_said_for_a_lane_is_picked_by_at_once(self):
+        self.run_it("runs", "3", "on fable")
+        self.assertIn("shell: Sonnet medium, light. Only this one.", self.run_it("runs", "3", "light")[1])
+        self.assertEqual(self.read()["left"][0]["how_hard"], {"how": "light", "why": "the person said so"})
+        self.assertIn("does not go by how hard it is", self.run_it("runs", "tofu-out", "light")[1])
+        self.settings("worker", "opus", "high")
+        self.assertIn("changes nothing now", self.run_it("runs", "3", "hard")[1])
+
+    def test_a_lane_starts_on_what_its_row_said(self):
+        self.settings("hard", "opus", "xhigh")
+        self.assertIn("Behind the settings in what they run on: shell.", self.run_it("check")[1])
+        status, said = self.run_it("go", "go")
+        self.assertIn("On Opus high, hard, as its row said. The settings give Opus extra high, hard by now", said)
+        self.assertEqual(self.runs("shell"), ("opus", "high", "picked"))
+        self.assertEqual(self.read()["lanes"][2]["how_hard"]["how"], "hard")
+        self.assertEqual(self.argv("3"), (0, '["claude", "--model", "claude-opus-5-6", "--effort", "high"]\n', ""))
+        self.assertNotIn("Behind", self.run_it("check")[1])
+        # Not opened yet, it can still be changed. Once it was given to its session it cannot.
+        self.run_it("runs", "3", "on fable at high")
+        self.assertEqual(json.loads(self.argv("shell")[1])[2:], ["claude-fable-5-2", "--effort", "high"])
+        self.run_it("set", "lanes.3.steps.0.given", "true")
+        status, said = self.run_it("runs", "3", "up")
+        self.assertEqual(status, 1)
+        self.assertIn("a session that is open is not changed", said)
+
+    def test_a_lane_from_before_has_what_the_rule_gives_once_it_starts(self):
+        b = self.read()
+        del b["left"][0]["runs"]
+        self.path.write_text(json.dumps(b), encoding="utf-8")
+        self.assertIn("Behind the settings in what they run on: shell.", self.run_it("check")[1])
+        self.assertIn("On Opus high, hard\n", self.run_it("go", "3")[1])
+        self.assertEqual(self.runs("shell"), ("opus", "high", "picked"))
+
+    def test_runs_alone_writes_only_when_something_changed(self):
+        before = self.path.read_bytes()
+        self.assertIn("On Opus high, hard", self.run_it("runs")[1])
+        self.assertEqual(self.path.read_bytes(), before)
+        self.settings("worker", "haiku")
+        self.assertIn("On Haiku medium, always", self.run_it("runs")[1])
+        self.assertEqual(self.runs("shell"), ("haiku", "medium", "always"))
+
+    def test_with_settings_that_cannot_be_read_the_board_goes_on(self):
+        Path(os.environ["DEV_MODELS"]).write_text("{", encoding="utf-8")
+        for args in (("set", "left.shell.how_hard.how", "light"), ("check",)):
+            status, said = self.run_it(*args)
+            self.assertEqual(status, 0, said)
+            self.assertIn("the settings could not be read", said)
+        self.assertEqual(self.runs("shell"), ("opus", "high", "picked"))
+        self.assertEqual(self.run_it("runs", "3", "up")[0], 1)
+        status, said, beside = self.argv("3")
+        self.assertEqual((status, said), (1, ""))
+        self.assertIn("is not JSON", beside)
+
+    def test_words_and_lanes_that_are_not_there_are_refused(self):
+        before = self.path.read_bytes()
+        for args in (("3", "faster"), ("3", "on codex"), ("3", "at speed"), ("9", "up"), ("1", "up"), ("3", ".")):
+            status, said = self.run_it("runs", *args)
+            self.assertEqual(status, 1, args)
+            self.assertIn("Refused", said)
+        self.assertEqual(self.path.read_bytes(), before)
+        self.assertEqual(self.run_it("runs", "3")[0], 2)
+        for name, why in (("9", "there is no lane 9"), ("2", "installs has no runs")):
+            status, said, beside = self.argv(name)
+            self.assertEqual((status, said), (1, ""))
+            self.assertIn(why, beside)
+
+    def test_what_is_not_in_order_is_said(self):
+        for path, value, why in (("how_hard", '"hard"', "must be an object"), ("how_hard", '{"how": "easy"}', "must be one of light, usual, hard"),
+                                 ("how_hard", '{"why": "x"}', "how is missing"), ("how_hard", '{"how": "hard", "why": ""}', "must be text"),
+                                 ("runs", '{"model": "opus", "effort": "high", "by": "me"}', "must be one of picked, always, named, cranked"),
+                                 ("runs", '{"model": 3, "effort": "high", "by": "named"}', "must be text")):
+            status, said = self.run_it("set", "left.shell." + path, value)
+            self.assertEqual(status, 1, said)
+            self.assertIn(why, said)
 
 
 if __name__ == "__main__":

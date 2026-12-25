@@ -85,8 +85,8 @@ Asking for an issue is the yes for filing it. A bug only mentioned in passing is
 ## How hard it is
 
 An issue says whether its work is light, usual or hard, and why, so that a model can be picked for its
-session. Whoever files or plans it knows the work. The planner reads titles only, and cannot know. **Nothing
-is picked by it yet:** every item still runs as usual work, so promise the person no other model for it.
+session (`models.md` of the `dev-dispatch` skill). Whoever files or plans it knows the work. The planner
+reads titles only, and cannot know.
 
 | | The work |
 |---|---|
@@ -117,8 +117,8 @@ How hard: hard, nobody knows the cause yet.
   ("pasta 18 is light").
 - **No model changes** in a session that is open already.
 
-For a script, the pattern is the one in the first command below, and stands nowhere else: every `\r` is taken
-out of the body, and the first line that fits is the one that counts.
+For a script, the pattern is the one in the first command below, and stands in one more place, the call of
+`dev-goals`: every `\r` is taken out of the body, and the first line that fits is the one that counts.
 
 ```sh
 # reading it, with the title and without the rest of the text. null: it does not say, so it is usual

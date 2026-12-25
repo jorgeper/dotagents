@@ -39,9 +39,11 @@ gh api graphql -f q="owner:<owner> label:goal is:issue is:open" -f query='
 query($q:String!){search(query:$q,type:ISSUE,first:50){issueCount nodes{... on Issue{
   number title url body createdAt repository{nameWithOwner} labels(first:50){nodes{name}}
   subIssuesSummary{total completed}
-  subIssues(first:100){nodes{number title url state repository{name nameWithOwner}
+  subIssues(first:100){nodes{number title url state body repository{name nameWithOwner}
     subIssuesSummary{total completed}
     blockedBy(first:50){nodes{number state repository{nameWithOwner}}}}}}}}}' --jq '
+def how_hard: [.body | gsub("\r";"") | split("\n")[] | capture("^How hard: (?<how>light|usual|hard)(?:, (?<why>.+?))?\\.?$")][0]
+  | if . and .why == null then del(.why) else . end;
 def line($l): [.body | split("\n")[] | select(startswith($l)) | ltrimstr($l) | gsub("^\\s+|\\s+$";"")][0];
 .data.search as $s | ($s.nodes | length) as $read
 | [$s.nodes[] | [.labels.nodes[].name] as $l
@@ -52,7 +54,7 @@ def line($l): [.body | split("\n")[] | select(startswith($l)) | ltrimstr($l) | g
   done: .subIssuesSummary.completed, of: .subIssuesSummary.total,
   below: [.subIssues.nodes[] | {item: "\(.repository.nameWithOwner)#\(.number)", url,
     open: (.subIssuesSummary.total - .subIssuesSummary.completed)} | select(.open > 0)],
-  open: [.subIssues.nodes[] | select(.state=="OPEN") | {item: "\(.repository.nameWithOwner)#\(.number)", title,
+  open: [.subIssues.nodes[] | select(.state=="OPEN") | {item: "\(.repository.nameWithOwner)#\(.number)", title, how_hard: how_hard,
     waits_for: [.blockedBy.nodes[] | select(.state=="OPEN") | "\(.repository.nameWithOwner)#\(.number)"]}],
   plan: ([.body | gsub("\r";"") | split("\n## ")[] | select(startswith("Plan\n")) | ltrimstr("Plan\n")][0])}
 | .boxes = [.plan // "" | split("\n")[] | select(startswith("- [ ] ")) | ltrimstr("- [ ] ")]
@@ -66,7 +68,8 @@ def line($l): [.body | split("\n")[] | select(startswith($l)) | ltrimstr($l) | g
   for that owner too. The three goals that are now are three over both.
 - **`name`** is the goal's short name. A goal with none is spoken of by its title, cut to a few words.
 - **`place`** is what counts, and `label` what its issue has ("Now, next and later").
-- **`open`** is what is left under it, and `waits_for` what an item is blocked by.
+- **`open`** is what is left under it, and `waits_for` what an item is blocked by. `how_hard` is what its issue
+  says of the work, light, usual or hard, and why, or null (`dev-issues`, "How hard it is").
 - **`plan`** is the text of its plan, or null. `plan.md` says how it is read, and what can start.
 - **`boxes`** names each lane of its plan that has something left to do which no issue says, a release or an
   install.

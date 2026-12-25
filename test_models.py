@@ -91,6 +91,21 @@ class Rules(unittest.TestCase):
             self.assertEqual(models.argv(self.s, kind, None, model, effort), want)
         self.assertEqual(self.s, models.START)
 
+    def test_crank_it_up_is_one_step_more_on_the_same_model(self):
+        for setting, want in ((("opus", "medium"), ("opus", "high")), (("opus", "high"), ("opus", "xhigh")), (("haiku", "low"), ("haiku", "medium")),
+                              (("claude-opus-5-5", "medium"), ("claude-opus-5-5", "high"))):
+            self.assertEqual(models.cranked(self.s, models.on(*setting)), (models.on(*want), ""))
+        for setting, why in ((("opus", "xhigh"), "Opus 5.6 is at extra high, and \"crank it up\" goes no further. Max has to be named."),
+                             (("opus", "max"), "Opus 5.6 is at max, and \"crank it up\" goes no further."),
+                             (("fable", "low"), "Fable 5.2 stays at low"), (("fable", "medium"), "Fable 5.2 stays at medium")):
+            same, said = models.cranked(self.s, models.on(*setting))
+            self.assertEqual(same, models.on(*setting))
+            self.assertTrue(said.startswith(why), said)
+            self.assertEqual("Max" in said, setting[1] == "xhigh")
+        # A family without extra high goes to its last.
+        self.assertEqual(models.cranked(with_codex(), models.on("sol", "medium"))[0], models.on("sol", "high"))
+        self.assertIn("goes no further", models.cranked(with_codex(), models.on("sol", "high"))[1])
+
     def test_what_is_no_model_or_no_effort_is_refused(self):
         for model, effort in (("gemini", None), ("opus", "very"), ("--opus", None)):
             with self.assertRaises(models.Refused):
@@ -167,7 +182,7 @@ class File(unittest.TestCase):
         ran = self.run_it("argv", "worker")
         self.assertEqual((ran.returncode, json.loads(ran.stdout)), (0, opened(OPUS, "medium")))
         self.assertEqual(self.held(), models.START)
-        self.assertIn(b"every worker is opened as usual work", self.run_it("show").stdout)
+        self.assertIn(b"one that does not is usual", self.run_it("show").stdout)
         self.assertEqual([p.name for p in self.path.parent.iterdir()], ["models.json"])
 
     def test_a_change_holds_for_the_next_one(self):
@@ -176,7 +191,8 @@ class File(unittest.TestCase):
         self.assertNotIn(b"It was", self.run_it("set", "releaser", "sonnet").stdout)
         self.assertEqual(json.loads(self.run_it("argv", "releaser").stdout), opened(SONNET, "medium"))
         said = self.run_it("set", "light", "haiku", "extra", "high").stdout
-        self.assertIn(b"Haiku 5.5, extra high. It was Sonnet 5.6, medium. It is kept and not used yet", said)
+        self.assertIn(b"Haiku 5.5, extra high. It was Sonnet 5.6, medium. It holds from the next worker on.", said)
+        self.assertEqual(json.loads(self.run_it("argv", "worker", "light").stdout), opened(HAIKU, "xhigh"))
         self.assertIn(b"from the next worker on", self.run_it("set", "usual", "sonnet").stdout)
         self.assertIn(b"Light work: Haiku 5.5, extra high", self.run_it("show").stdout)
         said = self.run_it("set", "planner", "fable", "max").stdout
@@ -194,6 +210,14 @@ class File(unittest.TestCase):
         self.run_it("show")
         before = self.path.read_bytes()
         self.assertEqual(json.loads(self.run_it("argv", "thinker", "--model", "fable", "--effort", "high").stdout), opened(FABLE, "high"))
+        ran = self.run_it("argv", "thinker", "--up")
+        self.assertEqual((json.loads(ran.stdout), ran.stderr), (opened(OPUS, "xhigh"), b""))
+        self.assertEqual(json.loads(self.run_it("argv", "worker", "--model", "sonnet", "--up").stdout), opened(SONNET, "high"))
+        # Where it does nothing the session is opened all the same, and why is beside the list.
+        ran = self.run_it("argv", "thinker", "--model", "fable", "--up")
+        self.assertEqual((ran.returncode, json.loads(ran.stdout)), (0, opened(FABLE, "medium")))
+        self.assertIn(b"Fable 5.2 stays at medium", ran.stderr)
+        self.assertEqual(self.run_it("argv", "thinker", "--effort", "high", "--up").returncode, 2)
         self.assertEqual(self.path.read_bytes(), before)
 
     def test_refused_prints_nothing_that_would_be_given_on(self):

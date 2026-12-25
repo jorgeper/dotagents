@@ -10,6 +10,7 @@ python <this folder>/models.py show                       # what every kind runs
 python <this folder>/models.py set releaser sonnet high   # a kind, or light, usual or hard work
 python <this folder>/models.py set worker picked          # from how hard the work is
 python <this folder>/models.py argv thinker               # what a session of a kind is opened with
+python <this folder>/models.py argv worker light          # a worker's, with how hard its issue says the work is
 python <this folder>/models.py fields                     # what the file holds, for whoever reads or writes it
 ```
 
@@ -27,12 +28,8 @@ checks a change and writes the file whole, in one step.
 | `releaser` | a release or an install, and the other runners: a cleanup, a setup |
 
 **The workers may be picked**, and start so: light, usual and hard work each have a setting of their own,
-and the issue says how hard it is (`dev-issues`, "How hard it is"). The table of the three is kept while the
-workers are fixed on one model.
-
-**Picking by that is not built yet.** Every worker is opened as usual work, whatever its issue says. So a
-change of light or hard is kept and does nothing for now: the script says so, and so do you. Say it with
-"what runs on what" too.
+and the issue says how hard it is (`dev-issues`, "How hard it is"). One that does not say is usual. The table of
+the three is kept while the workers are fixed on one model.
 
 ## What was said, and what is done
 
@@ -45,6 +42,8 @@ change of light or hard is kept and does nothing for now: the script says so, an
 | "workers are picked for me" | `set worker picked` |
 | "light work runs on Haiku at high" | `set light haiku high` |
 | "start 5 with opus", "brainstorm this on Fable" | one session, and no setting: `argv` with `--model`. Nothing is written |
+| "brainstorm this, cranked up" | the same, with `--up`: one step more effort on the same model |
+| "crank lane 2 up", "lane 2 on Fable" | one lane of the planner's board, and no setting: `board.md`, "What a lane runs on" |
 
 - **What they say is the yes.** Run it, and say what the script answered: which kind runs on what now, and
   what it was when that changed.
@@ -53,11 +52,13 @@ change of light or hard is kept and does nothing for now: the script says so, an
   lower than what the kind had. Say the effort, since they did not.
 - **Fable never goes above medium in a setting.** The script brings it down and says so: say it too. For
   one session it may, when the person names the effort for that one.
+- **A planner with a board** runs `board.py runs` after a change: the lanes that are left then say what they
+  will run on now.
 - **An open session is not changed**, the planner too: a new planner setting is for the next one. No session
   opens a planner, the person does: the script gives the command for it, so pass that on.
 - **"+ Start" in jackrabbit does not follow a change** for as long as `SKILL.md` has the section "What
-  jackrabbit still reads here", and a planner it opens has the machine's default. Say so when the planner,
-  the thinkers, the workers or usual work were changed.
+  jackrabbit still reads here", and a planner it opens has the machine's default. An item it opens counts as usual
+  work. Say so when the planner, the thinkers, the workers or the table of the three were changed.
 - **It holds for this machine**, for every repo and goal. For one repo or one goal there is no setting: say so.
 - Codex and Copilot CLI have their own models, and none is set here.
 

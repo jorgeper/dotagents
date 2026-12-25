@@ -102,7 +102,8 @@ item lands.
      `cd <folder> && ...`) and use the full path for every file. Do not rely on an earlier `cd`.
    - Either way, print the line that starts a new session there, for the person who wants one:
      `cd <folder>`, then the agent. Claude Code is started with a worker's model and effort, which
-     `python <the dev-dispatch skill's folder>/models.py argv worker` gives.
+     `python <the dev-dispatch skill's folder>/models.py argv worker <light, usual or hard>` gives, by what the
+     issue says of how hard it is.
 6. **Mark the session** with the item, as "The session's mark" says.
 7. **Say** the folder, the branch, the commit of `main` it starts from, and what each issue says is to be
    built. When the person has goals that are now and the item is under none of them, say so in a few words

@@ -1,6 +1,6 @@
 ---
 name: dev-dispatch
-description: Use when the person asks for an item to get a session of its own ("start gargoyle 5", "start 5 with codex", "dispatch 22", "open a session for the themes page"), tells a session it is the planner ("you are the planner"), asks the planner about the sessions ("what is waiting on me", "tell daemon 385 it is done") or picks from its board of lanes ("go", "three at once", "show me the whole plan"), asks for a review by another session ("review it with codex", "have another session review it"), asks for a session to think with and no issue ("brainstorm jackrabbit", "what next in jackrabbit", "you are a thinker"), or says or asks what agents run on ("releasers are always Sonnet", "what runs on what"). Also for a session whose message says it is in a lane, or is a releaser, runner, reviewer or thinker, for a release, install, cleanup or setup asked of the planner, and for a dispatched session, when dev-start or dev-done sends it here. Not for work in the session that was asked ("work on 22" is dev-start).
+description: Use when the person asks for an item to get a session of its own ("start gargoyle 5", "start 5 with codex", "dispatch 22", "open a session for the themes page"), tells a session it is the planner ("you are the planner"), asks the planner about the sessions ("what is waiting on me", "tell daemon 385 it is done") or picks from its board of lanes ("go", "three at once", "crank lane 2 up"), asks for a review by another session ("review it with codex", "have another session review it"), asks for a session to think with and no issue ("brainstorm jackrabbit", "what next in jackrabbit", "you are a thinker"), or says or asks what agents run on ("releasers are always Sonnet", "what runs on what"). Also for a session whose message says it is in a lane, or is a releaser, runner, reviewer or thinker, for a release, install, cleanup or setup asked of the planner, and for a dispatched session, when dev-start or dev-done sends it here. Not for work in the session that was asked ("work on 22" is dev-start).
 ---
 
 # A session for each item
@@ -18,7 +18,7 @@ depend on the one that started it.
 |---|---|
 | was asked to start an item's session | "Starting a session", below |
 | is the planner, or was told to be | `planner.md`, beside this file, then "Starting a session" when it starts one |
-| is the planner, and shows its plan, or was told "go", a lane's number, "three at once" or "run it anyway" | `board.md`, beside this file |
+| is the planner, and shows its plan, or was told "go", a lane's number, "three at once", "run it anyway", or what a lane is to run on ("crank lane 2 up", "lane 2 on Fable") | `board.md`, beside this file |
 | is the planner, and a release or an install is due | `releaser.md`, beside this file, "Opening one" |
 | is the planner, and a cleanup or a setup of a repo is due | `runner.md`, beside this file, "Opening one" |
 | was told it is a runner, or its terminal has the label `dev.run` for a cleanup or a setup (`<repo>/cleanup`, `<repo>/setup`) | `runner.md`, beside this file, from "What every runner does", and nothing below |
@@ -44,8 +44,8 @@ be named ("with codex").
    there: say so, and stop. Read the `## How work is done here` section of its `AGENTS.md` for the
    **Worktrees** row. Without the section: say "this project is not set up for the dev skills yet", and
    stop. Every command below is given that folder (`git -C <main> ...`): this session stays where it is.
-2. **Read the issue's title, and no more:** `gh issue view <n> -R <owner>/<repo> --json title,state`. The
-   new session reads the rest. A closed issue: say so, and ask before going on.
+2. **Read the issue's title and how hard it is, and no more**, with the command in `dev-issues`, "How hard it
+   is". The new session reads the rest. A closed issue: say so, and ask before going on.
 3. **Is it started already?** `git -C <main> worktree list`, and for an issue in no worktree's name the
    check in `dev-start` ("Starting", step 2).
    - A worktree holds it and a session is in it (step 5 says how sessions are read): start nothing. Say
@@ -64,7 +64,7 @@ be named ("with codex").
 
    | The harness | `argv` |
    |---|---|
-   | Claude Code | what `python <this folder>/models.py argv <kind>` prints |
+   | Claude Code | what `python <this folder>/models.py argv <kind>` prints, for a lane of the planner's board `python <this folder>/board.py argv <lane>` |
    | Codex | `["codex","--no-daemon"]` |
    | Copilot CLI | `["copilot"]` |
 
@@ -75,15 +75,17 @@ be named ("with codex").
    are is in one file, which the person sets (`models.md`, beside this file). It is read for each session
    that is opened, never remembered, and no other text counts.
    - **`<kind>`** is `worker` for an item's session, `thinker`, `reviewer`, or `releaser`, also for any
-     other runner.
+     other runner. A worker's has how hard its issue says the work is after it: `argv worker light`. The hardest
+     of several, and nothing for one that does not say: that is usual work. It counts only while the workers are picked.
    - **A model or an effort the person names** is for that session only, and is added. A model named alone brings its
      own effort, not the kind's (`models.md`): "start 5 with opus"
      is `argv worker --model opus`, "start 5 at extra high" is `argv worker --effort xhigh`, "brainstorm
-     jackrabbit on Fable" is `argv thinker --model fable`. After "with" or "on", the name of a harness is a
+     jackrabbit on Fable" is `argv thinker --model fable`. "Crank it up" is the same model with one step more
+     effort: "start 5, cranked up" is `argv worker --up`. Where that does nothing, on Fable say, the list is
+     printed all the same, and why stands beside it: tell the person. For a lane it is said to the board first
+     (`board.md`, "What a lane runs on"). After "with" or "on", the name of a harness is a
      harness, and anything else is a model. A Claude model means Claude Code, also when this session runs
      in another harness.
-   - **An item counts as usual work here**, also when its issue says light or hard: picking by that is not
-     built yet.
    - **Refused:** it prints no list, and says why. Open nothing, and tell the person.
    - It is Claude Code's only. Codex and Copilot CLI get no model and no effort from here: when one is
      named for them, say that it was not passed on.
@@ -151,7 +153,7 @@ be named ("with codex").
    - No message in it (the harness is not yet the program in front, or is started another way): it cannot
      be told. Say nothing.
 9. **Say** one or two lines: the item with its issue number, the tab and the space it is in, the harness
-   with its model and effort, whether it started, and, in a few words, that it is outside the goals that
+   with its model and effort and why ("Sonnet medium, light"), whether it started, and, in a few words, that it is outside the goals that
    are now when it is (`dev-goals`, "Now, next and later"). Then go on with what this session was doing. The item is the new
    session's from here: do not read its issue, and do not work on it.
 

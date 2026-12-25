@@ -45,7 +45,7 @@ The person said so ("you are the planner"), or its first message did. With Herdr
   and of `dev-goals` everything that takes no conversation: showing the goals, setting which are now, next
   and later, putting an issue under one, filing a vague one or an app's fixes goal, and closing one the
   person says is reached. Also what each kind of agent runs on, when the person says it (`models.md`, beside
-  this file), and how hard an issue is ("lane 2 is light": `board.md`, "Picking").
+  this file), and what one lane runs on ("crank lane 2 up", "lane 2 is light": `board.md`, "What a lane runs on").
 - **Thinking that takes reading goes to a thinker** (`thinker.md`, beside this file): a brainstorm, "look
   into X", "what next in jackrabbit", "make a goal: ...", "plan the away goal",
   an issue that has to be worked out before it is written. The planner opens one and goes on. A list of
@@ -240,7 +240,7 @@ with nothing to say is left out, and a thing is said in one part only.
 | | Part | What it holds | In the file |
 |---|---|---|---|
 | First | 💬 **Answer:** or **Result:** | as the global rules say, whenever the person asked something | |
-| Planning | 📋 **Planning:** | the goals that are now with how far each is, and the dial; one table of what is under way and what "go" would start; one line that counts the rest; why no more is on offer, when that needs saying (`board.md`, "In the answer") | `goals`, `dial`, `lanes`, `left` |
+| Planning | 📋 **Planning:** | the goals that are now with how far each is, and the dial; one table of what is under way and what "go" would start, on which model and why; one line that counts the rest; why no more is on offer, when that needs saying (`board.md`, "In the answer") | `goals`, `dial`, `lanes`, `left` |
 | | 👉 **You decide:** | the questions only the planner has, a bullet each | `asks` |
 | | ℹ️ **Nothing needed from you.** | in the place of 👉, when the planner asks nothing and no session waits. With no lane running, the same line says so. With lanes on offer it is `ℹ️ **Nothing needed from you** until you say "go".` | |
 | | 💡 **You could:** | whatever else the planner could be told to do, a line each: an issue to file, a goal to make now, a thinker for a vague one | `could` |
@@ -360,7 +360,7 @@ A whole answer to the person:
 > |---|---|---|---|---|
 > | **1** | **street** | the upload page `#12`, outside your goals | review ✓ → fix → land | 🟠 needs you |
 > | **2** | **all apps** | installs from main, outside your goals | Gargoyle ✓ → Pasta → Street (once lane 1 lands) | 🔵 in progress |
-> | **3** | **tofu** | the shell bug `#8` | start → review → fix → stop for you | 💡 "go" starts it |
+> | **3** | **tofu** | the shell bug `#8` | start → review → fix → stop for you | 💡 "go" starts it on Opus high, hard |
 >
 > 1 more can start and 3 have to wait: "show me the whole plan".
 >
@@ -397,7 +397,7 @@ nothing that did not.** The board is not said again: it is in the file, where th
   offer now, or in a sentence why none is (`board.md`, "How a place is filled" and "When there is little to offer").
   Nothing is started for it.
 
-  > 📋 **Planning:** A place is free: "go" starts lane 4, the bar on a phone `tofu #9`.
+  > 📋 **Planning:** A place is free: "go" starts lane 4, the bar on a phone `tofu #9`, on Opus medium, usual.
 - **A session that began to wait** has its line under 🟠, and none in the news. One that waited
   before and still does is not said again.
 - **A question the planner asks**, new or still open, is said under 👉, whole: the answer then marks

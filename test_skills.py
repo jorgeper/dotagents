@@ -1,5 +1,6 @@
 import io
 from pathlib import Path
+import re
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -162,6 +163,16 @@ class SkillsTest(unittest.TestCase):
             with patch("sys.stdout", new_callable=io.StringIO) as out:
                 self.assertEqual(check_skills.main(Path(tmp)), 0)
             self.assertIn("ok         1 skills", out.getvalue())
+
+
+class HowHard(unittest.TestCase):
+    def test_both_commands_that_read_the_line_have_the_same_pattern(self):
+        found = {}
+        for skill in ("dev-issues", "dev-goals"):
+            text = (HERE / "skills" / skill / "SKILL.md").read_text(encoding="utf-8")
+            found[skill] = re.findall(r'gsub\("\\r";""\) \| split\("\\n"\)\[\] \| (capture\("\^How hard: .+?\$"\))', text)
+        self.assertEqual(len(found["dev-issues"]), 1)
+        self.assertEqual(found["dev-goals"], found["dev-issues"])
 
 
 if __name__ == "__main__":

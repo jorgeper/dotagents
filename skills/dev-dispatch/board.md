@@ -55,6 +55,9 @@ python <this folder>/board.py del left.bar                       # take away
 python <this folder>/board.py left                               # all that is left, in order: what "go" starts, what else can, why the others wait
 python <this folder>/board.py go "go 1 and 3"                    # what the person picked starts, as one change ("What a page sends")
 python <this folder>/board.py pick bar "start the bar now"       # one lane that is left starts, by its number or its id: the person's words
+python <this folder>/board.py runs 2 "on Fable at high"          # what one lane runs on, in the person's words ("What a lane runs on")
+python <this folder>/board.py runs                               # what every lane that is left runs on, put in line with the settings
+python <this folder>/board.py argv 2                             # what Claude Code is started with for a lane's session
 python <this folder>/board.py write < <a file with the whole board>   # all of it at once: for carrying over an older planner's files. A first board needs none: the first set or add makes it
 python <this folder>/board.py fields                             # every field, and what it holds
 ```
@@ -96,13 +99,15 @@ What it holds, with one of each:
   ],
   "lanes": [
     {"number": 1, "id": "upload", "goal": "street", "repo": "street", "title": "the upload page",
-     "issues": [{"repo": "street", "number": 12}],
+     "issues": [{"repo": "street", "number": 12}], "how_hard": {"how": "light", "why": "a wording fix"},
+     "runs": {"model": "sonnet", "effort": "high", "by": "cranked"},
      "picked": {"at": "2026-12-22 21:40", "words": "1 and 2"},
      "steps": [{"name": "review", "done": true, "by": "session", "given": true},
                {"name": "fix", "done": false, "by": "session", "given": true},
                {"name": "land", "done": false, "by": "session", "given": true}],
      "state": "stopped", "needs": "at the fix: the sixth finding is the person's", "terminal": "t7"},
     {"number": 2, "id": "installs", "repo": "all apps", "title": "installs from main", "issues": [],
+     "runs": {"model": "sonnet", "effort": "high", "by": "always"},
      "collides_with": [{"lane": "upload", "both": "both restart Street", "anyway": true}],
      "picked": {"at": "2026-12-22 21:40", "words": "1 and 2"},
      "steps": [{"name": "install main: gargoyle", "done": true, "by": "releaser", "given": true},
@@ -111,14 +116,17 @@ What it holds, with one of each:
   ],
   "left": [
     {"number": 3, "id": "shell", "goal": "tofu", "repo": "tofu", "title": "the shell bug", "issues": [{"repo": "tofu", "number": 8}],
+     "how_hard": {"how": "hard", "why": "nobody knows the cause yet"}, "runs": {"model": "opus", "effort": "high", "by": "picked"},
      "steps": [{"name": "start"}, {"name": "review"}, {"name": "fix"}, {"name": "stop for you"}]},
     {"id": "bar", "goal": "tofu", "repo": "tofu", "title": "the bar on a phone", "issues": [{"repo": "tofu", "number": 9}],
+     "runs": {"model": "opus", "effort": "medium", "by": "picked"},
      "steps": [{"name": "start"}, {"name": "review"}, {"name": "fix"}, {"name": "stop for you"}],
      "collides_with": [{"lane": "shell", "both": "both change the shell"}]},
     {"id": "tofu-out", "goal": "tofu", "repo": "tofu", "title": "the release of Tofu", "issues": [],
-     "steps": [{"name": "release 0.36.0", "by": "releaser"}],
+     "runs": {"model": "sonnet", "effort": "high", "by": "always"}, "steps": [{"name": "release 0.36.0", "by": "releaser"}],
      "needs_first": [{"lane": "shell"}, {"lane": "bar"}]},
     {"id": "dates", "goal": "search", "repo": "pasta", "title": "search by date", "issues": [{"repo": "pasta", "number": 18}],
+     "how_hard": {"how": "usual", "why": "a new box and its list"}, "runs": {"model": "fable", "effort": "medium", "by": "named"},
      "steps": [{"name": "start"}, {"name": "review"}, {"name": "fix"}, {"name": "stop for you"}],
      "needs_first": [{"lane": "tofu-out", "why": "its date box is new in that release"}, {"what": "the list of day words you are to send"}]}
   ],
@@ -155,7 +163,7 @@ What it holds, with one of each:
 ```
 
 `version`, `written` and `planner` are the script's own: it writes them, and it gives the lanes their
-numbers and their order.
+numbers, their order and what they run on (`runs`).
 
 | Part | Holds | Put in | Taken out |
 |---|---|---|---|
@@ -294,7 +302,7 @@ their numbers, then one for each lane that "go" would start.
 > |---|---|---|---|---|
 > | **1** | **street** | the upload page `#12`, outside your goals | review ✓ → fix → land | 🟠 needs you |
 > | **2** | **all apps** | installs from main, outside your goals | Gargoyle ✓ → Street (once lane 1 lands) | 🟣 waits for lane 1 |
-> | **3** | **tofu** | the shell bug `#8` | start → review → fix → stop for you | 💡 "go" starts it |
+> | **3** | **tofu** | the shell bug `#8` | start → review → fix → stop for you | 💡 "go" starts it on Opus high, hard |
 >
 > 3 have to wait: "show me the whole plan".
 >
@@ -310,7 +318,10 @@ their numbers, then one for each lane that "go" would start.
   | `running` | 🔵 in progress |
   | `waiting` | 🟣 waits for lane 1, or for what else |
   | `ended` | 🟢 done |
-  | in `left`, with a number | 💡 "go" starts it |
+  | in `left`, with a number | 💡 "go" starts it on Opus high, hard |
+
+  What it starts on, and why, are the script's words: `board.py check` and `left` have them for each lane
+  ("What a lane runs on"). A lane that was picked says nothing of it: the terminal app's list does.
 
   An issue's number stands without its repo's name where the column before it says the repo. Keep a row
   short: the terminal folds one that does not fit. What a 🟠 lane needs is not in its row: it is said further
@@ -332,7 +343,7 @@ taken:
 
 > Can start too, once a place is free. "Four at once" would offer the first of them, and its own words run one beside
 > the others now:
-> - **search**: a box above the list `pasta #18`. "Start pasta 18"
+> - **search**: a box above the list `pasta #18`, on Opus medium, usual. "Start pasta 18"
 >
 > Has to wait:
 > - **tofu**: the bar on a phone `tofu #9` would collide with lane 3: both change the shell. Say "run the bar
@@ -367,6 +378,10 @@ every turn.
   which) is an entry of `needs_first`, by the id of the lane that has it, or in `what` when no lane here
   has. Two that change the same thing are an entry of `collides_with` on the later one, with what both
   change.
+- **How hard an item is goes with it**, as `how_hard`: the call has it for each item, in the form the file
+  takes. Null, the issue does not say: leave the field out. Of a lane of several issues it is the hardest, where
+  one that does not say counts as usual, with that one's reason. It is left out when none of them says. An issue
+  whose line changed since has it changed here.
 - **What serves no goal that is now is not put there**, and an issue of it is not offered. The call has no items
   for a goal that is later, so an issue that is in none of its goals may still be under one: `gh issue view
   <n> -R <owner>/<repo> --json parent` says so. Two things that serve none are said, as a line of `could`: a
@@ -437,6 +452,52 @@ turn. The first stands alone: with no goal now, none of the others is said. Of t
   later"). Take the question out, write that in `plan`, and do not ask again until they name a goal or a new day
   begins.
 
+## What a lane runs on
+
+**Each lane says what its session will run on, and why, before "go"**: "Opus high, hard". The script works it
+out and writes it as `runs`: an item's session from how hard its issue says the work is, and a release, an install
+or a cleanup from the setting of a releaser (`models.md`, beside this file, has the settings). "Go" opens each
+session on what its lane said.
+
+| Its row says | Why |
+|---|---|
+| Sonnet medium, light | picked, from how hard its issue says the work is |
+| Opus medium, usual: its issue does not say | picked. One that does not say counts as usual |
+| Opus high, always | that kind of agent is fixed on it: the releasers, and the workers once the person fixed them |
+| Fable medium, you said so | the person named it for this lane |
+| Sonnet high, cranked up by you | they said "crank it up" |
+
+**The person changes it for one lane in words**, and starts nothing by it. Only that lane changes, and the next one
+is picked as before:
+
+| Said | Run |
+|---|---|
+| "crank lane 2 up" | `board.py runs 2 up`: the same model, one step more effort. It stops at extra high, and does nothing on Fable. Max has to be named |
+| "lane 2 at extra high", "2 at max" | `board.py runs 2 "at extra high"` |
+| "lane 2 on Fable", "lane 2 on Fable at high" | `board.py runs 2 "on Fable"`. A model named alone brings its own effort: Fable is at medium |
+| "lane 2 is light", "2 is hard" | the issue first: it is written on each open issue of that lane (`dev-issues`, "How hard it is"), in the place of what stood there. Then `board.py runs 2 light`: the lane is picked by it, also when a model was named for it before. Of a lane with no item, a release or an install, it cannot be said |
+| "lane 2 as the rule says" | `board.py runs 2 rule`: what they said for it is taken back |
+| "crank the bar up", of a lane with no number | the same, with its id: `board.py runs bar up` |
+
+- **Say back what the script answers**, in a line under 💬: "The shell bug `tofu #8` runs on Opus extra high now, cranked
+  up by you. Only that one." Where it did nothing, it says why: say that.
+- **No lane named** ("crank it up"): the only one on offer, or the one just spoken of. Else ask which.
+- **With a pick in the same sentence** ("go, and lane 2 on Fable", "start 2 on Fable") it is changed first, then started: a
+  session has its model from the moment it opens.
+- **A session that is open is not changed**, and the script refuses it: say so. How hard its item is may still be said,
+  and is written on the issue.
+- **It holds for the lane's own session**: the item's, or in a lane with no item each releaser and runner. A
+  reviewer, and the releaser of a lane that also has an item, go by their own settings.
+- **After a change of the settings** ("workers are always Opus"), and when `check` says that lanes are behind them, run
+  `board.py runs`: the lanes that are left follow. What the person said for one lane stays. A page may have changed the
+  settings, so `check` is run before every answer that has the table. When they picked, start that first, as ever: a lane that
+  starts on what its row said, with other settings by now, is said in the news.
+- **Fable is never suggested here.** Its week has a limit of its own, which the planner cannot see: the terminal app's
+  page suggests it. Nor is a lighter model, when little of the week is left.
+- **It is Claude Code's only.** A lane that opens in another harness ("2, with codex"), or whose steps go to a session
+  that is open already, runs on what that has: take the field out once it is picked (`board.py del lanes.2.runs`), and
+  say nothing of a model.
+
 ## Picking
 
 | Said | Run |
@@ -452,7 +513,7 @@ turn. The first stands alone: with no goal now, none of the others is said. Of t
 | "start street 7", which serves no goal that is now | that lane, and "it is outside your goals for now", once |
 | "start street 7", which needs another first | nothing: "What they asked for and has to wait", below |
 | "show me the whole plan" | nothing: "In the answer" |
-| "lane 2 is light", "2 is hard" | no lane starts: it is written on each open issue of that lane (`dev-issues`, "How hard it is"), in the place of what stood there. No lane runs on another model for it yet: say so. Of a lane with no issue, a release or an install, it cannot be said: those do not go by how hard they are |
+| "crank lane 2 up", "2 on Fable", "lane 2 is light" | no lane starts: "What a lane runs on", above |
 | "2, it is done", said of a lane that was picked | its session gets the words after the number (`planner.md`, "Passing the person's words on") |
 
 - **The pick is the person's word for every step the lane shows, and for no other.** "Land" in a picked
@@ -468,7 +529,7 @@ turn. The first stands alone: with no goal now, none of the others is said. Of t
 - **Two things in one sentence** ("three at once, and show me the whole plan") are given to the script one at a time.
   A number they said is the lane they last read there: with "run the bar anyway, and 3", lane 3 is picked first, since
   writing `anyway` gives new numbers to what is on offer.
-- **Say each lane back** in one line under 💬, as it will run and with its tab, and start. Ask nothing, unless a change they made is
+- **Say each lane back** in one line under 💬, as it will run, on what, and with its tab, and start. Ask nothing, unless a change they made is
   not plain or adds a step a lane may not hold.
 - **"Start jackrabbit 7", said while a board runs**, is a lane that is picked as it is said: the one in
   `left` that has the issue, or a new one, "start → stop for you", put in `left` and picked. It is started
@@ -503,7 +564,8 @@ turn. The first stands alone: with no goal now, none of the others is said. Of t
 | filing an issue, or anything else the planner does itself | the planner | `planner` |
 
 1. **Give the item's session all of its steps at once.** No session yet: dispatch it ("Starting a
-   session" in `SKILL.md`), with this added to its first message. A session is there: `hc send` it.
+   session" in `SKILL.md`), on what its lane said (`board.py argv <its number>` prints the `argv`), with this added
+   to its first message. A session is there: `hc send` it.
 
    > From the person, who picked this lane: \<review it again, fix the clear findings, land it>, in that
    > order, without stopping in between. Not included: \<a release, an install>. When to stop and what to

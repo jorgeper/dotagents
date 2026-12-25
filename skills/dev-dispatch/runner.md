@@ -28,7 +28,8 @@ whatever the chore of the other one, then opened, marked and checked as a releas
 
 - **The tab** is called `cleanup` or `setup`, and the label is `dev.run=<repo>/cleanup` or
   `dev.run=<repo>/setup`.
-- **What it runs on** is a releaser's setting (`argv releaser`): the runners have one together.
+- **What it runs on** is a releaser's setting (`argv releaser`): the runners have one together. For a lane of the board
+  that has no item it is what `board.py argv <lane>` prints.
 - **One chore in one runner.** A cleanup of three things in one repo is one chore. Two repos are two
   runners, and those may run side by side.
 - **The first message:**

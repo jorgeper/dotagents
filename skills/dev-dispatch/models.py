@@ -10,19 +10,23 @@ place, from how hard the work is: light, usual or hard.
     python models.py argv <kind> --model <model> --effort <effort>
                                                the same for one session the person named something for.
                                                Either may be left out, and nothing is written
+    python models.py argv <kind> [<level>] --up
+                                               the same for one session they said "crank it up" for: the
+                                               same model, one step more effort. A --model may stand beside it
     python models.py set <kind> <model> [<effort>]     "releasers are always Sonnet"
     python models.py set <level> <model> [<effort>]    "light work runs on Haiku at high"
     python models.py set worker picked                 "workers are picked for me"
     python models.py fields                    what the file holds
 
 <kind>    planner, thinker, worker, reviewer, or releaser, which stands for the other runners too.
-<level>   light, usual or hard. For argv: of a worker. Left out, the work is usual.
+<level>   light, usual or hard. For argv: of a worker, as its issue says. Left out, the work is usual.
 <model>   opus, "Opus 5.6" or claude-opus-5-6. For argv also the whole id of one that is not listed.
 <effort>  low, medium, high, xhigh ("extra high") or max. Left out beside a model, it is the one that usual,
           light or hard work gives that model, the first in that order, and medium when none of them does.
 
 A setting never has Fable above medium: set brings it down and says so. For one session argv takes what
-the person named.
+the person named. "Crank it up" stops at extra high and leaves Fable as it is: argv then says so beside
+the list, on the error output.
 
 The file is made by the first command that needs it. A page may write it too: whole, and in one step. One
 that is not in order is refused and left as it is. The file is $DEV_MODELS when that is set, for a try
@@ -300,21 +304,54 @@ def no_such_model(settings, named):
         named, ", ".join(about["name"] for family in settings["families"].values() for about in family["models"].values())))
 
 
+def found(settings, named):
+    """(the family's word, the model's word) of a model that is named for one session. One that is not
+    listed, an older one say, is named by its whole id, which then stands for its word."""
+    if model_named(settings, named):
+        return model_named(settings, named)
+    if not re.match(r"^claude-[a-z0-9.-]+$", named):
+        raise no_such_model(settings, named)
+    return CLAUDE, named
+
+
+def for_one(settings, setting, model=None, effort=None):
+    """What one session runs on: `setting`, with what the person named for it in its place."""
+    word, short = found(settings, model or setting["model"])
+    family = settings["families"][word]
+    if effort:
+        return on(short, effort_named(family, effort))
+    if not model:
+        return on(short, setting["effort"])
+    return on(short, effort_of(family, short) if short in family["models"] else "medium")
+
+
+def cranked(settings, setting):
+    """(the setting with the same model and one step more effort, ""), or (it as it is, why) where "crank it
+    up" does nothing: on a model that has a most in a setting, and from extra high on."""
+    word, short = found(settings, setting["model"])
+    family = settings["families"][word]
+    name, efforts, at = name_of(settings, short), family["efforts"], in_words(setting["effort"])
+    if "most" in family["models"].get(short, {}):
+        return setting, "%s stays at %s: it runs on more only when the person names the effort." % (name, at)
+    step = efforts.index(effort_named(family, setting["effort"])) + 1
+    if step > efforts.index("xhigh" if "xhigh" in efforts else efforts[-1]):
+        more = " Max has to be named." if step < len(efforts) else ""
+        return setting, '%s is at %s, and "crank it up" goes no further.%s' % (name, at, more)
+    return on(short, efforts[step]), ""
+
+
+def opened_on(settings, setting):
+    """What Claude Code is started with for a session that runs on `setting`."""
+    word, short = found(settings, setting["model"])
+    family = settings["families"][word]
+    if word != CLAUDE:
+        raise Refused("a session on %s cannot be opened from here yet" % family["name"])
+    return ["claude", "--model", family["models"].get(short, {"id": short})["id"], "--effort", effort_named(family, setting["effort"])]
+
+
 def argv(settings, kind, level=None, model=None, effort=None):
     """What a session is opened with. `model` and `effort`: what the person named for this one."""
-    setting = rule(settings, kind, level)
-    word, short = model_named(settings, model or setting["model"]) or (None, None)
-    if word is None:
-        # One that is not listed, an older one say, for this session only.
-        if not re.match(r"^claude-[a-z0-9.-]+$", model):
-            raise no_such_model(settings, model)
-        word, name, own = CLAUDE, model, "medium"
-    else:
-        family = settings["families"][word]
-        name, own = family["models"][short]["id"], effort_of(family, short) if model else setting["effort"]
-    if word != CLAUDE:
-        raise Refused("a session on %s cannot be opened from here yet" % settings["families"][word]["name"])
-    return ["claude", "--model", name, "--effort", effort_named(settings["families"][word], effort) if effort else own]
+    return opened_on(settings, for_one(settings, rule(settings, kind, level), model, effort))
 
 
 def place(settings, what, model):
@@ -351,10 +388,14 @@ def in_words(effort):
     return "extra high" if effort == "xhigh" else effort
 
 
+def name_of(settings, model):
+    """What a model is called: "Opus 5.6". One that is not listed is called by its id."""
+    return next((f["models"][model]["name"] for f in settings["families"].values() if model in f["models"]), model)
+
+
 def setting_in_words(settings, setting):
     """A setting in words: "Opus 5.6, high"."""
-    name = next(f["models"][setting["model"]]["name"] for f in settings["families"].values() if setting["model"] in f["models"])
-    return "%s, %s" % (name, in_words(setting["effort"]))
+    return "%s, %s" % (name_of(settings, setting["model"]), in_words(setting["effort"]))
 
 
 def show(settings):
@@ -365,7 +406,7 @@ def show(settings):
         lines.append("%s%s: %s" % (kind.capitalize(), also, "picked, from how hard the work is" if kinds[kind] == PICKED
                                    else setting_in_words(settings, kinds[kind])))
         if kind == "worker":
-            lines.append("  Light and hard are not used yet, every worker is opened as usual work:" if picked else
+            lines.append("  An issue says which it is, and one that does not is usual:" if picked else
                          "  Kept, and not used while the workers are fixed:")
             for word, family in settings["families"].items():
                 of = "" if len(settings["families"]) == 1 else " of %s" % family["name"]
@@ -384,11 +425,9 @@ def answer(settings, what, setting, was):
         line = "%s work is set to %s.%s" % (what.capitalize(), setting_in_words(settings, setting), before)
         if settings["kinds"]["worker"] != PICKED:
             return line + " It is kept and not used now: the workers are fixed on %s." % setting_in_words(settings, settings["kinds"]["worker"])
-        # Until the planner picks by how hard an issue says the work is.
-        return line + (" It holds from the next worker on. " + PLUS_START if what == "usual" else
-                       " It is kept and not used yet: every worker is opened as usual work.")
+        return line + " It holds from the next worker on. " + PLUS_START
     if setting == PICKED:
-        return "Workers are picked from how hard the work is, from the next one on.%s Not built yet: until then every one is opened as usual work." % before
+        return "Workers are picked from how hard the work is, from the next one on.%s %s" % (before, PLUS_START)
     if what == "planner":
         line = "The next planner is to run on %s.%s The one that is open keeps what it started with." % (setting_in_words(settings, setting), before)
         if setting["model"] in settings["families"][CLAUDE]["models"]:
@@ -434,7 +473,9 @@ def main(args):
     opened.add_argument("kind", choices=KINDS)
     opened.add_argument("level", nargs="?", choices=LEVELS)
     opened.add_argument("--model")
-    opened.add_argument("--effort")
+    more = opened.add_mutually_exclusive_group()
+    more.add_argument("--effort")
+    more.add_argument("--up", action="store_true")
     put = commands.add_parser("set", add_help=False)
     put.add_argument("what", choices=KINDS + LEVELS)
     put.add_argument("model")
@@ -452,7 +493,12 @@ def main(args):
         if got.command == "show":
             say(show(settings))
         else:
-            say(json.dumps(argv(settings, got.kind, got.level, got.model, got.effort)))
+            setting = for_one(settings, rule(settings, got.kind, got.level), got.model, got.effort)
+            if got.up:
+                setting, no = cranked(settings, setting)
+                if no:
+                    say(no, sys.stderr)
+            say(json.dumps(opened_on(settings, setting)))
         return 0
     except (Refused, OSError) as e:
         # Not on the output: what argv prints there is given on as it is.

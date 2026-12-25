@@ -24,6 +24,9 @@ repo may have several, beside its items and a releaser or another runner.
 | "brainstorm how tofu and pasta share sign-in" | both repos |
 | "I want to think something through" | no repo |
 
+"On Fable", "at extra high" and "cranked up" say what this one thinker runs on, and are no part of what it is about:
+"brainstorm the limits strip on Fable" is about the limits strip. The next thinker has the setting again.
+
 A session asked for with no issue named, to brainstorm or to answer a question, is a thinker. One asked
 for with an issue ("start jackrabbit 5", "brainstorm jackrabbit 5") is an item's session, with a lane that
 says what to leave out (`board.md`, "Running a lane"): what is decided there is built there.
@@ -31,7 +34,7 @@ says what to leave out (`board.md`, "Running a lane"): what is decided there is 
 1. **The folder.** One repo: its main checkout, `<the folder in ~/.config/dev/home>/<its name>`; not
    there: say so, and stop. Several repos, or none: the clones folder itself.
 2. **Open it** as `SKILL.md`, "Starting a session", step 5 opens a tab, with no worktree made, and with
-   the `argv` of a thinker. The tab is called `think-<two or three words>`
+   the `argv` of a thinker, with what the person named for this one. The tab is called `think-<two or three words>`
    (`think-panel-error`, `think-next`, `think-sign-in`). It goes in the repo's space; with several repos
    or none, in the space the planner's tab is in, or this session's when there is no planner. The first
    message, with no double quote in it:
@@ -45,7 +48,7 @@ says what to leave out (`board.md`, "Running a lane"): what is decided there is 
    hc label <terminal> dev.think=<repo>     # several: <repo>,<repo> with no spaces. No repo: dev.think=-
    ```
 4. **Check that it started**, and that it got its first message whole (`SKILL.md`, "Starting a session",
-   steps 7 and 8), and say so in a line: the tab, the space, and what it is about. Then it is the
+   steps 7 and 8), and say so in a line: the tab, the space, what it is about, and what it runs on. Then it is the
    person's: nothing is waited for, and nothing comes back.
 
 **Without Herdr**, print the two lines for the person, as `SKILL.md`, "Without Herdr" does, with the

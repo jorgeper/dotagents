@@ -18,6 +18,13 @@ change that fails the check leaves the file as it was.
                                                   or they type, as one change: the lanes start
     python board.py pick <lane> <words>           one lane that is left starts, by its number or its
                                                   id: <words> is what the person said
+    python board.py runs <lane> <words>           what one lane runs on, as the person said it: "up" for
+                                                  "crank it up", "on Fable", "at extra high", "on Fable
+                                                  at high", "light", "usual" or "hard", and "as the
+                                                  rule says", which takes back what they said before
+    python board.py runs                          every lane that is left is put in line with what the
+                                                  person set for each kind of agent (models.py)
+    python board.py argv <lane>                   what Claude Code is started with for a lane's session
     python board.py write                         the whole file, read from the input
     python board.py fields                        what the file may hold
 
@@ -37,7 +44,8 @@ A lane's state set to another one drops what only the old one had (waits_for, ne
 one's in the same set, as in  set lanes.2.state stopped lanes.2.needs "at the review: a finding".
 
 What follows from the plan is worked out here and nowhere else: what can start, how many places are
-free and which lanes are up to the cut-off (work_out), and every lane's number (settle).
+free and which lanes are up to the cut-off (work_out), and every lane's number (settle). So is what
+each lane runs on (by_rule), from the settings that models.py keeps, which stands beside this script.
 
 A file of version 1 or 2 is read as version 3. The first change writes it so.
 
@@ -52,6 +60,11 @@ import sys
 import tempfile
 import time
 
+# models.py stands beside this script, in a folder that is installed as it is: nothing is written there.
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import models  # noqa: E402
+
 VERSION = 3
 STATES = ("running", "waiting", "stopped", "ended")
 BY = ("session", "releaser", "runner", "planner")
@@ -62,6 +75,9 @@ AT_ONCE = ("one", "two", "three", "four", "five")
 MOST_GOALS = 3
 # So many answers a question of the planner's offers at most: as many as there are goals to suggest.
 MOST_ANSWERS = 3
+# Who says what a lane runs on: the rule of its kind of agent, or the person for this lane alone.
+BY_RULE = ("picked", "always")
+BY_PERSON = ("named", "cranked")
 # The field only one state has, which says what the lane waits for or needs.
 STATE_FIELD = (("waits_for", "waiting"), ("needs", "stopped"))
 # What an item of a list is found by in a path, and called in a message.
@@ -104,6 +120,17 @@ lanes     the lanes the person picked. Each:
   repo      "street", or "all apps".
   title     a few words for the item, with no issue number.
   issues    [{"repo": "street", "number": 12}]. May be empty: an install has none.
+  how_hard  how hard its issue says the work is (dev-issues, "How hard it is"). Left out when it does not
+            say: the work is then usual. Of several issues the hardest, with one that does not say as usual.
+    how       "light", "usual" or "hard".
+    why       the issue's reason, in its words ("nobody knows the cause yet"). Left out, or null, when it has none.
+  runs      what its session runs on. Written by this script. Once the lane is picked it stays as it is:
+            its session is opened on it. Left out for a lane that the planner does itself, and for a picked
+            one whose session was there already or is not Claude Code's.
+    model     by its word in models.json ("opus"), or the whole id of one that is not listed there.
+    effort    "low", "medium", "high", "xhigh" or "max".
+    by        who says so: "picked", from how hard the work is; "always", its kind of agent is fixed on it;
+              "named", the person said it for this lane; "cranked", they said "crank it up".
   collides_with
             the lanes the person ran it beside anyway, as for a lane that is left. Left out when none.
   picked    the pick it came from:
@@ -122,8 +149,8 @@ lanes     the lanes the person picked. Each:
   terminal  its session's address, when it has one.
 
 left      all that is left to do in the goals that are now, and not picked, in order: goal after goal,
-          and in a goal as its plan has them. Each has id, goal, repo, title, issues and steps as a lane
-          has them, a step with its name, and by and after when they are known, and:
+          and in a goal as its plan has them. Each has id, goal, repo, title, issues, how_hard, runs and
+          steps as a lane has them, a step with its name, and by and after when they are known, and:
   goal      one of goals. Left out for a lane that serves none of them: it comes after the others.
   number    written by this script, for a lane up to the cut-off and for no other: "go" starts it.
   needs_first
@@ -560,10 +587,10 @@ def _ties(errs, where, lane, left):
 def _lane(errs, where, lane, left):
     needed = ("id", "repo", "title", "issues", "steps")
     if left:
-        optional = ("number", "goal") + TIES
+        optional = ("number", "goal", "how_hard", "runs") + TIES
     else:
         needed += ("number", "picked", "state")
-        optional = ("goal", "collides_with", "waits_for", "needs", "note", "terminal")
+        optional = ("goal", "how_hard", "runs", "collides_with", "waits_for", "needs", "note", "terminal")
     if not _keys(errs, where, lane, needed, optional):
         return
     if "number" in lane and not _whole(lane["number"], 1):
@@ -575,6 +602,18 @@ def _lane(errs, where, lane, left):
         if k in lane:
             _text(errs, "%s.%s" % (where, k), lane[k])
     _ties(errs, where, lane, left)
+    if "how_hard" in lane and _keys(errs, where + ".how_hard", lane["how_hard"], ("how",), ("why",)):
+        if lane["how_hard"].get("how", "usual") not in models.LEVELS:
+            errs.append("%s.how_hard.how: must be one of %s" % (where, ", ".join(models.LEVELS)))
+        if "why" in lane["how_hard"]:
+            # Null is what the command that reads an issue gives for one without a reason.
+            _text(errs, where + ".how_hard.why", lane["how_hard"]["why"], optional=True)
+    if "runs" in lane and _keys(errs, where + ".runs", lane["runs"], ("model", "effort", "by")):
+        for k in ("model", "effort"):
+            if k in lane["runs"]:
+                _text(errs, "%s.runs.%s" % (where, k), lane["runs"][k])
+        if lane["runs"].get("by", "picked") not in BY_RULE + BY_PERSON:
+            errs.append("%s.runs.by: must be one of %s" % (where, ", ".join(BY_RULE + BY_PERSON)))
     if "issues" in lane:
         _issues(errs, where + ".issues", lane["issues"])
     steps = _list(errs, where + ".steps", lane.get("steps", []))
@@ -883,6 +922,122 @@ def settle(board):
         _number(lane, _lowest(taken))
 
 
+# ---- what a lane runs on ----
+
+def settings_now():
+    """(what the person set for each kind of agent, ""), or (None, why it cannot be read)."""
+    try:
+        return models.load(models.models_path())[0], ""
+    except (models.Refused, OSError) as e:
+        return None, str(e)
+
+
+def kind_of(lane):
+    """The kind of agent a lane's session is: a worker as soon as one step is the item's session's, else
+    the releaser, which stands for the other runners. None for a lane that the planner does itself."""
+    by = [step.get("by", "session") for step in _objects(lane, "steps")]
+    return "worker" if "session" in by else "releaser" if "releaser" in by or "runner" in by else None
+
+
+def by_rule(settings, lane):
+    """What a lane runs on when the person said nothing for it, or None when it has no session."""
+    kind = kind_of(lane)
+    if kind is None:
+        return None
+    how = lane.get("how_hard", {}).get("how") if kind == "worker" else None
+    return dict(models.rule(settings, kind, how), by="picked" if settings["kinds"][kind] == models.PICKED else "always")
+
+
+def follow(board, settings):
+    """Put what the lanes that are left run on in line with the settings. What the person said for one stays."""
+    for lane in board["left"]:
+        now = by_rule(settings, lane)
+        if now is None:
+            lane.pop("runs", None)
+        elif lane.get("runs", {}).get("by") not in BY_PERSON:
+            lane["runs"] = now
+
+
+def behind(board, settings):
+    """The ids of the lanes that are left whose runs is not what follow would give them."""
+    want = json.loads(json.dumps(board))
+    follow(want, settings)
+    return [lane["id"] for lane, new in zip(board["left"], want["left"]) if lane.get("runs") != new.get("runs")]
+
+
+def runs_on(lane):
+    """What a lane runs on and why, in the words of its row: "Opus high, hard". Empty when it has no runs."""
+    if "runs" not in lane:
+        return ""
+    model, by = lane["runs"]["model"], lane["runs"]["by"]
+    if by == "picked":
+        says = {0: "usual", 1: "usual: its issue does not say"}.get(len(lane["issues"]), "usual: its issues do not say")
+        because = lane["how_hard"]["how"] if "how_hard" in lane else says
+    else:
+        because = {"always": "always", "named": "you said so", "cranked": "cranked up by you"}[by]
+    return "%s %s, %s" % (model.capitalize() if model.isalpha() else model, models.in_words(lane["runs"]["effort"]), because)
+
+
+def read_runs(words):
+    """What the person said a lane is to run on, as (what, model, effort): what is "up", "rule", "one" or
+    how hard the work is. The model and the effort are there with "one", at least one of them."""
+    low = " ".join(words.split()).rstrip(".!").lower()
+    if low in ("up", "crank it up"):
+        return "up", None, None
+    if low in ("rule", "as the rule says"):
+        return "rule", None, None
+    if low in models.LEVELS:
+        return low, None, None
+    m = re.match(r"^(?:(?:on|with) (?P<model>.+?))?(?:(?:^| )at (?P<effort>.+))?$", low)
+    if not low or not m:
+        raise Refused(["not the words of runs: %s" % words, "They are in python board.py --help"])
+    return "one", m.group("model"), m.group("effort")
+
+
+def change_runs(board, settings, name, words, was=None):
+    """What one lane runs on, as the person said it. Gives what to say of it. `was`: as for _left."""
+    what, model, effort = read_runs(words)
+    picked = _called(under_way(board), name)
+    lane = under_way(board)[picked[0]] if picked else _left(board, name, was)
+    # One whose first step was given has its session, or is about to.
+    if picked and ("terminal" in lane or any(step.get("given") for step in lane["steps"])):
+        raise Refused(["%s is under way, and a session that is open is not changed" % name])
+    rule = by_rule(settings, lane)
+    if rule is None:
+        raise Refused(["the planner does %s itself: no session is opened for it" % lane["id"]])
+    no = ""
+    if what in models.LEVELS:
+        if kind_of(lane) != "worker":
+            raise Refused(["%s does not go by how hard it is: only an item's session does" % lane["id"]])
+        lane["how_hard"] = {"how": what, "why": "the person said so"}
+    if what in models.LEVELS + ("rule",):
+        lane["runs"] = by_rule(settings, lane)
+        if what != "rule" and lane["runs"]["by"] == "always":
+            no = "The workers are fixed on one model, so how hard it is changes nothing now."
+    elif what == "up":
+        now = lane.get("runs", rule)
+        setting, no = models.cranked(settings, models.on(now["model"], now["effort"]))
+        if not no:
+            lane["runs"] = dict(setting, by="cranked")
+    else:
+        now = lane.get("runs", rule)
+        lane["runs"] = dict(models.for_one(settings, models.on(now["model"], now["effort"]), model, effort), by="named")
+    lane.setdefault("runs", rule)
+    return "%s: %s. %s" % (lane["id"], runs_on(lane), "Nothing changed: " + no if no and what == "up" else ("Only this one. " + no).strip())
+
+
+def argv_of(board, settings, name):
+    """What Claude Code is started with for a lane's session."""
+    lanes = under_way(board) + board["left"]
+    hits = _called(lanes, name)
+    if len(hits) != 1:
+        raise Refused(["there is no lane %s" % name])
+    lane = lanes[hits[0]]
+    if "runs" not in lane:
+        raise Refused(["%s has no runs: no session of Claude Code is opened for it" % lane["id"]])
+    return models.opened_on(settings, lane["runs"])
+
+
 def _ring(board):
     """The ids of lanes that wait for each other in a ring, or None."""
     lanes = {lane["id"]: lane for lane in _objects(board, "left") if isinstance(lane.get("id"), str)}
@@ -1090,7 +1245,7 @@ def _start(board, lane, number, words, at):
                            "left.%s.collides_with.%d.anyway" % (lane["id"], lane["collides_with"].index(tie)) for tie in ties))])
     board["left"].remove(lane)
     new = {"number": number}
-    new.update((k, lane[k]) for k in ("id", "goal", "repo", "title", "issues") if k in lane)
+    new.update((k, lane[k]) for k in ("id", "goal", "repo", "title", "issues", "how_hard", "runs") if k in lane)
     beside = [tie for tie in lane.get("collides_with", []) if _is_open(board, tie)]
     # One that has not started is the later of the two from now on. The person said to run the two side by
     # side, so it goes on saying that, and can still start.
@@ -1244,8 +1399,9 @@ def value_of(arg, stdin):
         return arg.strip() if read else arg
 
 
-def save(board, path):
-    """Check, stamp and write the board, whole or not at all."""
+def save(board, path, settings=None):
+    """Check, stamp and write the board, whole or not at all. `settings`: what each kind of agent runs on.
+    With none, what the lanes run on stays as it is."""
     board["version"] = VERSION
     board["written"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     board["planner"] = os.environ.get("HC_TERMINAL_ID") or None
@@ -1257,6 +1413,8 @@ def save(board, path):
     if errs:
         raise Refused(errs)
     settle(board)
+    if settings:
+        follow(board, settings)
     folder = os.path.dirname(os.path.abspath(path))
     os.makedirs(folder, exist_ok=True)
     raw = (json.dumps(board, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
@@ -1296,7 +1454,8 @@ def _plan_line(board):
     plan = work_out(board)
     parts = ["%d at once, %s" % (board["dial"]["lanes"], "%d free" % plan["free"] if plan["free"] else "no place free")]
     if plan["go"]:
-        parts.append("\"go\" starts " + ", ".join("%d %s" % (lane["number"], lane["id"]) for lane in plan["go"]))
+        parts.append("\"go\" starts " + ", ".join(
+            "%d %s%s" % (lane["number"], lane["id"], " (%s)" % runs_on(lane) if "runs" in lane else "") for lane in plan["go"]))
     more = len(plan["can"]) - len(plan["go"])
     if more:
         parts.append("%d more can start" % more)
@@ -1331,9 +1490,24 @@ def all_left(board):
     for lane in board["left"]:
         says = 'lane %d, "go" starts it' % lane["number"] if "number" in lane else why(board, lane) or "can start"
         beside = [tie["lane"] for tie in lane.get("collides_with", []) if _ran_anyway(tie) and _is_open(board, tie)]
-        lines.append("%s (%s, %s): %s. %s%s" % (lane["id"], lane.get("goal", "no goal"), lane["repo"], lane["title"], says,
-                                                ", beside %s anyway" % _and(beside) if beside else ""))
+        lines.append("%s (%s, %s): %s. %s%s%s" % (lane["id"], lane.get("goal", "no goal"), lane["repo"], lane["title"], says,
+                                                  ", beside %s anyway" % _and(beside) if beside else "",
+                                                  ". On %s" % runs_on(lane) if "runs" in lane else ""))
     return "\n".join(lines + ([] if plan["can"] or plan["wait"] else ["Nothing is left."]))
+
+
+def started(lane, settings):
+    """What to say of a lane that was just picked."""
+    line = "Lane %d is %s: %s (%s)" % (lane["number"], lane["id"], lane["title"], " → ".join(step["name"] for step in lane["steps"]))
+    if "runs" not in lane:
+        return line
+    line += ". On %s" % runs_on(lane)
+    now = by_rule(settings, lane) if settings and lane["runs"]["by"] in BY_RULE else lane["runs"]
+    return line if now == lane["runs"] else line + ", as its row said. The settings give %s by now" % runs_on(dict(lane, runs=now))
+
+
+def no_settings(why):
+    return "What the lanes run on is left as it was, since the settings could not be read: %s" % why
 
 
 def said(done, board, was):
@@ -1343,9 +1517,10 @@ def said(done, board, was):
         out(renumbered(was, board))
 
 
-def out(text):
-    sys.stdout.buffer.write((text + "\n").encode("utf-8"))
-    sys.stdout.buffer.flush()
+def out(text, to=None):
+    to = to or sys.stdout
+    to.buffer.write((text + "\n").encode("utf-8"))
+    to.buffer.flush()
 
 
 def main(argv, stdin=None):
@@ -1353,12 +1528,13 @@ def main(argv, stdin=None):
     path = board_path()
     cmd, args = (argv[0], argv[1:]) if argv else ("", [])
     takes = {"check": (0, 0), "get": (0, 1), "set": (2, None), "add": (2, 2), "del": (1, 1), "pick": (2, 2),
-             "left": (0, 0), "go": (1, 1), "write": (0, 0), "fields": (0, 0)}
+             "left": (0, 0), "go": (1, 1), "runs": (0, None), "argv": (1, 1), "write": (0, 0), "fields": (0, 0)}
     if cmd in ("-h", "--help", "help", ""):
         out(__doc__.strip())
         return 0 if cmd else 2
     least, most = takes.get(cmd, (0, 0))
-    if cmd not in takes or len(args) < least or (most is not None and len(args) > most) or (cmd == "set" and len(args) % 2):
+    if cmd not in takes or len(args) < least or (most is not None and len(args) > most) or (cmd == "set" and len(args) % 2) \
+            or (cmd == "runs" and len(args) == 1):
         out("Not a command of board.py: %s\n\n%s" % (" ".join(argv), __doc__.strip()))
         return 2
     try:
@@ -1373,33 +1549,59 @@ def main(argv, stdin=None):
             was = upgrade(board)
             for k, v in empty().items():
                 board.setdefault(k, v)
-            save(board, path)
+            settings, no = settings_now()
+            save(board, path, settings)
             said("Written", board, was)
+            if no:
+                out(no_settings(no))
             return 0
         board = load(path)
         was = upgrade(board)
         if was is not None and not check(board, numbered=False):
             settle(board)
+        if (cmd == "check" or cmd == "runs" and not args) and not os.path.exists(path):
+            out("There is no board: %s is not there." % path)
+            return 0
         if cmd == "check":
-            if not os.path.exists(path):
-                out("There is no board: %s is not there." % path)
-                return 0
             errs = check(board)
             if errs:
                 raise Refused(errs)
             said("In order", board, was)
+            settings, no = settings_now()
+            late = behind(board, settings) if settings else []
+            if no:
+                out(no_settings(no))
+            elif late:
+                out("Behind the settings in what they run on: %s. python board.py runs puts that right" % ", ".join(late))
             return 0
         if cmd == "get":
             part = get(board, args[0]) if args else board
             out(json.dumps(part, ensure_ascii=False, indent=2))
             return 0
-        if cmd in ("left", "go", "pick"):
+        if cmd in ("left", "go", "pick", "runs", "argv"):
             errs = check(board)
             if errs:
                 raise Refused(errs)
         if cmd == "left":
             out(all_left(board))
             return 0
+        settings, no = settings_now()
+        if no and cmd in ("runs", "argv"):
+            raise Refused(no.splitlines())
+        if cmd == "argv":
+            out(json.dumps(argv_of(board, settings, args[0])))
+            return 0
+        if cmd == "runs" and not args:
+            if behind(board, settings):
+                save(board, path, settings)
+                said("Written", board, was)
+            out(all_left(board))
+            return 0
+        if cmd in ("go", "pick") and settings:
+            # One from before lanes said what they run on. Any other starts on what its row said.
+            for lane in board["left"]:
+                if "runs" not in lane and kind_of(lane):
+                    lane["runs"] = by_rule(settings, lane)
         there = [lane["number"] for lane in board["lanes"]] if cmd in ("go", "pick") else []
         if cmd == "del":
             take(board, args[0])
@@ -1409,19 +1611,27 @@ def main(argv, stdin=None):
             pick(board, args[0], args[1], time.strftime("%Y-%m-%d %H:%M"), was)
         elif cmd == "add":
             add(board, args[0], value_of(args[1], stdin))
+        elif cmd == "runs":
+            line = change_runs(board, settings, args[0], " ".join(args[1:]), was)
         else:
             for where, arg in zip(args[0::2], args[1::2]):
                 put(board, where, value_of(arg, stdin))
-        save(board, path)
+        save(board, path, settings)
+        if cmd == "runs":
+            out(line)
         for lane in board["lanes"] if cmd in ("go", "pick") else []:
             if lane["number"] not in there:
-                out("Lane %d is %s: %s (%s)" % (lane["number"], lane["id"], lane["title"], " → ".join(step["name"] for step in lane["steps"])))
+                out(started(lane, settings))
         said("Written", board, was)
+        if no:
+            out(no_settings(no))
         return 0
-    except Refused as e:
-        out("Refused, and the file is as it was:")
-        for line in e.lines:
-            out("  " + line)
+    except (Refused, models.Refused) as e:
+        # What argv prints on the output is given on as it is, so why there is nothing goes beside it.
+        to = sys.stderr if cmd == "argv" else sys.stdout
+        out("Refused, and the file is as it was:", to)
+        for line in e.lines if isinstance(e, Refused) else str(e).splitlines():
+            out("  " + line, to)
         return 1
 
 

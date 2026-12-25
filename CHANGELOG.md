@@ -7,7 +7,7 @@ What changed for the people who use dotagents, newest first.
 ### Added
 
 - Ask any session "can I restart now?", which changes nothing, and you get a yes, or what to wait for: which sessions are at work and at what, and a plain no while a release or an install runs. It also says what is not committed, which sessions you have to open again and what to type for each, and what to do after the restart.
-- After the computer restarts, open Herdr and each Claude Code session is back in its own tab, with its conversation, its model and its effort. It waits for you: one that was cut off in the middle of its work does not go on by itself. A session you quit stays quit. This needs the status line, and a session that is already open is known to Herdr from its next answer on.
+- After the computer restarts, open Herdr and each Claude Code session is back in its own tab, with its conversation, its model and its effort. One that was cut off in the middle of its work waits for you, and one you quit stays quit.
 
 ## 1.6.0 - 2026-12-25
 

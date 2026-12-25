@@ -91,12 +91,13 @@ Only those keys are set, and the rest of each settings file stays as it is. `~/.
 
 ### Sessions that are back after a restart
 
-After the computer restarts and Herdr is opened, each Claude Code session is back in its own tab, with its conversation, on the model and the effort it had, and waits for you. One you quit does not come back.
+After the computer restarts and Herdr is opened, each Claude Code session is back in its own tab, with its conversation, on the model and the effort it had. One that was cut off in the middle of its work does not go on until you say so, and one you quit does not come back.
 
 Claude Code does not tell the terminal yet how a session is opened again, so the status line does: after its line is printed, `~/.claude/statusline_resume.py` tells it, with the sequence OSC 7577. It does so at the start of a session, when the conversation, the model or the effort is another one, and now and then again. Any terminal that knows the sequence can use it; in one that does not, nothing happens.
 
 - A session that was open before this was installed is known from its next answer on.
 - With the status line off, or in a folder Claude Code does not trust, nothing is told, and the tab comes back as a shell.
+- A task a session had scheduled, such as a `/loop`, goes on when the session is back, as it does after `claude --resume` typed by hand.
 - What a session was started with besides model and effort (`--mcp-config`, `--settings`, `--add-dir`) is not given again.
 - On Windows, Herdr opens a session again only through PowerShell, and not when it runs as administrator.
 - Copilot CLI tells the terminal by itself, once something was said in the session. Codex does on macOS and Linux, and not yet on Windows (openai/codex, 68099).

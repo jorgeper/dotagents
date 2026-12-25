@@ -22,7 +22,7 @@ This skill brings any machine up to date, from any folder, and checks it. In the
 | What this machine has | `~/.config/dotagents/install.json`: a release, `main` or a checkout, with its commit. A machine last installed by a release from before that file has only `~/.config/dotagents/version`, one line saying the same |
 | What it had before | `~/.config/dotagents/previous.json`: what `install.sh --rollback` puts back |
 | What was copied | `~/.config/dotagents/installed` |
-| The copies | `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, `~/.copilot/copilot-instructions.md`, each skill under `~/.claude/skills` and `~/.agents/skills`, and the status line script, `statusline.py` in `~/.claude` and `~/.copilot` |
+| The copies | `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, `~/.copilot/copilot-instructions.md`, each skill under `~/.claude/skills` and `~/.agents/skills`, and the status line script, `statusline.py` in `~/.claude` and `~/.copilot`, with `statusline_resume.py` beside it in `~/.claude` |
 | What was set | `~/.config/dotagents/settings`: the keys that turn the status line on, in `~/.claude/settings.json`, `~/.copilot/settings.json` and `~/.codex/config.toml` |
 
 ## On Windows

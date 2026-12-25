@@ -79,8 +79,9 @@ nothing else. "Land it" there is their "it is done".
 
   Nothing there: go on, there is nothing to take in. Otherwise build what you are at to a commit, read what the
   other issue asked for, and `git rebase main`: before the review when there was none yet.
-  - **A conflict is resolved for what both sides meant.** Where that leaves more than one way, take the likelier and
-    count it as decided on the way. Where the two cannot both be had, stop and ask.
+  - **A conflict is resolved for what both sides meant**, as `dev-done` says of its rebase. Where it is not plain what
+    a side meant, or the two cannot both be had, stop and ask. Where it is plain, and more than one result gives both
+    sides what they meant, choose one and count it as decided on the way.
   - **Run the checks, then use the item again** as `dev-prove` says: all of it, the part that both change first. Say
     so when no check covers that part, and that a review from before this has not seen it.
   - **Go on with the steps that are left.** A lane that had stopped for the person stops for them again and does not

@@ -293,12 +293,12 @@ their numbers, then one for each lane that "go" would start.
 > | | Repo | Lane | Steps | State |
 > |---|---|---|---|---|
 > | **1** | **street** | the upload page `#12`, outside your goals | review ✓ → fix → land | 🟠 needs you |
-> | **2** | **all apps** | installs from main | Gargoyle ✓ → Street (once lane 1 lands) | 🟣 waits for lane 1 |
+> | **2** | **all apps** | installs from main, outside your goals | Gargoyle ✓ → Street (once lane 1 lands) | 🟣 waits for lane 1 |
 > | **3** | **tofu** | the shell bug `#8` | start → review → fix → stop for you | 💡 "go" starts it |
 >
 > 3 have to wait: "show me the whole plan".
 >
-> One place stays free. Only lane 3 can start: the bar would collide with it, and the rest needs those two first.
+> One place stays free. Only lane 3 can start: the bar would collide with the shell bug, and the other two need both first.
 
 - **The first line** has the goals in their order, each with how far it is (`done` of `of`, in the call of
   `dev-goals`), and then the dial in words. A vague one is "away, not worked out yet". With none: "No goal is now."

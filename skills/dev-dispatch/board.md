@@ -30,8 +30,8 @@ lane and nothing else**.
   answer and in the file: the panel draws it as the lane's mark. In a table's first column and at the
   start of a session's line it is the number in bold.
 - **A bare number that is no lane there:** say so under 💬, once, with the words for each thing they may have
-  meant: what had that number in an answer before ("start the about page"), or how many run at once ("five at
-  once"). It is no question about the plan, so it goes in no part of the file, and nothing is said of it again.
+  meant: how many run at once ("five at once"), or an item, by its repo and number ("start kite 47"), named only
+  when an answer still in sight had it as that lane. It is no question about the plan, so it goes in no part of the file, and nothing is said of it again.
   "Start jackrabbit 7" names a repo, so 7 is an issue. "Start 4" is the lane 4 on offer.
 - **A lane's `id`** is one short word for what it is ("rows", "upload"), which it has from the day it is in
   the file and keeps when it starts: its name in its goal's plan when it has one there, with a hyphen for
@@ -313,22 +313,23 @@ their numbers, then one for each lane that "go" would start.
   An issue's number stands without its repo's name where the column before it says the repo. Keep a row
   short: the terminal folds one that does not fit. What a 🟠 lane needs is not in its row: it is said further
   down ("When a lane stops"). A lane whose goal is not now, or that has none, says ", outside your goals" after
-  its issues, once at least one goal is now. A lane that runs beside another anyway says "beside lane 1", for as
-  long as that one is under way. The row of one that landed ends in "landed ✓" in the place of "stop for you".
+  its issues, once at least one goal is now. A lane that runs beside another anyway says "beside lane 1" there
+  too, for as long as that one is under way. The row of one that landed ends in "landed ✓" in the place of "stop for you".
 - **One line counts the rest**, by what `board.py check` says: "2 more can start and 9 have to wait: "show me
   the whole plan"." A half with nothing to count is left out, and so is the line when nothing is left.
-- **One sentence says why no more is on offer** when a place stays free, or when every place is taken by lanes
-  that wait for the person ("Steering by the goals").
+- **One sentence says why no more is on offer** whenever something is left and "go" would start nothing, or fewer
+  than there are free places ("When there is little to offer").
 
 **"Show me the whole plan"** gives all of it, once: in the place of the line that counts there are two lists,
-from `board.py left`. A lane there has no number. It is told by a few words with its issues, after its goal in
-bold and its repo when that is another than its goal's. Lanes that wait for the very same thing are one line. An
+from `board.py left`. The plan is the answer, so there is no 💬. A lane there has no number. It is told by a few
+words with its issues, after its goal in bold and its repo when that is another than its goal's. Lanes that wait for the very same thing are one line. An
 item that its goal's plan does not have says so when that plan has a release: "not in the plan, so not in its
-release". What can start too has the words that start it, since "go" does not. On another day, with every place taken:
+release". Each that can start too has the words that start it, since "go" does not. On another day, with every place
+taken:
 
-> Can start too, once a place is free. "Four at once" would offer the first, and "start pasta 18" runs it beside
+> Can start too, once a place is free. "Four at once" would offer the first of them, and its own words run one beside
 > the others now:
-> - **search**: a box above the list `pasta #18`
+> - **search**: a box above the list `pasta #18`. "Start pasta 18"
 >
 > Has to wait:
 > - **tofu**: the bar on a phone `tofu #9` would collide with lane 3: both change the shell. Say "run the bar
@@ -412,6 +413,7 @@ turn. The first stands alone: with no goal now, none of the others is said. Of t
 |---|---|---|
 | no goal is now | "You are on no goal. What are you after?", under 👉, with up to three suggestions: the goals that are next, then the later ones, older ones first, or in their own words | `asks`, id `goal-now`: "count now", "search now". With no goal at all: "make a goal", "none today" |
 | every place is taken, and only by lanes that wait for the person | under the table: "Nothing new is offered until one of the three that wait has landed: go to the tab of lane 1, lane 2 or lane 4." 🟠 has what each asks | |
+| every place is taken, and some of those lanes work | under the table: "No place is free: two work and one waits for you." With more under way than the dial says: "Four run, one of them beside lane 1 on your word, and the dial is at three." | |
 | places are free, and fewer can start than there are | under the table: how many can, and what the others wait for: "Nothing more can start now: the bar would collide with lane 3, and the release needs both first." What can be run anyway is named first, with "run the bar anyway". With nothing left at all: "Nothing is left to start in your goals." | |
 | nothing more can start and a place is free, or a goal was just reached; fewer than three goals are now | under 💡: the first goal that is next, and how many of its lanes can start, those under way not counted, or that it is not worked out yet | `could`, id `next-goal`: "count now" |
 | everything under a goal that is now is done (`dev-goals` says when that is), a fixes goal too | under 💡: "Everything under the search goal is done, 5 of 5." | `could`, id `reached-search`: "the search goal is reached" |
@@ -471,9 +473,11 @@ turn. The first stands alone: with no goal now, none of the others is said. Of t
   that is not now, so its goal is written after the pick (`set lanes.2.goal quiz`): once that goal is now, the
   lane is no longer outside.
 - **What they asked for and has to wait** is not started. Say what it needs first, and that this cannot be
-  overruled. It goes in `left`, with no `goal` when it serves none that is now. What it needs is offered as a line of
-  `could`, outside the goals too, when nobody is on it: "start tofu 8". Once it can start, say so by name, "which you
-  asked for", with "start street 7". It is not started for them: that may be days later.
+  overruled. When it is not in `left`, it goes there, with no `goal` when it serves none that is now. That they asked
+  for it is a line of `plan`. With what it needs, say the words that start that one ("start tofu 8"): in the same
+  sentence when it is in `left` as well, and as a line of `could` only when it is nowhere in the file. Once theirs
+  can start, say so by name, "which you asked for", with "start street 7". It is not started for them: that may be
+  days later.
 - **When a lane has ended**, its row is shown once more to the person, 🟢, in the next whole answer. It is
   taken out of the file in a later turn, once they have spoken after that answer, and its number is
   then free.
@@ -533,13 +537,14 @@ one again."
    the person's word: both \<change the shell>. Whichever lands second takes the other's work in first, as
    dispatched.md of the dev-dispatch skill says, under 'A lane'." The other one is not told yet: it may be the
    first to land.
-2. **When one of the two has landed, the other gets a step more**, "take in \<the shell bug>" by `session`, before
-   its "land" or its "stop for you", also when it had stopped there already. Write its `steps` whole
+2. **When one of the two has landed, the other gets a step more**, "take in \<the shell bug>" by `session`: right
+   after "start" when it is still being built, so that its review sees both, and otherwise before its "land" or its
+   "stop for you", also when it had stopped there already. Write its `steps` whole
    (`board.py set lanes.2.steps @<file>`), and its `state` as `running`. Then tell its session, whichever of the
    two it is:
 
    ```sh
-   hc send <t> "From the person, who ran this beside <repo> <slug>: that one has landed, and both <change the shell>. Take it in now, as dispatched.md of the dev-dispatch skill says, under 'A lane', then go on with your steps."
+   hc send <t> "From the person, who ran this beside <repo> <slug>: that one has landed, and both <change the shell>. Take it in as dispatched.md of the dev-dispatch skill says, under 'A lane', once what you are at is built, then go on with your steps."
    ```
 
    Its landing, or its question to the person, comes after that. Refused because it is `blocked`: say so, and

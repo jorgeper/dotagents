@@ -948,13 +948,19 @@ def by_rule(settings, lane):
     return dict(models.rule(settings, kind, how), by="picked" if settings["kinds"][kind] == models.PICKED else "always")
 
 
-def follow(board, settings):
-    """Put what the lanes that are left run on in line with the settings. What the person said for one stays."""
+def follow(board, settings, before=()):
+    """Work out what the lanes that are left run on. What the person said for one stays. `before`: these
+    lanes as they were read. One whose runs, how_hard and kind are still the same keeps what its row said,
+    also when the settings have changed since. With none given, all are put in line with the settings."""
+    def row(lane):
+        return lane.get("runs"), lane.get("how_hard"), kind_of(lane)
+
+    was = {lane.get("id"): row(lane) for lane in before if "runs" in lane}
     for lane in board["left"]:
         now = by_rule(settings, lane)
         if now is None:
             lane.pop("runs", None)
-        elif lane.get("runs", {}).get("by") not in BY_PERSON:
+        elif lane.get("runs", {}).get("by") not in BY_PERSON and was.get(lane["id"]) != row(lane):
             lane["runs"] = now
 
 
@@ -1399,9 +1405,9 @@ def value_of(arg, stdin):
         return arg.strip() if read else arg
 
 
-def save(board, path, settings=None):
+def save(board, path, settings=None, before=()):
     """Check, stamp and write the board, whole or not at all. `settings`: what each kind of agent runs on.
-    With none, what the lanes run on stays as it is."""
+    With none, what the lanes run on stays as it is. `before`: as for follow."""
     board["version"] = VERSION
     board["written"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     board["planner"] = os.environ.get("HC_TERMINAL_ID") or None
@@ -1414,7 +1420,7 @@ def save(board, path, settings=None):
         raise Refused(errs)
     settle(board)
     if settings:
-        follow(board, settings)
+        follow(board, settings, before)
     folder = os.path.dirname(os.path.abspath(path))
     os.makedirs(folder, exist_ok=True)
     raw = (json.dumps(board, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
@@ -1506,13 +1512,15 @@ def started(lane, settings):
     return line if now == lane["runs"] else line + ", as its row said. The settings give %s by now" % runs_on(dict(lane, runs=now))
 
 
-def no_settings(why):
-    return "What the lanes run on is left as it was, since the settings could not be read: %s" % why
-
-
-def said(done, board, was):
-    """What a command says at its end. `was`: upgrade's, for a file of an older form."""
+def said(done, board, was, settings, no):
+    """What a command says at its end. `was`: upgrade's, for a file of an older form. `settings` and `no`:
+    what settings_now gave."""
     out(done + ": " + summary(board))
+    late = behind(board, settings) if settings else []
+    if late:
+        out("Behind the settings in what they run on: %s. python board.py runs puts that right" % ", ".join(late))
+    if no:
+        out("What the lanes run on is left as it was, since the settings could not be read: %s" % no)
     if was is not None:
         out(renumbered(was, board))
 
@@ -1551,9 +1559,7 @@ def main(argv, stdin=None):
                 board.setdefault(k, v)
             settings, no = settings_now()
             save(board, path, settings)
-            said("Written", board, was)
-            if no:
-                out(no_settings(no))
+            said("Written", board, was, settings, no)
             return 0
         board = load(path)
         was = upgrade(board)
@@ -1566,13 +1572,7 @@ def main(argv, stdin=None):
             errs = check(board)
             if errs:
                 raise Refused(errs)
-            said("In order", board, was)
-            settings, no = settings_now()
-            late = behind(board, settings) if settings else []
-            if no:
-                out(no_settings(no))
-            elif late:
-                out("Behind the settings in what they run on: %s. python board.py runs puts that right" % ", ".join(late))
+            said("In order", board, was, *settings_now())
             return 0
         if cmd == "get":
             part = get(board, args[0]) if args else board
@@ -1594,14 +1594,13 @@ def main(argv, stdin=None):
         if cmd == "runs" and not args:
             if behind(board, settings):
                 save(board, path, settings)
-                said("Written", board, was)
+                said("Written", board, was, settings, no)
             out(all_left(board))
             return 0
+        before = json.loads(json.dumps(board["left"]))
         if cmd in ("go", "pick") and settings:
-            # One from before lanes said what they run on. Any other starts on what its row said.
-            for lane in board["left"]:
-                if "runs" not in lane and kind_of(lane):
-                    lane["runs"] = by_rule(settings, lane)
+            # For one from before lanes said what they run on. Any other starts on what its row said.
+            follow(board, settings, before)
         there = [lane["number"] for lane in board["lanes"]] if cmd in ("go", "pick") else []
         if cmd == "del":
             take(board, args[0])
@@ -1616,15 +1615,13 @@ def main(argv, stdin=None):
         else:
             for where, arg in zip(args[0::2], args[1::2]):
                 put(board, where, value_of(arg, stdin))
-        save(board, path, settings)
+        save(board, path, settings, before)
         if cmd == "runs":
             out(line)
         for lane in board["lanes"] if cmd in ("go", "pick") else []:
             if lane["number"] not in there:
                 out(started(lane, settings))
-        said("Written", board, was)
-        if no:
-            out(no_settings(no))
+        said("Written", board, was, settings, no)
         return 0
     except (Refused, models.Refused) as e:
         # What argv prints on the output is given on as it is, so why there is nothing goes beside it.

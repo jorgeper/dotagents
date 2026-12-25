@@ -1289,8 +1289,15 @@ class RunsOn(OnDisk):
         self.settings("worker", "sonnet", "high")
         self.run_it("runs")
         self.assertEqual((self.runs("shell"), self.runs("bar")), (("opus", "xhigh", "cranked"), ("sonnet", "high", "always")))
+        # And a lane that is changed after them is still the only one that changes.
+        self.settings("worker", "haiku", "low")
+        said = self.run_it("runs", "3", "on fable")[1]
+        self.assertEqual((self.runs("shell"), self.runs("bar")), (("fable", "medium", "named"), ("sonnet", "high", "always")))
+        self.assertIn("Behind the settings in what they run on: bar.", said)
+        self.settings("worker", "sonnet", "high")
+        self.run_it("runs", "3", "on opus at extra high")
         self.run_it("set", "left.shell.how_hard", '{"how": "light"}')
-        self.assertEqual(self.runs("shell"), ("opus", "xhigh", "cranked"))
+        self.assertEqual(self.runs("shell"), ("opus", "xhigh", "named"))
         self.run_it("runs", "3", "rule")
         self.assertEqual(self.runs("shell"), ("sonnet", "high", "always"))
         # A lane that is not on offer has no number, and is named by its id. A releaser's too.
@@ -1319,6 +1326,9 @@ class RunsOn(OnDisk):
     def test_a_lane_starts_on_what_its_row_said(self):
         self.settings("hard", "opus", "xhigh")
         self.assertIn("Behind the settings in what they run on: shell.", self.run_it("check")[1])
+        # Another change of the file moves no row: "go" may be said to the one the person last saw.
+        self.assertIn("Behind the settings in what they run on: shell.", self.run_it("add", "plan", "a note")[1])
+        self.assertEqual(self.runs("shell"), ("opus", "high", "picked"))
         status, said = self.run_it("go", "go")
         self.assertIn("On Opus high, hard, as its row said. The settings give Opus extra high, hard by now", said)
         self.assertEqual(self.runs("shell"), ("opus", "high", "picked"))

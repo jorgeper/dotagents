@@ -419,7 +419,7 @@ Asked again, it is another round, from step 1. What the last one added is then w
 | "three at once" | nothing: it turns the dial, and other lanes are on offer after it. "Go 3" is lane 3 |
 | the line a page sends ("go: rows, bugs. Three at once.") | the lanes it names ("What a page sends") |
 | "run the bar anyway", said of one that would collide | that lane, once its `anyway` is written, also when no place is free (`pick`): say so. Never one that needs another first |
-| "lane 2 is light", "2 is hard" | nothing: it is written on each open issue of that lane (`dev-issues`, "How hard it is"). A lane with no issue has nowhere for it: say so. One that runs keeps the model it started with |
+| "lane 2 is light", "2 is hard" | no lane starts: it is written on each open issue of that lane (`dev-issues`, "How hard it is"), in the place of what stood there. No lane runs on another model for it yet: say so. Of a lane with no issue, a release or an install, it cannot be said: those do not go by how hard they are |
 | "2, it is done", said of a lane that was picked | its session gets the words after the number (`planner.md`, "Passing the person's words on") |
 
 - **The pick is the person's word for every step the lane shows, and for no other.** "Land" in a picked

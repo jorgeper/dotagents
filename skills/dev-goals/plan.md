@@ -159,9 +159,9 @@ It is a conversation, and it takes reading: the planner opens a thinker for it (
    with their issues, those that are new with the title each would get, which work is light or hard, and
    why each one that waits does. Say in a sentence how many can start at once.
 6. **On their yes, all of it:** file the new issues under the goal (`dev-issues`, "Filing one"), put those
-   that were there under it, write how hard it is on each that does not say, set "blocked by" for each
-   `Needs` between two issues, then write the goal's text and its plan in one change ("Changing one").
-   The one yes is for all of these.
+   that were there under it, write how hard it is on each that does not say or has it wrong, set "blocked
+   by" for each `Needs` between two issues, then write the goal's text and its plan in one change
+   ("Changing one"). The one yes is for all of these.
 
 The goal stays in the place it has. When that is later, say that nothing is offered from it until it is next
 or now.

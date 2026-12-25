@@ -480,8 +480,8 @@ have their terminals, the sessions still have this planner's address, and this p
 Claude Code sessions are back in their tabs by themselves. None goes on by itself, and what they had running has
 ended. A crash of Herdr is the same.
 
-`after.py` ("The sessions", above) knows it. When its first line is `Brought back at ...`, that comes first, in this
-answer, also when the answer is to a session's message:
+`after.py` ("The sessions", above) knows it. When its first line is `Brought back at ...`, that is dealt with before
+anything else, also in an answer to a session's message:
 
 1. **`TOO EARLY`:** wait as long as it says and run it again, before anything is said or written.
 2. **Read the screen** of each one it says the screen has to tell of, and of each that is back in a lane that was `running`: one
@@ -491,19 +491,20 @@ answer, also when the answer is to a session's message:
 3. **Write the file.** The lane of a session that was cut off or is not back is `stopped`, with `needs` "a restart cut
    it off". One that had stopped already, for the person or on hold, stays as it is. One question for all of them
    goes in `asks`, with the id `restart`: its `story` names each one by its item, so that a planner that is cleared
-   knows which are meant, its `lanes` the lanes that wait for it, and its `say` is "set them going again" and "leave them". Never "go on" there, which is too near
-   to "go". With none of them there is no question. **One that
-   had stopped, is not back and holds no lane is not in it:** the person may have quit it, and nothing tells the two apart.
-4. **Say it.** 👉 has the question, with each one that was cut off or is not back named there and not in the news. 📣 has one
-   line that counts the ones that are back. The ones left out of the question are a line under 💡, with the words that open
-   them again, and so are the tabs with nothing to have back, with the words that close them.
+   knows which are meant, its `lanes` the lanes that wait for it, and its `say` is "set them going again" and "leave them".
+   Never "go on" there, which is too near to "go". With none of them there is no question. **One that had stopped, is not
+   back and holds no lane is not in it:** the person may have quit it, and nothing tells the two apart.
+4. **Say it**, each in its part and in the order the answer has. 👉 has the question, with each one that was cut off or is
+   not back named there and not in the news. 📣 has one line that counts all that are back, the ones cut off too, and not
+   the planner. The ones left out of the question are a line under 💡, with the words that open them again ("open kite 47
+   again"), and so are the tabs the script says can be closed ("close the 6 old tabs").
 
-   > 📣 **News:** This computer was restarted, and 6 sessions are back.
-   >
    > 👉 **You decide:**
    > - The restart cut off lane 1, the upload page `street #12`, and lane 3, the release of Tofu 0.36.0. Lane 2, the shell bug
    >   `tofu #8`, was cut off too, and its session is not back. **It asks:** are they to go on? Say "set them going
    >   again", or "leave them".
+   >
+   > 📣 **News:** This computer was restarted, and 6 sessions are back.
 5. **Run the script's last line**, the label `dev.restart`, right before the answer: it is asked once, and the next answers say no
    more of it than the question that is still open.
 
@@ -516,8 +517,8 @@ the person left out:
   hc send <t> "<its line>"        # typed in the shell there. "started": null is as it should be
   ```
 
-  Then check that it started (`SKILL.md`, "Starting a session", step 7): `idle`, with its conversation on the screen. One that
-  had stopped is told nothing more.
+  Then look at it a few seconds later: `idle`, with its conversation on the screen, and it is back. One that had stopped is told
+  nothing more.
 - **Its conversation is not known:** say so, with what the script says of it, and the line that gives the person a list to
   pick from: a Codex session is never known here. Only when there is no conversation to be had does the item get a new session, with the "go
   back" message (`SKILL.md`, "Starting a session", step 5).
@@ -527,10 +528,13 @@ the person left out:
   hc send <t> "From the person: go on. This computer was restarted, and that cut you off in the middle of a turn. What you had running has ended and may be half done: look at what is there before you run anything again."
   ```
 
-  One that is `blocked` is sent nothing: what it asks goes under 🟠.
+  One that is `blocked`, at "Trust this folder?" say, is sent nothing: what it asks goes under 🟠. That it is still to be told goes
+  in `plan`, by its item, since the script no longer says it. Once it is `idle` it is told, with no second question, and the
+  line is taken out.
 - **A reviewer** is set going like any other, and its item's session is not told that it is gone. **A releaser** holds its repo until
   it went on and ended (`releaser.md`, "The repo while a releaser is there").
-- Each lane whose session works again is `running`, and the question is taken out.
+- **The question is taken out**, since it was answered, whatever became of each. A lane whose session works again is `running`. One whose
+  session stopped again, or stands at a question, stays `stopped`, with what it needs now in place of "a restart cut it off".
 
 **"Leave them":** the question is taken out, and the lanes stay `stopped`. Said later, "set lane 2 going again" is the yes for that one.
 

@@ -13,7 +13,7 @@ What changed for the people who use dotagents, newest first.
 - A goal may now be vague, an idea kept until you work it out, or a bucket with no end, such as the fixes of one app.
 - The planner's board now holds all that is left in the goals you are on, in order, and for each lane that has to wait, what it needs first or which lane it would collide with. One that would only collide starts when you say "run it anyway".
 - Say "three at once" to the planner to set how many lanes run at once, from one to five. "Go" starts the first ones that can start, as many as there are free places, and a lane that waits for you takes a place too.
-- What each kind of agent runs on is now yours to set, in one place, and holds from the next session on: say "releasers are always Sonnet", "workers are always Opus" or "light work runs on Haiku at high", and "what runs on what" to see it all. Fable stays at medium there, and goes higher only for one session you name it for.
+- What each kind of agent runs on is now yours to set, in one place, and holds from the next session on: say "releasers are always Sonnet" or "workers are always Opus", and "what runs on what" to see it all. "Light work runs on Haiku at high" is kept for when sessions are picked by how hard the work is. Fable stays at medium there, and goes higher only for one session you name it for.
 - Every issue that is filed or planned says whether its work is light, usual or hard, with the reason in a few words. Say "18 is light" or "lane 2 is hard" to change it. An issue that does not say counts as usual. Sessions are not yet picked by it: every item still runs as usual work.
 
 ### Changed

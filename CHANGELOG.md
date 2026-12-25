@@ -18,10 +18,13 @@ What changed for the people who use dotagents, newest first.
 
 ### Changed
 
-- The planner steers by the goals you are on. Its plan opens with them, in order, with how far each is, and what it offers comes from them alone: the first goal fills the places, then the second. One table shows what is under way and what "go" would start, and one line counts the rest. Say "show me the whole plan" for all of it, with why each lane has to wait.
-- When a lane lands, the planner offers what could take its place and waits for your "go". When every place is taken by lanes that wait for you, it offers nothing new and leads you to those. When nothing more can start, it says why, and offers the goal that comes next.
-- With everything under a goal done, the planner says so and what to say when it is reached. With no goal now, it asks what you are after and suggests up to three. For a vague goal that is now, it offers a thinker.
-- A lane you run anyway says what it will cost: whichever of the two lands second takes the other's work in, and you try that one again. That is a step of its own on the board.
+- The planner steers by the goals you are on: its plan opens with them and how far each is, and what it offers comes from them alone, the first goal before the second.
+- The planner's plan is one table with what is under way and what "go" would start, and a line that counts the rest. "Show me the whole plan" gives all of it, with why each lane has to wait.
+- When a lane lands, the planner offers what could take its place and waits for your "go". When it has nothing to offer it says why, and leads you to the lanes that wait for you or to the goal that comes next.
+- With everything under a goal done, the planner says so and what to say when it is reached. For a vague goal that is now, it offers a thinker.
+- With no goal now, the planner asks what you are after and suggests up to three. Say "no goal today" and the goals that are now become next, and it does not ask again that day.
+- A lane you run anyway says what it will cost: whichever of the two lands second takes the other's work in, as a step of its own, and you try that one again.
+- Ask the planner to start something that needs another thing first, and it says what, keeps your wish, and tells you once it can start.
 - "What else could I add?" is gone, since the whole plan is there. Said all the same, it gives you the whole plan.
 - What you ask for lands under the goal it fits, and a small fix that fits none under that app's fixes goal, which is made when there is none. You are told which, and asked only about something bigger and new: whether to start a goal for it.
 - Work outside the goals that are now is done when you ask for it, and a few words say that it is outside. The planner offers nothing from a goal that is later.

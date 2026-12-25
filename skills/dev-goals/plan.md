@@ -169,16 +169,17 @@ One filed under a goal that has a plan, or put there. Write only what is plain f
 nothing:
 
 - **It touches the same part as a lane that is not under way**, and would be tried with it: add it to that
-  lane's `Issues:`.
-- **That lane is under way:** it takes no more. The new issue is a lane of its own that would collide with
-  it, with what both change.
+  lane's `Issues:`. When another lane has a line that it needs that one first, the open issues of that
+  other lane now wait for the new issue too: set "blocked by" for them.
+- **That lane is under way:** it takes no more. The new issue is a lane of its own at the end that would
+  collide with it, with what both change.
 - **It needs another one first:** set "blocked by", as `SKILL.md` says ("The order").
-- **Anything else** is a lane of its own at the end. Write nothing: it is read as one without a line. A
-  release that is in the plan does not wait for it. When the person wants it in that release, write its
-  lane above the release.
+- **Anything else** is a lane of its own at the end. Write nothing: it is read as one without a line.
 
-A goal with no plan is given none for this. When the issue would plainly collide with a lane of another goal,
-its own text says so, and the person is told. The line that says where the issue was filed also says the lane
+A release that is in the plan does not wait for a lane at the end: say so. When the person wants it in that
+release, its lane is written above the release.
+
+A goal with no plan is given none for this. The line that says where the issue was filed also says the lane
 it joined ("Filed under the search goal `pasta #12`, with the search box.").
 
 ## Changing one

@@ -145,7 +145,7 @@ are next: say so where goals are shown. The call gives all of it as `place`.
 - **Changing it** is a swap of labels, never an edit of the issue's text:
   1. Read the goals, and write down the new order of those that are now, three at most.
   2. The first gets `now 1`, the second `now 2`, the third `now 3`, and a goal that has one of those and
-     is not among the three gets `next`. Change only the issues whose `label` is another. That closes gaps
+     is not among the three gets `next`, or none when it is to be later. Change only the issues whose `label` is another. That closes gaps
      and doubles too.
 
      ```sh
@@ -268,6 +268,8 @@ gh issue create ... --parent <the goal's url>
 - **The goal is not now:** the line says so too ("Filed under the street fixes goal `street #30`, which is
   later.").
 - **The goal has a plan:** the issue joins it (`plan.md`, "An issue that comes later").
+- **It would plainly collide with a lane in the plan of another goal:** the issue's own text says so, and the
+  person is told.
 - **A goal that is full** (100 items, closed ones counted) refuses it: file it with no goal, say so, and
   that the goal could be ended and a new one started.
 - **Only in the person's own repos.** In a repo of another owner an issue goes under a goal that is open

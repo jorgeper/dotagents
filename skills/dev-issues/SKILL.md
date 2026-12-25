@@ -78,4 +78,4 @@ Asking for an issue is the yes for filing it. A bug only mentioned in passing is
 5. **Say** its number as a link and what it is, then in one line the goal it was filed under, by its short
    name, and that this goal is next or later when it is not now. Filed under none, say that. Then what
    could be done next: "work on <n>" to start it (with the others of its lane, when it joined one), or nothing,
-   when the person said it is for later.
+   when the person said it is for later or it has to wait for another one.

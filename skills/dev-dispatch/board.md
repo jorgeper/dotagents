@@ -29,9 +29,10 @@ lane and nothing else**.
 - **In words a lane is always "lane 2"**, each with the word before it ("lane 2 and lane 3"), in the
   answer and in the file: the panel draws it as the lane's mark. In a table's first column and at the
   start of a session's line it is the number in bold.
-- **A bare number that is no lane there:** say so and ask which is meant. In the file that question says
-  "no lane has the number 7", since the script takes "lane 7" for a lane. "Start jackrabbit 7" names a
-  repo, so 7 is an issue. "Start 4" is the lane 4 on offer.
+- **A bare number that is no lane there:** say so under 💬, once, with the words for each thing they may have
+  meant: what had that number in an answer before ("start the about page"), or how many run at once ("five at
+  once"). It is no question about the plan, so it goes in no part of the file, and nothing is said of it again.
+  "Start jackrabbit 7" names a repo, so 7 is an issue. "Start 4" is the lane 4 on offer.
 - **A lane's `id`** is one short word for what it is ("rows", "upload"), which it has from the day it is in
   the file and keeps when it starts: its name in its goal's plan when it has one there, with a hyphen for
   each space ("search box" is `search-box`), and with the goal's name before it when another lane has that id. The file and a
@@ -312,7 +313,8 @@ their numbers, then one for each lane that "go" would start.
   An issue's number stands without its repo's name where the column before it says the repo. Keep a row
   short: the terminal folds one that does not fit. What a 🟠 lane needs is not in its row: it is said further
   down ("When a lane stops"). A lane whose goal is not now, or that has none, says ", outside your goals" after
-  its issues, once at least one goal is now. A lane that runs beside another anyway says "beside lane 1".
+  its issues, once at least one goal is now. A lane that runs beside another anyway says "beside lane 1", for as
+  long as that one is under way. The row of one that landed ends in "landed ✓" in the place of "stop for you".
 - **One line counts the rest**, by what `board.py check` says: "2 more can start and 9 have to wait: "show me
   the whole plan"." A half with nothing to count is left out, and so is the line when nothing is left.
 - **One sentence says why no more is on offer** when a place stays free, or when every place is taken by lanes
@@ -320,10 +322,12 @@ their numbers, then one for each lane that "go" would start.
 
 **"Show me the whole plan"** gives all of it, once: in the place of the line that counts there are two lists,
 from `board.py left`. A lane there has no number. It is told by a few words with its issues, after its goal in
-bold and its repo when that is another than its goal's. Lanes that wait for the very same thing are one line.
-On another day, with every place taken:
+bold and its repo when that is another than its goal's. Lanes that wait for the very same thing are one line. An
+item that its goal's plan does not have says so when that plan has a release: "not in the plan, so not in its
+release". What can start too has the words that start it, since "go" does not. On another day, with every place taken:
 
-> Can start too:
+> Can start too, once a place is free. "Four at once" would offer the first, and "start pasta 18" runs it beside
+> the others now:
 > - **search**: a box above the list `pasta #18`
 >
 > Has to wait:
@@ -364,7 +368,10 @@ every turn.
   (`dev-issues`). A lane with no item, such as an install, has none to file.
 - **A lane that is left keeps its id and its steps** until it is picked or is nothing to do any more. `add` puts
   one after the others of its goal. For one that belongs further up, set all of `left` anew.
-- **Every step is named**, and the version a release would get ("release 0.34.0"). "fix" is always the
+- **The usual lane of an item is "start → review → fix → stop for you".** "start" is building it. One that was
+  asked for as "start street 7" and was not in `left` is "start → stop for you": no more was asked.
+- **Every step is named**, and the version a release would get ("release 0.34.0"), as far as it can be told: look
+  again when it is on offer. "fix" is always the
   clear findings of the review before it, and no others. "review" is the item's session reviewing its
   own work. A review by a session that did not write it is a step of its own name, "review by another",
   or "review with codex" when a harness or a model is named. It is offered only when the person asked
@@ -372,7 +379,8 @@ every turn.
   the lane lands the item. A lane with an item it does not land ends in "stop for you".
 - **What must not run together is in one lane**, or waits and says so (`needs_first`, `collides_with`):
   installs that depend on each other, two items that change the same files, and a release, an install of `main` or a
-  cleanup of a repo that another lane lands in.
+  cleanup of a repo that another lane lands in. A release that a goal's plan has waits for what the plan says and no
+  more: a lane that lands there meanwhile waits for the releaser (`releaser.md`, "The repo while a releaser is there").
 - **What a bundle may never hold, a lane may not either** (`dev-done`, "A bundle of steps", which
   also says when one may release). Read that list before offering a lane.
 
@@ -392,19 +400,20 @@ once that running it without them is not built yet.
   landed. It is `stopped`, with `needs` "its item is not landed", until the item is landed or given up. So
   finished work does not pile up.
 - **When a lane lands, what could take its place is offered** in that same answer, and is never started by the
-  planner itself.
+  planner itself. When nothing is, that answer says why, also when it is only that the places are still taken: "No
+  place is free yet: three run, and the dial is at three."
 
 ### When there is little to offer
 
 Each is one sentence, under the table or in the part the last column names. Look for them in this order, in every
-turn. More than one may hold.
+turn. The first stands alone: with no goal now, none of the others is said. Of the rest more than one may hold.
 
 | What is true | What is said | In the file |
 |---|---|---|
 | no goal is now | "You are on no goal. What are you after?", under 👉, with up to three suggestions: the goals that are next, then the later ones, older ones first, or in their own words | `asks`, id `goal-now`: "count now", "search now". With no goal at all: "make a goal", "none today" |
-| every place is taken, and only by lanes that wait for the person | under the table: "Nothing new is offered until one of the three that wait has landed", or "until lane 2 has". Then 🟠 leads to them, as ever | |
-| places are free, and fewer can start than there are | under the table: how many can, and what the others wait for: "Nothing more can start now: the bar would collide with lane 3, and the release needs both first." What can be run anyway is named first, with "run the bar anyway" | |
-| nothing more can start and a place is free, or a goal was just reached; fewer than three goals are now | under 💡: the first goal that is next, and how many of its lanes can start, or that it is not worked out yet | `could`, id `next-goal`: "count now" |
+| every place is taken, and only by lanes that wait for the person | under the table: "Nothing new is offered until one of the three that wait has landed: go to the tab of lane 1, lane 2 or lane 4." 🟠 has what each asks | |
+| places are free, and fewer can start than there are | under the table: how many can, and what the others wait for: "Nothing more can start now: the bar would collide with lane 3, and the release needs both first." What can be run anyway is named first, with "run the bar anyway". With nothing left at all: "Nothing is left to start in your goals." | |
+| nothing more can start and a place is free, or a goal was just reached; fewer than three goals are now | under 💡: the first goal that is next, and how many of its lanes can start, those under way not counted, or that it is not worked out yet | `could`, id `next-goal`: "count now" |
 | everything under a goal that is now is done (`dev-goals` says when that is), a fixes goal too | under 💡: "Everything under the search goal is done, 5 of 5." | `could`, id `reached-search`: "the search goal is reached" |
 | a goal that is now is vague: no items and no plan | under 💡: "Away has nothing to start: it is not worked out yet." | `could`, id `plan-away`: "plan the away goal" |
 
@@ -424,13 +433,14 @@ turn. More than one may hold.
 |---|---|
 | "go", "go all" | every lane on offer |
 | "1 and 3", or a number alone ("3") | those lanes, of the ones on offer |
-| "3, and land it too" | lane 3, made longer |
+| "3, and land it too", "go, and land them too" | lane 3, or every lane on offer, made longer: "land" in the place of "stop for you" |
 | "3, reviewed by another", "3, review with codex" | lane 3, with that step in the place of its "review" |
 | "2, stop after Gargoyle" | lane 2, made shorter |
 | "three at once" | nothing: it turns the dial, and other lanes are on offer after it. "Go 3" is lane 3 |
 | the line a page sends ("go: rows, bugs. Three at once.") | the lanes it names ("What a page sends") |
 | "run the bar anyway", said of one that would collide | that lane, once its `anyway` is written, also when no place is free (`pick`): say so. "Run it anyway", below. Never one that needs another first, whatever is said |
 | "start street 7", which serves no goal that is now | that lane, and "it is outside your goals for now", once |
+| "start street 7", which needs another first | nothing: "What they asked for and has to wait", below |
 | "show me the whole plan" | nothing: "In the answer" |
 | "lane 2 is light", "2 is hard" | no lane starts: it is written on each open issue of that lane (`dev-issues`, "How hard it is"), in the place of what stood there. No lane runs on another model for it yet: say so. Of a lane with no issue, a release or an install, it cannot be said: those do not go by how hard they are |
 | "2, it is done", said of a lane that was picked | its session gets the words after the number (`planner.md`, "Passing the person's words on") |
@@ -445,7 +455,8 @@ turn. More than one may hold.
   words>"` for all of them at once, or `board.py pick <number or id> "<their words>"` for one that no free
   place holds or that was said in other words. It is then `running`, with no step done. A
   lane they made longer or shorter is changed in `left` first, then picked.
-- **Say each lane back** in one line, as it will run, and start. Ask nothing, unless a change they made is
+- **Two things in one sentence** ("three at once, and show me the whole plan") are given to the script one at a time.
+- **Say each lane back** in one line under 💬, as it will run and with its tab, and start. Ask nothing, unless a change they made is
   not plain or adds a step a lane may not hold.
 - **"Start jackrabbit 7", said while a board runs**, is a lane that is picked as it is said: the one in
   `left` that has the issue, or a new one, "start → stop for you", put in `left` and picked. It is started
@@ -456,7 +467,13 @@ turn. More than one may hold.
   the steps that did not run stay as they are. A step taken off the end of a lane is taken out of
   `steps`.
 - **What was asked for outside the goals that are now** is done with no argument. It takes a place as any lane
-  does, and says that it is outside in a few words, in its row and where it is said back.
+  does, and says that it is outside in a few words, in its row and where it is said back. `left` takes no goal
+  that is not now, so its goal is written after the pick (`set lanes.2.goal quiz`): once that goal is now, the
+  lane is no longer outside.
+- **What they asked for and has to wait** is not started. Say what it needs first, and that this cannot be
+  overruled. It goes in `left`, with no `goal` when it serves none that is now. What it needs is offered as a line of
+  `could`, outside the goals too, when nobody is on it: "start tofu 8". Once it can start, say so by name, "which you
+  asked for", with "start street 7". It is not started for them: that may be days later.
 - **When a lane has ended**, its row is shown once more to the person, 🟢, in the next whole answer. It is
   taken out of the file in a later turn, once they have spoken after that answer, and its number is
   then free.
@@ -477,6 +494,10 @@ turn. More than one may hold.
    > From the person, who picked this lane: \<review it again, fix the clear findings, land it>, in that
    > order, without stopping in between. Not included: \<a release, an install>. When to stop and what to
    > report is in dispatched.md of the dev-dispatch skill, under 'A lane'.
+
+   A lane that begins with "start" says "build it" first, and one with "stop for you" ends with "and then stop for
+   them": "build it, review it, fix the clear findings, and then stop for them". A lane of several issues names them
+   all ("Work on issues #18, #21 and #22"), in one worktree.
 
    "Not included" names what the person might take for granted: landing too, when the lane does not land.
    The lane's text holds no double quotes, whichever way it is sent (`SKILL.md`, "Starting a session",

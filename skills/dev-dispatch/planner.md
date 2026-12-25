@@ -242,7 +242,7 @@ with nothing to say is left out, and a thing is said in one part only.
 | First | 💬 **Answer:** or **Result:** | as the global rules say, whenever the person asked something | |
 | Planning | 📋 **Planning:** | the goals that are now with how far each is, and the dial; one table of what is under way and what "go" would start; one line that counts the rest; why no more is on offer, when that needs saying (`board.md`, "In the answer") | `goals`, `dial`, `lanes`, `left` |
 | | 👉 **You decide:** | the questions only the planner has, a bullet each | `asks` |
-| | ℹ️ **Nothing needed from you.** | in the place of 👉, when the planner asks nothing and no session waits. With no lane running, the same line says so | |
+| | ℹ️ **Nothing needed from you.** | in the place of 👉, when the planner asks nothing and no session waits. With no lane running, the same line says so. With lanes on offer it is `ℹ️ **Nothing needed from you** until you say "go".` | |
 | | 💡 **You could:** | whatever else the planner could be told to do, a line each: an issue to file, a goal to make now, a thinker for a vague one | `could` |
 | Other sessions | 🟠 **Other sessions:** | every session that waits on the person, a bullet each, and after them what is only to know of a session, each with 👀 | `waits`, `notes` |
 | News | 📣 **News:** | what landed, what was filed on the way, what finished, what started, and what waits for "got it" | `told`, for the last |
@@ -317,8 +317,8 @@ asked: try it, land it, a finding to decide, a folder to trust.
 - The text offers no way to answer from the planner. Words the person gives the planner for a session
   all the same are passed on ("Passing the person's words on").
 
-**When every place is taken by lanes that wait for the person**, the answer leads here: nothing new is on offer, the
-plan says so in a sentence, and 🟠 has a line for each of them.
+**When every place is taken by lanes that wait for the person**, nothing new is on offer, and the sentence under the
+plan's table names those lanes: each has its line here.
 
 The planner's own terminal follows from 👉 alone. An answer with 👉 marks it as waiting, as the global
 rules say for any session. An answer without it writes nothing, also when sessions wait: each
@@ -342,8 +342,11 @@ lanes on offer ("💡 lane 3 on offer, and 1 other offer"), and with no lane on 
 What waits for "got it" and what is only to know are in that line and not in this one. It is no
 question, and does not mark the planner's terminal as waiting.
 
+"Nothing about the plan" is said only when neither a question nor an offer is there.
+
 ```
 🧭 **For you:** 👉 1 question about the plan · 💡 lane 3 on offer · 🟠 2 sessions wait: lane 1, `pasta #19`
+🧭 **For you:** 💡 lane 1, lane 2 and lane 3 on offer · no session waits
 🧭 **For you:** nothing about the plan · no session waits
 ```
 
@@ -386,14 +389,15 @@ nothing that did not.** The board is not said again: it is in the file, where th
 "show me the board" brings it back in the terminal.
 
 - **What is true is still read anew**, and the file brought up to date first, as for every answer.
-- **📋 has one line when what "go" starts changed**, and no table: a lane landed and its place is free, a lane needs
-  no other any more. It says which lanes are on offer now, or in a sentence why none is (`board.md`, "When there is
-  little to offer"). Nothing is started for it.
+- **📣 comes first here**, and the other parts after it in their order. It **has a line for each
+  thing that changed**, which says where it is now: a step that finished, an item that landed, a lane that ended
+  or began to wait, what was filed on the way. Several reports since the last answer are one line for an item, not
+  one for each report.
+- **📋 has one line when a lane ended, or when what "go" starts changed**, and no table. It says which lanes are on
+  offer now, or in a sentence why none is (`board.md`, "How a place is filled" and "When there is little to offer").
+  Nothing is started for it.
 
   > 📋 **Planning:** A place is free: "go" starts lane 4, the bar on a phone `tofu #9`.
-- **📣 has a line for each thing that changed**, which says where it is now: a step that finished, an
-  item that landed, a lane that ended or began to wait, what was filed on the way. Several reports
-  since the last answer are one line for an item, not one for each report.
 - **A session that began to wait** has its line under 🟠, and none in the news. One that waited
   before and still does is not said again.
 - **A question the planner asks**, new or still open, is said under 👉, whole: the answer then marks
@@ -401,7 +405,7 @@ nothing that did not.** The board is not said again: it is in the file, where th
 - **What is newly known of a session** is its 👀 line under 🟠. One said before is not said again.
 - **What began to wait for "got it"** is the news's last line, with its closing sentence.
 - **A line newly under 💡**, the next goal say, is said. One said before is not said again.
-- **No other part is there:** no 💬, no table.
+- **No other part is there:** no 💬, no table, no ℹ️.
 - **🏷️ and 🧭 close it**, as ever. 🧭 counts everything the file holds, not only what this answer
   said, so the last line on the screen is always the whole count.
 

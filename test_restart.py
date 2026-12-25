@@ -138,6 +138,7 @@ class Sessions(unittest.TestCase):
                 ("bash.exe", ["bash", "Z:/src/x/install.sh", "--release"], "bash install.sh"),
                 ("bash", ["bash", "/src/x/install.sh"], "bash install.sh"),
                 ("bash", ["bash", "-c", "TOKEN=s3cret ./x.sh"], "bash with a command"),
+                ("wsl.exe", ["C:\\Windows\\system32\\bash.EXE", "install.sh"], "bash install.sh"),
                 ("cmd.exe", ["cmd", "/c", "setup.bat"], "cmd setup.bat"),
                 ("cmd.exe", ["cmd", "/k"], None), ("bash", ["bash"], None), ("zsh", ["-zsh"], None), ("bash", ["bash", "-l"], None),
                 ("powershell.exe", ["powershell.exe", "-NoExit", "-Command", "$global:x = 1"], None),

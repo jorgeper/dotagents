@@ -117,8 +117,13 @@ def terminals():
 
 def program(terminal):
     """The name of the program in front, without its folder and its .exe. "" when it is not known."""
-    name = slashes((terminal.get("foreground") or {}).get("name")).split("/")[-1].lower()
-    return (name[:-4] if name.endswith(".exe") else name).lstrip("-")
+    def plain(name):
+        name = slashes(name).split("/")[-1].lower()
+        return (name[:-4] if name.endswith(".exe") else name).lstrip("-")
+    front = terminal.get("foreground") or {}
+    name = plain(front.get("name"))
+    # The bash of Windows itself is there as wsl, and was started as bash.
+    return plain((front.get("argv") or [name])[0]) if name == "wsl" else name
 
 
 def script(terminal):
@@ -282,7 +287,7 @@ def read():
     all_of_them = sessions(found, listed, os.environ.get("HC_TERMINAL_ID"), os.environ.get("CLAUDE_CODE_SESSION_ID"))
     plain = [t for t in found if not harness(t)]
     running = [(t, script(t) if program(t) in SHELLS else program(t)) for t in plain]
-    programs = [("%s (%s)" % ((t.get("labels") or {}).get("where") or "?", t["address"]), name)
+    programs = [("%s (%s)" % ((t.get("labels") or {}).get("where") or "a terminal", t["address"]), name)
                 for t, name in running if name]
     home = clones_home()
     if not home:

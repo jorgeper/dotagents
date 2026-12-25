@@ -12,6 +12,7 @@ from unittest.mock import patch
 
 HERE = Path(__file__).resolve().parent
 SCRIPT = HERE / "skills" / "dev-dispatch" / "board.py"
+CASES = json.loads((HERE / "test_board_cases.json").read_text(encoding="utf-8"))
 
 # No __pycache__ beside the script: install.sh copies the whole folder to a machine.
 sys.dont_write_bytecode = True
@@ -22,6 +23,101 @@ spec.loader.exec_module(board)
 
 def whole():
     """A board with every part in it."""
+    return {
+        "version": 3,
+        "dial": {"lanes": 3},
+        "goals": [{"name": "paste", "issue": {"repo": "pasta", "number": 12}}],
+        "lanes": [
+            {"number": 1, "id": "upload", "repo": "street", "title": "the upload page",
+             "issues": [{"repo": "street", "number": 12}],
+             "picked": {"at": "2026-12-22 21:40", "words": "1 and 2"},
+             "steps": [{"name": "review", "done": True, "by": "session", "given": True},
+                       {"name": "fix", "done": False, "by": "session", "given": True},
+                       {"name": "land", "done": False, "by": "session", "given": True}],
+             "state": "stopped", "needs": "at the fix: the sixth finding is the person's", "terminal": "t7"},
+            {"number": 2, "id": "installs", "goal": "paste", "repo": "all apps", "title": "installs from main", "issues": [],
+             "collides_with": [{"lane": "upload", "both": "both restart Street", "anyway": True}],
+             "picked": {"at": "2026-12-22 21:40", "words": "1 and 2"},
+             "steps": [{"name": "install main: gargoyle", "done": True, "by": "releaser", "given": True},
+                       {"name": "install main: street", "done": False, "by": "releaser", "after": 1}],
+             "state": "waiting", "waits_for": 1},
+        ],
+        "left": [
+            {"number": 3, "id": "shell", "goal": "paste", "repo": "tofu", "title": "the shell bug",
+             "issues": [{"repo": "tofu", "number": 8}],
+             "steps": [{"name": "start"}, {"name": "review"}, {"name": "fix"}, {"name": "stop for you"}]},
+            {"id": "bar", "goal": "paste", "repo": "tofu", "title": "the bar on a phone", "issues": [],
+             "steps": [{"name": "start"}, {"name": "stop for you"}],
+             "collides_with": [{"lane": "shell", "both": "both change the shell"}]},
+            {"id": "tofu-out", "goal": "paste", "repo": "tofu", "title": "the release of Tofu", "issues": [],
+             "steps": [{"name": "release", "by": "releaser"}],
+             "needs_first": [{"lane": "shell"}, {"lane": "bar"}, {"what": "a quiet evening", "why": "it restarts every app"}]},
+        ],
+        "asks": [{"id": "street-install", "story": "Street has never been installed on this machine.",
+                  "ask": "Install it in lane 2, or leave it out?", "say": ["install it", "leave it out"],
+                  "lanes": [2, "tofu-out"]}],
+        "waits": [{"terminal": "t7", "space": "street", "tab": "12-upload-page", "lane": 1,
+                   "issues": [{"repo": "street", "number": 12}],
+                   "story": "Reviewed, and 5 of its 6 findings are fixed. Not landed.",
+                   "ask": "The sixth finding is yours to decide."}],
+        "could": [{"id": "pasta-port", "about": "Pasta (lane 2)",
+                   "text": "Its install prints a warning about its port. Not filed.", "say": ["file it"]}],
+        "told": [{"id": "street-9", "title": "the phone page", "issue": {"repo": "street", "number": 9},
+                  "decided": 4, "left": 3, "at": "2026-12-23 14:20"}],
+        "notes": [{"id": "count-port", "terminal": "t9", "space": "the-count", "tab": "1-first-round", "lane": 1,
+                   "issues": [{"repo": "the-count", "number": 1}],
+                   "text": "The first round can be played while it is built."},
+                  {"id": "tofu-out", "holds": "the release of Tofu 0.35.0", "text": "It is out, and on this machine."}],
+        "issues": [{"repo": "street", "number": 12, "title": "the upload page"},
+                   {"repo": "tofu", "number": 8, "title": "the shell bug"},
+                   {"repo": "street", "number": 9, "title": "the phone page"},
+                   {"repo": "the-count", "number": 1, "title": "play the first round"},
+                   {"repo": "pasta", "number": 12, "title": "the paste goal"}],
+        "plan": ["Once lane 1 lands: offer the release of Street 0.9.0."],
+    }
+
+
+def of_case(case):
+    """The file at a step of the mock: the lanes a case names, with what landed no longer waited for."""
+    there = set(case["under_way"]) | set(case["left"])
+    b = board.empty()
+    b["dial"]["lanes"] = case["dial"]
+    b["goals"] = [{"name": name, "issue": {"repo": "jackrabbit", "number": n}} for n, name in enumerate(case["goals"], 900)]
+
+    def lane(word):
+        new = dict(copy.deepcopy(CASES["lanes"][word]), id=word)
+        for key in board.TIES:
+            new[key] = [tie for tie in new.get(key, []) if tie["lane"] in there]
+            if not new[key]:
+                del new[key]
+        return new
+
+    for word, now in case["under_way"].items():
+        new = lane(word)
+        new.pop("needs_first", None)
+        if not now.get("anyway"):
+            new.pop("collides_with", None)
+        for tie in new.get("collides_with", []):
+            tie["anyway"] = True
+        new.update(number=now["number"], state=now["state"], picked={"at": "x", "words": "go"},
+                   steps=[dict(step, done=False, by="session") for step in new["steps"]])
+        if now["state"] == "stopped":
+            new["needs"] = "its item is not landed"
+        b["lanes"].append(new)
+    b["left"] = [lane(word) for word in case["left"]]
+    named = {(i["repo"], i["number"]) for _, i in board._named_issues(b)}
+    b["issues"] = [{"repo": repo, "number": number, "title": "x"} for repo, number in sorted(named)]
+    board.settle(b)
+    return b
+
+
+def told_by(lanes, key):
+    """The numbers of lanes, by their id."""
+    return {lane["id"]: lane["number"] for lane in lanes if key(lane)}
+
+
+def second():
+    """The same board as it was written before it held the plan of the goals."""
     return {
         "version": 2,
         "lanes": [
@@ -125,19 +221,86 @@ class Check(unittest.TestCase):
         errs = board.check(b)
         self.assertTrue(any(words in e for e in errs), errs)
 
-    def test_a_number_is_used_once_among_lanes_and_offers(self):
-        self.refused(lambda b: b["offers"][0].update(number=1), "number 1 is there twice")
+    def test_a_number_is_used_once_among_the_picked_lanes(self):
+        self.refused(lambda b: b["lanes"][1].update(number=1), "number 1 is there twice")
 
-    def test_a_lane_is_named_by_a_whole_number_from_1(self):
+    def test_a_picked_lane_is_named_by_a_whole_number_from_1(self):
         for wrong in (0, -1, 1.5, True, "1", "A", None):
-            self.refused(lambda b: b["offers"][0].update(number=wrong), "must be a lane's number, 1 or more")
-        self.refused(lambda b: b["offers"][0].pop("number"), "number is missing")
-        self.refused(lambda b: b["offers"][0].update(letter="C"), "letter is not a field here")
+            self.refused(lambda b: b["lanes"][1].update(number=wrong), "must be a lane's number, 1 or more")
+        self.refused(lambda b: b["lanes"][1].pop("number"), "number is missing")
+        self.refused(lambda b: b["lanes"][1].update(letter="C"), "letter is not a field here")
+
+    def test_a_lane_has_an_id_that_can_be_said_in_the_words_of_go(self):
+        for wrong in ("", "3", "Rows", "the rows", "a.b", "-a", "and", "anyway", 3, None, ["a"]):
+            self.refused(lambda b: b["left"][1].update(id=wrong), "must be a word of small letters")
+        self.refused(lambda b: b["left"][1].pop("id"), "id is missing")
+        self.refused(lambda b: b["left"][1].update(id="shell"), "id shell is there twice")
+        self.refused(lambda b: b["left"][1].update(id="upload"), "id upload is there twice")
+
+    def test_a_lane_that_ended_may_have_the_id_of_one_that_is_left(self):
+        b = whole()
+        b["lanes"].append(dict(b["lanes"][0], number=4, id="shell", state="ended"))
+        b["lanes"][-1].pop("needs")
+        self.assertEqual(board.check(b, numbered=False), [])
+
+    def test_the_dial_is_from_one_to_five(self):
+        for wrong in (0, 6, "3", True, None, 2.5):
+            self.refused(lambda b: b["dial"].update(lanes=wrong), "dial.lanes: must be a whole number from 1 to 5")
+        self.refused(lambda b: b.update(dial=3), "dial: must be an object")
+        self.refused(lambda b: b.pop("dial"), "dial is missing")
+
+    def test_three_goals_are_now_at_most_and_each_has_its_issue(self):
+        goal = {"name": "x", "issue": {"repo": "pasta", "number": 12}}
+        self.refused(lambda b: b["goals"].extend(dict(goal, name=n) for n in "abc"), "goals: 4 are now, and 3 is the most")
+        self.refused(lambda b: b["goals"].append(dict(goal, name="paste")), "name paste is there twice")
+        self.refused(lambda b: b["goals"][0].pop("issue"), "goals.paste: issue is missing")
+        self.refused(lambda b: b["issues"].pop(), "goals.paste: names pasta #12, which is not in issues")
+
+    def test_what_is_left_is_of_a_goal_that_is_now_or_of_none(self):
+        self.refused(lambda b: b["left"][1].update(goal="kit"), "left.bar.goal: kit is not in goals")
+        b = whole()
+        b["left"][1].pop("goal")
+        b["lanes"][0]["goal"] = "kit"
+        self.assertEqual(board.check(b, numbered=False), [])
+
+    def test_a_lane_names_what_it_needs_by_an_id_that_is_there(self):
+        self.refused(lambda b: b["left"][2]["needs_first"].append({"lane": "gone"}), "names gone, which is neither under way nor left")
+        self.refused(lambda b: b["left"][1]["collides_with"][0].update(lane="gone"), "left.bar.collides_with.0.lane: names gone")
+        self.refused(lambda b: b["left"][1]["collides_with"][0].update(lane=1), "names 1, which is neither")
+        self.refused(lambda b: b["left"][1]["collides_with"][0].update(lane="bar"), "a lane does not wait for itself")
+
+    def test_what_a_lane_needs_is_a_lane_or_words_and_not_both(self):
+        self.refused(lambda b: b["left"][2]["needs_first"][2].update(lane="bar"), "and not both")
+        self.refused(lambda b: b["left"][2]["needs_first"][2].pop("what"), "and not both")
+        self.refused(lambda b: b["left"][2].update(needs_first=[]), "is empty: leave it out")
+        self.refused(lambda b: b["left"][2].update(needs_first="shell"), "must be a list")
+        self.refused(lambda b: b["left"][2]["needs_first"][0].update(anyway=True), "anyway is not a field here")
+
+    def test_a_collision_says_what_both_change(self):
+        self.refused(lambda b: b["left"][1]["collides_with"][0].pop("both"), "both is missing")
+        self.refused(lambda b: b["left"][1]["collides_with"][0].update(anyway="yes"), "must be true or false")
+        self.refused(lambda b: b["lanes"][1]["collides_with"][0].pop("anyway"), "only which ones it was run beside anyway")
+
+    def test_lanes_that_wait_for_each_other_are_refused(self):
+        self.refused(lambda b: b["left"][0].update(collides_with=[{"lane": "bar", "both": "x"}]), "left: shell and bar wait for each other")
+        self.refused(lambda b: b["left"][0].update(needs_first=[{"lane": "tofu-out"}]), "wait for each other")
+        b = whole()
+        b["left"][0]["collides_with"] = [{"lane": "bar", "both": "x", "anyway": True}]
+        self.assertEqual(board.check(b), [])
+
+    def test_a_lane_that_waits_as_a_whole_says_so_in_needs_first(self):
+        self.refused(lambda b: b["left"][0]["steps"][0].update(after=1), "it is said in needs_first")
+
+    def test_numbers_the_script_did_not_give_are_refused(self):
+        self.refused(lambda b: b["left"][0].update(number=4), "has not the numbers this script gives")
+        self.refused(lambda b: b["left"][0].pop("number"), "has not the numbers this script gives")
+        self.refused(lambda b: b["left"][1].update(number=4), "has not the numbers this script gives")
+        self.refused(lambda b: b["left"].insert(0, {"id": "loose", "repo": "x", "title": "x", "issues": [], "steps": [{"name": "start"}]}), "is not in the order")
 
     def test_a_lanes_number_as_text_is_refused_where_a_lane_is_named(self):
         self.refused(lambda b: b["lanes"][1].update(waits_for="1"), 'must be a lane\'s number (2, not "2")')
         self.refused(lambda b: b["lanes"][1]["steps"][1].update(after="1"), "must be a lane's number")
-        self.refused(lambda b: b["asks"][0].update(lanes=["2"]), "must be a lane's number")
+        self.refused(lambda b: b["asks"][0].update(lanes=["2"]), "2 is no lane that is left")
         self.refused(lambda b: b["waits"][0].update(lane="1"), "must be a lane's number")
         self.refused(lambda b: b["notes"][0].update(lane="1"), "must be a lane's number")
 
@@ -161,17 +324,22 @@ class Check(unittest.TestCase):
         self.refused(lambda b: b["waits"][0].update(lane=7), "there is no lane 7")
         self.refused(lambda b: b["notes"][0].update(lane=7), "there is no lane 7")
 
-    def test_a_lane_on_offer_names_a_lane_that_is_there(self):
-        self.refused(lambda b: b["offers"][0]["steps"][0].update(after=7), "offers.3.steps.0.after: there is no lane 7")
-        self.refused(lambda b: b["offers"][0]["steps"][0].update(after=3), "offers.3.steps.0.after: a lane does not wait for itself")
+    def test_nothing_names_a_lane_that_is_left_by_a_number(self):
+        # Its number is another lane's as soon as the dial is turned.
+        self.refused(lambda b: b["left"][0]["steps"][1].update(after=3), "left.3.steps.1.after: there is no lane 3 under way")
+        self.refused(lambda b: b["lanes"][1].update(waits_for=3), "there is no lane 3 under way")
+        self.refused(lambda b: b["asks"][0].update(lanes=[3]), "there is no lane 3 under way")
+        self.refused(lambda b: b["asks"][0].update(lanes=["upload"]), "upload is no lane that is left")
+        self.refused(lambda b: b["plan"].append("Then lane 3."), "says lane 3, and no lane with that number was picked")
 
     def test_words_name_no_lane_that_is_gone(self):
         # Its number will be another lane's.
         for change in (lambda b: b["plan"].append("Then lane 7."), lambda b: b["notes"][0].update(text="Land it before lane 7."),
-                       lambda b: b["asks"][0].update(say=["wait for lane 7"]), lambda b: b["offers"][0].update(why="Lane 7 is done."),
+                       lambda b: b["asks"][0].update(say=["wait for lane 7"]), lambda b: b["left"][1]["collides_with"][0].update(both="both wait for lane 7"),
+                       lambda b: b["left"][2]["needs_first"][2].update(what="Lane 7."), lambda b: b["left"][2]["needs_first"][2].update(why="lane 7"),
                        lambda b: b["lanes"][1]["steps"][1].update(after="once lane 7 lands"),
                        lambda b: b["could"][0].update(about="Pasta (lane 7)"), lambda b: b["waits"][0].update(story="After lane 7.")):
-            self.refused(change, "which is not there. Name its item")
+            self.refused(change, "no lane with that number was picked. Name its item")
         b = whole()
         b["lanes"][0]["picked"]["words"] = "lane 7"
         self.assertEqual(board.check(b), [])
@@ -200,8 +368,9 @@ class Check(unittest.TestCase):
             self.assertEqual(board.check(b), [], by)
         self.refused(lambda b: b["lanes"][1]["steps"][0].update(by="reviewer"), "by: must be one of session")
 
-    def test_an_offer_has_no_state(self):
-        self.refused(lambda b: b["offers"][0].update(state="running"), "state is not a field here")
+    def test_a_lane_that_is_left_has_no_state(self):
+        self.refused(lambda b: b["left"][0].update(state="running"), "state is not a field here")
+        self.refused(lambda b: b["left"][0].update(recommended=True), "recommended is not a field here")
 
     def test_a_field_that_is_not_known_is_refused(self):
         self.refused(lambda b: b["lanes"][0].update(status="running"), "status is not a field here")
@@ -246,9 +415,6 @@ class Check(unittest.TestCase):
         self.refused(lambda b: b["could"][0].pop("say"), "say is missing")
         self.refused(lambda b: b["could"][0].update(say=["a", "b"]), "one answer")
 
-    def test_a_lane_on_offer_does_not_say_where_it_came_from(self):
-        self.refused(lambda b: b["offers"][0].update({"from": "the review"}), "from is not a field here")
-
     def test_an_ended_lane_may_keep_a_step_that_never_ran(self):
         b = whole()
         b["lanes"][1].pop("waits_for")
@@ -258,11 +424,11 @@ class Check(unittest.TestCase):
 
     def test_an_issue_that_is_named_is_in_issues(self):
         self.refused(lambda b: b["issues"].pop(0), "lanes.1: names street #12, which is not in issues")
-        self.refused(lambda b: b["issues"].pop(), "notes.count-port: names the-count #1")
+        self.refused(lambda b: b["issues"].pop(3), "notes.count-port: names the-count #1")
         self.refused(lambda b: b["issues"].pop(2), "told.street-9: names street #9")
 
     def test_an_issue_that_is_no_issue_is_refused_and_does_not_crash(self):
-        self.refused(lambda b: b["issues"].append({"repo": [], "number": 1, "title": "x"}), "issues.4.repo")
+        self.refused(lambda b: b["issues"].append({"repo": [], "number": 1, "title": "x"}), "issues.5.repo")
         self.refused(lambda b: b["issues"].append({"repo": "x", "number": {}, "title": "x"}), "an issue's number")
 
     def test_an_issue_is_listed_once(self):
@@ -288,10 +454,11 @@ class Check(unittest.TestCase):
 
         walk(whole())
         names.update(["written", "planner", "note"])
+        self.assertLess({"anyway", "what", "why", "both", "dial", "goal"}, names)
         # Each has a line of its own, which starts with its name.
         for name in sorted(names):
             self.assertRegex(board.FIELDS, r"(?m)^ *%s\b" % name, name)
-        for name in ("letter", "last_letter", "goals", "from"):
+        for name in ("letter", "last_letter", "offers", "recommended", "from"):
             self.assertNotRegex(board.FIELDS, r"(?m)^ *%s  " % name, name)
 
     def test_the_example_in_the_rules_is_in_order(self):
@@ -300,6 +467,7 @@ class Check(unittest.TestCase):
         b = json.loads(example)
         b["version"] = board.VERSION
         self.assertEqual(board.check(b), [])
+        self.assertEqual({board.held(b, lane)[0] for lane in b["left"]}, {None, "needs_first", "collides_with"})
         for part in board.empty():
             if part != "version":
                 self.assertTrue(b[part], part)
@@ -309,7 +477,10 @@ class Paths(unittest.TestCase):
     def test_an_item_is_found_by_its_number_its_id_or_its_terminal(self):
         b = whole()
         self.assertEqual(board.get(b, "lanes.2.state"), "waiting")
-        self.assertEqual(board.get(b, "offers.3.repo"), "tofu")
+        self.assertEqual(board.get(b, "left.3.repo"), "tofu")
+        self.assertEqual(board.get(b, "left.shell.repo"), "tofu")
+        self.assertEqual(board.get(b, "lanes.installs.number"), 2)
+        self.assertEqual(board.get(b, "goals.paste.issue.number"), 12)
         self.assertEqual(board.get(b, "asks.street-install.say.0"), "install it")
         self.assertEqual(board.get(b, "waits.t7.tab"), "12-upload-page")
         self.assertEqual(board.get(b, "notes.count-port.lane"), 1)
@@ -338,26 +509,101 @@ class Paths(unittest.TestCase):
         with self.assertRaises(board.Refused):
             board.take(b, "lanes.1.terminal")
 
-    def test_pick_moves_an_offer_to_the_lanes(self):
+    def test_pick_starts_a_lane_that_is_left(self):
         b = whole()
+        b["asks"][0]["lanes"].append("shell")
         board.pick(b, "3", "go", "2026-12-24 10:00")
-        self.assertEqual(b["offers"], [])
+        self.assertEqual([lane["id"] for lane in b["left"]], ["bar", "tofu-out"])
         lane = b["lanes"][-1]
         self.assertEqual(lane["picked"], {"at": "2026-12-24 10:00", "words": "go"})
-        self.assertEqual(lane["state"], "running")
+        self.assertEqual((lane["number"], lane["id"], lane["goal"], lane["state"]), (3, "shell", "paste", "running"))
         self.assertEqual(lane["steps"][0], {"name": "start", "done": False, "by": "session"})
-        self.assertNotIn("why", lane)
+        # It was named by its id, and is by its number now.
+        self.assertEqual(b["asks"][0]["lanes"], [2, "tofu-out", 3])
         self.assertEqual(board.check(b), [])
-        with self.assertRaises(board.Refused):
-            board.pick(b, "3", "go", "x")
-        with self.assertRaises(board.Refused):
-            board.pick(b, "1", "go", "x")
+        for name, words in (("3", "3 is under way already"), ("shell", "shell is under way already"),
+                            ("1", "1 is under way already"), ("9", "9 is no lane that is left, with a number"), ("nothing", "nothing is no lane that is left")):
+            with self.assertRaises(board.Refused) as e:
+                board.pick(b, name, "go", "x")
+            self.assertIn(words, str(e.exception))
 
     def test_pick_keeps_who_runs_a_step_and_what_it_waits_for(self):
         b = whole()
-        b["offers"][0]["steps"] = [{"name": "install main: tofu", "by": "releaser", "after": 1}]
-        board.pick(b, "3", "3", "x")
-        self.assertEqual(b["lanes"][-1]["steps"], [{"name": "install main: tofu", "done": False, "by": "releaser", "after": 1}])
+        b["left"][0]["steps"] = [{"name": "release", "by": "releaser"}, {"name": "install main: tofu", "by": "releaser", "after": 1}]
+        board.pick(b, "shell", "3", "x")
+        self.assertEqual(b["lanes"][-1]["steps"], [{"name": "release", "done": False, "by": "releaser"},
+                                                   {"name": "install main: tofu", "done": False, "by": "releaser", "after": 1}])
+
+    def test_pick_starts_one_more_than_the_dial_and_gives_it_a_number(self):
+        b = whole()
+        b["dial"]["lanes"] = 1
+        board.settle(b)
+        self.assertNotIn("number", b["left"][0])
+        board.pick(b, "shell", "start the shell bug now", "x")
+        self.assertEqual(b["lanes"][-1]["number"], 3)
+
+    def test_a_lane_that_needs_another_first_never_starts(self):
+        with self.assertRaises(board.Refused) as e:
+            board.pick(whole(), "tofu-out", "run it anyway", "x")
+        self.assertIn("tofu-out needs shell, bar and a quiet evening (it restarts every app) first. That cannot be overruled", str(e.exception))
+        b = whole()
+        del b["left"][2]["needs_first"][:2]
+        with self.assertRaises(board.Refused) as e:
+            board.pick(b, "tofu-out", "x", "x")
+        self.assertIn("needs a quiet evening (it restarts every app) first", str(e.exception))
+
+    def test_a_lane_that_would_collide_starts_once_the_person_said_anyway(self):
+        b = whole()
+        with self.assertRaises(board.Refused) as e:
+            board.pick(b, "bar", "x", "x")
+        self.assertIn("bar would collide with shell: both change the shell. It starts once", str(e.exception))
+        self.assertIn("left.bar.collides_with.0.anyway", str(e.exception))
+        board.put(b, "left.bar.collides_with.0.anyway", True)
+        board.pick(b, "bar", "run the bar anyway", "x")
+        board.settle(b)
+        self.assertEqual(board.check(b), [])
+        # It was started first, so the other one is the later of the two now: it waits, or is run anyway.
+        self.assertNotIn("collides_with", b["lanes"][-1])
+        self.assertEqual(board.why(b, board.get(b, "left.shell")), "would collide with bar: both change the shell")
+        board.put(b, "left.shell.collides_with.0.anyway", True)
+        board.pick(b, "shell", "run it anyway", "x")
+        self.assertEqual(b["lanes"][-1]["collides_with"], [{"lane": "bar", "both": "both change the shell", "anyway": True}])
+
+    def test_a_lane_run_beside_one_that_is_under_way_says_which(self):
+        b = whole()
+        b["dial"]["lanes"] = 5
+        board.go(b, "go: shell, bar anyway. Five at once.", "x")
+        self.assertEqual(b["lanes"][-1]["collides_with"], [{"lane": "shell", "both": "both change the shell", "anyway": True}])
+        self.assertNotIn("collides_with", b["lanes"][-2])
+
+    def test_a_lane_that_ended_and_is_taken_out_is_waited_for_no_more(self):
+        b = whole()
+        board.pick(b, "shell", "go", "x")
+        with self.assertRaises(board.Refused):
+            board.pick(b, "bar", "go", "x")
+        board.put(b, "lanes.3.state", "ended")
+        board.settle(b)
+        self.assertEqual(board.held(b, board.get(b, "left.bar")), (None, []))
+        board.take(b, "lanes.3")
+        self.assertNotIn("collides_with", board.get(b, "left.bar"))
+        self.assertEqual(board.get(b, "left.tofu-out.needs_first.0"), {"lane": "bar"})
+        self.assertEqual(board.check(b, numbered=False), [])
+
+    def test_a_lane_that_was_given_up_and_put_back_is_still_waited_for(self):
+        b = whole()
+        again = copy.deepcopy(b["left"][0])
+        board.pick(b, "shell", "go", "x")
+        board.put(b, "lanes.3.state", "ended")
+        board.add(b, "left", again)
+        board.take(b, "lanes.3")
+        self.assertEqual(board.why(b, board.get(b, "left.bar")), "would collide with shell: both change the shell")
+        self.assertEqual(board.check(b, numbered=False), [])
+
+    def test_a_lane_under_way_that_others_wait_for_is_not_taken_out(self):
+        b = whole()
+        board.pick(b, "shell", "go", "x")
+        board.take(b, "lanes.3")
+        self.assertTrue(any("names shell, which is neither" in e for e in board.check(b, numbered=False)))
 
     def test_a_new_state_drops_what_only_the_old_one_had(self):
         b = whole()
@@ -371,23 +617,183 @@ class Paths(unittest.TestCase):
         self.assertEqual(b["lanes"][1]["waits_for"], 1)
 
 
+class Rule(unittest.TestCase):
+    """What follows from the plan, held to what the mock the person picked from says at each step."""
+
+    def cases(self):
+        for case in CASES["cases"]:
+            yield "%s, step %d" % (case["scenario"], case["step"]), case
+
+    def test_all_twelve_scenarios_are_there(self):
+        said = [c["scenario"] for c in CASES["cases"]] + [x.rsplit(" ", 1)[0] for c in CASES["cases"] for x in c.get("also", [])]
+        self.assertEqual((len(set(said)), len(said)), (12, 38))
+
+    def test_what_follows_at_each_step(self):
+        for name, case in self.cases():
+            with self.subTest(name):
+                b = of_case(case)
+                self.assertEqual(board.check(b), [])
+                plan = board.work_out(b)
+                self.assertEqual(plan["free"], case["free"])
+                self.assertEqual([lane["id"] for lane in b["left"]], case["left"])
+                self.assertEqual([lane["id"] for lane in plan["can"]], case["can"])
+                self.assertEqual(told_by(b["left"], lambda lane: "number" in lane), case["go"])
+                self.assertEqual([lane["id"] for lane in plan["go"]], list(case["go"]))
+                wait = {}
+                for lane in plan["wait"]:
+                    key, ties = board.held(b, lane)
+                    wait[lane["id"]] = {key: [tie["lane"] for tie in ties]}
+                self.assertEqual({k: {x: sorted(y) for x, y in v.items()} for k, v in wait.items()},
+                                 {k: {x: sorted(y) for x, y in v.items()} for k, v in case["wait"].items()})
+
+    def test_go_starts_what_is_up_to_the_cut_off_with_the_same_numbers(self):
+        for name, case in self.cases():
+            with self.subTest(name):
+                b = of_case(case)
+                if not case["go"]:
+                    with self.assertRaises(board.Refused):
+                        board.go(b, "go", "x")
+                    continue
+                board.go(b, "go", "x")
+                self.assertEqual(told_by(b["lanes"], lambda lane: lane["id"] not in case["under_way"]), case["go"])
+                board.settle(b)
+                self.assertEqual(board.check(b), [])
+
+    def test_what_a_page_sends_starts_with_the_numbers_the_page_showed(self):
+        sent = 0
+        for name, case in self.cases():
+            if "page" not in case:
+                continue
+            with self.subTest(name):
+                sent += 1
+                b = of_case(case)
+                board.go(b, case["page"]["words"], "x")
+                started = [lane for lane in b["lanes"] if lane["id"] not in case["under_way"]]
+                self.assertEqual({lane["id"]: lane["number"] for lane in started}, case["page"]["go"])
+                self.assertEqual([lane["id"] for lane in started if "collides_with" in lane], case["page"].get("anyway", []))
+                self.assertEqual(started[0]["picked"]["words"], case["page"]["words"])
+                board.settle(b)
+                self.assertEqual(board.check(b), [])
+        self.assertEqual(sent, 2)
+
+    def test_a_lane_that_ended_takes_no_place_and_keeps_its_number_while_it_is_shown(self):
+        b = whole()
+        board.put(b, "lanes.1.state", "ended")
+        board.settle(b)
+        self.assertEqual(board.work_out(b)["free"], 2)
+        self.assertEqual(b["left"][0]["number"], 3)
+
+    def test_more_under_way_than_the_dial_leaves_no_place(self):
+        b = whole()
+        b["dial"]["lanes"] = 1
+        self.assertEqual(board.work_out(b)["free"], 0)
+
+    def test_the_order_is_goal_after_goal_as_given_with_no_goal_at_the_end(self):
+        b = whole()
+        b["goals"].insert(0, {"name": "kit", "issue": {"repo": "pasta", "number": 12}})
+        b["left"] = [dict(b["left"][1], id="loose")] + b["left"] + [dict(b["left"][0], id="first", goal="kit"), dict(b["left"][0], id="new")]
+        b["left"][0].pop("goal")
+        board.settle(b)
+        self.assertEqual([lane["id"] for lane in b["left"]], ["first", "shell", "bar", "tofu-out", "new", "loose"])
+        self.assertEqual(b["left"][0]["number"], 3)
+
+    def test_a_lane_that_needs_all_the_others_says_so_in_few_words(self):
+        b = of_case(CASES["cases"][0])
+        self.assertEqual(board.why(b, board.get(b, "left.rel")), "needs the rest of its goal first")
+        self.assertEqual(board.why(b, board.get(b, "left.kit")), "needs tofu first")
+
+    def test_the_words_of_go(self):
+        for words, want in (("go", ([], None)), ("Go.", ([], None)), ("go 1 and 3", ([("1", False), ("3", False)], None)),
+                            ("3", ([("3", False)], None)), ("1, 2 and 3", ([("1", False), ("2", False), ("3", False)], None)),
+                            ("three at once", (None, 3)), ("Five at once.", (None, 5)), ("2 at once", (None, 2)),
+                            ("go: rows. One at once.", ([("rows", False)], 1)),
+                            ("go: rows, views anyway, 51-lane-numbers. Three at once.",
+                             ([("rows", False), ("views", True), ("51-lane-numbers", False)], 3))):
+            self.assertEqual(board.read_go(words), want, words)
+        for words in ("", ".", "six at once", "0 at once", "3, and land it too", "2, it is done", "yes", "rows", "go for it now",
+                      "one at once. two at once", "go. go", "go: rows,"):
+            with self.assertRaises(board.Refused, msg=words):
+                board.read_go(words)
+
+    def test_go_by_number_keeps_the_numbers_the_person_read(self):
+        b = of_case(next(c for c in CASES["cases"] if c["scenario"] == "The dial" and c["step"] == 2))
+        board.go(b, "go 1 and 3", "x")
+        self.assertEqual({lane["id"]: lane["number"] for lane in b["lanes"]}, {"rows": 1, "bugs": 3})
+
+    def test_go_turns_the_dial_first(self):
+        b = of_case(CASES["cases"][0])
+        board.go(b, "go. Five at once.", "x")
+        self.assertEqual(len(b["lanes"]), 5)
+        b = of_case(CASES["cases"][0])
+        board.go(b, "two at once", "x")
+        self.assertEqual((b["dial"], b["lanes"]), ({"lanes": 2}, []))
+
+    def test_go_starts_all_or_nothing(self):
+        for words, why in (("go: rows, page, bugs, views. Three at once.", "4 lanes, and 3 places are free with the dial at 3"),
+                           ("go: rows, rows. Three at once.", "named twice"), ("go: rows, 1. Three at once.", "named twice"),
+                           ("go: rows, gview. Three at once.", "gview would collide with rows"),
+                           ("go: names anyway. Three at once.", "needs page (it uses what that one makes) first. That cannot be overruled"),
+                           ("go: gone. Three at once.", "gone is no lane that is left"), ("go 4", "4 is no lane that is left, with a number")):
+            with self.assertRaises(board.Refused, msg=words) as e:
+                board.go(of_case(CASES["cases"][0]), words, "x")
+            self.assertIn(why, str(e.exception))
+
+
 class Upgrade(unittest.TestCase):
-    """A file whose lanes have letters, met by a planner that names them by number."""
+    """A file of an older form, met by a planner of this one."""
+
+    def test_what_was_on_offer_is_what_is_left(self):
+        b = second()
+        self.assertEqual(board.upgrade(b), {"picked": {}, "left": {"tofu-8": 3}})
+        board.settle(b)
+        self.assertEqual(board.check(b), [])
+        self.assertEqual([(lane["number"], lane["id"]) for lane in b["lanes"] + b["left"]],
+                         [(1, "street-12"), (2, "installs-from-main"), (3, "tofu-8")])
+        self.assertEqual((b["dial"], b["goals"]), ({"lanes": 3}, []))
+        self.assertEqual(b["left"][0]["steps"], second()["offers"][0]["steps"])
+        for part in ("asks", "waits", "could", "told", "notes", "issues", "plan"):
+            self.assertEqual(b[part], second()[part], part)
+
+    def test_what_named_a_lane_on_offer_by_its_number_names_it_otherwise(self):
+        b = second()
+        b["offers"][0]["steps"][0]["after"] = 1
+        b["offers"] += [{"number": 4, "repo": "tofu", "title": "the release", "issues": [{"repo": "tofu", "number": 8}], "why": "x", "recommended": False,
+                         "steps": [{"name": "release", "after": 3}, {"name": "install", "after": 3}]},
+                        {"number": 5, "repo": "tofu", "title": "the demo", "issues": [], "why": "x", "recommended": False,
+                         "steps": [{"name": "start", "after": "once 0.9.0 is out"}]}]
+        b["lanes"][1]["waits_for"] = 3
+        b["asks"][0]["lanes"] = [2, 3]
+        b["notes"][0]["lane"] = 3
+        b["plan"] = ["Lane 3 first, then lane 4, and lane 1."]
+        board.upgrade(b)
+        board.settle(b)
+        self.assertEqual(board.check(b), [])
+        self.assertEqual(b["left"][0]["needs_first"], [{"lane": "street-12"}])
+        self.assertEqual(b["left"][1]["id"], "tofu-8-2")
+        self.assertEqual(b["left"][1]["needs_first"], [{"lane": "tofu-8"}])
+        self.assertEqual(b["left"][1]["steps"], [{"name": "release"}, {"name": "install", "after": 'the lane "the shell bug"'}])
+        self.assertEqual(b["left"][2]["needs_first"], [{"what": "once 0.9.0 is out"}])
+        self.assertEqual(b["lanes"][1]["waits_for"], 'the lane "the shell bug"')
+        self.assertEqual(b["asks"][0]["lanes"], [2, "tofu-8"])
+        self.assertNotIn("lane", b["notes"][0])
+        self.assertEqual(b["plan"], ['The lane "the shell bug" first, then the lane "the release", and lane 1.'])
 
     def test_letters_become_numbers_everywhere(self):
         b = lettered()
-        self.assertEqual(board.upgrade(b), {"A": 1, "B": 2, "C": 3})
+        self.assertEqual(board.upgrade(b), {"picked": {"A": 1, "B": 2}, "left": {"tofu-8": "C"}})
+        board.settle(b)
         self.assertEqual(board.check(b), [])
-        want = whole()
-        self.assertEqual([l["number"] for l in b["lanes"] + b["offers"]], [1, 2, 3])
+        want = second()
+        board.upgrade(want)
+        board.settle(want)
+        self.assertEqual([l["number"] for l in b["lanes"] + b["left"]], [1, 2, 3])
         # What the person said is what they said.
         self.assertEqual(b["lanes"][0]["picked"]["words"], "A and B")
         for lane in b["lanes"] + want["lanes"]:
             lane.pop("picked")
-        for part in ("lanes", "offers", "asks", "waits", "could", "told"):
+        for part in ("lanes", "left", "asks", "waits", "could", "told"):
             self.assertEqual(b[part], want[part], part)
-        self.assertEqual(b["notes"], [])
-        self.assertNotIn("goals", b)
+        self.assertEqual((b["notes"], b["goals"]), ([], []))
         # The goal's own issue was named by the goals alone.
         self.assertEqual([(i["repo"], i["number"]) for i in b["issues"]], [("street", 12), ("tofu", 8), ("street", 9)])
 
@@ -396,7 +802,7 @@ class Upgrade(unittest.TestCase):
         b["offers"][0]["issues"].append({"repo": "pasta", "number": 12})
         board.upgrade(b)
         self.assertIn({"repo": "pasta", "number": 12, "title": "the search goal"}, b["issues"])
-        self.assertEqual(board.check(b), [])
+        self.assertEqual(board.check(b, numbered=False), [])
 
     def test_two_letters_and_what_only_the_old_form_had(self):
         b = lettered()
@@ -405,15 +811,17 @@ class Upgrade(unittest.TestCase):
         b["lanes"][1]["waits_for"] = b["lanes"][1]["steps"][1]["after"] = "CW"
         b["lanes"][1]["note"] = "after lane CW, not lane ZZ"
         b["offers"][0]["from"] = "the review of Tofu"
+        b["offers"][0]["steps"][1]["after"] = "once lane CW is out"
         b["asks"][0].update(lanes=["CY"], say=["wait for lane CW", "leave it out"])
         b["waits"][0]["lane"] = "CW"
         b["could"].append({"id": "x", "about": "Tofu", "text": "its bar is tall, by lane DB"})
-        self.assertEqual(board.upgrade(b), {"CW": 1, "CY": 2, "DB": 3})
-        self.assertEqual(board.check(b), [])
+        self.assertEqual(board.upgrade(b), {"picked": {"CW": 1, "CY": 2}, "left": {"tofu-8": "DB"}})
+        self.assertEqual(board.check(b, numbered=False), [])
         self.assertEqual(b["lanes"][1]["note"], "after lane 1, not lane ZZ")
         self.assertEqual(b["asks"][0]["say"], ["wait for lane 1", "leave it out"])
+        self.assertEqual(b["left"][0]["steps"][1]["after"], "once lane 1 is out")
         self.assertEqual(len(b["could"]), 1)
-        self.assertEqual(b["plan"][-1], "To sort: Tofu: its bar is tall, by lane 3")
+        self.assertEqual(b["plan"][-1], 'To sort: Tofu: its bar is tall, by the lane "the shell bug"')
 
     def test_a_board_of_this_version_is_left_as_it_is(self):
         b = whole()
@@ -422,7 +830,9 @@ class Upgrade(unittest.TestCase):
 
     def test_a_broken_one_does_not_crash(self):
         for b in ({"version": 1}, {"version": 1, "lanes": 3, "offers": [1], "could": "x", "plan": 2},
-                  {"version": 1, "lanes": [{"letter": ["A"], "steps": "x"}], "asks": [{"lanes": 1, "say": 2}]}):
+                  {"version": 1, "lanes": [{"letter": ["A"], "steps": "x"}], "asks": [{"lanes": 1, "say": 2}]},
+                  {"version": 2}, {"version": 2, "lanes": 3, "offers": [1, {"number": [], "steps": [{"after": []}]}], "asks": [{"lanes": [[]]}], "plan": 2},
+                  {"version": 3, "left": [{"id": [], "goal": [], "needs_first": [{"lane": []}, 2], "collides_with": 3}], "goals": [1, {"name": []}], "lanes": [{"id": {}}]}):
             board.upgrade(b)
             self.assertTrue(board.check(b))
 
@@ -486,7 +896,7 @@ class Commands(unittest.TestCase):
         self.assertEqual(b["planner"], "t5")
         self.assertRegex(b["written"], r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$")
         self.assertIn("2 lanes: 1 stopped, 2 waiting", said)
-        self.assertIn("1 on offer: 3", said)
+        self.assertIn('3 at once, 1 free · "go" starts 3 shell · 2 have to wait', said)
         self.assertIn("1 session waits: lane 1", said)
         self.assertIn("2 only to know", said)
         b = whole()
@@ -531,10 +941,64 @@ class Commands(unittest.TestCase):
         self.run_it("write", stdin=json.dumps(whole()))
         status, said = self.run_it("pick", "3", "go")
         self.assertEqual(status, 0, said)
+        self.assertIn("Lane 3 is shell: the shell bug (start → review → fix → stop for you)", said)
         b = self.read()
         self.assertEqual([l["number"] for l in b["lanes"]], [1, 2, 3])
         self.assertRegex(b["lanes"][2]["picked"]["at"], r"^\d{4}-\d\d-\d\d \d\d:\d\d$")
         self.assertEqual(self.run_it("pick", "3", "go")[0], 1)
+
+    def test_go_as_a_command(self):
+        self.run_it("write", stdin=json.dumps(whole()))
+        before = self.path.read_bytes()
+        status, said = self.run_it("go", "go: shell, bar. Five at once.")
+        self.assertEqual(status, 1)
+        self.assertIn("bar would collide with shell", said)
+        self.assertEqual(self.path.read_bytes(), before)
+        status, said = self.run_it("go", "go: shell, bar anyway. Five at once.")
+        self.assertEqual(status, 0, said)
+        self.assertIn("Lane 3 is shell", said)
+        self.assertIn("Lane 4 is bar", said)
+        self.assertIn("5 at once, 1 free · 1 has to wait · nothing can start", said)
+        self.assertEqual(self.read()["dial"], {"lanes": 5})
+        self.assertIn("4 at once, no place free", self.run_it("go", "four at once")[1])
+
+    def test_left_as_a_command(self):
+        self.run_it("write", stdin=json.dumps(whole()))
+        before = self.path.read_bytes()
+        status, said = self.run_it("left")
+        self.assertEqual(status, 0, said)
+        self.assertEqual(said.splitlines()[1:], [
+            'shell (paste, tofu): the shell bug. lane 3, "go" starts it',
+            "bar (paste, tofu): the bar on a phone. would collide with shell: both change the shell",
+            "tofu-out (paste, tofu): the release of Tofu. needs shell, bar and a quiet evening (it restarts every app) first"])
+        self.run_it("set", "dial.lanes", "5", "left.bar.collides_with.0.anyway", "true")
+        self.assertIn('bar (paste, tofu): the bar on a phone. lane 4, "go" starts it, beside shell anyway', self.run_it("left")[1])
+        self.run_it("write", stdin="{}")
+        self.assertIn("Nothing is left.", self.run_it("left")[1])
+        self.assertNotEqual(before, self.path.read_bytes())
+
+    def test_the_script_gives_every_number(self):
+        self.run_it("write", stdin=json.dumps(whole()))
+        lane = {"id": "phone", "repo": "street", "title": "the phone page", "issues": [], "steps": [{"name": "start", "done": False, "by": "session"}],
+                "state": "running", "picked": {"at": "x", "words": "start street 9"}}
+        status, said = self.run_it("add", "lanes", "-", stdin=json.dumps(lane))
+        self.assertEqual(status, 0, said)
+        # It takes the place, and what was on offer has no number any more.
+        self.assertEqual([(l["number"], l["id"]) for l in self.read()["lanes"]], [(1, "upload"), (2, "installs"), (3, "phone")])
+        self.assertNotIn("number", self.read()["left"][0])
+        self.run_it("set", "dial.lanes", "5")
+        self.assertEqual(self.read()["left"][0]["number"], 4)
+        # One that is given for a lane that is left is the script's to put right.
+        self.run_it("set", "left.bar.number", "1")
+        self.assertNotIn("number", self.read()["left"][1])
+
+    def test_a_goal_goes_with_its_lanes_in_one_change(self):
+        self.run_it("write", stdin=json.dumps(whole()))
+        status, said = self.run_it("set", "goals", "[]")
+        self.assertEqual(status, 1)
+        self.assertIn("paste is not in goals", said)
+        status, said = self.run_it("set", "asks", "[]", "goals", "[]", "left", "[]")
+        self.assertEqual(status, 0, said)
 
     def test_many_sets_in_one_call(self):
         self.run_it("write", stdin=json.dumps(whole()))
@@ -558,33 +1022,19 @@ class Commands(unittest.TestCase):
         self.assertEqual(self.path.read_bytes(), before)
         self.assertEqual([p.name for p in self.path.parent.iterdir()], ["board.json"])
 
-    def test_the_next_lane_takes_the_lowest_number_that_is_free(self):
-        self.assertIn("the next lane is 4", self.run_it("write", stdin=json.dumps(whole()))[1])
-        self.assertIn("the next lane is 3", self.run_it("del", "offers.3")[1])
-        b = whole()
-        b["lanes"][0]["number"] = 5
-        b["lanes"][1].update(state="running")
-        b["lanes"][1].pop("waits_for")
-        b["lanes"][1]["steps"][1].pop("after")
-        b["waits"], b["notes"], b["plan"] = [], [], []
-        self.assertIn("the next lane is 1", self.run_it("write", stdin=json.dumps(b))[1])
-        self.assertIn("the next lane is 1", self.run_it("write", stdin="{}")[1])
-
     def test_lanes_are_kept_in_the_order_of_their_numbers(self):
         b = whole()
         b["lanes"].reverse()
-        b["offers"].insert(0, dict(b["offers"][0], number=4))
-        self.run_it("write", stdin=json.dumps(b))
+        self.assertEqual(self.run_it("write", stdin=json.dumps(b))[0], 0)
         self.assertEqual([l["number"] for l in self.read()["lanes"]], [1, 2])
-        self.assertEqual([l["number"] for l in self.read()["offers"]], [3, 4])
 
-    def test_a_board_of_five_says_to_offer_no_more_lanes(self):
+    def test_what_the_line_says_of_the_plan(self):
         b = whole()
-        self.assertNotIn("offer no more", self.run_it("write", stdin=json.dumps(b))[1])
-        for number in (4, 5):
-            b["offers"].append(dict(b["offers"][0], number=number))
-        said = self.run_it("write", stdin=json.dumps(b))[1]
-        self.assertIn("the next lane is 6 · offer no more lanes: 5 are on the board", said)
+        for word in ("one", "two"):
+            b["left"].append(dict(b["left"][0], id=word))
+        self.assertIn('3 at once, 1 free · "go" starts 3 shell · 2 more can start · 2 have to wait', self.run_it("write", stdin=json.dumps(b))[1])
+        self.assertIn('4 at once, 2 free · "go" starts 3 shell · 2 have to wait · nothing else can start', self.run_it("write", stdin=json.dumps(dict(whole(), dial={"lanes": 4})))[1])
+        self.assertIn("3 at once, 3 free · nothing can start", self.run_it("write", stdin="{}")[1])
 
     def test_a_lane_as_a_value_is_its_number(self):
         self.run_it("write", stdin=json.dumps(whole()))
@@ -603,7 +1053,7 @@ class Commands(unittest.TestCase):
         status, said = self.run_it("get", "lanes.1.steps.0")
         self.assertEqual(json.loads(said), whole()["lanes"][0]["steps"][0])
         status, said = self.run_it("get")
-        self.assertEqual(json.loads(said)["version"], 2)
+        self.assertEqual(json.loads(said)["version"], 3)
 
     def test_a_file_with_letters_is_told_and_then_written_with_numbers(self):
         self.path.parent.mkdir(parents=True)
@@ -611,16 +1061,35 @@ class Commands(unittest.TestCase):
         self.path.write_bytes(raw)
         status, said = self.run_it("check")
         self.assertEqual(status, 0, said)
-        self.assertIn("A is lane 1, B is lane 2, C is lane 3", said)
+        self.assertIn("A is lane 1, B is lane 2.", said)
+        self.assertIn("a number up to the cut-off only: C is lane 3.", said)
         self.assertEqual(json.loads(self.run_it("get", "lanes.2.waits_for")[1]), 1)
         self.assertEqual(self.path.read_bytes(), raw)
         status, said = self.run_it("set", "lanes.1.steps.1.done", "true")
         self.assertEqual(status, 0, said)
         self.assertIn("A is lane 1", said)
         b = self.read()
-        self.assertEqual((b["version"], b["lanes"][0]["number"]), (2, 1))
+        self.assertEqual((b["version"], b["lanes"][0]["number"]), (3, 1))
         self.assertNotIn("letter", self.path.read_text(encoding="utf-8"))
         self.assertNotIn("A is lane 1", self.run_it("check")[1])
+
+    def test_a_file_from_before_the_plan_is_told_and_then_written_with_it(self):
+        self.path.parent.mkdir(parents=True)
+        b = second()
+        b["offers"].append(dict(b["offers"][0], number=4, issues=[], title="the bar"))
+        raw = json.dumps(b).encode("utf-8")
+        self.path.write_bytes(raw)
+        status, said = self.run_it("check")
+        self.assertEqual(status, 0, said)
+        self.assertIn("a number up to the cut-off only: 4 is the-bar, with no number.", said)
+        self.assertIn("put in the goals", said)
+        self.assertEqual(json.loads(self.run_it("get", "left.3.id")[1]), "tofu-8")
+        self.assertEqual(self.path.read_bytes(), raw)
+        # Picking is the first change, and the numbers the person saw still hold.
+        status, said = self.run_it("pick", "3", "3")
+        self.assertEqual(status, 0, said)
+        self.assertEqual((self.read()["version"], len(self.read()["lanes"])), (3, 3))
+        self.assertNotIn("put in the goals", self.run_it("check")[1])
 
     def test_a_noticed_line_with_no_words_to_act_on_it_is_said_to_be_sorted(self):
         b = lettered()
@@ -633,10 +1102,9 @@ class Commands(unittest.TestCase):
 
     def test_a_lane_that_words_still_name_is_not_taken_out(self):
         self.run_it("write", stdin=json.dumps(whole()))
-        self.run_it("set", "plan.0", "Once lane 3 is picked: Tofu's release.")
-        status, said = self.run_it("del", "offers.3")
+        status, said = self.run_it("del", "lanes.1")
         self.assertEqual(status, 1)
-        self.assertIn("plan.0: says lane 3, which is not there", said)
+        self.assertIn("plan.0: says lane 1, and no lane with that number was picked", said)
 
     def test_check_says_when_there_is_no_file_and_when_one_is_broken(self):
         status, said = self.run_it("check")

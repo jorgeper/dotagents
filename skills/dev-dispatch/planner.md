@@ -28,7 +28,8 @@ The person said so ("you are the planner"), or its first message did. With Herdr
 - **It keeps nothing in memory.** Every answer starts from what is true now: the sessions, git, the
   issues. Never from what it did earlier, and never from what the person said had happened. What none
   of those say, the planner writes down as it goes, in one file (`board.md`, beside this one, "The
-  file"): what the person picked from a board, what is on offer, what it asked, what is only to
+  file"): the goals that are now and all that is left in them, how many lanes run at once, what the
+  person picked from the board, what it asked, what is only to
   know of a session, what they were told that waits for their "got it", and its plan. A planner that is
   cleared loses nothing.
 - **The file before the answer.** The terminal app's panel draws the board, the planner's questions
@@ -235,7 +236,7 @@ with nothing to say is left out, and a thing is said in one part only.
 | Planning | 📋 **Planning:** | the board, as a table (`board.md`, "In the answer") | `lanes` |
 | | 👉 **You decide:** | the questions only the planner has, a bullet each | `asks` |
 | | ℹ️ **Nothing needed from you.** | in the place of 👉, when the planner asks nothing and no session waits. With no lane running, the same line says so | |
-| | 💡 **You could add:** | the lanes on offer, as a table, and under it whatever else the planner could be told to do, a line each: an issue to file is one. With no lane to offer, those lines alone | `offers`, `could` |
+| | 💡 **You could add:** | the lanes on offer, as a table, and under it whatever else the planner could be told to do, a line each: an issue to file is one. With no lane to offer, those lines alone | `left` up to the cut-off, `could` |
 | Other sessions | 🟠 **Other sessions:** | every session that waits on the person, a bullet each, and after them what is only to know of a session, each with 👀 | `waits`, `notes` |
 | News | 📣 **News:** | what landed, what was filed on the way, what finished, what started, and what waits for "got it" | `told`, for the last |
 | | 🏷️ **Issues:** | every issue the answer names, each once: its number and a few words | `issues` |
@@ -324,8 +325,8 @@ repo's name in the code span and the few words it has everywhere.
 
 **🧭 counts the two halves, in the answer's last line**, since the end of an answer is what stays on the
 terminal's screen: the planner's questions, what is on offer, the sessions that wait. It counts what
-the file holds, so `board.py check` gives the figures: its questions, what is on offer, and the
-sessions that wait, each named there as it is here. An other offer is counted after the lanes on
+the file holds, so `board.py check` gives the figures: its questions, what "go" starts, which is what is
+on offer, and the sessions that wait, each named there as it is here. An other offer is counted after the lanes on
 offer ("💡 lane 3 on offer, and 1 other offer"), and with no lane on offer alone ("💡 1 other offer").
 What waits for "got it" and what is only to know are in that line and not in this one. It is no
 question, and does not mark the planner's terminal as waiting.
@@ -352,11 +353,11 @@ A whole answer to the person:
 >
 > 💡 **You could add:**
 >
-> | | Repo | Lane | Steps | Why now |
-> |---|---|---|---|---|
-> | **3** | **tofu** | the shell bug `#8` | start → review → fix → stop for you | Nothing else touches Tofu. |
+> | | Repo | Lane | Steps |
+> |---|---|---|---|
+> | **3** | **tofu** | the shell bug `#8` | start → review → fix → stop for you |
 >
-> I recommend lane 3. "Go" runs lane 3 only.
+> I recommend lane 3. "Go" runs lane 3 only. 3 more have to wait.
 >
 > 🟠 **Other sessions:**
 > - **1** · tab **street › 12-upload-page**, `street #12`: Reviewed, and 5 of its 6 findings are fixed.
@@ -415,7 +416,7 @@ and that it filed an issue on the way. Lane 2 went on. The planner still asks ab
 **When the person speaks, the answer is whole again:** every part that has something to say, from the
 file and from what is true. A lane that ended is shown for the last time (`board.md`, "Picking",
 says when it is taken out). Everything
-else in the file stays until it is dealt with: what waits for "got it", the lanes on offer, the
+else in the file stays until it is dealt with: what waits for "got it", the lanes that are left, the
 planner's questions, the sessions that wait, what is only to know of one, and the planner's other offers, each of which goes when
 the person acted on it or said no to it, or when it no longer holds.
 
@@ -466,7 +467,7 @@ it says so, and the person clears it. It never clears itself, and opens no secon
 
    With no such line (no `hc`, another status line), the planner cannot tell: the person sees it, and
    says so ("you are getting full"), which counts as past 80%.
-2. **What only the planner knows is in the file already:** the lanes on offer, its own questions,
+2. **What only the planner knows is in the file already:** the lanes that are left, its own questions,
    what is only to know of a session, what was noticed and not filed, what waits for "got it". Check that `plan` says what it means to
    offer or start next, and why, and write it when it does not. Nothing is copied there that the
    sessions, git, the issues or the rest of the file say.
@@ -494,5 +495,5 @@ There are no sessions to read. The planner still lists issues, says where things
 issues, and makes an item's worktree and prints the two lines
 that open its session ("Without Herdr" in `SKILL.md`). Words for a session are given to the person to say there. It has no board: its answer
 has the parts and the order of the global rules, with no 🧭 line, and its two options are things said to the planner
-("start jackrabbit 7", "cut a release of jackrabbit"). The file then has no lanes, no offers and no
+("start jackrabbit 7", "cut a release of jackrabbit"). The file then has no lanes, nothing in `left` and no
 sessions that wait: it holds what the planner asked, what it noticed and did not file, and its plan.

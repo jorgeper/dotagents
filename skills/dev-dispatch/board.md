@@ -14,14 +14,14 @@ the file is exact, and the answer is written for the person alone.
 The person answers a lane by its number ("2, it is done"), so to the planner **a bare number means a
 lane and nothing else**.
 
-- **A new lane takes the lowest number that is free**, among the lanes picked and on offer together. The
-  line the script prints after every change, and for `check`, says which ("the next lane is 3"). So the
-  numbers are 1 to 5; a higher one is there only when the person started more lanes by name ("Picking").
+- **The script gives every number**, and the planner none ("What the script works out"). A lane that was
+  picked keeps its own from its start to its end. One on offer, which "go" would start, has the lowest
+  that is free, and that may be another after the next change. Any other lane that is left has none, and is
+  told by its id.
+- **The numbers the person says are the ones they last saw.** So what they picked is started before
+  anything else is changed in the file, also before a lane that ended is taken out of it.
 - **A number is free once its lane is out of the file.** A lane that ended is taken out only after its row
-  was shown as ended ("Picking"), so its number may be given again in the same turn. That of a lane on
-  offer that is taken back may not, since the person last saw it on offer: whatever the script's line
-  says, no lane gets it until they have spoken again after an answer without it. With no other number
-  up to 5 free, the new offer waits in `plan` until then.
+  was shown as ended ("Picking").
 - **The planner numbers nothing else:** no numbered options, no numbered list, also not beside a board.
   An issue always has its `#`, or its repo and its `#`. An answer the planner offers to its own
   question is words, never a number alone.
@@ -31,6 +31,10 @@ lane and nothing else**.
 - **A bare number that is no lane there:** say so and ask which is meant. In the file that question says
   "no lane has the number 7", since the script takes "lane 7" for a lane. "Start jackrabbit 7" names a
   repo, so 7 is an issue. "Start 4" is the lane 4 on offer.
+- **A lane's `id`** is one short word for what it is ("rows", "upload"), which it has from the day it is in
+  the file and keeps when it starts: its name in its goal's plan, with a hyphen for each space ("search
+  box" is `search-box`), and with the goal's name before it when another lane has that id. The file and a
+  page name a lane by it where it has no number of its own. In an answer such a lane is a few words.
 
 ## The file
 
@@ -45,30 +49,36 @@ python <this folder>/board.py get lanes.1                        # the file, or 
 python <this folder>/board.py set lanes.1.steps.0.done true      # put a value at a path
 python <this folder>/board.py set lanes.1.state stopped lanes.1.needs "at the review: a finding is the person's"
 python <this folder>/board.py add lanes @<a file with the lane>  # add to a list. - in place of @<file> reads the input
-python <this folder>/board.py del offers.3                       # take away
-python <this folder>/board.py pick 3 "1 and 3"                   # the lane 3 on offer becomes a picked one: the person's words
+python <this folder>/board.py del left.bar                       # take away
+python <this folder>/board.py left                               # all that is left, in order: what "go" starts, what else can, why the others wait
+python <this folder>/board.py go "go 1 and 3"                    # what the person picked starts, as one change ("What a page sends")
+python <this folder>/board.py pick bar "start the bar now"       # one lane that is left starts, by its number or its id: the person's words
 python <this folder>/board.py write < <a file with the whole board>   # all of it at once: for carrying over an older planner's files
 python <this folder>/board.py fields                             # every field, and what it holds
 ```
 
-- **A path** is names with dots between them. In `lanes` and `offers` a number is the lane with that
-  number: `lanes.1` is lane 1, wherever it stands. In any other list a number counts from 0, and
-  anything else is the item with that id or terminal: `lanes.1.steps.2.done`, `asks.street-install`,
-  `waits.t7`.
+- **A path** is names with dots between them. In `lanes` and `left` a number is the lane with that
+  number, and a word the one with that id: `lanes.1` is lane 1, wherever it stands, and `left.bar` the
+  lane bar. In any other list a number counts from 0, and anything else is the item with that id,
+  terminal or name: `lanes.1.steps.2.done`, `asks.street-install`, `waits.t7`, `goals.search`.
 - **A value** is JSON when it reads as JSON (`true`, `3`, an object) and plain text when not
   (`ended`). Anything with double quotes in it, a lane or a question, is given from a file (`@<file>`,
   written in the session's scratch folder) or on the input (`-`), not on the command line. Text that
   would read as something else has `=` before it: `=12` for a tab called 12, `=true`, `=@home`.
-- **Where a field names a lane, the value is its number** and no text: `set lanes.2.waits_for 1`, and
-  `"after": 1` in a step. Anything that is no lane is a few words.
+- **Where a field names a lane that was picked, the value is its number** and no text: `set
+  lanes.2.waits_for 1`, and `"after": 1` in a step. Anything that is no lane is a few words. **A lane that
+  is left is never named by a number**: `needs_first`, `collides_with` and a question's `lanes` take its id,
+  and words say what it is.
 - **Several `set` in one call are one change:** all are written, or none. A lane's `state` set anew
   drops `waits_for` and `needs`: the new state's own is given in the same call.
 - **What names a thing goes before it, and comes after it:** an issue is added to `issues` before
-  the lane or the session that names it. A lane is taken out after everything that names its
+  the lane or the session that names it, and a goal to `goals` before its lanes, or in the same call. A
+  lane is taken out after everything that names its
   number: its entries in `waits` and `notes`, a question's `lanes`, another lane's `waits_for`, a
-  step's `after`, on offer too, and any words that say "lane 3": its number will be another lane's, so
+  step's `after`, and any words that say "lane 3": its number will be another lane's, so
   they name the item in place of the lane, or go. What the person said (`picked.words`) stays as they
-  said it. The script refuses the other order, and says what still names it.
+  said it. The script refuses the other order, and says what still names it. What waited for a lane that
+  ended waits for it no more: the script takes those entries out with the lane.
 - **Refused:** the lines say what is wrong and where. Put it right and run it again. Never write the
   file another way.
 - `board.py fields` is where a field is looked up. Read it once, before the first change.
@@ -77,24 +87,37 @@ What it holds, with one of each:
 
 ```json
 {
+  "dial": {"lanes": 3},
+  "goals": [
+    {"name": "tofu", "issue": {"repo": "tofu", "number": 31}},
+    {"name": "search", "issue": {"repo": "pasta", "number": 12}}
+  ],
   "lanes": [
-    {"number": 1, "repo": "street", "title": "the upload page",
+    {"number": 1, "id": "upload", "repo": "street", "title": "the upload page",
      "issues": [{"repo": "street", "number": 12}],
      "picked": {"at": "2026-12-22 21:40", "words": "1 and 2"},
      "steps": [{"name": "review", "done": true, "by": "session", "given": true},
                {"name": "fix", "done": false, "by": "session", "given": true},
                {"name": "land", "done": false, "by": "session", "given": true}],
      "state": "stopped", "needs": "at the fix: the sixth finding is the person's", "terminal": "t7"},
-    {"number": 2, "repo": "all apps", "title": "installs from main", "issues": [],
+    {"number": 2, "id": "installs", "repo": "all apps", "title": "installs from main", "issues": [],
      "picked": {"at": "2026-12-22 21:40", "words": "1 and 2"},
      "steps": [{"name": "install main: gargoyle", "done": true, "by": "releaser", "given": true},
                {"name": "install main: street", "done": false, "by": "releaser", "after": 1}],
      "state": "waiting", "waits_for": 1}
   ],
-  "offers": [
-    {"number": 3, "repo": "tofu", "title": "the shell bug", "issues": [{"repo": "tofu", "number": 8}],
+  "left": [
+    {"number": 3, "id": "shell", "goal": "tofu", "repo": "tofu", "title": "the shell bug", "issues": [{"repo": "tofu", "number": 8}],
+     "steps": [{"name": "start"}, {"name": "review"}, {"name": "fix"}, {"name": "stop for you"}]},
+    {"id": "bar", "goal": "tofu", "repo": "tofu", "title": "the bar on a phone", "issues": [{"repo": "tofu", "number": 9}],
      "steps": [{"name": "start"}, {"name": "review"}, {"name": "fix"}, {"name": "stop for you"}],
-     "why": "Nothing else touches Tofu.", "recommended": true}
+     "collides_with": [{"lane": "shell", "both": "both change the shell"}]},
+    {"id": "tofu-out", "goal": "tofu", "repo": "tofu", "title": "the release of Tofu", "issues": [],
+     "steps": [{"name": "release 0.36.0", "by": "releaser"}],
+     "needs_first": [{"lane": "shell"}, {"lane": "bar"}]},
+    {"id": "dates", "goal": "search", "repo": "pasta", "title": "search by date", "issues": [{"repo": "pasta", "number": 18}],
+     "steps": [{"name": "start"}, {"name": "review"}, {"name": "fix"}, {"name": "stop for you"}],
+     "needs_first": [{"lane": "tofu-out", "why": "its date box is new in that release"}]}
   ],
   "asks": [
     {"id": "street-install", "story": "Street has never been installed on this machine, and a first install asks you things.",
@@ -121,17 +144,22 @@ What it holds, with one of each:
      "decided": 4, "left": 3, "at": "2026-12-23 14:20"}
   ],
   "issues": [{"repo": "street", "number": 12, "title": "the upload page"}, {"repo": "tofu", "number": 8, "title": "the shell bug"},
+             {"repo": "tofu", "number": 31, "title": "the tofu goal"}, {"repo": "pasta", "number": 12, "title": "the search goal"},
+             {"repo": "tofu", "number": 9, "title": "the bar on a phone"}, {"repo": "pasta", "number": 18, "title": "search by date"},
              {"repo": "street", "number": 9, "title": "the phone page"}, {"repo": "the-count", "number": 1, "title": "play the first round"}],
   "plan": ["Once lane 1 lands: offer the release of Street 0.9.0, then its install in lane 2."]
 }
 ```
 
-`version`, `written` and `planner` are the script's own: it writes them.
+`version`, `written` and `planner` are the script's own: it writes them, and it gives the lanes their
+numbers and their order.
 
 | Part | Holds | Put in | Taken out |
 |---|---|---|---|
+| `dial` | how many lanes run at once: 3 is the usual | when the person says another number | never |
+| `goals` | the goals that are now, in their order, as `dev-goals` says which. Empty when none is | when a goal is made now, or their order changes | when it is now no more, with its lanes in `left` in the same change |
 | `lanes` | the lanes the person picked | at the pick, before the first step starts | once its ended row was shown to the person |
-| `offers` | the lanes on offer | when one is offered | when it is picked (it becomes a lane) or no longer on offer |
+| `left` | all that is left in those goals, and not picked: also what has to wait, and why | when it is known: an item is filed under one of them, a goal is made now | when it is picked (it becomes a lane), or is nothing to do any more |
 | `asks` | the planner's own questions | when it asks | when the person answered |
 | `waits` | the sessions that wait on the person | when one is seen to wait | when it no longer does |
 | `notes` | what happened in a session, only to know | when it is told | when it no longer holds. One that will always hold: at the person's next words after a whole answer said it |
@@ -153,11 +181,11 @@ What it holds, with one of each:
   | The line | Where |
   |---|---|
   | Tofu's bar is 8px taller than it needs. Not filed. | `could`: "file the bar's height" |
-  | Lane 3 landed, so jackrabbit could be released. | `offers`: it is a lane |
+  | Lane 3 landed, so jackrabbit could be released. | `left`: it is a lane |
   | Land lane 2 before lane 3, if both wait at once. | `notes`, lane 2's session: it is about what the person says there |
   | The first round can be played while it is built. | `notes`, that session |
   | Start the rows beside lane 3, or only once it has landed? | `asks`: it is a question |
-  | Once all three are in, stage 2 is offered. | `plan`, until it can be started: then `offers` |
+  | Once all three are in, stage 2 can start. | `left`, with the three in its `needs_first` |
 
   A line that names a session is not for that reason a note: what the person could do about it decides.
   What a session asks is in `waits`, never a note. What landed is the news's, with `told` for what waits
@@ -168,24 +196,80 @@ What it holds, with one of each:
   Only the planner writes it, so after that it reads the part it is about to change
   (`board.py get lanes.1`), and `board.py check` for the line that counts what the file holds. A new
   planner that finds lanes says what is running, then goes on with it: the steps left were agreed to.
-  When `written` is an earlier day, ask once first. That is for lanes: offers, questions and the plan
-  are taken up as they are.
+  When `written` is an earlier day, ask once first. That is for lanes: what is left, questions and the
+  plan are taken up as they are.
 - **A file that is not in order** (`board.py check` says so: someone wrote it by hand) is not written
   over. Say what the check said, and ask.
 
 **From before the file:** a `~/.config/dev/board.md` or `told.md` is an older planner's. Carry over
 what still holds, the lanes that have not ended, each section of `told.md` as an entry of `told`, the
-notes "For the next planner" as `offers`, `asks`, `could` and `plan`, then delete both.
+notes "For the next planner" as `left`, `asks`, `could` and `plan`, then delete both.
+
+**From before it held the plan of the goals** (its lanes on offer were `offers`): the script makes them
+`left`, gives each lane an id and sets the dial at 3. `check` says which lane on offer has another number
+now or none, and the first change writes it so. Say that once, in the news. Then put in the goals that are
+now, and what is left in them. When the person has just picked by the numbers they saw, start that first.
 
 **From before lanes had numbers:** a planner that finds lanes with letters gives them numbers at once, in
 the first turn it reads these rules, the running lanes too: no lane ends or starts over for it, and no
-session is told, since none knows its lane's name. The script does it for a `board.json`: `check` says
-which letter is which number, and the first change writes it so. When there is nothing to change, set
-one value to what it already is. A line that was noticed and had no words to act on it is then in `plan`,
+session is told, since none knows its lane's name. The script does it for a `board.json`, in the same step. A line that was noticed and had no words to act on it is then in `plan`,
 with "To sort:" before it: before the answer, make it a note of its session or an offer in `could`, by
-the rule above, and take it out of `plan`. Lanes carried over from a `board.md` get theirs from 1 up, the ones not ended first, then the ones on offer. Say it once, in the
+the rule above, and take it out of `plan`. Say it once, in the
 news, for every lane the person last saw by a letter: "Lanes have numbers now: CW is lane 1, CY is lane
 2." A letter they still say means the lane it was; say its number back.
+
+## What the script works out
+
+The planner writes what it knows: the goals, the dial, the lanes, and of each lane that is left what it
+needs first and what it would collide with. What follows is the script's, by this rule, and the page of the
+terminal app has the same one. `board.py left` says it, a line for each lane, and the line after every
+change counts it.
+
+- **Under way** is every lane that was picked and has not ended: one that works, one that waits for
+  another, one that waits for the person, and one outside the goals that are now. Each takes a place. A
+  thinker is no lane, and takes none.
+- **Free** is the dial less those. More may be under way than the dial says: nothing is stopped for it.
+- **What can start** is what waits for nothing. A lane waits for each lane in its `needs_first` until that
+  one ended, for what is no lane there (`what`) until the planner takes it out, and for each in its
+  `collides_with` until that one ended or the person said to run it anyway (`anyway`). It waits for a lane
+  that is only left, too: what stands first in the plan goes first.
+- **Of two that would collide the later one waits.** When the person ran that one anyway before the other
+  was started, the script turns the entry around: the other one is then the later of the two.
+- **Up to the cut-off**, and so on offer, are the first ones that can start, as many as there are free
+  places: goal after goal, in the order they stand in. "Go" starts those.
+- **Numbers:** a picked lane keeps its own. The ones up to the cut-off get the lowest that no lane in
+  `lanes` has, in their order. One that ended has its number for as long as its row is in the file.
+
+What a lane needs first cannot be overruled, and the script starts no such lane. When the need turns out to
+be none, the planner takes the entry out, and says so. That two would collide the person may overrule: a
+picked lane that did so keeps the entry, which says beside which lane and what both change.
+
+**A lane that was given up** ("drop 2") and whose item is still to be done goes back in `left` under the
+same id before its ended row is taken out: what waited for it then waits on.
+
+**The dial is an object**, so that a limit of another kind, how much may be spent, can stand beside the
+count. A page draws what it knows of it and leaves the rest.
+
+## What a page sends
+
+On the terminal app's page the person may turn the dial, tick other lanes and say "run it anyway", and the
+file knows nothing of it until they press "Go". So the page sends the lanes by their ids, and never by a
+number, with the dial beside them, all in one line that always has this form:
+
+```
+go: rows, views anyway, 51-lane-numbers. Three at once.
+```
+
+- The ids of the ticked lanes, in the plan's order, with a comma between them. `anyway` stands after one
+  the person ran anyway.
+- The dial in words, one to five, also when it was not turned. Turned with nothing to start: "Three at
+  once." alone.
+
+It is the person's word, as if typed. Give it to the script as it is: `board.py go "<the line>"` turns the
+dial, starts the lanes and gives them the numbers the page showed them with, all of it or nothing. It takes
+what is typed in the same way: "go", "go 1 and 3", "3", "three at once". What it refuses it says why: a
+lane that landed or started since, one that has to wait, more than there are places. Say that to the
+person, and start no part of it unasked. Any other words the planner takes up itself, with `set` and `pick`.
 
 ## In the answer
 
@@ -210,50 +294,57 @@ An issue's number stands without its repo's name where the column before it says
 short: the terminal folds one that does not fit. What a 🟠 lane needs is not in its row: it is said
 further down ("When a lane stops").
 
-The lanes in `offers` are a table of their own, under 💡, each with its issues after its title, as on
-the board, and why now. Where a lane comes from is not said beside that:
+The lanes on offer, the ones in `left` that have a number, are a table of their own, under 💡, each with
+its issues after its title, as on the board. Where a lane comes from is not said beside that:
 
 > 💡 **You could add:**
 >
-> | | Repo | Lane | Steps | Why now |
-> |---|---|---|---|---|
-> | **3** | **tofu** | the shell bug `#8` | start → review → fix → stop for you | Nothing else touches Tofu. |
+> | | Repo | Lane | Steps |
+> |---|---|---|---|
+> | **3** | **tofu** | the shell bug `#8` | start → review → fix → stop for you |
 >
-> I recommend lane 3. "Go" runs lane 3 only.
+> I recommend lane 3. "Go" runs lane 3 only. 3 more have to wait.
 
-The line under it names the lanes recommended and what "Go" runs.
+The line under it names the lanes on offer, which are what "Go" runs, and counts the rest of `left`: how
+many more can start, and how many have to wait. "Show me the whole plan" gives them all, each with why it
+waits, as `board.py left` has it.
 
 ## Offering one
 
 Read what is true first: the board already running, the sessions, git, and the open goals with what
 is left under each (`dev-goals`, "The goals, and how far each is").
 
-- **What serves a goal is offered first:** an item that is open, under a goal, with no session, and
-  that no open issue blocks (`dev-goals` says which). Then what serves none. An item under a goal that
-  an open issue blocks comes after both, and its `why` says what it waits for. What blocks an item
-  under no goal is not read. This sets the order of what is offered and recommended, and holds nothing
-  back: the person may start anything.
+- **All that is left in the goals that are now goes in `left`**, not only what can start: every item that
+  is open under one, not landed and in no lane. Small ones that touch the same part are one lane. A
+  release and its install are one after the work they belong to, with an entry in `needs_first` for each lane
+  they take in. Which of them are on offer follows ("What the script works out"), and is not the
+  planner's to choose.
+- **A goal's plan has its lanes**, their order and why one has to wait (`plan.md` of the `dev-goals` skill,
+  "Reading one"): put them in as it says, and make up no others. "Needs all above first" is an entry of
+  `needs_first` for each lane above it that is not done.
 - **Nothing is offered from a goal that is later:** it is out of sight until the person asks. The call has
   no items for such a goal, so an issue that is in none of its goals may still be under one: `gh issue view
   <n> -R <owner>/<repo> --json parent` says so.
-- **Why now** is one short sentence. A lane whose item is under a goal names the goal first, by its
-  short name: "Serves the search goal. Nothing else touches Pasta." That is for the answer: the
-  file's `why` leaves the goal out, since the panel finds it from the lane's issues and shows it.
-- **At most five lanes are on the board**, the ones on offer included, and about three recommended. At
-  five the script's line says to offer no more lanes. Each session uses the weekly limit and brings its own
-  questions. One lane is a board too.
+- **Why a lane has to wait is written with it**: an open issue that blocks its item (`dev-goals` says
+  which) is an entry of `needs_first`, by the id of the lane that has it, or in `what` when no lane here
+  has. Two that change the same thing are an entry of `collides_with` on the later one, with what both
+  change.
+- **What serves none of those goals** may stand in `left` too, with no `goal`: it comes after all the
+  others. What blocks an item under no goal is not read.
+- **How many are on offer is the dial's.** Each session uses the weekly limit and brings its own
+  questions, and a finished item that waits for the person takes a place as well. One lane is a board too.
 - **A lane's item has its issue before the lane is offered:** where an item has none, file it first
   (`dev-issues`). A lane with no item, such as an install, has none to file. A round files nothing: there
   it is a line of `could` ("Another round").
-- **A lane on offer keeps its number and its steps** until it is picked or is no longer on offer.
+- **A lane that is left keeps its id and its steps** until it is picked or is nothing to do any more.
 - **Every step is named**, and the version a release would get ("release 0.34.0"). "fix" is always the
   clear findings of the review before it, and no others. "review" is the item's session reviewing its
   own work. A review by a session that did not write it is a step of its own name, "review by another",
   or "review with codex" when a harness or a model is named. It is offered only when the person asked
   for it, for that lane or as how they want reviews done: it opens one more session. "Land" is shown when
   the lane lands the item. A lane with an item it does not land ends in "stop for you".
-- **What must not run together is in one lane**, or waits and says so (`after`): installs that
-  depend on each other, two items that change the same files, and a release, an install of `main` or a
+- **What must not run together is in one lane**, or waits and says so (`needs_first`, `collides_with`):
+  installs that depend on each other, two items that change the same files, and a release, an install of `main` or a
   cleanup of a repo that another lane lands in.
 - **What a bundle may never hold, a lane may not either** (`dev-done`, "A bundle of steps", which
   also says when one may release). Read that list before offering a lane.
@@ -287,32 +378,25 @@ beside what was on offer already.
 
    | What was found | Goes in |
    |---|---|
-   | work, and there are fewer than five lanes | `offers`, as a lane, with `recommended` false: to tick it or not is the person's, and "go" still runs what it ran before |
-   | work, and there are five lanes, or no number is free yet | `could`, as a line with the words that start it |
+   | work that serves a goal that is now | `left`, as a lane of that goal |
+   | any other work | `left`, as a lane with no goal: it comes after the others |
    | something noticed that is not filed, or a repo to set up | `could`, as a line with the words that file it or set it up |
 
-   - The words of a line name its thing ("start pasta 18", "file the port warning"), since several lines
-     may stand there and the words can arrive alone.
-   - A line that offers an issue has its repo and number in `text`, and the issue is in `issues`:
-
-     ```json
-     {"id": "pasta-18", "about": "Pasta", "text": "Search by date, pasta #18. Serves the search goal.", "say": ["start pasta 18"]}
-     ```
+   - The words of a line name its thing ("file the port warning"), since several lines may stand there and
+     the words can arrive alone.
    - Never in `plan` alone: the panel does not draw it, so the person would not see that it was found.
-3. **Leave what was there as it is.** Beside what "Offering one" says, a lane on offer keeps its issues and
-   whether it is recommended, and a line of `could` keeps its `id` and its `say`: the panel finds what the
-   person ticked by them. A line becomes a lane only when the person says its words, also when a place is
-   free by then. Only what no longer holds is taken out. The lanes that were picked are brought up to date,
+3. **Leave what was there as it is.** Beside what "Offering one" says, a lane that is left keeps its issues
+   and its place in the order, and a line of `could` keeps its `id` and its `say`: the panel finds what the
+   person ticked by them. Only what no longer holds is taken out. The lanes that were picked are brought up to date,
    as in every turn, and no more.
 4. **Answer whole, and say under 💬 what the round came to.** The panel draws 💡 from the file, so
-   what the file does not hold reaches it only so: how many things were added and as what, why some are
-   lines and no lanes, and how many open issues are left that another round could offer. What each one is
-   stands under 💡, and is not said here too.
+   what the file does not hold reaches it only so: how many things were added and as what, which of them
+   "go" would start, and how many open issues are left that another round could offer. With every place
+   taken, or the dial lower than what can start, none of them is on offer yet: say so, and that a higher
+   number at once would offer them.
 
-   > 💬 **Answer:** Three more: lane 5, and two lines under it, since five lanes are on the board now. 14
-   > open issues are left: ask again for more.
-
-   With no lane recommended, the line under the table says so, and which numbers to say.
+   > 💬 **Answer:** Three more: the bar on a phone, which is lane 5 now, and two lanes that come after it.
+   > "Four at once" would offer the next. 14 open issues are left: ask again for more.
 5. **Nothing more was found:** say that, and what was looked at, so that the person knows it was.
 
    > 💬 **Answer:** Nothing more. I looked at the 9 open issues, the 2 open goals and what is in progress:
@@ -324,12 +408,14 @@ Asked again, it is another round, from step 1. What the last one added is then w
 
 | Said | Run |
 |---|---|
-| "go" | the recommended lanes, of the ones on offer only |
-| "go all" | every lane on offer |
+| "go", "go all" | every lane on offer |
 | "1 and 3", or a number alone ("3") | those lanes, of the ones on offer |
 | "3, and land it too" | lane 3, made longer |
 | "3, reviewed by another", "3, review with codex" | lane 3, with that step in the place of its "review" |
 | "2, stop after Gargoyle" | lane 2, made shorter |
+| "three at once" | nothing: it turns the dial, and other lanes are on offer after it. "Go 3" is lane 3 |
+| the line a page sends ("go: rows, bugs. Three at once.") | the lanes it names ("What a page sends") |
+| "run the bar anyway", said of one that would collide | that lane, once its `anyway` is written. Never one that needs another first |
 | "2, it is done", said of a lane that was picked | its session gets the words after the number (`planner.md`, "Passing the person's words on") |
 
 - **The pick is the person's word for every step the lane shows, and for no other.** "Land" in a picked
@@ -338,14 +424,15 @@ Asked again, it is another round, from step 1. What the last one added is then w
   stopped one needs.
 - They mean the offers as the file has them. When the planner asked something else since, and "go"
   could be the answer to that, ask which.
-- **A picked lane moves from `offers` to `lanes`** before its first step starts: `board.py pick
-  <number> "<the person's words>"`, one call for each lane. It is then `running`, with no step done. A
-  lane they made longer or shorter is changed on offer first, then picked.
+- **A picked lane moves from `left` to `lanes`** before its first step starts: `board.py go "<the person's
+  words>"` for all of them at once, or `board.py pick <number or id> "<their words>"` for one that no free
+  place holds or that was said in other words. It is then `running`, with no step done. A
+  lane they made longer or shorter is changed in `left` first, then picked.
 - **Say each lane back** in one line, as it will run, and start. Ask nothing, unless a change they made is
   not plain or adds a step a lane may not hold.
-- **"Start jackrabbit 7", said while a board runs**, is a new lane with the lowest free number, picked as it
-  is said: "start → stop for you". It is written to the file and counted in the five. It is started also
-  when there are five already, as lane 6 or the next: say so, and offer no new lane. The same for a start a session asks for on the
+- **"Start jackrabbit 7", said while a board runs**, is a lane that is picked as it is said: the one in
+  `left` that has the issue, or a new one, "start → stop for you", put in `left` and picked. It is started
+  also when no place is free: say so. It takes a place, so fewer are on offer after it. The same for a start a session asks for on the
   person's yes. With no lane in the file it is a plain dispatch, with no lane.
 - A running lane is changed the same way ("3, land it too", "stop 1 after the review"): in the file, and
   to its session as the person's words. "Drop 2" ends the lane; what already ran stays `done`, and

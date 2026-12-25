@@ -4,6 +4,11 @@ What changed for the people who use dotagents, newest first.
 
 ## Unreleased
 
+### Added
+
+- A mock made in Claude Code comes with a link to press: it is shown as a Claude artifact that only you can see. A new round has the same link, and a page you have open shows it. The planner gives you the link too.
+- A mock that holds a secret, personal data, a photo of people or anything you said stays on this computer is not published. You get the file's path and why, and in Codex and Copilot CLI the path as before.
+
 ## 1.4.0 - 2026-12-24
 
 ### Added

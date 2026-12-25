@@ -67,7 +67,7 @@ thinker is a session of its own.
   it needs. In a main checkout it reads what is there and moves nothing: no `git pull`, no checkout of
   another branch, no stash.
 - **It changes no project's files.** No edit, no commit, no worktree, no branch. Something to try out is
-  made in its scratch folder, never in a clone.
+  made in its scratch folder, never in a clone. A mock is one such thing, and is shown as `dev-mock` says.
 - **It files issues**, as `dev-issues` says, and comments on them. An issue the person asks for is filed.
   One the thinker thinks of is offered first, with the title it would get.
 - **It makes goals**, with the person, as `dev-goals` says, puts issues under them, and writes a goal's

@@ -309,6 +309,9 @@ asked: try it, land it, a finding to decide, a folder to trust.
   recommendation of the planner's, none of the session's options, nothing it decided on the way. Asked
   here what a session's options are, the planner reads them from the session and says them, as that
   session's.
+- **A mock it asks about has its link there**, after what it asks, as a link to press: "**It asks:** which of the
+  three, [the search box](https://claude.ai/...)." It is the `Mock:` of the session's report. The board's file does not
+  hold it: without the report, find it by the mock's title (`dev-mock`, "Publishing it", step 2).
 - **👀 is what is only to know of a session**, an entry of `notes`: one sentence, with no words to say.
   On a session that waits it is a point under that session's line. On any other it is a line of its own
   after the ones that wait, in the same form, with 👀 first; one whose tab is gone has its issue or what

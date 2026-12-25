@@ -183,6 +183,7 @@ item, with its own issue, and nothing here ties the two together but the link be
   folder removed when the try is over. Work in progress never goes where other people use the project.
 - **Using it yourself** is `dev-prove`, which says when. It is not the person's try, above, and does
   not stand in for it.
+- **A mock the person is to look at** is made and shown as `dev-mock` says.
 - **A review before it lands** is `dev-review`, and `dev-address` for what it finds, each
   when the person asks.
 - **`main` moved?** Leave it until `dev-done`, unless the item needs what landed: then `git rebase main`.

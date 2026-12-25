@@ -106,6 +106,8 @@ nothing else. "Land it" there is their "it is done".
   hc send <planner> "<repo> <slug> lane finished, not landed: <steps done>. Decided on the way: <how many, or nothing>. Review: <how many fixed, how many left alone>. Tried: <how many seen, how many not tried>."
   ```
 
+  A stop that asks about a mock ends with `Mock: <url>`, the link this session's answer has (`dev-mock`).
+
   "Tried:" is from the marker of the comment `dev-prove` wrote, or `Tried: not used, <why>`. A lane that
   stopped says it too, after "Left:", when the item was used.
 

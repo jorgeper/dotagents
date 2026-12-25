@@ -159,8 +159,8 @@ hc send <t> "From the person: it is done"
 ```
 
 - **"2, it is done"** is said to the session of lane 2, by its number on the board (`board.md`, "A lane's
-  name is a number"). The words after the number are what is sent. With no lane 2 there, ask which they
-  mean.
+  name is a number"). The words after the number are what is sent. With no lane 2 there, nothing is sent, and
+  that is said once, as `board.md` says there.
 - Their words, as they said them, marked as theirs. Nothing of the planner's own is added as an
   instruction. A lane they picked is sent in the form `board.md` gives.
 - No double quotes inside the message, as in a first message (`SKILL.md`, "Starting a session", step 5):

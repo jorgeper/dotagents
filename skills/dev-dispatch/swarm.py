@@ -212,7 +212,9 @@ def how_it_is(got):
     stopped one turn past the turn it wrote in its label dev.waits, or at that turn itself."""
     if not got or got.get("state") != "live" or got.get("exit_code") is not None or got.get("finished_ms"):
         return "gone"
+    # `hc get` gives the status as an object, and `hc ls` as its one word.
     status = got.get("status") or {}
+    status = {"state": status} if isinstance(status, str) else status
     state = status.get("state")
     # Claude Code says "working" for as long as a shell it left in the background runs: it has stopped,
     # and that stop moved no turn (planner.md, "The sessions").
@@ -224,6 +226,25 @@ def how_it_is(got):
     except (TypeError, ValueError):
         return "silent"
     return "waits" if past == 0 or (past == 1 and not shell) else "silent"
+
+
+def reviewed(lane):
+    """Whether a reviewer is at work on a lane's item: a terminal with the label dev.review for its worktree
+    (reviewer.md). The lane's own session has then ended its turn without a word, as that file says, and
+    waits to be told: it is not silent."""
+    main = main_of(lane["repo"])
+    held = worktree_of(main, lane) if main else None
+    for slug in sorted(set([slug_of(lane)] + ([held[1]] if held else []))):
+        status, text = run(["hc", "ls", "--label", "dev.review=%s/%s" % (lane["repo"], slug), "--json"])
+        try:
+            found = json.loads(text) if status == 0 else []
+        except ValueError:
+            found = []
+        found = found.get("terminals", []) if isinstance(found, dict) else found
+        for got in found if isinstance(found, list) else []:
+            if isinstance(got, dict) and how_it_is(dict(got, state=got.get("state", "live"))) == "working":
+                return True
+    return False
 
 
 def week_of(screen):
@@ -482,6 +503,9 @@ def look(b, lane, state, now):
         tell(b, "%s stopped: its session waits at a question of its harness, in %s." % (name_of(lane), address))
         return ["%s stopped: its session waits at a question of its harness." % name_of(lane, True)]
     if how == "silent":
+        if reviewed(lane):
+            state["quiet"].pop(key, None)
+            return []
         since = state["quiet"].setdefault(key, now)
         if now - since < QUIET:
             return []

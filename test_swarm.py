@@ -68,9 +68,9 @@ class World(object):
         self.refuse_tab = False
         self.n = 40
 
-    def session(self, address, state="working", waits=False, gone=False, argv=None, turn=3, msg=""):
+    def session(self, address, state="working", waits=False, gone=False, argv=None, turn=3, msg="", labels=None):
         """`waits`: the turn it wrote in its label before it stopped, or True for one turn before this one."""
-        label = {} if waits is False else {"dev.waits": str(turn - 1 if waits is True else waits)}
+        label = dict(labels or {}, **({} if waits is False else {"dev.waits": str(turn - 1 if waits is True else waits)}))
         self.sessions[address] = {"address": address, "state": "live", "exit_code": 1 if gone else None, "finished_ms": None, "turn": turn,
                                   "status": {"app": "claude-code", "state": state, "msg": msg}, "labels": label,
                                   "foreground": {"argv": argv or []}}
@@ -91,7 +91,9 @@ class World(object):
                     self.sessions[argv[2]]["labels"].update(dict(x.split("=", 1) for x in argv[3:]))
                 return 0, ""
             if argv[1] == "ls":
-                return 0, json.dumps([s for s in self.sessions.values() if s["labels"].get("dev.program") == "swarm"])
+                # As the terminal app lists them: those with the label asked for, the status as its one word.
+                name, value = argv[argv.index("--label") + 1].split("=", 1)
+                return 0, json.dumps({"terminals": [dict(s, status=s["status"]["state"]) for s in self.sessions.values() if s["labels"].get(name) == value]})
         if argv[0] == "herdr-app":
             if argv[1] == "ls":
                 return 0, json.dumps({"spaces": self.spaces})
@@ -465,6 +467,28 @@ class Rounds(InAWorld):
         self.assertEqual(said, ["Lane 1 (the search box) stopped for the person: its session stopped twice without a word."])
         self.assertEqual((self.lane("box")["state"], self.lane("box")["needs"]), ("stopped", swarm.TWICE))
         self.assertEqual(self.world.sent[-1][0], "t5")
+
+    def test_a_session_that_waits_for_its_reviewer_is_not_silent(self):
+        self.run_goal()
+        swarm.tick(now=1000)
+        # Its turn ended with no word, as reviewer.md has it, while its reviewer works in the same worktree.
+        self.world.session("t41", state="done")
+        self.world.session("t60", state="working", labels={"dev.review": "almanac/14-box"})
+        for now in (1010, 1010 + swarm.QUIET, 1010 + 3 * swarm.QUIET):
+            self.assertEqual(swarm.tick(now=now)[0], [])
+        self.assertEqual((self.world.sent, self.lane("box")["state"]), ([], "running"))
+        self.assertNotIn("box", swarm.remembered()["quiet"])
+        # The reviewer is through and said nothing to it: from then on it is silent, and is told once.
+        self.world.session("t60", state="done", labels={"dev.review": "almanac/14-box"})
+        self.assertEqual(swarm.tick(now=5000)[0], [])
+        self.assertEqual(swarm.tick(now=5000 + swarm.QUIET)[0], ["Lane 1 (the search box) was silent for 5 minutes, and was told to go on."])
+        # Another item's reviewer says nothing of this one.
+        self.assertFalse(swarm.reviewed(dict(self.lane("box"), id="dates", issues=[{"repo": "almanac", "number": 15}])))
+
+    def test_how_a_session_is_reads_the_status_as_an_object_or_as_its_word(self):
+        live = {"state": "live", "exit_code": None, "finished_ms": None, "turn": 3, "labels": {}}
+        self.assertEqual([swarm.how_it_is(dict(live, status=s)) for s in ({"state": "working"}, "working", "blocked", "done", {"state": "done"})],
+                         ["working", "working", "blocked", "silent", "silent"])
 
     def test_a_session_at_the_five_hour_limit_is_told_to_go_on_until_it_works(self):
         self.run_goal()

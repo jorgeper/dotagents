@@ -655,8 +655,9 @@ it. Whichever ..." It keeps its place among what can start, and "go" starts it.
 
 When one of the two is given up, the other takes nothing in.
 
-A lane on hold gets that step too, and stays on hold: its state is left as it is, and the step is not `given`. Its session is told
-once the lane is taken up again ("On hold").
+A lane on hold gets that step too, and stays on hold: its state is left as it is, and the step is not `given`. Its name says all that
+the message needs, since the other lane may be out of the file by then: "take in the upload page (street 12-upload-page): both change the
+list". Its session is told once the lane is taken up again ("On hold"), and the news says so.
 
 ## When a lane stops
 
@@ -681,9 +682,9 @@ nothing of it is lost. On hold is said of a lane, never of a goal. "Later" is th
 
 | Said | Done |
 |---|---|
-| "put lane 4 on hold" | `board.py set lanes.4.on_hold true`, and `hc label <t> dev.hold=<its label dev.waits>`, or `-` when it has none: what it had asked by then. Its session is told nothing and its tab stays open; its worktree, its commits, its number, `needs` and its entry in `waits` stay as they are |
+| "put lane 4 on hold" | `board.py set lanes.4.on_hold true`, and `hc label <t> dev.hold=<its label dev.waits>`, or `-` when it has none: what it had asked by then. With no session there is no label. Its session is told nothing and its tab stays open; its worktree, its commits, its number, `needs` and its entry in `waits` stay as they are |
 | "take lane 4 up again" | `board.py del lanes.4.on_hold`: it is `stopped` again, with its question where it was, under 🟠 or 👉, also in an answer to a session's message: it is as one that began to wait. Its label `dev.hold` means nothing from then on, and stays. Nothing is sent to its session, but for a step "take in" that waits to be given ("Run it anyway", step 2): then that message is, and the lane is `running` |
-| an answer in its session's own tab, or words for it here ("4, it is done") | it is taken up again by that. Words said here are passed on, after the message of a step "take in" that was not given yet. Then its state is what its session does now: `running` takes it off hold, and one that stopped again is taken up as above, with what it asks now. The news says that it is off hold, and why |
+| an answer in its session's own tab, words for it here ("4, it is done"), or an answer to the planner's own question about it | it is taken up again by that. Words said here are passed on. With a step "take in" that was not given yet, that message goes first, and "it is done" is not passed on: it was said of the item without the other's work. Say so, and that they try it anew once that is in. Then its state is what its session does now: `running` takes it off hold, and one that stopped again is taken up as above, with what it asks now. The news says that it is off hold, and why |
 
 - **Only a lane that is `stopped` can be put on hold**, and the script refuses any other. One that works, or waits for
   another lane, goes on until it stops for them: say so, and that they can say it again then. It is not put on hold for them later.

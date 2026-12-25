@@ -4,6 +4,8 @@ What changed for the people who use dotagents, newest first.
 
 ## Unreleased
 
+## 1.4.0 - 2026-12-24
+
 ### Added
 
 - Say which goals you are on, to any session: "count now", "icon first", "fixes later". As many are now as you want, in an order, and the others are next or later; the goals you have today are later until you say otherwise.

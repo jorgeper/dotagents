@@ -4,6 +4,8 @@ What changed for the people who use dotagents, newest first.
 
 ## Unreleased
 
+## 1.6.0 - 2026-12-25
+
 ### Added
 
 - Say "put lane 4 on hold" to the planner, of a lane that waits for you: its place is free for something else, and its session, its worktree and its question stay as they are. The planner keeps a line for what is on hold. "Take lane 4 up again", or an answer in its tab, brings it back.

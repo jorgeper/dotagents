@@ -612,6 +612,15 @@ class Paths(unittest.TestCase):
         self.assertEqual(board.why(b, board.get(b, "left.shell")), "would collide with bar: both change the shell")
         self.assertNotIn("number", board.get(b, "left.shell"))
 
+    def test_the_last_need_taken_out_leaves_no_empty_list(self):
+        b = whole()
+        for _ in range(3):
+            board.take(b, "left.tofu-out.needs_first.0")
+        self.assertNotIn("needs_first", board.get(b, "left.tofu-out"))
+        board.take(b, "left.bar.collides_with.0")
+        board.settle(b)
+        self.assertEqual(board.check(b), [])
+
     def test_a_picked_lane_keeps_its_number(self):
         b = whole()
         board.put(b, "lanes.1.number", 1)

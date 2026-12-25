@@ -1048,6 +1048,8 @@ def take(board, path):
         gone = parent.pop(_index(parent, last, path, _of_lanes(board, parent)))
         if parent is board.get("lanes"):
             _untie(board, gone)
+        if not parent and len(segs) > 2 and segs[-2] in TIES:
+            del _walk(board, segs[:-2], path)[segs[-2]]
     elif isinstance(parent, dict):
         if last not in parent:
             raise Refused(["%s: there is no %s" % (path, last)])
@@ -1196,8 +1198,8 @@ def go(board, words, at, was=None):
             raise Refused(["nothing can start: " + _plan_line(board)])
     # What was read in a file of an older form was offered with no dial.
     if was is None and len(lanes) > plan["free"]:
-        raise Refused(["%d lanes, and %s free with the dial at %d" % (
-            len(lanes), _many(plan["free"], "place is", "places are"), board["dial"]["lanes"])])
+        raise Refused(["%s, and %s free with the dial at %d" % (
+            _many(len(lanes), "lane", "lanes"), _many(plan["free"], "place is", "places are"), board["dial"]["lanes"])])
     for tie in anyway:
         tie["anyway"] = True
     taken = set(_numbers(board)) | set(kept.values())

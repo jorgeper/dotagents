@@ -32,8 +32,8 @@ lane and nothing else**.
   "no lane has the number 7", since the script takes "lane 7" for a lane. "Start jackrabbit 7" names a
   repo, so 7 is an issue. "Start 4" is the lane 4 on offer.
 - **A lane's `id`** is one short word for what it is ("rows", "upload"), which it has from the day it is in
-  the file and keeps when it starts: its name in its goal's plan, with a hyphen for each space ("search
-  box" is `search-box`), and with the goal's name before it when another lane has that id. The file and a
+  the file and keeps when it starts: its name in its goal's plan when it has one there, with a hyphen for
+  each space ("search box" is `search-box`), and with the goal's name before it when another lane has that id. The file and a
   page name a lane by it where it has no number of its own. In an answer such a lane is a few words.
 
 ## The file
@@ -53,7 +53,7 @@ python <this folder>/board.py del left.bar                       # take away
 python <this folder>/board.py left                               # all that is left, in order: what "go" starts, what else can, why the others wait
 python <this folder>/board.py go "go 1 and 3"                    # what the person picked starts, as one change ("What a page sends")
 python <this folder>/board.py pick bar "start the bar now"       # one lane that is left starts, by its number or its id: the person's words
-python <this folder>/board.py write < <a file with the whole board>   # all of it at once: for carrying over an older planner's files
+python <this folder>/board.py write < <a file with the whole board>   # all of it at once: for carrying over an older planner's files. A first board needs none: the first set or add makes it
 python <this folder>/board.py fields                             # every field, and what it holds
 ```
 
@@ -245,7 +245,8 @@ change counts it.
   `lanes` has, in their order. One that ended has its number for as long as its row is in the file.
 
 What a lane needs first cannot be overruled, and the script starts no such lane. When the need turns out to
-be none, the planner takes the entry out, and says so. That two would collide the person may overrule: a
+be none, the planner takes the entry out (`board.py del left.dates.needs_first.0`), and says so. "I don't care
+about the release" does not say that: say what the lane needs from it, and ask whether it can be built without. That two would collide the person may overrule: a
 picked lane that did so keeps the entry, which says beside which lane and what both change.
 
 **A lane that was given up** ("drop 2") and whose item is still to be done goes back in `left` under the
@@ -273,7 +274,7 @@ It is the person's word, as if typed. Give it to the script as it is: `board.py 
 dial, starts the lanes and gives them the numbers the page showed them with, all of it or nothing. It takes
 what is typed in the same way: "go", "go 1 and 3", "3", "three at once". What it refuses it says why: a
 lane that landed or started since, one that has to wait, more than there are places. Say that to the
-person, and start no part of it unasked. Any other words the planner takes up itself, with `set` and `pick`.
+person, and do no part of it unasked: the dial is not turned either. Any other words the planner takes up itself, with `set` and `pick`.
 
 ## In the answer
 
@@ -417,7 +418,7 @@ Asked again, it is another round, from step 1. What the last one added is then w
 | "2, stop after Gargoyle" | lane 2, made shorter |
 | "three at once" | nothing: it turns the dial, and other lanes are on offer after it. "Go 3" is lane 3 |
 | the line a page sends ("go: rows, bugs. Three at once.") | the lanes it names ("What a page sends") |
-| "run the bar anyway", said of one that would collide | that lane, once its `anyway` is written. Never one that needs another first |
+| "run the bar anyway", said of one that would collide | that lane, once its `anyway` is written, also when no place is free (`pick`): say so. Never one that needs another first |
 | "2, it is done", said of a lane that was picked | its session gets the words after the number (`planner.md`, "Passing the person's words on") |
 
 - **The pick is the person's word for every step the lane shows, and for no other.** "Land" in a picked
@@ -434,7 +435,7 @@ Asked again, it is another round, from step 1. What the last one added is then w
   not plain or adds a step a lane may not hold.
 - **"Start jackrabbit 7", said while a board runs**, is a lane that is picked as it is said: the one in
   `left` that has the issue, or a new one, "start → stop for you", put in `left` and picked. It is started
-  also when no place is free: say so. It takes a place, so fewer are on offer after it. The same for a start a session asks for on the
+  also when no place is free: say so. Not when it needs another first. It takes a place, so fewer are on offer after it. The same for a start a session asks for on the
   person's yes. With no lane in the file it is a plain dispatch, with no lane.
 - A running lane is changed the same way ("3, land it too", "stop 1 after the review"): in the file, and
   to its session as the person's words. "Drop 2" ends the lane; what already ran stays `done`, and

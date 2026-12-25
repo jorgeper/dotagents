@@ -368,8 +368,8 @@ every turn.
 - **What serves no goal that is now is not put there**, and an issue of it is not offered. The call has no items
   for a goal that is later, so an issue that is in none of its goals may still be under one: `gh issue view
   <n> -R <owner>/<repo> --json parent` says so. Two things that serve none are said, as a line of `could`: a
-  release of what landed outside, and a cleanup that names each thing that goes. A lane with no `goal` stands in
-  `left` only when the person asked for it and it has to wait.
+  release of what landed outside, and a cleanup that names each thing that goes. No lane stands in `left`
+  without a `goal`, but for the moment in which one that they asked for is picked.
 - **A lane's item has its issue before the lane is offered:** where an item has none, file it first
   (`dev-issues`). A lane with no item, such as an install, has none to file.
 - **A lane that is left keeps its id and its steps** until it is picked or is nothing to do any more. `add` puts
@@ -478,13 +478,12 @@ turn. The first stands alone: with no goal now, none of the others is said. Of t
   does, and says that it is outside in a few words, in its row and where it is said back. `left` takes no goal
   that is not now, so its goal is written after the pick (`set lanes.2.goal quiz`): once that goal is now, the
   lane is no longer outside.
-- **What they asked for and has to wait** is not started. Say what it needs first, and that this cannot be
-  overruled. When it is not in `left`, it goes there, with no `goal` when it serves none that is now. That they asked
-  for it is a line of `plan`. With what it needs, say the words that start that one ("start tofu 8"): in the same
-  sentence when it is in `left` as well, and as a line of `could` only when it is nowhere in the file. Once theirs
-  can start, say so by name, "which you asked for", with "start street 7". It is not started for them: that may be
-  days later. When they send its goal away after that ("icon later"), what they asked for goes with it: out of
-  `left`, `plan` and `could`, and say so.
+- **What they asked for and has to wait** is not started. Say what it needs first, that this cannot be overruled,
+  and the words that start what it needs ("start tofu 8"). That they asked for it is a line of `plan`, with what it
+  waits for. It goes in `left` only when it serves a goal that is now, so that a plain "go" never starts work
+  outside those. Once it can start, it is a line of `could`: "The upload page, which you asked for, can start now",
+  with "start street 7". It is not started for them: that may be days later. When they send its goal away after
+  that ("icon later"), what they asked for goes with it, out of `plan` and `could`, and say so.
 - **When a lane has ended**, its row is shown once more to the person, 🟢, in the next whole answer. It is
   taken out of the file in a later turn, once they have spoken after that answer, and its number is
   then free.

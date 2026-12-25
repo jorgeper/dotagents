@@ -51,6 +51,7 @@ python <this folder>/board.py check                              # is it in orde
 python <this folder>/board.py get lanes.1                        # the file, or one part of it
 python <this folder>/board.py set lanes.1.steps.0.done true      # put a value at a path
 python <this folder>/board.py set lanes.1.state stopped lanes.1.needs "at the review: a finding is the person's"
+python <this folder>/board.py set lanes.1.on_hold true           # lane 1 is put on hold ("On hold"). del lanes.1.on_hold takes it up again
 python <this folder>/board.py add left @<a file with the lane>   # add to a list. - in place of @<file> reads the input
 python <this folder>/board.py del left.bar                       # take away
 python <this folder>/board.py left                               # all that is left, in order: what "go" starts, what else can, why the others wait
@@ -76,7 +77,8 @@ python <this folder>/board.py fields                             # every field, 
   is left is never named by a number**: a question's `lanes` take its id, and words say what it is.
   `needs_first` and `collides_with` always take an id, of a picked lane too.
 - **Several `set` in one call are one change:** all are written, or none. A lane's `state` set anew
-  drops `waits_for` and `needs`: the new state's own is given in the same call.
+  drops `waits_for` and `needs`: the new state's own is given in the same call. Any state but `stopped`
+  drops `on_hold` too.
 - **What names a thing goes before it, and comes after it:** an issue is added to `issues` before
   the lane or the session that names it, and a goal to `goals` before its lanes, or in the same call. A
   lane is taken out after everything that names its
@@ -113,7 +115,13 @@ What it holds, with one of each:
      "picked": {"at": "2026-12-22 21:40", "words": "1 and 2"},
      "steps": [{"name": "install main: gargoyle", "done": true, "by": "releaser", "given": true},
                {"name": "install main: street", "done": false, "by": "releaser", "after": 1}],
-     "state": "waiting", "waits_for": 1}
+     "state": "waiting", "waits_for": 1},
+    {"number": 4, "id": "covers", "repo": "lagos", "title": "covers in the list", "issues": [{"repo": "lagos", "number": 6}],
+     "runs": {"model": "opus", "effort": "medium", "by": "picked"},
+     "picked": {"at": "2026-12-22 18:05", "words": "start lagos 6"},
+     "steps": [{"name": "start", "done": true, "by": "session", "given": true},
+               {"name": "stop for you", "done": false, "by": "session", "given": true}],
+     "state": "stopped", "needs": "its item is not landed", "on_hold": true, "terminal": "t5"}
   ],
   "left": [
     {"number": 3, "id": "shell", "goal": "tofu", "repo": "tofu", "title": "the shell bug", "issues": [{"repo": "tofu", "number": 8}],
@@ -140,7 +148,9 @@ What it holds, with one of each:
     {"terminal": "t7", "space": "street", "tab": "12-upload-page", "lane": 1,
      "issues": [{"repo": "street", "number": 12}],
      "story": "Reviewed, and 5 of its 6 findings are fixed. Not landed.",
-     "ask": "The sixth finding is yours to decide."}
+     "ask": "The sixth finding is yours to decide."},
+    {"terminal": "t5", "space": "lagos", "tab": "6-covers", "lane": 4, "issues": [{"repo": "lagos", "number": 6}],
+     "story": "Built, and used by its session. Not landed.", "ask": "Try it, or say it is done."}
   ],
   "notes": [
     {"id": "count-port", "terminal": "t9", "space": "the-count", "tab": "1-first-round",
@@ -158,7 +168,8 @@ What it holds, with one of each:
   "issues": [{"repo": "street", "number": 12, "title": "the upload page"}, {"repo": "tofu", "number": 8, "title": "the shell bug"},
              {"repo": "tofu", "number": 31, "title": "the tofu goal"}, {"repo": "pasta", "number": 12, "title": "the search goal"},
              {"repo": "tofu", "number": 9, "title": "the bar on a phone"}, {"repo": "pasta", "number": 18, "title": "search by date"},
-             {"repo": "street", "number": 9, "title": "the phone page"}, {"repo": "the-count", "number": 1, "title": "play the first round"}],
+             {"repo": "street", "number": 9, "title": "the phone page"}, {"repo": "the-count", "number": 1, "title": "play the first round"},
+             {"repo": "lagos", "number": 6, "title": "covers in the list"}],
   "plan": ["Once lane 1 lands: offer the release of Street 0.9.0, then its install in lane 2."]
 }
 ```
@@ -173,7 +184,7 @@ numbers, their order and what they run on (`runs`).
 | `lanes` | the lanes the person picked | at the pick, before the first step starts | once its ended row was shown to the person |
 | `left` | all that is left in those goals, and not picked: also what has to wait, and why | when it is known: an item is filed under one of them, a goal is made now | when it is picked (it becomes a lane), or is nothing to do any more |
 | `asks` | the planner's own questions, each with one to three answers | when it asks | when the person answered |
-| `waits` | the sessions that wait on the person | when one is seen to wait | when it no longer does |
+| `waits` | the sessions that wait on the person, and those of the lanes on hold, which the script does not count | when one is seen to wait | when it no longer does. Never because its lane was put on hold |
 | `notes` | what happened in a session, only to know | when it is told | when it no longer holds. One that will always hold: at the person's next words after a whole answer said it |
 | `could` | what else the planner could be told to do: an issue to file, a goal to make now, a thinker, a cleanup | when it is told | when the person acted on it or said no to it, or it no longer holds |
 | `told` | what waits for "got it" (`planner.md`) | in the turn it is first told | when the person dealt with it |
@@ -243,8 +254,8 @@ change counts it.
 - **The goals that are now are the only ones here**, and the first is filled before the second. A lane with no
   goal is in `left` only while it is picked, and stands after all the others.
 - **Under way** is every lane that was picked and has not ended: one that works, one that waits for
-  another, one that waits for the person, and one outside the goals that are now. Each takes a place. A
-  thinker is no lane, and takes none.
+  another, one that waits for the person, and one outside the goals that are now. Each takes a place, but
+  for one that is on hold ("On hold"). A thinker is no lane, and takes none.
 - **Free** is the dial less those. More may be under way than the dial says: nothing is stopped for it.
 - **What can start** is what waits for nothing. A lane waits for each lane in its `needs_first` until that
   one ended, for what is no lane there (`what`) until the planner takes it out, and for each in its
@@ -294,8 +305,8 @@ person, and do no part of it unasked: the dial is not turned either. Any other w
 
 ## In the answer
 
-The goals that are now and the dial are one line, and under it is one table: a row for each lane in `lanes`, by
-their numbers, then one for each lane that "go" would start.
+The goals that are now and the dial are one line, and under it is one table: a row for each lane in `lanes` that
+is not on hold, by their numbers, then one for each lane that "go" would start.
 
 > 📋 **Planning:** tofu 6 of 9, then search 2 of 5. Four at once.
 >
@@ -332,6 +343,8 @@ their numbers, then one for each lane that "go" would start.
 - **One line counts the rest**, by what `board.py check` says: "2 more can start and 9 have to wait: "show me
   the whole plan"." With no place free it is "2 more can start once a place is free". A half with nothing to count is
   left out, and so is the line when nothing is left.
+- **What is on hold has one line**, after the one that counts, in every whole answer, and no row: "On hold: lane 4, covers
+  in the list `lagos #6`. Say "take lane 4 up again"."
 - **One sentence says why no more is on offer** whenever "go" would start nothing, or fewer than there are free
   places, also when nothing is left ("When there is little to offer"). With no goal now there is no such sentence.
 
@@ -422,7 +435,7 @@ once that running it without them is not built yet.
   it says, they go on, and nothing is offered until fewer do.
 - **What waits for the person keeps its place.** A lane at "stop for you" has not ended: its item is not
   landed. It is `stopped`, with `needs` "its item is not landed", until the item is landed or given up. So
-  finished work does not pile up.
+  finished work does not pile up. Only the person frees such a place before that, by putting the lane on hold ("On hold").
 - **When a lane lands, what could take its place is offered** in that same answer, and is never started by the
   planner itself. When nothing is, that answer says why, also when it is only that the places are still taken: "No
   place is free yet: three run, and the dial is at three."
@@ -435,7 +448,7 @@ turn. The first stands alone: with no goal now, none of the others is said. Of t
 | What is true | What is said | In the file |
 |---|---|---|
 | no goal is now | "You are on no goal. What are you after?", under 👉, with up to three suggestions: the goals that are next, then the later ones, older ones first, or in their own words | `asks`, id `goal-now`: "count now", "search now". With no goal at all: "make a goal", "no goal today" |
-| every place is taken, and only by lanes that wait for the person | under the table: "Nothing new is offered until one of the three that wait has landed: go to the tab of lane 1, lane 2 or lane 4." 🟠 has what each asks | |
+| every place is taken, and only by lanes that wait for the person | under the table: "Nothing new is offered until one of the three that wait has landed: go to the tab of lane 1, lane 2 or lane 4, or put one on hold." 🟠 has what each asks | |
 | every place is taken, and some of those lanes work | under the table: "No place is free: two work and one waits for you." With more under way than the dial says: "Four run, one of them beside lane 1 on your word, and the dial is at three." | |
 | places are free, and fewer can start than there are | under the table: how many can, and what the others wait for: "Nothing more can start now: the bar would collide with lane 3, and the release needs both first." What can be run anyway is named first, with "run the bar anyway". With nothing left at all: "Nothing is left to start in your goals." | |
 | a place is free and no lane that is left can start, so "go" would start nothing; or a goal was just reached. This holds however many goals are now | under 💡: the first goal that is next, and how many of its lanes can start, those under way not counted, or that it is not worked out yet | `could`, id `next-goal`: "count now" |
@@ -521,6 +534,7 @@ is picked as before:
 | "start street 7", which needs another first | nothing: "What they asked for and has to wait", below |
 | "show me the whole plan" | nothing: "In the answer" |
 | "crank lane 2 up", "2 on Fable", "lane 2 is light" | no lane starts: "What a lane runs on", above |
+| "put lane 4 on hold", "take lane 4 up again" | no lane starts: "On hold", below |
 | "2, it is done", said of a lane that was picked | its session gets the words after the number (`planner.md`, "Passing the person's words on") |
 
 - **The pick is the person's word for every step the lane shows, and for no other.** "Land" in a picked
@@ -639,6 +653,9 @@ it. Whichever ..." It keeps its place among what can start, and "go" starts it.
 
 When one of the two is given up, the other takes nothing in.
 
+A lane on hold gets that step too, and stays on hold: its state is left as it is, and its session is told once the lane is taken up
+again.
+
 ## When a lane stops
 
 A step failed or needs the person. That lane runs no later step; the others go on. It is `stopped`,
@@ -654,3 +671,28 @@ own names every such lane in `lanes`.
 
 They answer a session in its own tab, and the planner here. The lane then goes on to its end with no
 second question. The planner answers nothing in their place.
+
+## On hold
+
+A lane that waits for the person can be put on hold, on their word and never on the planner's: its place is free, and
+nothing of it is lost. On hold is said of a lane, never of a goal. "Later" is the word for a goal.
+
+| Said | Done |
+|---|---|
+| "put lane 4 on hold" | `board.py set lanes.4.on_hold true`, and nothing else. Its session is told nothing and its tab stays open; its worktree, its commits, its number, `needs` and its entry in `waits` stay as they are |
+| "take lane 4 up again" | `board.py del lanes.4.on_hold`: it is `stopped` again, with its question under 🟠. Nothing is sent to its session |
+| an answer in its session's own tab, or words for it here ("4, it is done") | it is taken up again by that. Words said here are passed on. Then its state is what its session does now: `running` takes it off hold, and one that stopped again is taken up as above, with what it asks now |
+
+- **Only a lane that is `stopped` can be put on hold**, and the script refuses any other. One that works goes on until it
+  stops: say so, and that they can say it again then. It is not put on hold for them later.
+- **Its place is offered** in the same answer, as when a lane lands, and nothing starts by itself. "Put lane 4 on hold, and go"
+  is two things: the hold is written first, then "go".
+- **It is no session that waits**: not under 🟠, not in the count of 🧭, also while its status or its label `dev.waits` says it
+  waits. It has its line under the plan's table ("In the answer").
+- **Other lanes still wait for it.** One that would collide with it says so, and may be run anyway. One that needs it first waits
+  until it has landed. Where that is why something waits, the answer says that it is on hold: "The bar would collide with
+  lane 4, which is on hold."
+- **Taken up with no place free it runs all the same**, as one more than the dial says, and the answer says so: "Four run now, and the
+  dial is at three."
+- **Its session is still read** before every answer ("Running a lane", step 4), since they may have answered it in its tab. One that
+  asks something else than its entry in `waits` says was answered since.

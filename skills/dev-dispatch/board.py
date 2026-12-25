@@ -42,6 +42,7 @@ that starts with = is the text after it, whatever it reads as: =12 is the text 1
 
 A lane's state set to another one drops what only the old one had (waits_for, needs): give the new
 one's in the same set, as in  set lanes.2.state stopped lanes.2.needs "at the review: a finding".
+Any state but stopped takes a lane off hold as well.
 
 What follows from the plan is worked out here and nowhere else: what can start, how many places are
 free and which lanes are up to the cut-off (work_out), and every lane's number (settle). So is what
@@ -140,9 +141,13 @@ lanes     the lanes the person picked. Each:
     by        "session", "releaser", "runner" or "planner": who runs it.
     given     true once it was sent to its session, its releaser or its runner. Left out before.
     after     what it waits for: a lane's number (1), or a few words. Left out when nothing.
-  state     "running", "waiting", "stopped" or "ended". All but "ended" are under way, and take a place.
+  state     "running", "waiting", "stopped" or "ended". All but "ended" are under way, and take a place,
+            but for one that is on hold.
   waits_for with "waiting": a lane's number, or a few words.
   needs     with "stopped": at what, and what it needs.
+  on_hold   true once the person put a lane that is "stopped" on hold: it takes no place, and its session
+            is not counted among those that wait. All else of it stays, its entry in waits too, and
+            other lanes still wait for it. Left out otherwise.
   note      a few words more, when there are any ("landed on the person's word").
   terminal  its session's address, when it has one.
 
@@ -173,7 +178,7 @@ asks      the planner's own questions, not answered yet. Each:
   lanes     the lanes that wait for the answer: the number of one that was picked, the id of one
             that is left. May be empty.
 
-waits     the sessions that wait on the person. Each:
+waits     the sessions that wait on the person, and those of the lanes on hold, which are not counted. Each:
   terminal  its address ("t7").
   space     the space its tab is in, as herdr-app ls has it.
   tab       its tab's name: where the person goes.
@@ -588,7 +593,7 @@ def _lane(errs, where, lane, left):
         optional = ("number", "goal", "how_hard", "runs") + TIES
     else:
         needed += ("number", "picked", "state")
-        optional = ("goal", "how_hard", "runs", "collides_with", "waits_for", "needs", "note", "terminal")
+        optional = ("goal", "how_hard", "runs", "collides_with", "waits_for", "needs", "on_hold", "note", "terminal")
     if not _keys(errs, where, lane, needed, optional):
         return
     if "number" in lane and not _whole(lane["number"], 1):
@@ -653,6 +658,11 @@ def _lane(errs, where, lane, left):
                 errs.append("%s.%s: is for a lane that is %s, and this one is %s" % (where, k, when, state))
         elif state == when:
             errs.append("%s: a lane that is %s says %s" % (where, when, k))
+    if "on_hold" in lane:
+        if lane["on_hold"] is not True:
+            errs.append("%s.on_hold: is true, or left out" % where)
+        if state in STATES and state != "stopped":
+            errs.append("%s.on_hold: only a lane that waits for the person (stopped) can be on hold, and this one is %s" % (where, state))
     for k in ("note", "terminal"):
         if k in lane:
             _text(errs, "%s.%s" % (where, k), lane[k])
@@ -851,8 +861,13 @@ def _lowest(taken):
 # ---- what follows from the plan ----
 
 def under_way(board):
-    """Every lane that was picked and has not ended: each takes a place."""
+    """Every lane that was picked and has not ended, also one on hold."""
     return [lane for lane in _objects(board, "lanes") if lane.get("state") != "ended"]
+
+
+def is_on_hold(lane):
+    """Whether the person put a lane on hold: it takes no place, and what waits for it still does."""
+    return lane.get("on_hold") is True
 
 
 def _ran_anyway(tie):
@@ -884,12 +899,12 @@ def work_out(board):
     """What follows from the plan, by the one rule there is. The terminal app's page has the same one.
 
     under_way  the lanes that take a place: every one that was picked and has not ended, also one that
-               waits for the person, and one outside the goals that are now
+               waits for the person, and one outside the goals that are now, but none that is on hold
     free       how many places are free: the dial less those
     can        the lanes that are left and wait for nothing, in order
     wait       the others that are left, in order
     go         the first of can, as many as there are free places: up to the cut-off"""
-    busy = under_way(board)
+    busy = [lane for lane in under_way(board) if not is_on_hold(lane)]
     free = max(0, board["dial"]["lanes"] - len(busy))
     can = [lane for lane in board["left"] if not held(board, lane)[1]]
     return {"under_way": busy, "free": free, "can": can,
@@ -1201,6 +1216,8 @@ def put(board, path, value):
             for k, when in STATE_FIELD:
                 if value != when:
                     parent.pop(k, None)
+            if value != "stopped":
+                parent.pop("on_hold", None)
     else:
         raise Refused(["%s: %s is inside a plain value" % (path, last)])
 
@@ -1482,11 +1499,12 @@ def _plan_line(board):
 
 def summary(board):
     """One line that counts what the board holds: what the answer's last line says too."""
-    lanes = ["%d %s" % (l["number"], l["state"]) for l in board["lanes"]]
+    lanes = ["%d %s" % (l["number"], "on hold" if is_on_hold(l) else l["state"]) for l in board["lanes"]]
+    on_hold = [l["number"] for l in board["lanes"] if is_on_hold(l)]
     parts = [_many(len(lanes), "lane", "lanes") + (": " + ", ".join(lanes) if lanes else ""), _plan_line(board)]
     parts.append(_many(len(board["asks"]), "question", "questions") + " of the planner's")
     waits = ["lane %d" % w["lane"] if "lane" in w else ("%s #%d" % (w["issues"][0]["repo"], w["issues"][0]["number"]) if w["issues"] else w["tab"])
-             for w in board["waits"]]
+             for w in board["waits"] if w.get("lane") not in on_hold]
     parts.append(_many(len(waits), "session waits", "sessions wait") + (": " + ", ".join(waits) if waits else ""))
     if board["could"]:
         parts.append(_many(len(board["could"]), "other offer", "other offers"))

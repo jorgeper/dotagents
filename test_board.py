@@ -105,6 +105,8 @@ def of_case(case):
                    steps=[dict(step, done=False, by="session") for step in new["steps"]])
         if now["state"] == "stopped":
             new["needs"] = "its item is not landed"
+        if now.get("on_hold"):
+            new["on_hold"] = True
         b["lanes"].append(new)
     b["left"] = [lane(word) for word in case["left"]]
     named = {(i["repo"], i["number"]) for _, i in board._named_issues(b)}
@@ -321,6 +323,14 @@ class Check(unittest.TestCase):
     def test_needs_is_for_a_stopped_lane_only(self):
         self.refused(lambda b: b["lanes"][1].update(needs="x"), "is for a lane that is stopped")
 
+    def test_only_a_lane_that_waits_for_the_person_is_on_hold(self):
+        b = whole()
+        b["lanes"][0]["on_hold"] = True
+        self.assertEqual(board.check(b), [])
+        self.refused(lambda b: b["lanes"][0].update(on_hold=False), "on_hold: is true, or left out")
+        self.refused(lambda b: b["lanes"][1].update(on_hold=True), "only a lane that waits for the person")
+        self.refused(lambda b: b["left"][0].update(on_hold=True), "on_hold is not a field here")
+
     def test_a_lane_waits_for_a_lane_that_is_there(self):
         self.refused(lambda b: b["lanes"][1].update(waits_for=7), "there is no lane 7")
 
@@ -458,7 +468,7 @@ class Check(unittest.TestCase):
                     walk(x)
 
         walk(whole())
-        names.update(["written", "planner", "note"])
+        names.update(["written", "planner", "note", "on_hold"])
         self.assertLess({"anyway", "what", "why", "both", "dial", "goal"}, names)
         # Each has a line of its own, which starts with its name.
         for name in sorted(names):
@@ -661,7 +671,7 @@ class Rule(unittest.TestCase):
     """What follows from the plan, held to what the mock the person picked from says at each step."""
 
     def cases(self):
-        for case in CASES["cases"]:
+        for case in CASES["cases"] + CASES["on_hold"]:
             yield "%s, step %d" % (case["scenario"], case["step"]), case
 
     def test_all_twelve_scenarios_are_there(self):
@@ -1095,6 +1105,34 @@ class Commands(OnDisk):
         self.assertIn('3 at once, 1 free · "go" starts 3 shell (Opus high, hard) · 2 more can start · 2 have to wait', self.run_it("write", stdin=json.dumps(b))[1])
         self.assertIn('4 at once, 2 free · "go" starts 3 shell (Opus high, hard) · 2 have to wait · nothing else can start', self.run_it("write", stdin=json.dumps(dict(whole(), dial={"lanes": 4})))[1])
         self.assertIn("3 at once, 3 free · nothing can start", self.run_it("write", stdin="{}")[1])
+
+    def test_a_lane_is_put_on_hold_and_taken_up_again_as_it_was(self):
+        b = whole()
+        b["dial"]["lanes"] = 2
+        b["left"][1]["collides_with"].append({"lane": "upload", "both": "both change the page"})
+        self.run_it("write", stdin=json.dumps(b))
+        before = self.read()
+        status, said = self.run_it("set", "lanes.1.on_hold", "true")
+        self.assertEqual(status, 0, said)
+        self.assertIn('2 lanes: 1 on hold, 2 waiting · 2 at once, 1 free · "go" starts 3 shell', said)
+        self.assertIn("0 sessions wait", said)
+        self.assertEqual(self.read()["waits"], before["waits"])
+        self.assertIn("upload: both change the page", self.run_it("left")[1])
+        self.assertEqual(self.run_it("go", "go")[0], 0)
+        self.assertEqual([lane["number"] for lane in self.read()["lanes"]], [1, 2, 3])
+        status, said = self.run_it("del", "lanes.1.on_hold")
+        self.assertIn("1 stopped, 2 waiting, 3 running · 2 at once, no place free", said)
+        self.assertIn("1 session waits: lane 1", said)
+        self.assertEqual(self.read()["lanes"][0], before["lanes"][0])
+
+    def test_a_lane_that_goes_on_is_off_hold(self):
+        self.run_it("write", stdin=json.dumps(whole()))
+        self.run_it("set", "lanes.1.on_hold", "true")
+        self.run_it("set", "lanes.1.state", "stopped", "lanes.1.needs", "something else")
+        self.assertTrue(self.read()["lanes"][0]["on_hold"])
+        self.run_it("set", "lanes.1.state", "running")
+        self.assertNotIn("on_hold", self.read()["lanes"][0])
+        self.assertEqual(self.run_it("set", "lanes.1.on_hold", "true")[0], 1)
 
     def test_a_lane_as_a_value_is_its_number(self):
         self.run_it("write", stdin=json.dumps(whole()))

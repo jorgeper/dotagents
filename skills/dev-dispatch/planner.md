@@ -138,7 +138,8 @@ numbers say it waits and it holds a shell, its screen decides. Jackrabbit reads 
 rule (its `waits.js`).
 
 **Each session that waits is an entry of `waits` in the file**, with its terminal's address, its space
-and its tab, where its item stands and what it asks. One that no longer waits is taken out.
+and its tab, where its item stands and what it asks. One that no longer waits is taken out. The session of a lane that
+the person put on hold keeps its entry, and is not said to wait, whatever its status (`board.md`, "On hold").
 
 A session with no such label follows older rules, where 👉 closed every answer: it
 ended with 👉 only when its last answer has that line and it holds an item whose worktree is still there.
@@ -240,11 +241,11 @@ with nothing to say is left out, and a thing is said in one part only.
 | | Part | What it holds | In the file |
 |---|---|---|---|
 | First | 💬 **Answer:** or **Result:** | as the global rules say, whenever the person asked something | |
-| Planning | 📋 **Planning:** | the goals that are now with how far each is, and the dial; one table of what is under way and what "go" would start, on which model and why; one line that counts the rest; why no more is on offer, when that needs saying (`board.md`, "In the answer") | `goals`, `dial`, `lanes`, `left` |
+| Planning | 📋 **Planning:** | the goals that are now with how far each is, and the dial; one table of what is under way and what "go" would start, on which model and why; one line that counts the rest; one for what is on hold; why no more is on offer, when that needs saying (`board.md`, "In the answer") | `goals`, `dial`, `lanes`, `left` |
 | | 👉 **You decide:** | the questions only the planner has, a bullet each | `asks` |
 | | ℹ️ **Nothing needed from you.** | in the place of 👉, when the planner asks nothing and no session waits. With no lane running, the same line says so. With lanes on offer it is `ℹ️ **Nothing needed from you** until you say "go".` | |
 | | 💡 **You could:** | whatever else the planner could be told to do, a line each: an issue to file, a goal to make now, a thinker for a vague one | `could` |
-| Other sessions | 🟠 **Other sessions:** | every session that waits on the person, a bullet each, and after them what is only to know of a session, each with 👀 | `waits`, `notes` |
+| Other sessions | 🟠 **Other sessions:** | every session that waits on the person and whose lane is not on hold, a bullet each, and after them what is only to know of a session, each with 👀 | `waits`, `notes` |
 | News | 📣 **News:** | what landed, what was filed on the way, what finished, what started, and what waits for "got it" | `told`, for the last |
 | | 🏷️ **Issues:** | every issue the answer names, each once: its number and a few words | `issues` |
 | Last | 🧭 **For you:** | one line that counts the two halves. In every answer | |

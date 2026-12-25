@@ -4,6 +4,10 @@ What changed for the people who use dotagents, newest first.
 
 ## Unreleased
 
+### Added
+
+- Say "put lane 4 on hold" to the planner, of a lane that waits for you: its place is free for something else, and its session, its worktree and its question stay as they are. The planner keeps a line for what is on hold. "Take lane 4 up again", or an answer in its tab, brings it back.
+
 ### Changed
 
 - A thinker you opened with nothing to think about renames its tab once you tell it, so jackrabbit's list shows what each one is about. A name that already says so stays.

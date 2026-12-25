@@ -51,12 +51,16 @@ Refused = board.Refused
 # How long a session may be silent before it is told to go on, and how long a round may take before
 # another one takes its place, in seconds.
 QUIET = 300
+# A session whose own status line says that this share of the 5-hour limit is used was stopped by the limit:
+# its silence is not counted, and it is told to go on this often, until it works again.
+LIMIT, LIMIT_EVERY = 97, 1800
 ROUND = 600
 # What a lane needs, in the words the program writes. Only a lane that says one of these is set going
 # again by the program: any other was stopped by the planner or the person.
 WAITS = "its session waits for you"
 ASKS = "its session waits at a question of its harness"
 TWICE = "its session stopped twice without a word"
+ENDED = "its session ended twice without a word"
 WALKED = "the walkthrough is written: is the goal reached?"
 OURS = (WAITS, ASKS, WALKED)
 # A lane's steps, as its session is told them.
@@ -222,6 +226,18 @@ def week_of(screen):
     return int(found[-1]) if found and int(found[-1]) <= 100 else None
 
 
+def five_of(screen):
+    """How many percent of the 5-hour limit a status line says are used, or None."""
+    found = re.findall(r"\b5h\b[^%\n]*?(\d{1,3})%", screen)
+    return int(found[-1]) if found and int(found[-1]) <= 100 else None
+
+
+def at_its_limit(address):
+    """Whether a session's own status line says that its 5-hour limit is used up."""
+    status, text = run(["hc", "read", address, "--lines", "0"])
+    return status == 0 and (five_of(text) or 0) >= LIMIT
+
+
 def week_now(b):
     """How much of the week is used, from the first session that shows it, or None."""
     for address in [b.get("planner")] + [lane.get("terminal") for lane in board.under_way(b)]:
@@ -351,7 +367,7 @@ def remembered():
     except (OSError, ValueError):
         got = {}
     got = got if isinstance(got, dict) else {}
-    for key in ("quiet", "sent", "told"):
+    for key in ("quiet", "sent", "told", "nudged", "limit"):
         if not isinstance(got.get(key), dict):
             got[key] = {}
     return got
@@ -424,7 +440,7 @@ def look(b, lane, state, now):
     if not walk and main and landed(main, lane):
         steps = [dict(step, done=True) for step in lane["steps"]]
         change("set", "lanes.%d.steps" % lane["number"], json.dumps(steps), "lanes.%d.state" % lane["number"], "ended")
-        for part in ("quiet", "sent"):
+        for part in ("quiet", "sent", "nudged", "limit"):
             state[part].pop(key, None)
         return ["%s landed." % name_of(lane, True)]
     got = session(address)
@@ -432,6 +448,7 @@ def look(b, lane, state, now):
     again = lane.get("again", 0)
     if how != "silent":
         state["quiet"].pop(key, None)
+        state["limit"].pop(key, None)
     if how == "working":
         said = []
         sent = state["sent"].pop(key, None)
@@ -462,17 +479,26 @@ def look(b, lane, state, now):
         since = state["quiet"].setdefault(key, now)
         if now - since < QUIET:
             return []
+        if at_its_limit(address):
+            # Nobody's fault, and it may strike several times in a long run: not counted.
+            last = state["limit"].get(key)
+            if last is not None and now - last < LIMIT_EVERY:
+                return []
+            state["limit"][key] = now
+            run(["hc", "send", address, go_on(b, lane)])
+            return [] if last is not None else ["%s is at the 5-hour limit: it is told to go on every %d minutes, until it works again."
+                                                % (name_of(lane, True), LIMIT_EVERY // 60)]
         state["quiet"].pop(key, None)
-        if again:
+        if state["nudged"].get(key):
             stop(lane, TWICE)
             tell(b, "%s stopped for the person: its session stopped twice without a word, in %s." % (name_of(lane), address))
             return ["%s stopped for the person: its session stopped twice without a word." % name_of(lane, True)]
+        state["nudged"][key] = 1
         run(["hc", "send", address, go_on(b, lane)])
-        change("set", "lanes.%d.again" % lane["number"], "1")
         return ["%s was silent for %d minutes, and was told to go on." % (name_of(lane, True), QUIET // 60)]
     # Gone: its program ended, or its terminal is no more.
     if again:
-        stop(lane, TWICE)
+        stop(lane, ENDED)
         tell(b, "%s stopped for the person: its session ended twice without a word." % name_of(lane))
         return ["%s stopped for the person: its session ended twice without a word." % name_of(lane, True)]
     change("set", "lanes.%d.again" % lane["number"], "1")
@@ -642,7 +668,7 @@ def tick(now=None):
             said += open_lane(b, lane, state, settings)
         said += note_same_files(read_board())
         ids = set(lane["id"] for lane in board.under_way(read_board()))
-        for part in ("quiet", "sent"):
+        for part in ("quiet", "sent", "nudged", "limit"):
             state[part] = {k: v for k, v in state[part].items() if k in ids}
         remember(state)
         return said, True
@@ -771,7 +797,7 @@ def ready(name, path=None):
     for line in lines:
         said.append("  %s  %s: %s" % ("yes " if line["holds"] else "OPEN", board.LINE_SAYS[line["line"]], line["says"]))
     if "how" not in [line["line"] for line in lines]:
-        said.append("  %s  %s: %s" % ("OPEN", board.LINE_SAYS["how"], "said when the run is started: each item, or only the end, and what is included"))
+        said.append("  %s  %s: %s" % ("then", board.LINE_SAYS["how"], "said when the run is started: each item, or only the end, and what is included"))
     missing = [line for line in lines if not line["holds"]]
     said.append("Ready for a run." if not missing else "Not ready: %s open." % board._many(len(missing), "line is", "lines are"))
     return said

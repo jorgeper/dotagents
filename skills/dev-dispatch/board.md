@@ -690,6 +690,7 @@ python <this folder>/board.py hold search                        # nothing new s
 python <this folder>/board.py on search                          # it is filled again
 python <this folder>/board.py back search                        # the goal is manual again
 python <this folder>/board.py in phone                           # a lane that came later is in the run from now on
+python <this folder>/board.py over 2                             # a lane of a run whose session is gone or stuck gets a new one, at the next round
 python <this folder>/board.py go "two for the swarm"             # how many lanes the swarms run at once
 python <this folder>/board.py go "stop at 80%"                   # the line on the week
 ```
@@ -757,8 +758,9 @@ The file stays the planner's.
 | a lane's item is on `main`, and its worktree is gone | the lane has `ended`, with every step `done`. The script lists its issues on the goal, in `landed`, for the walkthrough |
 | a session of a run waits for the person: the mark of the global rules | its lane is `stopped`, with `needs` "its session waits for you", and the planner is sent a line |
 | a session waits at a question of its harness | its lane is `stopped`, with "its session waits at a question of its harness", and the planner is sent a line |
-| a session stopped with no word, and stays so for five minutes: its turn ended, or a usage limit stopped it | it is told to go on, once (`again` is 1). The second time its lane is `stopped`: "its session stopped twice without a word" |
-| a session ended | a new one is opened in the same worktree, once, with the steps that are left. The second time its lane is `stopped` |
+| a session stopped with no word, and stays so for five minutes | it is told to go on, once. The second time its lane is `stopped`: "its session stopped twice without a word" |
+| the same, and its own status line says that the 5-hour limit is used up | the limit stopped it: it is told to go on every half hour, until it works again, and that is not counted |
+| a session ended | a new one is opened in the same worktree, once (`again` is 1), with the steps that are left. The second time its lane is `stopped`: "its session ended twice without a word" |
 | a lane that a run started has no session | its worktree, named `<its issues' numbers>-<its id>`, and its session, on what its row says, with all of its steps in the first message (`swarm.py message <lane>` prints it). The steps are then `given`, and the lane has its `terminal`. The session has the labels `dev.item`, `dev.planner` and `dev.swarm`, the goal's name |
 | a release or an install that the run includes is due | the planner is sent a line: a releaser is the planner's to open ("Running a lane") |
 | all of a goal's plan is done | the walkthrough's lane, `walk-<the goal>`, which `fill` makes, and its session (`walkthrough.md`) |
@@ -766,6 +768,9 @@ The file stays the planner's.
 
 - **A lane that the program stopped, in its own words, is set going by it** when its session works again: the
   person may have answered in the session's tab. A lane the planner stopped is the planner's.
+- **A lane whose session stopped or ended twice** stays stopped until the person says so ("start 2 over"):
+  `board.py over 2`, and the next round opens a new session in its worktree, with the steps that are left. Its
+  line under 🟠 says what the old session's screen shows last, when its tab is still there.
 - **It decides nothing.** Answering a session, changing the plan, turning a dial, a release, a first install,
   the news and every question to the person stay the planner's.
 - **While the program does not run**, since no tab could be opened or it ended, the planner does a round itself,
@@ -783,7 +788,9 @@ The file stays the planner's.
 - **How much of the week is used** is read where a session shows it, on its status line (`swarm.py week`). When
   no session shows it, that is said once, and the run goes by the count alone.
 - **The 5-hour limit** stops every session where it is, the planner too. Nothing is lost. The program is no
-  session: when the limit starts anew, it tells each session that stopped to go on.
+  session: it tells each session that the limit stopped to go on, every half hour, until the limit has started
+  anew and the session works again. It knows the limit from the session's own status line. With no status line
+  that shows it, such a session is one that stopped with no word.
 - **No estimate at the start.** What a run would take is said as a count: how many lanes, on which models.
 
 ### The person's own work beside a run

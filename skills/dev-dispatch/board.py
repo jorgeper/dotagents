@@ -36,6 +36,8 @@ change that fails the check leaves the file as it was.
     python board.py back <goal>                   the goal is manual again: each free place waits for "go"
     python board.py in <lane>                     a lane that came under a goal after its run began is in
                                                   the run from now on
+    python board.py over <lane>                   a lane of a run whose session is gone or stuck gets a new
+                                                  one in its worktree, at the program's next round
     python board.py fill [--week <percent>]       every lane that a run starts by itself starts. --week: how
                                                   much of the week's limit is used, and past the line
                                                   nothing starts. would takes it too
@@ -1686,7 +1688,7 @@ def start_run(board, name, words, at):
         missing = open_lines(goal)
         if missing:
             raise Refused(["the %s goal is not ready for a swarm. Open on its checklist:" % goal["name"]] + ["  " + line for line in missing]
-                          + ["Write what is there now with: set goals.%s.ready @<what swarm.py ready printed>" % goal["name"]])
+                          + ["Once something changed there, look again: swarm.py ready %s" % goal["name"]])
         if stops is None:
             raise Refused(["the person has not said what they see of the %s goal: each item, or only the end" % goal["name"]])
         goal.update(run="swarm", included=included or INCLUDED[0], since=at)
@@ -1730,6 +1732,22 @@ def take_in(board, name):
         # The plan has grown: once it is done, a walkthrough follows again.
         goal.pop("walked", None)
     return "%s is in the run of %s from now on." % (lane["id"], lane.get("goal", "no goal"))
+
+
+def start_over(board, name):
+    """A lane that a run started, and that stopped, gets a new session at the next round. Gives what to say."""
+    hits = _called(board["lanes"], name)
+    if len(hits) != 1:
+        raise Refused(["%s is no lane that is under way" % name])
+    lane = board["lanes"][hits[0]]
+    if not by_run(lane):
+        raise Refused(["lane %s was not started by a run: its session is the planner's to open" % lane["number"]])
+    if lane["state"] != "stopped":
+        raise Refused(["lane %s has not stopped: it is %s" % (lane["number"], lane["state"])])
+    for field in ("needs", "again", "terminal"):
+        lane.pop(field, None)
+    lane["state"] = "running"
+    return "Lane %s gets a new session at the next round, in its worktree, with the steps that are left." % lane["number"]
 
 
 def came_in(board, lane):
@@ -1809,7 +1827,8 @@ def fill(board, at, week=None, settings=None):
     plan = work_out(board)
     why_not = past_the_line(board, week)
     if why_not:
-        return [], why_not
+        # Said only when it holds something back.
+        return [], why_not if plan["auto"] or walk_due(board)[:max(0, plan["free_swarm"])] else _swarm_line(board, plan)
     taken = set(_numbers(board))
     new = []
     for lane in list(plan["auto"]):
@@ -2083,7 +2102,7 @@ def out(text, to=None):
 
 
 # The commands that may write the file: each is one read, one change and one write, under the lock.
-WRITES = ("write", "set", "add", "del", "go", "pick", "runs", "run", "hold", "on", "back", "in", "fill")
+WRITES = ("write", "set", "add", "del", "go", "pick", "runs", "run", "hold", "on", "back", "in", "over", "fill")
 
 
 def _lock(path, wait=15.0, stale=60.0):
@@ -2132,7 +2151,7 @@ def _main(argv, stdin=None):
     cmd, args = (argv[0], argv[1:]) if argv else ("", [])
     takes = {"check": (0, 0), "get": (0, 1), "set": (2, None), "add": (2, 2), "del": (1, 1), "pick": (2, 2),
              "left": (0, 0), "go": (1, 1), "runs": (0, None), "argv": (1, 1), "write": (0, 0), "fields": (0, 0),
-             "would": (1, 2), "run": (2, 2), "hold": (1, 1), "on": (1, 1), "back": (1, 1), "in": (1, 1), "fill": (0, 0)}
+             "would": (1, 2), "run": (2, 2), "hold": (1, 1), "on": (1, 1), "back": (1, 1), "in": (1, 1), "over": (1, 1), "fill": (0, 0)}
     week = None
     if cmd in ("would", "fill") and "--week" in args:
         at = args.index("--week")
@@ -2180,7 +2199,7 @@ def _main(argv, stdin=None):
             part = get(board, args[0]) if args else board
             out(json.dumps(part, ensure_ascii=False, indent=2))
             return 0
-        if cmd in ("left", "go", "pick", "runs", "argv", "would", "run", "hold", "on", "back", "in", "fill"):
+        if cmd in ("left", "go", "pick", "runs", "argv", "would", "run", "hold", "on", "back", "in", "over", "fill"):
             errs = check(board)
             if errs:
                 raise Refused(errs)
@@ -2226,6 +2245,8 @@ def _main(argv, stdin=None):
             line = take_back(board, args[0])
         elif cmd == "in":
             line = take_in(board, args[0])
+        elif cmd == "over":
+            line = start_over(board, args[0])
         elif cmd == "del":
             take(board, args[0])
         elif cmd == "go":

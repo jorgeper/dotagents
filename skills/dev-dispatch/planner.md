@@ -305,6 +305,9 @@ collide, turning a dial, or saying that the goal is reached. Each of those is as
 - **What a run landed waits for no "got it".** It is no entry of `told`: the script lists it on its goal
   (`landed`), the goal's line counts it, and the walkthrough tells what was decided ("What waits for 'got
   it'").
+- **A lane of a run reports that it landed:** do a round at once (`swarm.py tick`). It ends the lane, starts
+  what takes its place, and prints both: those are the news's lines. The program would do the same within a
+  minute, and only one of the two rounds finds something to do.
 - **A session of a run that asks** is told under 🟠, as any session is, and answered in its tab. The other
   lanes go on.
 - **In a whole answer** the goal says "a swarm" after its name, and "held" when it is. The line with the dial
@@ -332,6 +335,7 @@ Everything they can say in manual work they can say now: start an item, "run the
 | "take search back" | `board.py back search`: the goal is manual again, and each free place waits for "go". The script names the lanes that would have landed by themselves: tell each one's session, unless its landing is under way, since half a landing is worse than a whole one. Then write `Run: manual` on the goal's issue, and take the other two lines out |
 | "show me each item from now on", "only the end from now on" | `board.py run search "each item"`: the lanes that start after this follow it, and the goal's issue says it. One under way keeps its steps |
 | "2, stop for me" | that lane, under way, ends in "stop for you" in the place of "land": write its `steps`, and tell its session |
+| "start 2 over", of a lane of a run whose session stopped or ended twice | `board.py over 2`: the program opens a new session in its worktree at its next round |
 | "take it in", of an issue that came later | `board.py in <its id>`. It was not in the interview: say so, and offer to have the goal interviewed again |
 | "two for the swarm", "stop at 80%" | `board.py go "<their words>"` |
 | "interview me on the search goal" | a thinker (`thinker.md`), for a goal that runs too. What it writes holds for the lanes that start after it |

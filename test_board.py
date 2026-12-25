@@ -1611,6 +1611,29 @@ class Commands(OnDisk):
         self.assertEqual(done.stdout.decode("utf-8").strip(), '"the café page →"')
 
 
+    def test_the_line_on_the_week_is_said_only_when_it_holds_something_back(self):
+        b = almanac()
+        b["goals"][0].update(ready=ready(), run="swarm", stops="the end", included="landing only", since="2026-12-25 09:00")
+        self.assertIn("nothing new starts past 70%", board.fill(b, "2026-12-25 09:01", week=75)[1])
+        b["left"] = [lane for lane in b["left"] if lane.get("goal") != "search"]
+        b["goals"][0]["walked"] = True
+        self.assertNotIn("the week is at", board.fill(b, "2026-12-25 09:01", week=75)[1])
+
+    def test_a_stopped_lane_of_a_run_is_started_over(self):
+        b = almanac()
+        b["goals"][0].update(ready=ready(), run="swarm", stops="the end", included="landing only", since="2026-12-25 09:00")
+        board.fill(b, "2026-12-25 09:01")
+        lane = b["lanes"][0]
+        self.assertRaisesRegex(board.Refused, "has not stopped", board.start_over, b, "1")
+        lane.update(state="stopped", needs="its session ended twice without a word", again=1, terminal="t9")
+        self.assertIn("gets a new session at the next round", board.start_over(b, "1"))
+        self.assertEqual((lane["state"], "needs" in lane, "again" in lane, "terminal" in lane), ("running", False, False, False))
+        self.assertRaisesRegex(board.Refused, "no lane that is under way", board.start_over, b, "9")
+        lane.update(state="stopped", needs="x")
+        del lane["picked"]["by"]
+        self.assertRaisesRegex(board.Refused, "was not started by a run", board.start_over, b, "1")
+
+
 class SwarmCommands(OnDisk):
     def start(self):
         b = almanac()
@@ -1670,14 +1693,14 @@ class SwarmCommands(OnDisk):
         self.assertIn("the week is at 71%, and nothing new starts past 70%", said)
         self.assertEqual(self.path.read_bytes(), before)
 
-    def test_a_run_that_is_not_ready_is_refused_and_says_how_the_checklist_is_written(self):
+    def test_a_run_that_is_not_ready_is_refused_and_says_how_to_look_again(self):
         self.start()
         self.run_it("set", "goals.search.ready", json.dumps(ready(but=("proven",))))
         before = self.path.read_bytes()
         status, said = self.run_it("run", "search", "the end")
         self.assertEqual(status, 1)
         self.assertIn("An agent can use it: what is there", said)
-        self.assertIn("set goals.search.ready", said)
+        self.assertIn("look again: swarm.py ready search", said)
         self.assertEqual(self.path.read_bytes(), before)
 
     def test_a_lane_added_under_a_goal_that_runs_came_later(self):

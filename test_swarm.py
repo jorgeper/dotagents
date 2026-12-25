@@ -236,7 +236,7 @@ class Ready(InAWorld):
         said = swarm.ready("search", str(self.root / "goal.md"))
         self.assertEqual(said[0], "The search goal, for a swarm:")
         self.assertIn("  yes   Done when: 2 lines: 1 an agent can check, 1 for your eyes", said)
-        self.assertIn("  OPEN  How it runs: said when the run is started: each item, or only the end, and what is included", said)
+        self.assertIn("  then  How it runs: said when the run is started: each item, or only the end, and what is included", said)
         self.assertEqual(said[-1], "Ready for a run.")
         self.assertEqual([line["line"] for line in self.board()["goals"][0]["ready"]], [x for x in board.LINES if x != "how"])
         self.assertEqual(self.board()["planner"], "t5")
@@ -455,7 +455,7 @@ class Rounds(InAWorld):
         self.assertEqual(swarm.tick(now=1010 + swarm.QUIET)[0], ["Lane 1 (the search box) was silent for 5 minutes, and was told to go on."])
         self.assertEqual(self.world.sent[0][0], "t41")
         self.assertIn("Go on with the steps of your lane", self.world.sent[0][1])
-        self.assertEqual(self.lane("box")["again"], 1)
+        self.assertNotIn("again", self.lane("box"))
         # It works, then is silent again.
         self.world.session("t41", state="working")
         swarm.tick(now=3000)
@@ -465,6 +465,42 @@ class Rounds(InAWorld):
         self.assertEqual(said, ["Lane 1 (the search box) stopped for the person: its session stopped twice without a word."])
         self.assertEqual((self.lane("box")["state"], self.lane("box")["needs"]), ("stopped", swarm.TWICE))
         self.assertEqual(self.world.sent[-1][0], "t5")
+
+    def test_a_session_at_the_five_hour_limit_is_told_to_go_on_until_it_works(self):
+        self.run_goal()
+        swarm.tick(now=1000)
+        self.world.session("t41", state="done")
+        self.world.screens["t41"] = "⏳ 5h ████████ 99% ↻12m  week ██░░░░░░ 30% ↻Mon"
+        swarm.tick(now=1010)
+        self.assertEqual(swarm.tick(now=1010 + swarm.QUIET)[0],
+                         ["Lane 1 (the search box) is at the 5-hour limit: it is told to go on every 30 minutes, until it works again."])
+        self.assertEqual(len(self.world.sent), 1)
+        # Not again before half an hour, and then as often as it takes: it is not counted.
+        self.assertEqual(swarm.tick(now=1400 + swarm.QUIET)[0], [])
+        self.assertEqual(len(self.world.sent), 1)
+        for n in (1, 2, 3):
+            self.assertEqual(swarm.tick(now=1010 + swarm.QUIET + n * swarm.LIMIT_EVERY)[0], [])
+            self.assertEqual(len(self.world.sent), 1 + n)
+        self.assertEqual(self.lane("box")["state"], "running")
+        # It works again, and a silence after that is its first.
+        self.world.session("t41", state="working")
+        self.world.screens["t41"] = "⏳ 5h █░░░░░░░ 4% ↻4h  week ██░░░░░░ 31% ↻Mon"
+        swarm.tick(now=9000)
+        self.world.session("t41", state="done")
+        swarm.tick(now=9010)
+        self.assertEqual(swarm.tick(now=9010 + swarm.QUIET)[0], ["Lane 1 (the search box) was silent for 5 minutes, and was told to go on."])
+        self.assertEqual(self.lane("box")["state"], "running")
+
+    def test_a_silence_and_an_ended_session_are_counted_apart(self):
+        self.run_goal()
+        swarm.tick(now=1000)
+        self.world.session("t41", state="done")
+        swarm.tick(now=1010)
+        swarm.tick(now=1010 + swarm.QUIET)
+        self.world.session("t41", gone=True)
+        said = swarm.tick(now=2000)[0]
+        self.assertEqual(said[0], "The session of lane 1 (the search box) ended without a word: it is started over, once.")
+        self.assertEqual(self.lane("box")["state"], "running")
 
     def test_a_session_that_ended_is_started_over_once(self):
         self.run_goal()
@@ -481,7 +517,7 @@ class Rounds(InAWorld):
         del self.world.sessions["t43"]
         said = swarm.tick()[0]
         self.assertEqual(said, ["Lane 1 (the search box) stopped for the person: its session ended twice without a word."])
-        self.assertEqual(self.lane("box")["state"], "stopped")
+        self.assertEqual((self.lane("box")["state"], self.lane("box")["needs"]), ("stopped", swarm.ENDED))
         self.assertEqual(len(self.world.opened), 3)
 
     def test_past_the_line_on_the_week_nothing_starts_and_it_is_said_once_a_day(self):

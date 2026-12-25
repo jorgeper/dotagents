@@ -720,7 +720,7 @@ before a run, and after one was taken back the planner writes `Run: manual`.
 ### The swarm's places
 
 The swarms have a count of their own, `dial.swarm`, beside the person's (`dial.lanes`): "three for me, two
-for the swarm". Two is the usual one.
+for the swarm". Two is the usual one, and eight the most, as for the person's.
 
 - **A lane that a run started takes one of the swarm's places**, and none of the person's: its `picked.by` is
   `run`. A lane the person picked takes one of theirs, also a lane of a swarm goal that they started by name.

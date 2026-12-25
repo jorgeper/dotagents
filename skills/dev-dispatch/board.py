@@ -1567,7 +1567,7 @@ def read_limits(words):
         if m and swarm is None:
             swarm = AT_ONCE.index(m.group(1)) + 1 if m.group(1) in AT_ONCE else int(m.group(1)) if m.group(1).isdigit() else 0
             if not LEAST <= swarm <= MOST:
-                raise Refused(["%s: a swarm runs from one to five lanes at once" % part])
+                raise Refused(["%s: a swarm runs from %s to %s lanes at once" % (part, AT_ONCE[LEAST - 1], AT_ONCE[MOST - 1])])
             continue
         m = THE_LINE.match(low)
         if m and week is None:

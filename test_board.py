@@ -1031,7 +1031,11 @@ class Swarm(unittest.TestCase):
         self.assertEqual(b["lanes"], [])
         board.go(b, "go. One for the swarm", "x")
         self.assertEqual(([lane["id"] for lane in b["lanes"]], b["dial"]["swarm"]), (["box", "dates", "typo"], 1))
-        for words in ("six for the swarm", "stop at 0%", "stop at 140%"):
+        board.go(b, "Eight for the swarm", "x")
+        self.assertEqual(b["dial"]["swarm"], 8)
+        with self.assertRaisesRegex(board.Refused, "a swarm runs from one to eight lanes at once"):
+            board.go(almanac(), "nine for the swarm", "x")
+        for words in ("0 for the swarm", "stop at 0%", "stop at 140%"):
             with self.assertRaises(board.Refused):
                 board.go(almanac(), words, "x")
 

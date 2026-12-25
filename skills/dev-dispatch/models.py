@@ -103,12 +103,17 @@ families   the families of models, by a word of their own. "claude" is the one t
     most       the highest effort it may have in a setting. Left out when it may have any. One session may
                have more, when the person named it for that one.
 
-A word names one model over all families.
+A word names one model over all families. Whoever writes the file reads it right before, and changes only
+what the person changed.
 """
 
 
 class Refused(Exception):
     pass
+
+
+class Overtaken(Exception):
+    """Someone else, the settings page say, wrote the file since it was read."""
 
 
 # ---- the file ----
@@ -117,15 +122,23 @@ def models_path():
     return os.environ.get("DEV_MODELS") or os.path.join(os.path.expanduser("~"), ".config", "dev", "models.json")
 
 
-def load(path):
-    """The settings, in order. A file that is not there is made, and one with older models put right."""
+def raw_of(path):
+    """What the file holds, or None when there is none."""
     try:
         with open(path, "rb") as f:
-            raw = f.read()
+            return f.read()
     except FileNotFoundError:
-        settings, was = copy.deepcopy(START), None
+        return None
     except OSError as e:
         raise Refused("%s cannot be read: %s" % (path, e))
+
+
+def load(path):
+    """The settings, in order, and what the file held. One that is not there is made, and one with older
+    models put right."""
+    raw = raw_of(path)
+    if raw is None:
+        settings, was = copy.deepcopy(START), None
     else:
         try:
             settings = json.loads(raw.decode("utf-8-sig"))
@@ -141,11 +154,13 @@ def load(path):
         raise Refused("%s is not in order:\n  %s" % (path, "\n  ".join(errs)))
     if settings != was:
         try:
-            save(settings, path)
+            raw = save(settings, path, raw)
+        except Overtaken:
+            return load(path)
         except (OSError, Refused) as e:
             # What was asked can be answered all the same.
             say("The file could not be written: %s" % e, sys.stderr)
-    return settings
+    return settings, raw
 
 
 def check(settings):
@@ -205,8 +220,9 @@ def _setting(where, setting, families):
     return []
 
 
-def save(settings, path):
-    """Write it whole, or not at all: beside the file, then put in its place in one step."""
+def save(settings, path, read):
+    """Write it whole, or not at all: beside the file, then put in its place in one step. `read`: what the
+    file held when the settings were read. Overtaken when it holds something else by now. Gives what was written."""
     folder = os.path.dirname(os.path.abspath(path))
     os.makedirs(folder, exist_ok=True)
     raw = (json.dumps(settings, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
@@ -214,6 +230,8 @@ def save(settings, path):
     try:
         with os.fdopen(fd, "wb") as f:
             f.write(raw)
+        if raw_of(path) != read:
+            raise Overtaken()
         _replace(tmp, path)
     except BaseException:
         try:
@@ -221,6 +239,7 @@ def save(settings, path):
         except OSError:
             pass
         raise
+    return raw
 
 
 def _replace(tmp, path, tries=20, wait=0.1):
@@ -378,6 +397,22 @@ def say(text, to=None):
     to.buffer.flush()
 
 
+def put_in(path, what, model, effort, tries=10):
+    """Make one change in the file, and give what to say of it. Made again on what the file holds by then
+    when someone else wrote it meanwhile, so that neither change is lost."""
+    for _ in range(tries):
+        settings, read = load(path)
+        at = place(settings, what, model)
+        was = at[what]
+        besides = change(settings, what, model, effort)
+        try:
+            save(settings, path, read)
+        except Overtaken:
+            continue
+        return " ".join(filter(None, [answer(settings, what, at[what], was), besides]))
+    raise Refused("%s is written by something else all the time" % path)
+
+
 def main(args):
     if not args or args[0] in ("-h", "--help", "help"):
         say(__doc__.strip())
@@ -401,17 +436,14 @@ def main(args):
         return 0
     path = models_path()
     try:
-        settings = load(path)
+        if got.command == "set":
+            say(put_in(path, got.what, got.model, " ".join(got.effort)))
+            return 0
+        settings, _ = load(path)
         if got.command == "show":
             say(show(settings))
-        elif got.command == "argv":
-            say(json.dumps(argv(settings, got.kind, got.level, got.model, got.effort)))
         else:
-            at = place(settings, got.what, got.model)
-            was = at[got.what]
-            besides = change(settings, got.what, got.model, " ".join(got.effort))
-            save(settings, path)
-            say(" ".join(filter(None, [answer(settings, got.what, at[got.what], was), besides])))
+            say(json.dumps(argv(settings, got.kind, got.level, got.model, got.effort)))
         return 0
     except (Refused, OSError) as e:
         # Not on the output: what argv prints there is given on as it is.

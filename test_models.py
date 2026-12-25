@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 HERE = Path(__file__).resolve().parent
 SKILL = HERE / "skills" / "dev-dispatch"
@@ -207,6 +208,24 @@ class File(unittest.TestCase):
         want = copy.deepcopy(models.START)
         want["kinds"]["reviewer"] = models.on("haiku", "low")
         self.assertEqual(self.held(), want)
+
+    def test_what_someone_else_wrote_meanwhile_is_kept(self):
+        path = str(self.path)
+        models.load(path)
+        save, theirs = models.save, []
+
+        def overtaken(settings, at, read):
+            if not theirs:
+                other, held = models.load(at)
+                models.change(other, "thinker", "sonnet", "low")
+                theirs.append(save(other, at, held))
+            return save(settings, at, read)
+
+        with patch.object(models, "save", overtaken):
+            models.put_in(path, "reviewer", "haiku", "low")
+        self.assertEqual(self.held()["kinds"]["thinker"], models.on("sonnet", "low"))
+        self.assertEqual(self.held()["kinds"]["reviewer"], models.on("haiku", "low"))
+        self.assertEqual([p.name for p in self.path.parent.iterdir()], ["models.json"])
 
     def test_words_that_are_no_command(self):
         for args in ((), ("argv", "cook"), ("set", "worker"), ("argv", "worker", "easy"), ("sets",)):

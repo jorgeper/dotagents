@@ -45,6 +45,7 @@ Run the same command with `--plan` first. It changes nothing and prints JSON:
 | In the plan | Do |
 |---|---|
 | `build`, `installed` | say both in a few words: what runs now and what would |
+| `installed` is a worktree, and of another item than the one this install is for | that item's try would end, and the person may be in the middle of it: `dev-install`, "Another item's try", holds here too. Asked by the person in this session, install, and begin the answer with whose try ends. In a lane that did not say so, do not install: stop, and say whose try it is |
 | `database: "changes"`, `backupRemembered: false` | ask whether to save the data first: yes (`--backup`), no (`--no-backup`), or the same answer from now on for this app (add `--remember`). Recommend yes |
 | `database: "changes"`, `backupRemembered: true` | say what `backup` says will happen; ask nothing |
 | `database: "older"` | the install will refuse: say so, and that `<app> rollback` is the way back to older code |

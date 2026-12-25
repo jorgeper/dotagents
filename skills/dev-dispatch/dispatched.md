@@ -96,6 +96,15 @@ nothing else. "Land it" there is their "it is done".
   👉, and report `<repo> <slug> waits to land: a releaser is at work` (or `a cleanup`, `a setup`). The
   planner's word that nothing holds the repo any more is enough to go on: the person already picked the
   landing.
+- **A lane does not end another item's try by itself.** Only one checkout of a project is installed at a
+  time. Before anything in a lane installs, its plan is read (`dev-install`, "Another item's try"). It
+  shows a worktree of another item installed: do not install, unless the message that gave the step says
+  that this item's try ends by it. The person may be in the middle of that try, so stop, and report
+  `<repo> <slug> stopped at <the step>: its install would end the try of <the other item's slug>, installed
+  since <when>`. The planner tells them, and their word decides.
+- **Told by the planner that its item's try ended**, since something else was installed in its place: the
+  item is no longer on this machine. Say so wherever the try is spoken of, and offer "try it" anew in the
+  place of asking what they saw.
 - **A review's findings:** fix the clear ones, as `dev-address` says, and go on. A finding that it would
   ask the person about (it changes how something behaves, or needs a choice) stops the lane once the
   others are fixed: nothing lands with one still open.

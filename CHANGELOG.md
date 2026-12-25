@@ -31,6 +31,7 @@ What changed for the people who use dotagents, newest first.
 
 ### Changed
 
+- An install that would end another item's try no longer happens without a word where you are. A lane does not do it by itself: it stops, and the planner tells you whose try it is and since when. Where the planner offers a lane whose steps install, it says "this would end the try of ..." first. Asked directly ("try it"), a session installs as before, and its first line says which item's try ends. The session whose try was replaced is told, so it does not report on something that is no longer installed.
 - A goal that said `Run: by hand` is manual. Nothing else about it changes.
 - Your own work wins over a swarm's lane: a lane of a run takes in what you landed and never changes it back, and asks you where both cannot be had.
 - An issue filed under a goal that runs is not started by the run: it was not in the plan you said yes to. "Take it in" adds it.

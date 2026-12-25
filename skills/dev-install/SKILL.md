@@ -57,7 +57,8 @@ is that row, as `dev-start` says, and not an install.
    |---|---|
    | a refusal | report its words and the choices. A flag that skips a check is the person's to say |
    | something that was changed on this machine since the last install, and would be replaced | show what, and ask |
-   | a worktree is installed now, and another source would replace it | say that the try ends there. Ask nothing |
+   | this item's own worktree is installed now, and another source would replace it | say that the try ends there. Ask nothing |
+   | a worktree of another item is installed now, and would be replaced | "Another item's try", below |
 
 4. **Install:** the same command, without the plan flag.
 5. **What the project asks for after an install:** the rest of the row, and any section of `AGENTS.md`
@@ -66,6 +67,26 @@ is that row, as `dev-start` says, and not an install.
    what the person must now do. A worktree's install is a **try**: say that this machine now has work in
    progress, and that "roll back", "install the release" or "install main" ends the try.
    After a release's install: `plan.md` of the `dev-goals` skill, "Ticking a box".
+
+## Another item's try
+
+One checkout of a project is installed at a time. So an install over another item's worktree ends that
+item's try, and the person may be in the middle of it: part of what they are looking at is gone, and they
+take that for a fault of the thing they are trying. Whose try it is, is the item of the worktree the plan
+names, and the command says since when it is installed.
+
+| This install was asked | Do |
+|---|---|
+| by the person, in this session ("try it", "install main"), also in words the planner passed on as theirs | install, and begin the answer with it, before anything else: "This ends the try of the upload page `street #12`, installed since 14:20." |
+| as a step of a lane, by a message that says that the other item's try ends by it | install: the person was told where they picked the lane. The report says that the try ended |
+| as a step of a lane, also of a run's, and nothing said so | do not install. Stop there, as at any step that needs the person (`dispatched.md` in the `dev-dispatch` skill's folder, "A lane"), and say whose try it is and since when. The person's word decides, said here or passed on |
+
+A releaser's steps are a lane's. After such an install, where there is a planner (`dispatched.md`, "What it
+knows"), tell it in one line, so that it tells the other item's session:
+
+```sh
+hc send <planner> "<repo>: <what is installed now> was installed on the person's word. The try of <the other item's slug> ended by it."
+```
 
 ## Roll back
 

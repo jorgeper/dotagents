@@ -273,6 +273,35 @@ gh issue view <n> -R <owner>/<repo> --json state         # is its issue closed
 
 The planner lands nothing itself, also when the item's session is gone.
 
+## Which try is on the machine
+
+Only one checkout of a project is installed at a time. So an install over an item's worktree ends that
+item's try, and the person may be in the middle of it: they are told here, where they are, and not only in
+the tab that installs. What is installed is read and never remembered: the project's own command says it
+(`dev-status`, "Installed"), with the source, and for a worktree which item's it is and since when.
+
+- **Read it before anything that installs is offered or passed on**, for that project: a lane with an
+  install among its steps, a bundle that names one, "2, try it", "tell street 12 to install main".
+- **A lane on offer whose steps install over another item's try** has a sentence under the plan's table,
+  in every whole answer while that is so: "Lane 2 installs Street from main: this would end the try of
+  the upload page `street #12`, installed since 14:20." Picked all the same, that is their word for it,
+  and the message that gives the step ends with: "This ends the try of street 12-upload-page, which the
+  person was told." Without that sentence the session that installs stops, as below.
+- **Words that install, passed on:** the answer begins with it, under 💬: "This ends the try of the upload
+  page `street #12`, installed since 14:20." Their words are sent as ever.
+- **A session that stopped because its install would end another item's try** is told under 🟠 as any
+  session that waits, with whose try it is and since when. It asks whether to install all the same, and
+  their answer is passed on.
+- **The session whose try was replaced is told, once, in one line**, whoever installed, as soon as a report
+  or what is installed says so. It would otherwise report on something that is no longer on the machine:
+
+  ```sh
+  hc send <t> "The try of <repo> <slug> ended: <what is installed now> was installed in its place. Say so where you speak of the try."
+  ```
+
+  With that item's session gone, nothing is sent. Either way it is a line of the news: "The try of the
+  upload page `street #12` ended: Street was installed from main (lane 2)."
+
 ## A goal that a swarm runs
 
 The person decides ahead, and the agents decide the rest: from their word for a run the free places of that
@@ -369,7 +398,8 @@ landing each item when the stops are `the end`, and for each release the plan na
 included.
 
 **It is never their word for** anything that was not in the plan at that moment, a first install, an install
-that changes the data's tables, a roll back, giving an item up, running two lanes side by side that would
+that changes the data's tables, an install that would end another item's try ("Which try is on the
+machine"), a roll back, giving an item up, running two lanes side by side that would
 collide, turning a dial, or saying that the goal is reached. Each of those is asked, as ever.
 
 **Without the terminal app** there is no board and no session can be told its steps: no goal is run. Say so.

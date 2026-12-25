@@ -112,7 +112,10 @@ says, with what was done and what was not.
 - no version named, or one that works out different from the one picked;
 - a push that is refused, or a step after the tag that fails;
 - an install's plan that shows a first install, a change to the data's tables, or anything else the skill
-  asks about; a roll back, which always asks.
+  asks about; a roll back, which always asks;
+- an install's plan that shows another item's worktree installed, when the first message does not say that
+  this item's try ends by it (`dev-install`, "Another item's try"): the report says whose try it is, and
+  since when.
 
 No later step is run. Say here, under 👉 **Next:**, what is needed and what to say to go on, and report:
 

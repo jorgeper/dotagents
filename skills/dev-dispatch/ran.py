@@ -25,11 +25,11 @@ the error output. It writes nothing but the file of models.py, when that is not 
 
 Python 3.7, the standard library only. Read and written as UTF-8 bytes, whatever the code page.
 """
+import collections
 import datetime
 import glob
 import json
 import os
-import re
 import subprocess
 import sys
 
@@ -45,6 +45,18 @@ BY_PERSON = {
 }
 
 
+# A model's id and an effort, which is None where the file has none.
+Setting = collections.namedtuple("Setting", "id effort")
+# When an answer was given, and with what.
+Answer = collections.namedtuple("Answer", "at setting")
+# A command that may have made a commit of the item: from when to when it ran, and with what it was given.
+Command = collections.namedtuple("Command", "began ended setting")
+# What one file holds of the item: the session's first message, its answers on the branch, and its commands.
+Session = collections.namedtuple("Session", "first answers commands")
+# A session that made commits of the item: its first message, and what it ran on, in order and each once.
+Worked = collections.namedtuple("Worked", "first settings")
+
+
 class Unknown(Exception):
     """It cannot be told what the item ran on."""
 
@@ -53,12 +65,12 @@ class Unknown(Exception):
 
 def git(folder, *args):
     try:
-        ran = subprocess.run(["git", "-C", folder] + list(args), stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        done = subprocess.run(["git", "-C", folder] + list(args), stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     except OSError as e:
         raise Unknown("git cannot be run: %s" % e)
-    if ran.returncode:
-        raise Unknown(ran.stderr.decode("utf-8", "replace").strip())
-    return ran.stdout.decode("utf-8", "replace").strip()
+    if done.returncode:
+        raise Unknown(done.stderr.decode("utf-8", "replace").strip())
+    return done.stdout.decode("utf-8", "replace").strip()
 
 
 def item(folder):
@@ -90,10 +102,7 @@ def files(since):
 
 
 def read(path, branch, slug):
-    """What one session did on the item, or None when it has nothing of it:
-      first     its first message
-      answers   (when, (the model's id, the effort or None)) for each answer it gave on the branch
-      commands  (from, to, the same pair) for each command that may have made a commit of the item"""
+    """The Session of one file, or None when no command in it may have made a commit of the item."""
     try:
         with open(path, "rb") as f:
             raw = f.read()
@@ -101,7 +110,7 @@ def read(path, branch, slug):
         return None
     if slug.encode("utf-8") not in raw:
         return None
-    first, answers, commands, running = None, [], [], {}
+    first, answers, commands, open_ones = None, [], [], {}
     for line in raw.splitlines():
         try:
             entry = json.loads(line.decode("utf-8", "replace"))
@@ -115,65 +124,63 @@ def read(path, branch, slug):
             if first is None and not entry.get("isMeta"):
                 first = " ".join(str(part.get("text")) for part in parts if part.get("type") == "text")
             for part in parts:
-                if part.get("tool_use_id") in running:
-                    began, ran = running.pop(part["tool_use_id"])
-                    commands.append((began, at, ran))
-        elif entry.get("type") == "assistant" and re.match(r"^claude-[a-z0-9.-]+$", str(message.get("model"))):
+                if part.get("tool_use_id") in open_ones:
+                    answer = open_ones.pop(part["tool_use_id"])
+                    commands.append(Command(answer.at, at, answer.setting))
+        elif entry.get("type") == "assistant" and models.CLAUDE_ID.match(str(message.get("model"))):
             # Any other name is no model of Claude's ("<synthetic>"), or one that is not for an issue to show.
-            ran = message["model"], entry.get("effort")
+            answer = Answer(at, Setting(message["model"], entry.get("effort")))
             here = entry.get("gitBranch") == branch
             if here:
-                answers.append((at, ran))
+                answers.append(answer)
             for part in parts:
                 command = str((part.get("input") or {}).get("command", "")) if part.get("type") == "tool_use" else ""
                 if "commit" in command and (here or slug in command):
-                    running[part.get("id")] = at, ran
-    return {"first": first or "", "answers": answers, "commands": commands} if commands else None
+                    open_ones[part.get("id")] = answer
+    return Session(first or "", answers, commands) if commands else None
 
 
 def sessions(branch, slug, made):
-    """(the sessions that made the commits, the first one first, how many commits no session was found for).
-    Of each session: what it ran on, in order and each once, and its first message."""
-    known, last = [s for s in (read(path, branch, slug) for path in files(min(made))) if s], {}
+    """(a Worked for each session that made commits of the item, the first one first,
+    how many commits no session was found for)"""
+    known = [s for s in (read(path, branch, slug) for path in files(min(made))) if s]
+    theirs = {}  # the commands that made commits, by the place of their session in known
+    unplaced = 0
     for at in made:
-        # A commit's time is in whole seconds. Of two commands around it, the shorter one.
-        hits = [(to - began, i, began, ran) for i, s in enumerate(known) for began, to, ran in s["commands"]
-                if began - 1 <= at <= to + 1]
-        if hits:
-            _, i, began, ran = min(hits, key=lambda hit: hit[0])
-            last.setdefault(i, []).append((began, ran))
+        # A commit's time is in whole seconds.
+        around = [(i, command) for i, session in enumerate(known) for command in session.commands
+                  if command.began - 1 <= at <= command.ended + 1]
+        if around:
+            i, command = min(around, key=lambda hit: hit[1].ended - hit[1].began)
+            theirs.setdefault(i, []).append(command)
+        else:
+            unplaced += 1
     got = []
-    for i, commits in last.items():
-        until = max(began for began, _ in commits)
+    for i, commands in sorted(theirs.items(), key=lambda item: min(command.began for command in item[1])):
         # What it did after its last commit, a question the person asked say, is not the item's.
-        did = sorted([a for a in known[i]["answers"] if a[0] <= until] + commits, key=lambda a: a[0])
-        ran = []
-        for _, on in did:
-            if on not in ran:
-                ran.append(on)
-        got.append({"at": min(began for began, _ in commits), "first": known[i]["first"], "ran": ran})
-    return sorted(got, key=lambda s: s["at"]), len(made) - sum(len(commits) for commits in last.values())
+        last = max(command.began for command in commands)
+        did = [answer for answer in known[i].answers if answer.at <= last] + [Answer(c.began, c.setting) for c in commands]
+        settings = []
+        for answer in sorted(did, key=lambda answer: answer.at):
+            if answer.setting not in settings:
+                settings.append(answer.setting)
+        got.append(Worked(known[i].first, settings))
+    return got, unplaced
 
 
 # ---- words ----
 
-def in_words(settings, on):
+def named(settings, setting):
     """ "Opus 5.6 at high" """
-    model, effort = on
-    known = model_word(settings, model)
-    name = models.name_of(settings, known) if known else model
-    return "%s at %s" % (name, models.in_words(effort)) if effort else name
-
-
-def model_word(settings, model):
-    found = models.model_named(settings, model)
-    return found and found[1]
+    listed = models.model_named(settings, setting.id)
+    name = models.name_of(settings, listed[1]) if listed else setting.id
+    return "%s at %s" % (name, models.in_words(setting.effort)) if setting.effort else name
 
 
 def why(session):
     """Why a session ran on that, when that is known to be no rule's: "cranked up by the person"."""
-    said = [words for sentence, words in BY_PERSON.items() if sentence in session["first"]][:1]
-    return " and ".join(said + (["changed while it was open"] if len(session["ran"]) > 1 else []))
+    said = [words for sentence, words in BY_PERSON.items() if sentence in session.first][:1]
+    return " and ".join(said + (["changed while it was open"] if len(session.settings) > 1 else []))
 
 
 def work(levels):
@@ -192,10 +199,10 @@ def line(settings, got, levels, commits, unplaced=0):
     says = work(levels)
     if len(got) == 1:
         reason = why(got[0])
-        text = "Ran on %s. %s%s." % (runs(settings, got[0]), says, ", " + reason if reason else "")
+        text = "Ran on %s. %s%s." % (all_of(settings, got[0]), says, ", " + reason if reason else "")
     else:
         text = "Ran in %d sessions: %s. %s." % (len(got), "; ".join(
-            "on " + runs(settings, s) + (", " + why(s) if why(s) else "") for s in got), says)
+            "on " + all_of(settings, s) + (", " + why(s) if why(s) else "") for s in got), says)
     if unplaced:
         text += " Not known for %d of its %d commits." % (unplaced, commits)
     elif settings["kinds"]["worker"] != models.PICKED and all(as_always(settings, s) for s in got):
@@ -206,11 +213,12 @@ def line(settings, got, levels, commits, unplaced=0):
 def as_always(settings, session):
     """Whether a session ran on what the workers are fixed on, all the time and with nothing said by the person."""
     rule = settings["kinds"]["worker"]
-    return not why(session) and session["ran"] == [(models.model_id(settings, rule["model"]), rule["effort"])]
+    return not why(session) and session.settings == [Setting(models.model_id(settings, rule["model"]), rule["effort"])]
 
 
-def runs(settings, session):
-    return ", then ".join(in_words(settings, on) for on in session["ran"])
+def all_of(settings, session):
+    """What a session ran on: "Sonnet 5.6 at medium, then Opus 5.6 at high"."""
+    return ", then ".join(named(settings, setting) for setting in session.settings)
 
 
 def main(args):

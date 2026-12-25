@@ -49,6 +49,8 @@ LEVELS = ("light", "usual", "hard")
 PICKED = {"picked": True}
 # The one family there is a way to open a session for.
 CLAUDE = "claude"
+# The id of one of its models, also of one that is not listed.
+CLAUDE_ID = re.compile(r"^claude-[a-z0-9.-]+$")
 
 
 def on(model, effort):
@@ -309,7 +311,7 @@ def found(settings, named):
     listed, an older one say, is named by its whole id, which then stands for its word."""
     if model_named(settings, named):
         return model_named(settings, named)
-    if not re.match(r"^claude-[a-z0-9.-]+$", named):
+    if not CLAUDE_ID.match(named):
         raise no_such_model(settings, named)
     return CLAUDE, named
 

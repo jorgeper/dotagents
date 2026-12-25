@@ -20,6 +20,7 @@ spec = importlib.util.spec_from_file_location("ran", str(SCRIPT))
 ran = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(ran)
 models = ran.models
+import board
 
 OPUS, SONNET, FABLE = "claude-opus-5-6", "claude-sonnet-5-6", "claude-fable-5-2"
 CRANKED, NAMED = ran.BY_PERSON
@@ -27,8 +28,8 @@ BRANCH, SLUG = "work/5-bar", "5-bar"
 T = 1790000000
 
 
-def session(*on, first=""):
-    return {"at": T, "first": first, "ran": list(on)}
+def session(*settings, first=""):
+    return ran.Worked(first, [ran.Setting(*setting) for setting in settings])
 
 
 class Line(unittest.TestCase):
@@ -75,6 +76,12 @@ class Line(unittest.TestCase):
     def test_a_model_that_is_not_listed_and_an_effort_that_is_not_there(self):
         self.assertTrue(self.line([session(("claude-opus-4-1", None))], "usual").startswith("Ran on claude-opus-4-1. Usual work."))
         self.assertEqual(self.line([session((OPUS, None))], "usual"), "Ran on Opus 5.6. Usual work.")
+
+    def test_the_skill_names_the_rows_as_the_board_writes_them(self):
+        for name in ("SKILL.md", "board.md"):
+            text = " ".join((SKILL / name).read_text(encoding="utf-8").split())
+            rows = ['"%s"' % board.because({"runs": {"by": by}}) for by in ("cranked", "named")]
+            self.assertTrue("row says " + " or ".join(rows) in text, name)
 
     def test_the_skill_has_the_sentences_that_are_looked_for(self):
         text = " ".join((SKILL / "SKILL.md").read_text(encoding="utf-8").split())

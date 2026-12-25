@@ -29,6 +29,7 @@ try:
         d = {}
 except Exception:
     d = {}
+READ_AT = time.time()
 
 R = "\033[0m"; DIM = "\033[2m"; BOLD = "\033[1m"
 GREEN = "\033[32m"; YELLOW = "\033[33m"; RED = "\033[31m"
@@ -429,6 +430,6 @@ sys.stdout.flush()
 try:
     sys.dont_write_bytecode = True      # no __pycache__ in the agent's own folder
     import statusline_resume
-    statusline_resume.report(d)
+    statusline_resume.report(d, READ_AT)
 except Exception:
     pass

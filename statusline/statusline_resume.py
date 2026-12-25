@@ -1,8 +1,8 @@
 """Tells the terminal how the Claude Code session in it is opened again, so that it is back after a restart.
 
 statusline.py calls report() with what Claude Code gave it, once its line is printed. Claude Code runs the
-status line at the start of a session, after each answer and after /clear, and it is the one thing Claude Code
-runs that is told the conversation, the model and the effort from the start: a SessionStart hook is not told
+status line at the start of a session, after each answer, and after /clear, /model and /effort (tried with 2.1.358),
+and it is the one thing it runs that is told the conversation, the model and the effort from the start: a SessionStart hook is not told
 the effort, and `claude --resume` alone goes back to the usual one.
 
 The terminal (Herdr) sets OSC7577_TOKEN and remembers the command it is told, for as long as that claude runs.
@@ -19,10 +19,9 @@ import json
 import os
 import re
 import subprocess
-import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SAID = os.path.join(HERE, "cache", "statusline-resume.json")   # what was last told, by claude's process id
+TOLD = os.path.join(HERE, "cache", "statusline-resume")   # what was last told: a file for each claude's process id
 AGAIN = 600        # seconds: the same is told again after this, for a terminal that missed it
 LONGEST = 2048     # bytes: what every terminal that knows the sequence takes
 CONTROL = re.compile("[\x00-\x1f\x7f-\x9f]")
@@ -44,7 +43,7 @@ def command(d):
     argv = ["claude"]
     if os.path.exists(text(d.get("transcript_path"))):
         argv += ["--resume", session]
-    # Otherwise nothing was said in it yet, and --resume would find no conversation: it is opened anew.
+    # Otherwise there is no conversation yet, and --resume would end with an error: it is opened anew.
     if model:
         argv += ["--model", model]
     if effort:
@@ -113,44 +112,59 @@ def write_unix(pid, text):
     return False
 
 
-def said(path):
+def last_told(path):
+    """(the mark of what was told last, when), or (None, 0)."""
     try:
         with open(path, encoding="utf-8") as f:
-            found = json.load(f)
-        return {k: v for k, v in found.items() if isinstance(v, list) and len(v) == 2 and isinstance(v[1], (int, float))}
-    except (OSError, ValueError, AttributeError):
-        return {}
+            mark, when = f.read().split()
+        return mark, float(when)
+    except (OSError, ValueError):
+        return None, 0
 
 
-def report(d, env=None, write=None, now=None, path=SAID):
-    """Tell the terminal, when there is something new to tell. True when it was told."""
+def keep_told(path, mark, now):
+    """Remember what was told, and drop what sessions that ended long ago left."""
+    folder = os.path.dirname(path)
+    try:
+        os.makedirs(folder, exist_ok=True)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write("%s %d" % (mark, now))
+        for name in os.listdir(folder):
+            other = os.path.join(folder, name)
+            if now - last_told(other)[1] >= 86400:
+                os.remove(other)
+    except OSError:
+        pass
+
+
+def report(d, now, env=None, write=None, folder=TOLD):
+    """Tell the terminal, when there is something new to tell. True when it was told. now is when d was read, so
+    that a run that took long does not pass for the newest."""
     env = os.environ if env is None else env
-    now = time.time() if now is None else now
+    write = write or (write_windows if os.name == "nt" else write_unix)
     token, pid = env.get("OSC7577_TOKEN", ""), env.get("CLAUDE_PID", "")
     if not re.match(r"[A-Za-z0-9_-]{22,64}$", token) or not re.match(r"[1-9][0-9]*$", pid):
         return False    # a terminal that does not know the sequence, or not Claude Code
-    what = command(d)
-    if not what:
+    if env.get("CLAUDE_CODE_SESSION_ID") != d.get("session_id"):
+        return False    # a made-up session, tried in the shell of a real one, which has its token and process id
+    known = command(d)
+    if not known:
         return False
-    # A process id is used again after a restart, and the token is not: so both are in what is compared.
-    new = hashlib.sha256(json.dumps(["dotagents", token, what]).encode("utf-8")).hexdigest()
-    before = said(path)
-    if pid in before and before[pid][0] == new and 0 <= now - before[pid][1] < AGAIN:
+    argv, cwd = known
+    # A process id is used again after a restart, and the token is not: so the mark is made with the token.
+    mark = hashlib.sha256(json.dumps(["dotagents", token, argv, cwd]).encode("utf-8")).hexdigest()
+    path = os.path.join(folder, pid)      # a file for each session: no other one writes to it
+    before, when = last_told(path)
+    if before == mark and 0 <= now - when < AGAIN:
         return False
-    text = sequence(int(pid), what[0], what[1], token, int(now))
-    if len(text) > LONGEST or not (write or (write_windows if os.name == "nt" else write_unix))(int(pid), text):
+    text = sequence(int(pid), argv, cwd, token, int(now))
+    if len(text) > LONGEST:
         return False
-    before = {k: v for k, v in said(path).items() if 0 <= now - v[1] < 86400}
-    before[pid] = [new, now]
-    part = "%s.%d" % (path, os.getpid())
     try:
-        os.makedirs(os.path.dirname(path), exist_ok=True)
-        with open(part, "w", encoding="utf-8") as f:
-            json.dump(before, f)
-        os.replace(part, path)
-    except OSError:     # another session's status line has it open: this one tells it once more, no harm done
-        try:
-            os.remove(part)
-        except OSError:
-            pass
+        os.remove(path)     # should keeping it fail below, it is told once more, and never taken for told
+    except OSError:
+        pass
+    if not write(int(pid), text):
+        return False
+    keep_told(path, mark, now)
     return True

@@ -3,11 +3,15 @@ import hashlib
 import json
 import os
 import re
+import subprocess
 import sys
 import tempfile
 import unittest
+import unittest.mock
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "statusline"))
+sys.dont_write_bytecode = True
+STATUSLINE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "statusline")
+sys.path.insert(0, STATUSLINE)
 import statusline_resume as resume  # noqa: E402
 
 TOKEN = "dummy-token-replace-me"
@@ -29,10 +33,10 @@ class ResumeTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
-        self.path = os.path.join(self.tmp.name, "cache", "said.json")
+        self.folder = os.path.join(self.tmp.name, "cache", "told")
         self.kept = os.path.join(self.tmp.name, "kept.jsonl")
         open(self.kept, "w").close()
-        self.env = {"OSC7577_TOKEN": TOKEN, "CLAUDE_PID": "4711"}
+        self.env = {"OSC7577_TOKEN": TOKEN, "CLAUDE_PID": "4711"}     # and the id of the session, in report()
         self.told = []
         self.works = True
 
@@ -48,7 +52,15 @@ class ResumeTest(unittest.TestCase):
             if self.works:
                 self.told.append((pid, text))
             return self.works
-        return resume.report(d, env=self.env, write=write, now=now, path=self.path)
+        env = dict({"CLAUDE_CODE_SESSION_ID": d.get("session_id")}, **self.env)
+        return resume.report(d, now, env=env, write=write, folder=self.folder)
+
+    def kept_files(self):
+        found = {}
+        for name in os.listdir(self.folder):
+            with open(os.path.join(self.folder, name), encoding="utf-8") as f:
+                found[name] = f.read()
+        return found
 
     def test_the_conversation_the_model_and_the_effort(self):
         self.assertTrue(self.report(self.given()))
@@ -103,24 +115,60 @@ class ResumeTest(unittest.TestCase):
 
     def test_the_token_is_not_sent_or_written_down(self):
         self.report(self.given())
-        with open(self.path, encoding="utf-8") as f:
-            kept = f.read()
-        self.assertNotIn(TOKEN, kept + self.told[0][1])
+        self.assertNotIn(TOKEN, "".join(self.kept_files().values()) + self.told[0][1])
 
     def test_a_broken_file_of_what_was_told(self):
-        os.makedirs(os.path.dirname(self.path))
-        for text in ("{", "[]", '{"4711": 1}', '{"4711": ["x", "y"]}'):
-            with open(self.path, "w") as f:
+        os.makedirs(self.folder)
+        for text in ("", "x", "x y", "x 1 2"):
+            with open(os.path.join(self.folder, "4711"), "w") as f:
                 f.write(text)
             self.assertTrue(self.report(self.given()))
-            os.remove(self.path)
+
+    def test_a_change_and_back_is_told_when_nothing_can_be_kept(self):
+        self.assertTrue(self.report(self.given()))
+        with unittest.mock.patch.object(resume, "keep_told"):
+            self.assertTrue(self.report(self.given(effort="low")))
+        self.assertTrue(self.report(self.given()))
+        self.assertIn("high", decoded(self.told[-1][1])["argv"])
+
+    def test_a_made_up_session_in_the_shell_of_a_real_one_is_not_told(self):
+        self.env["CLAUDE_CODE_SESSION_ID"] = "the-real-one"
+        self.assertFalse(self.report(self.given()))
+        self.assertEqual(self.told, [])
 
     def test_sessions_that_ended_long_ago_are_dropped(self):
         self.report(self.given())
         self.env["CLAUDE_PID"] = "4712"
         self.report(self.given(), now=1000 + 86400)
-        with open(self.path, encoding="utf-8") as f:
-            self.assertEqual(list(json.load(f)), ["4712"])
+        self.assertEqual(list(self.kept_files()), ["4712"])
+
+    @unittest.skipIf(os.name == "nt", "a pseudo terminal is made with pty, which Windows does not have")
+    def test_a_program_with_no_terminal_of_its_own_reaches_claudes(self):
+        # In the pseudo terminal runs a claude that is this python; its status line is in a session of its own.
+        import pty
+        env = {"OSC7577_TOKEN": TOKEN, "CLAUDE_CODE_SESSION_ID": "aaaa-1"}
+        line = ("import json, os, sys, time; sys.dont_write_bytecode = True; sys.path.insert(0, sys.argv[1]); "
+                "import statusline_resume as r; r.report(json.loads(sys.argv[2]), time.time(), folder=sys.argv[3])")
+        pid, fd = pty.fork()
+        if pid == 0:
+            try:
+                subprocess.call([sys.executable, "-c", line, STATUSLINE, json.dumps(self.given()), self.folder],
+                                env=dict(os.environ, CLAUDE_PID=str(os.getpid()), **env), start_new_session=True,
+                                stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            finally:
+                os._exit(0)
+        out = b""
+        while True:
+            try:
+                got = os.read(fd, 4096)
+            except OSError:     # how Linux says that the other end is closed
+                break
+            if not got:
+                break
+            out += got
+        os.waitpid(pid, 0)
+        os.close(fd)
+        self.assertEqual(decoded(out.decode("ascii"))["argv"][:3], ["claude", "--resume", "aaaa-1"])
 
 
 if __name__ == "__main__":

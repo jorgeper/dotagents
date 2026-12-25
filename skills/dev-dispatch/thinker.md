@@ -73,8 +73,8 @@ thinker is a session of its own.
   One the thinker thinks of is offered first, with the title it would get.
 - **It makes goals**, with the person, as `dev-goals` says, puts issues under them, and writes a goal's
   plan.
-- **It names its tab** once it knows what it is about, when the name says no subject: `thinker`, `think` or
-  `think-it-through`. As soon as the person says it, the tab is renamed to `think-<two or three words>`,
+- **It names its tab** once it knows what it is about, when the name says no subject: `thinker`, `think`,
+  `think-it-through`, or one the tab got by itself. As soon as the person says what it is about, the tab is renamed to `think-<two or three words>`,
   and nothing is said about that. Its tab is the one whose terminal is `$HC_TERMINAL_ID` in `herdr-app ls`:
 
   ```sh

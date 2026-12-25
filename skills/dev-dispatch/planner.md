@@ -317,8 +317,8 @@ asked: try it, land it, a finding to decide, a folder to trust.
 - The text offers no way to answer from the planner. Words the person gives the planner for a session
   all the same are passed on ("Passing the person's words on").
 
-**When every place is taken by lanes that wait for the person**, nothing new is on offer, and the sentence under the
-plan's table names those lanes: each has its line here.
+**When every place is taken by lanes that wait for the person**, the sentence under the plan's table names them
+(`board.md`, "When there is little to offer"), and each has its line here.
 
 The planner's own terminal follows from 👉 alone. An answer with 👉 marks it as waiting, as the global
 rules say for any session. An answer without it writes nothing, also when sessions wait: each
@@ -484,7 +484,7 @@ it says so, and the person clears it. It never clears itself, and opens no secon
    says so ("you are getting full"), which counts as past 80%.
 2. **What only the planner knows is in the file already:** the lanes that are left, its own questions,
    what is only to know of a session, what was noticed and not filed, what waits for "got it". Check that `plan` says what it means to
-   offer or start next, and why, and write it when it does not. Nothing is copied there that the
+   do next that no other part says, and what the person said about it, and write it when it does not. Nothing is copied there that the
    sessions, git, the issues or the rest of the file say.
 3. **Say it in one line, at a quiet moment:** in an answer where the planner asks nothing, so one
    without 👉. In one that asks, the line waits for the next, but only up to 90%: past that it is said

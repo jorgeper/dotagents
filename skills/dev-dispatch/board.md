@@ -416,7 +416,7 @@ turn. The first stands alone: with no goal now, none of the others is said. Of t
 
 | What is true | What is said | In the file |
 |---|---|---|
-| no goal is now | "You are on no goal. What are you after?", under 👉, with up to three suggestions: the goals that are next, then the later ones, older ones first, or in their own words | `asks`, id `goal-now`: "count now", "search now". With no goal at all: "make a goal", "none today" |
+| no goal is now | "You are on no goal. What are you after?", under 👉, with up to three suggestions: the goals that are next, then the later ones, older ones first, or in their own words | `asks`, id `goal-now`: "count now", "search now". With no goal at all: "make a goal", "no goal today" |
 | every place is taken, and only by lanes that wait for the person | under the table: "Nothing new is offered until one of the three that wait has landed: go to the tab of lane 1, lane 2 or lane 4." 🟠 has what each asks | |
 | every place is taken, and some of those lanes work | under the table: "No place is free: two work and one waits for you." With more under way than the dial says: "Four run, one of them beside lane 1 on your word, and the dial is at three." | |
 | places are free, and fewer can start than there are | under the table: how many can, and what the others wait for: "Nothing more can start now: the bar would collide with lane 3, and the release needs both first." What can be run anyway is named first, with "run the bar anyway". With nothing left at all: "Nothing is left to start in your goals." | |
@@ -431,7 +431,7 @@ turn. The first stands alone: with no goal now, none of the others is said. Of t
   says "away, being worked out". What it filed is in the plan at the next answer.
 - **When no goal is next**, say so in the place of offering one, with "show me the later ones". A goal that is
   later is offered only where no goal is now.
-- **Told that they want no goal** ("none today"), the goals that are now become next (`dev-goals`, "Now, next and
+- **Told that they want no goal** ("no goal today"), the goals that are now become next (`dev-goals`, "Now, next and
   later"). Take the question out, write that in `plan`, and do not ask again until they name a goal or a new day
   begins.
 

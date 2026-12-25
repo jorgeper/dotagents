@@ -377,8 +377,8 @@ class Check(unittest.TestCase):
         self.refused(lambda b: b.update(news=[]), "news is not a field here")
 
     def test_a_question_has_one_to_three_answers(self):
-        self.refused(lambda b: b["asks"][0].update(say=[]), "one to three answers")
-        self.refused(lambda b: b["asks"][0].update(say=["a", "b", "c", "d"]), "one to three answers")
+        self.refused(lambda b: b["asks"][0].update(say=[]), "1 to 3 answers")
+        self.refused(lambda b: b["asks"][0].update(say=["a", "b", "c", "d"]), "1 to 3 answers")
 
     def test_a_question_names_lanes_that_are_there(self):
         self.refused(lambda b: b["asks"][0].update(lanes=[7]), "there is no lane 7")

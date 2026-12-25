@@ -187,7 +187,8 @@ issues    every issue another part names, each once. One that is named and not h
   number    12.
   title     the few words the issue has everywhere.
 
-plan      what the planner means to offer or start next, and why: a list of sentences.
+plan      what the planner means to do next that no other part says, and what the person said about
+          it ("no goal today"): a list of sentences.
 """
 
 
@@ -493,7 +494,7 @@ def _issues(errs, where, v):
 def _say(errs, where, v, most):
     say = _list(errs, where, v)
     if not 1 <= len(say) <= most:
-        errs.append("%s: must hold %s" % (where, "one answer" if most == 1 else "one to three answers"))
+        errs.append("%s: must hold %s" % (where, "one answer" if most == 1 else "1 to %d answers" % most))
     for i, words in enumerate(say):
         _text(errs, "%s.%d" % (where, i), words)
 

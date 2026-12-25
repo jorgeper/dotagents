@@ -48,8 +48,8 @@ change of light or hard is kept and does nothing for now: the script says so, an
 
 - **What they say is the yes.** Run it, and say what the script answered: which kind runs on what now, and
   what it was when that changed.
-- **A model named alone comes with an effort**, which the script gives: the one that light, usual or hard
-  work has for that model, and medium when none of them does. It may be lower than what the kind had. Say
+- **A model named alone comes with an effort**, which the script gives: the one that usual, light or hard
+  work has for that model, the first of them in that order, and medium when none of them does. It may be lower than what the kind had. Say
   the effort, since they did not.
 - **Fable never goes above medium in a setting.** The script brings it down and says so: say it too. For
   one session it may, when the person names the effort for that one.

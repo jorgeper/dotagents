@@ -165,6 +165,7 @@ class File(unittest.TestCase):
         ran = self.run_it("argv", "worker")
         self.assertEqual((ran.returncode, json.loads(ran.stdout)), (0, opened(OPUS, "medium")))
         self.assertEqual(self.held(), models.START)
+        self.assertIn(b"every worker is opened as usual work", self.run_it("show").stdout)
         self.assertEqual([p.name for p in self.path.parent.iterdir()], ["models.json"])
 
     def test_a_change_holds_for_the_next_one(self):

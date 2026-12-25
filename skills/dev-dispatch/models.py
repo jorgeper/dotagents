@@ -18,8 +18,8 @@ place, from how hard the work is: light, usual or hard.
 <kind>    planner, thinker, worker, reviewer, or releaser, which stands for the other runners too.
 <level>   light, usual or hard. For argv: of a worker. Left out, the work is usual.
 <model>   opus, "Opus 5.6" or claude-opus-5-6. For argv also the whole id of one that is not listed.
-<effort>  low, medium, high, xhigh ("extra high") or max. Left out beside a model, it is the one that light,
-          usual or hard work gives that model, and medium when none of them does.
+<effort>  low, medium, high, xhigh ("extra high") or max. Left out beside a model, it is the one that usual,
+          light or hard work gives that model, the first in that order, and medium when none of them does.
 
 A setting never has Fable above medium: set brings it down and says so. For one session argv takes what
 the person named.
@@ -341,8 +341,8 @@ def show(settings):
         lines.append("%s%s: %s" % (kind.capitalize(), also, "picked, from how hard the work is" if kinds[kind] == PICKED
                                    else says(settings, kinds[kind])))
         if kind == "worker":
-            if not picked:
-                lines.append("  Kept, and not used while the workers are fixed:")
+            lines.append("  Not used yet, every worker is opened as usual work:" if picked else
+                         "  Kept, and not used while the workers are fixed:")
             for word, family in settings["families"].items():
                 of = "" if len(settings["families"]) == 1 else " of %s" % family["name"]
                 lines += ["  %s work%s: %s" % (level.capitalize(), of, says(settings, family[level])) for level in LEVELS]

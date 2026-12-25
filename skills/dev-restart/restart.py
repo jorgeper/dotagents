@@ -18,16 +18,18 @@ import concurrent.futures
 import glob
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
 
+BY_HAND, UNTRIED, BY_ITSELF = "by hand", "should, and has not been tried", "by itself"
 # THE ONE PLACE that says what comes back by itself after a restart, once Herdr is open again. The words of
 # the answer follow from it, and SKILL.md does not repeat it.
-#   Claude Code: not yet. dotagents issue 89 is to change that: then this is True.
-#   Copilot CLI: since 1.0.119, as issue 89 says. Codex: it seems to, as the same issue says.
-# None: it should, and has not been tried. What to type is then said too.
-COMES_BACK = {"claude": False, "copilot": None, "codex": None}
+#   Claude Code: not yet. Sessions that come back after a restart, dotagents #89, are to make it BY_ITSELF.
+#   Copilot CLI: since 1.0.119, as that issue says. Codex: it seems to, as the same issue says.
+# What to type is said for UNTRIED too.
+COMES_BACK = {"claude": BY_HAND, "copilot": UNTRIED, "codex": UNTRIED}
 
 NAMES = {"claude": "Claude Code", "copilot": "Copilot CLI", "codex": "Codex"}
 # What is typed when nothing more is known: the last conversation of the folder, or a list to pick from.
@@ -39,11 +41,18 @@ SHELLS = ("powershell", "pwsh", "cmd", "bash", "zsh", "sh", "dash", "fish", "nu"
 # install or a roll back (runner.md and releaser.md of dev-dispatch).
 CHORES = ("cleanup", "setup")
 TIMEOUT = 60
+FILE = re.compile(r"^[\w.-]+\.(sh|bash|zsh|fish|ps1|cmd|bat)$")
 
 NO, WAIT, YES, UNKNOWN = "no", "wait", "yes", "cannot tell"
+# The two states in which a turn is not over. Any other is a session that has stopped.
+WORKING, BLOCKED = "working", "blocked"
+# What this cannot see on any computer.
+NEVER_SEEN = "Codex, Copilot CLI or an installer outside Herdr, and a script that PowerShell itself runs in a tab"
 
-# One agent's session. state: working, blocked, or anything else for one that has stopped. run: what its
-# label dev.run says. ran: what dev.ran says, of a releaser or another runner that has ended. resume: what is typed to have it back. herdr: whether it is in a Herdr terminal.
+# One agent's session. state: WORKING, BLOCKED, or anything else for one that has
+# stopped. run: what its label dev.run says. ran: what dev.ran says, of a releaser or another runner that has
+# ended. resume: what is typed to have it back. me: the session that asks. herdr: whether it is in a Herdr
+# terminal.
 Session = collections.namedtuple("Session", "where harness state doing run ran folder resume me herdr")
 # What was read. programs: (where, name). changes: (folder, how many). unseen: what could not be read.
 # blind: the sessions themselves could not be read, so there is no yes.
@@ -112,6 +121,20 @@ def program(terminal):
     return (name[:-4] if name.endswith(".exe") else name).lstrip("-")
 
 
+def script(terminal):
+    """What a shell in front is running, "bash install.sh", or None for one that waits at its prompt."""
+    arguments = [str(a) for a in ((terminal.get("foreground") or {}).get("argv") or [])[1:]]
+    if any(a.lower() == "-noexit" for a in arguments):
+        return None  # how Herdr opens a PowerShell
+    switches = "/-" if program(terminal) == "cmd" else "-"
+    first = next((a for a in arguments if a[0:1] not in tuple(switches)), None)
+    if first is None:
+        return None
+    name = slashes(first).split("/")[-1]
+    # Only the name of a file is shown: anything else may be a whole command, with a secret in it.
+    return "%s %s" % (program(terminal), name if FILE.match(name) and not re.search(r"\s", first) else "with a command")
+
+
 def harness(terminal):
     """claude, codex, copilot, another agent's own name, or None for a shell or a plain program."""
     app = str((terminal.get("status") or {}).get("app") or "").lower()
@@ -151,7 +174,7 @@ def resume(session):
 def claude_state(entry):
     """busy, waiting and idle are what is known. Any other word is taken for work, so that it is never missed."""
     word = entry.get("status") or entry.get("state") or "idle"
-    return {"busy": "working", "waiting": "blocked", "idle": "idle", "blocked": "blocked", "done": "idle"}.get(word, "working")
+    return {"busy": WORKING, "waiting": BLOCKED, "idle": "idle", "blocked": BLOCKED, "done": "idle"}.get(word, WORKING)
 
 
 def sessions(found, listed, me, my_session):
@@ -163,7 +186,7 @@ def sessions(found, listed, me, my_session):
         status, labels = t.get("status") or {}, t.get("labels") or {}
         state, folder = status.get("state"), t.get("cwd")
         lone = places[kind, slashes(folder).lower()] == 1
-        back = (LAST if lone else PICK).get(kind, "")
+        typed = (LAST if lone else PICK).get(kind, "")
         if kind == "claude":
             pid = (t.get("foreground") or {}).get("pid")
             entry = next((e for e in left if e.get("pid") and e["pid"] == pid), None)
@@ -172,16 +195,17 @@ def sessions(found, listed, me, my_session):
                 entry = beside[0]  # started through another program, which is then the one in front
             if entry:
                 left.remove(entry)
-                back, folder = resume(entry), entry.get("cwd") or folder
-                if state not in ("working", "blocked"):
+                typed, folder = resume(entry), entry.get("cwd") or folder
+                if state not in (WORKING, BLOCKED):
                     state = claude_state(entry)
         result.append(Session("%s (%s)" % (labels.get("where") or t.get("title") or "?", t["address"]), kind, state,
                               status.get("msg") or "", labels.get("dev.run") or "", labels.get("dev.ran") or "",
-                              slashes(folder), back, t["address"] == me, True))
+                              slashes(folder), typed, t["address"] == me, True))
     for entry in left:
         if not entry.get("pid"):
             continue  # a background session with no program running: nothing to cut off
-        result.append(Session("%s, not in Herdr" % (entry.get("name") or "a session"), "claude", claude_state(entry), "", "", "",
+        result.append(Session("%s, not in Herdr" % (entry.get("name") or "a session"), "claude", claude_state(entry),
+                              "", "", "",
                               slashes(entry.get("cwd")), resume(entry), entry["sessionId"] == my_session, False))
     return result
 
@@ -241,7 +265,8 @@ def read():
         found = terminals()
     except Failed as e:
         if not shutil.which("hc"):
-            unseen.append("Herdr is not on this computer: only Claude Code's own sessions were seen, and no releaser is known by its label")
+            unseen.append("Herdr is not on this computer: only Claude Code's own sessions were seen, "
+                          "and no releaser is known by its label")
         elif "unavailable" in str(e) and not os.environ.get("HC_TERMINAL_ID"):
             unseen.append("Herdr is not running: only Claude Code's own sessions were seen")
         else:
@@ -251,28 +276,32 @@ def read():
         listed = [e for e in data("claude", "agents", "--json") if isinstance(e, dict) and e.get("sessionId")]
     except Failed as e:
         if shutil.which("claude"):
-            unseen.append("Claude Code did not say which sessions it has, so one outside Herdr is not known: %s" % str(e)[:300])
+            unseen.append("Claude Code did not say which sessions it has, so one outside Herdr "
+                          "is not known: %s" % str(e)[:300])
             blind = blind or not found
     all_of_them = sessions(found, listed, os.environ.get("HC_TERMINAL_ID"), os.environ.get("CLAUDE_CODE_SESSION_ID"))
     plain = [t for t in found if not harness(t)]
-    programs = [((t.get("labels") or {}).get("where") or t["address"], program(t)) for t in plain
-                if program(t) and program(t) not in SHELLS]
+    running = [(t, script(t) if program(t) in SHELLS else program(t)) for t in plain]
+    programs = [("%s (%s)" % ((t.get("labels") or {}).get("where") or "?", t["address"]), name)
+                for t, name in running if name]
     home = clones_home()
     if not home:
-        unseen.append("the clones folder is not known here (~/.config/dev/home): only the repos the sessions are in were looked at")
+        unseen.append("the clones folder is not known here (~/.config/dev/home): "
+                      "only the repos the sessions are in were looked at")
     changed, unread = changes(checkouts(home, [s.folder for s in all_of_them]))
     unseen += ["git could not read %s" % tree for tree in unread]
     return Facts(all_of_them, programs, len(plain) - len(programs), changed, unseen, blind)
 
 
-def releases(session):
+def never_cut(session):
+    """A release, an install or a roll back."""
     return bool(session.run) and session.run.split("/")[-1] not in CHORES
 
 
 def answer(facts):
     """(the answer, the sessions a restart would cut off)"""
-    cut = [s for s in facts.sessions if not s.me and s.state in ("working", "blocked")]
-    if any(releases(s) for s in cut):
+    cut = [s for s in facts.sessions if not s.me and s.state in (WORKING, BLOCKED)]
+    if any(never_cut(s) for s in cut):
         return NO, cut
     if cut:
         return WAIT, cut
@@ -289,11 +318,13 @@ def lines(facts):
 
     def at(s):
         what = "%s, " % s.run if s.run else ""
-        if s.state == "blocked":
+        if s.state == BLOCKED:
             return "%s: %sstands at a question for the person" % (s.where, what)
         return "%s: %sworking%s" % (s.where, what, ", now: %s" % s.doing if s.doing else "")
-    yield from part("A release or an install under way, never to be cut off:", (at(s) for s in cut if releases(s)))
-    yield from part("Would be cut off:", (at(s) for s in cut if not releases(s)))
+    yield from part("A release or an install under way, never to be cut off:", (at(s) for s in cut if never_cut(s)))
+    yield from part("Would be cut off:", (at(s) for s in cut if not never_cut(s)))
+    yield from part("The session that was asked has steps of its own. Half way in one is a no, and only it knows:",
+                    ("%s: %s" % (s.where, s.run) for s in facts.sessions if s.run and s.me))
     yield from part("Stopped with steps left, nothing to cut off:",
                     ("%s: %s" % (s.where, s.run) for s in facts.sessions if s.run and s not in cut and not s.me))
     yield from part("Other programs that would end, and are not started again:", ("%s: %s" % p for p in facts.programs))
@@ -304,22 +335,24 @@ def lines(facts):
         note = ", the session that was asked" if s.me else ", which has ended and is not needed again" if s.ran else ""
         return "%s%s: in %s type  %s" % (s.where, note, s.folder, s.resume or "what opens %s again" % s.harness)
     # Outside Herdr nothing comes back by itself, whatever the harness.
-    by_itself = [(s, COMES_BACK.get(s.harness, False) if s.herdr else False) for s in facts.sessions]
-    yield from part("Does not come back by itself:", (typed(s) for s, back in by_itself if back is False))
-    yield from part("Should come back by itself, which has not been tried. If not:", (typed(s) for s, back in by_itself if back is None))
-    yield from part("Not seen:", facts.unseen)
-    yield from part("After the restart:", after(facts, [s for s, back in by_itself if back is not False]))
+    by_itself = [(s, COMES_BACK.get(s.harness, BY_HAND) if s.herdr else BY_HAND) for s in facts.sessions]
+    yield from part("Does not come back by itself:", (typed(s) for s, back in by_itself if back == BY_HAND))
+    yield from part("Should come back by itself, which has not been tried. If not:",
+                    (typed(s) for s, back in by_itself if back == UNTRIED))
+    yield from part("Not seen:", facts.unseen + [NEVER_SEEN])
+    yield from part("After the restart:", after(facts, [s for s, back in by_itself if back != BY_HAND]))
 
 
-def after(facts, back):
+def after(facts, returning):
     herdr = facts.shells or facts.programs or any(s.herdr for s in facts.sessions)
     if herdr:
         yield "Open Herdr: it does not start by itself. Its tabs are there again, each in its folder."
-        gone = sorted({NAMES.get(s.harness, s.harness) for s in facts.sessions if s.herdr and s not in back})
+        gone = sorted({NAMES.get(s.harness, s.harness) for s in facts.sessions if s.herdr and s not in returning})
         if gone:
             yield "The tabs of %s hold a plain shell: type there the line above for each one wanted back." % " and ".join(gone)
-        if back:
-            yield "The sessions of %s should be there with their conversation." % " and ".join(sorted({NAMES[s.harness] for s in back}))
+        if returning:
+            yield "The sessions of %s should be there with their conversation." % " and ".join(
+                sorted({NAMES[s.harness] for s in returning}))
     if any(not s.herdr for s in facts.sessions):
         yield "A session that is not in Herdr: open a terminal in its folder, and type its line there."
 

@@ -67,6 +67,10 @@ class Answer(unittest.TestCase):
             for state in ("working", "blocked"):
                 self.assertEqual("no", self.first([terminal("t1", state, dev_run=run), terminal("t2", "working", pid=2)]))
 
+    def test_a_releaser_that_is_asked_is_told_to_look_at_itself(self):
+        got = said([terminal("t1", "working", dev_run="a/release-1.2.0")], me="t1")
+        self.assertIn("Half way in one is a no, and only it knows:\n- a / t1 (t1): a/release-1.2.0", got)
+
     def test_a_cleanup_or_a_setup_is_waited_for(self):
         for run in ("a/cleanup", "a/setup"):
             self.assertEqual("wait", self.first([terminal("t1", "working", dev_run=run)]))
@@ -110,7 +114,8 @@ class Sessions(unittest.TestCase):
     def test_a_background_session_with_no_program_is_nothing_to_cut_off(self):
         entry = dict(claude(None), state="blocked")
         del entry["pid"], entry["status"]
-        self.assertEqual("Restart now: yes", said([], [entry]))
+        self.assertNotIn("a name", said([], [entry]))
+        self.assertIn("Restart now: yes", said([], [entry]))
 
     def test_with_another_program_in_front_the_folder_tells_which(self):
         got = said([terminal("t1", "done", front="node", pid=1)], [claude(9, session="abc")])
@@ -128,6 +133,19 @@ class Sessions(unittest.TestCase):
             self.assertIsNone(restart.harness(terminal("t1", "working", front=front)))
         self.assertIsNone(restart.harness(terminal("t1", None, front="node")))
 
+    def test_a_script_in_a_shell_is_seen_and_an_empty_shell_is_not(self):
+        for front, argv, want in (
+                ("bash.exe", ["bash", "Z:/src/x/install.sh", "--release"], "bash install.sh"),
+                ("bash", ["bash", "/src/x/install.sh"], "bash install.sh"),
+                ("bash", ["bash", "-c", "TOKEN=s3cret ./x.sh"], "bash with a command"),
+                ("cmd.exe", ["cmd", "/c", "setup.bat"], "cmd setup.bat"),
+                ("cmd.exe", ["cmd", "/k"], None), ("bash", ["bash"], None), ("zsh", ["-zsh"], None), ("bash", ["bash", "-l"], None),
+                ("powershell.exe", ["powershell.exe", "-NoExit", "-Command", "$global:x = 1"], None),
+                ("powershell.exe", None, None)):
+            t = terminal("t1", None, front=front)
+            t["foreground"]["argv"] = argv
+            self.assertEqual(want, restart.script(t))
+
     def test_the_other_harnesses(self):
         self.assertEqual("copilot", restart.harness(terminal("t1", "done", app="github-copilot", front="copilot.exe")))
         self.assertEqual("codex", restart.harness(terminal("t1", "done", app="codex", front="codex")))
@@ -143,14 +161,14 @@ class ComesBack(unittest.TestCase):
         self.assertIn("has not been tried. If not:\n- a / t2", got)
         self.assertIn("The tabs of Claude Code hold a plain shell", got)
         self.assertIn("The sessions of Codex should be there", got)
-        with mock.patch.dict(restart.COMES_BACK, claude=True, codex=True):
+        with mock.patch.dict(restart.COMES_BACK, claude=restart.BY_ITSELF, codex=restart.BY_ITSELF):
             got = said(found)
         self.assertNotIn("type  ", got)
         self.assertNotIn("plain shell", got)
         self.assertIn("The sessions of Claude Code and Codex should be there", got)
 
     def test_outside_herdr_nothing_comes_back(self):
-        with mock.patch.dict(restart.COMES_BACK, claude=True):
+        with mock.patch.dict(restart.COMES_BACK, claude=restart.BY_ITSELF):
             self.assertIn("Does not come back by itself:", said([], [claude(7)]))
 
 
@@ -248,7 +266,7 @@ class Reading(unittest.TestCase):
         t = terminal("t1", None, front="bun.exe")
         t["foreground"]["argv"] = ["bun", "--token", "s3cret"]
         got = "\n".join(restart.lines(self.read([t, terminal("t2", None, front="bash")], [])))
-        self.assertIn("a / t1: bun", got)
+        self.assertIn("a / t1 (t1): bun", got)
         self.assertNotIn("s3cret", got)
         self.assertNotIn("a / t2", got)
         self.assertIn("Open Herdr", got)

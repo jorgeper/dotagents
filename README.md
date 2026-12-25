@@ -81,13 +81,25 @@ Each agent shows the same things under the prompt, as far as it allows:
 
 | Agent | What the script does | What shows |
 |---|---|---|
-| Claude Code | Copies `statusline.py` to `~/.claude` and sets `statusLine` in `~/.claude/settings.json`. | Folder, branch, model and effort, context used and usage limits, each figure with a small bar. Under it, where the work stands: in an item's worktree, each issue it holds with its title, how many commits, and that it is not landed; in the main checkout, what `main` holds since the newest release, what is not pushed and which worktrees are open, by name. In a Space Monkey app, one more line: what is installed on this machine, whether it is up, and how its page is reached. |
+| Claude Code | Copies `statusline.py` and `statusline_resume.py` to `~/.claude` and sets `statusLine` in `~/.claude/settings.json`. | Folder, branch, model and effort, context used and usage limits, each figure with a small bar. Under it, where the work stands: in an item's worktree, each issue it holds with its title, how many commits, and that it is not landed; in the main checkout, what `main` holds since the newest release, what is not pushed and which worktrees are open, by name. In a Space Monkey app, one more line: what is installed on this machine, whether it is up, and how its page is reached. |
 | GitHub Copilot CLI | Copies the same script to `~/.copilot` and sets `statusLine`, `footer.showCustom` and `footer.showQuota` in `~/.copilot/settings.json`. | The same line without usage limits: Copilot does not tell a script what is left of the plan, so its own quota item is turned on beside it. Needs Copilot CLI 1.0.52 or newer. |
 | Codex | Sets `tui.status_line` in `~/.codex/config.toml`. | Codex cannot run a script, so the line is made of its own items: folder, branch, model and effort, context used, the 5-hour and weekly limits. Codex draws them its own way, without the emoji. |
 
 The script needs Python 3.7 or newer and nothing else, on macOS, Linux and Windows. A machine without Python gets a `skip` line and no status line.
 
 Only those keys are set, and the rest of each settings file stays as it is. `~/.config/dotagents/settings` remembers what was set, so a key that was set differently on a machine is reported as `EDITED` and left alone, like an edited copy. So is a settings file the script cannot change safely, such as one with comments in it. The two `footer` switches are only a starting choice: turned off in Copilot's `/statusline`, they stay off.
+
+### Sessions that are back after a restart
+
+After the computer restarts and Herdr is opened, each Claude Code session is back in its own tab, with its conversation, on the model and the effort it had, and waits for you. One you quit does not come back.
+
+Claude Code does not tell the terminal yet how a session is opened again, so the status line does: after its line is printed, `~/.claude/statusline_resume.py` tells it, with the sequence OSC 7577. It does so at the start of a session, when the conversation, the model or the effort is another one, and now and then again. Any terminal that knows the sequence can use it; in one that does not, nothing happens.
+
+- A session that was open before this was installed is known from its next answer on.
+- With the status line off, or in a folder Claude Code does not trust, nothing is told, and the tab comes back as a shell.
+- What a session was started with besides model and effort (`--mcp-config`, `--settings`, `--add-dir`) is not given again.
+- On Windows, Herdr opens a session again only through PowerShell, and not when it runs as administrator.
+- Copilot CLI tells the terminal by itself, once something was said in the session. Codex does on macOS and Linux, and not yet on Windows (openai/codex, 68099).
 
 ### Releases, and trying a change
 

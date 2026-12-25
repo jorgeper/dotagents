@@ -422,3 +422,13 @@ rows += more
 
 # Bytes again: on Windows a pipe would be written in the system code page, which has no emoji.
 sys.stdout.buffer.write(("\n".join(rows) + "\n").encode("utf-8"))
+
+# Last of all: tell the terminal how this session is opened again after a restart. Only Claude Code's copy has
+# the file for it. After the line, since on Windows it leaves the console that git above runs in.
+sys.stdout.flush()
+try:
+    sys.dont_write_bytecode = True      # no __pycache__ in the agent's own folder
+    import statusline_resume
+    statusline_resume.report(d)
+except Exception:
+    pass

@@ -339,6 +339,10 @@ native() {  # a path as a program that is not Git Bash reads it: C:/Users/me, no
 if [ -f "$SRC/statusline/statusline.py" ]; then
   put "$SRC/statusline/statusline.py" "$HOME/.claude/statusline.py"
   put "$SRC/statusline/statusline.py" "$HOME/.copilot/statusline.py"
+  # Beside Claude Code's: what brings its sessions back after a restart. Copilot CLI does that by itself.
+  if [ -f "$SRC/statusline/statusline_resume.py" ]; then
+    put "$SRC/statusline/statusline_resume.py" "$HOME/.claude/statusline_resume.py"
+  fi
   PY=""
   for c in python3 python "py -3"; do   # the first that is really Python 3.7 or newer, not a stub
     if $c -c 'import sys; sys.exit(sys.version_info < (3, 7))' >/dev/null 2>&1; then PY=$c; break; fi

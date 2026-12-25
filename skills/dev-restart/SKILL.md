@@ -62,6 +62,9 @@ Then, each in a line or a short list:
 3. **Not seen:** what the script could not look at, in a few words.
 4. **After the restart:** what the script's last part says, in a line or two.
 
+The person's words for "no" are not argued with: when they restart all the same, that is theirs. Offer to
+wait and look again only when they ask.
+
 ## After it
 
 "What did the restart cut off", "what do I open again", asked once the computer is back:
@@ -79,9 +82,6 @@ each can be told to go on in its own tab. When this session is the planner, `pla
 restart", says all of it, in place of this.
 
 ## The form
-
-The person's words for "no" are not argued with: when they restart all the same, that is theirs. Offer to
-wait and look again only when they ask.
 
 The answer has the form the global rules give (💬 **Answer:** holds all of the above). It is no piece of work:
 no issue is looked for, no worktree is made, and it adds no 👉 of its own. One that this session has for an item

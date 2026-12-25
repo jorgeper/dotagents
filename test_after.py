@@ -92,12 +92,13 @@ class Turn(Case):
         self.assertEqual(after.ENDED, self.how(PROMPT, DONE, *typed))
         self.assertEqual(after.CUT, self.how(PROMPT, TOOL, dict(DONE, isSidechain=True)))
 
-    def test_one_that_was_made_shorter_by_itself_was_at_work(self):
+    def test_one_that_was_made_shorter_is_told_by_what_was_before_it(self):
         def shorter(trigger):
             return [{"type": "system", "subtype": "compact_boundary", "compactMetadata": {"trigger": trigger}},
                     said("This session is being continued", isCompactSummary=True)]
-        self.assertEqual(after.CUT, self.how(PROMPT, DONE, *shorter("auto")))
-        self.assertEqual(after.ENDED, self.how(PROMPT, DONE, *shorter("manual")))
+        for trigger in ("auto", "manual"):
+            self.assertEqual(after.ENDED, self.how(PROMPT, DONE, TIMED, *shorter(trigger)))
+            self.assertEqual(after.CUT, self.how(PROMPT, TOOL, RESULT, *shorter(trigger)))
 
     def test_a_line_that_was_cut_off_is_left(self):
         path = self.conversation("x", PROMPT, TOOL)
@@ -132,7 +133,8 @@ class Back(Case):
         self.conversation("x", PROMPT, TOOL)
         self.conversation("y", PROMPT, DONE)
         listed = [{"pid": 5, "sessionId": "x"}]
-        self.assertEqual((True, after.CUT), self.one(self.terminal("t1", "idle"), listed=listed)[5:8:2])
+        got = self.one(self.terminal("t1", "idle"), listed=listed)
+        self.assertEqual((True, after.CUT), (got.back, got.how))
         listed = [{"pid": 5, "sessionId": "y"}]
         self.assertEqual(after.ENDED, self.one(self.terminal("t1", "idle"), listed=listed).how)
 
@@ -144,7 +146,15 @@ class Back(Case):
     def test_one_at_work_again_needs_nothing(self):
         self.conversation("x", PROMPT, TOOL)
         self.told("t1", "x")
-        self.assertEqual(after.ENDED, self.one(self.terminal("t1", "working")).how)
+        self.assertEqual(after.AGAIN, self.one(self.terminal("t1", "working")).how)
+
+    def test_one_that_is_back_is_never_a_tab_to_close(self):
+        (self.root / "gone").mkdir()
+        self.conversation("x", PROMPT, DONE, folder="gone")
+        self.told("t1", "x")
+        (self.root / "gone" / ".git").rmdir()
+        for t in (self.terminal("t1", "idle", folder="gone", dev_item="r/gone"), self.terminal("t1", "idle", dev_ran="r/x")):
+            self.assertEqual((after.ENDED, False), (self.one(t).how, self.one(t).over))
 
     def test_another_agent_is_not_known(self):
         got = self.one(self.terminal("t1", "idle", app="copilot"))
@@ -193,14 +203,40 @@ class NotBack(Case):
         self.told("t1", "x", at=LOST + 50)
         self.assertEqual([], self.lost(self.terminal("t1")))
 
+    def test_lost_beside_one_that_came_back_and_was_used(self):
+        def began(entry, at):
+            return dict(entry, timestamp=time.strftime("%Y-%m-%dT%H:%M:%S.120Z", time.gmtime(at)))
+        self.conversation("x", PROMPT, TOOL)
+        listed = [{"pid": 9, "sessionId": "other"}]
+        self.conversation("other", began(PROMPT, LOST - 500), TOOL, at=LOST + 50)
+        self.assertEqual("claude --resume x", self.one(self.terminal("t1", dev_item="r/a"), listed=listed).typed)
+        self.conversation("other", began(PROMPT, LOST + 20), TOOL, at=LOST + 50)     # a new one, for the same item
+        self.assertEqual([], self.lost(self.terminal("t1", dev_item="r/a"), listed=listed))
+
+    def test_a_plain_shell_beside_it_does_not_count(self):
+        self.conversation("x", PROMPT, TOOL)
+        self.assertEqual("claude --resume x", self.one(self.terminal("t1", dev_item="r/a"), self.terminal("t2")).typed)
+
+    def test_a_folder_inside_the_worktree(self):
+        (self.root / "a" / ".git").mkdir(parents=True)
+        (self.root / "a" / "web").mkdir()
+        self.assertFalse(self.one(self.terminal("t1", folder="a/web", dev_item="r/a")).over)
+        (self.root / "a" / ".git").rmdir()
+        self.assertTrue(self.one(self.terminal("t1", folder="a/web", dev_item="r/a")).over)
+
+    def test_the_first_words_are_those_that_dev_dispatch_gives(self):
+        for kind in ("releaser", "runner", "reviewer", "thinker"):
+            text = (HERE / "skills" / "dev-dispatch" / (kind + ".md")).read_text(encoding="utf-8")
+            self.assertRegex(text, "> *You are a %s\\b" % kind)
+
     def test_a_shell_that_was_always_one_is_left_out(self):
         self.conversation("x", PROMPT, TOOL)
         self.assertEqual([], self.lost(self.terminal("t1", dev_planner="t9")))
 
     def test_nothing_to_have_back(self):
         (self.root / "gone").mkdir()
-        self.assertTrue(self.one(self.terminal("t1", folder="gone", dev_item="r/gone")).gone)
-        self.assertTrue(self.one(self.terminal("t1", dev_ran="r/release-1")).gone)
+        self.assertTrue(self.one(self.terminal("t1", folder="gone", dev_item="r/gone")).over)
+        self.assertTrue(self.one(self.terminal("t1", dev_ran="r/release-1")).over)
 
 
 class Said(Case):

@@ -36,11 +36,15 @@ SETTLE = 45   # seconds in which Herdr may still be opening the sessions again
 KIND = re.compile(r"\s*You are a (releaser|runner|reviewer|thinker)\b")
 LOCAL = ("<command-name>", "<local-command", "<bash-")   # what the person typed that starts no turn
 
-ENDED, CUT, UNKNOWN = "had stopped", "cut off in the middle", "not known"
+ENDED, CUT, UNKNOWN, AGAIN = "had stopped", "cut off in the middle", "not known", "at work again"
 
-# One terminal that was brought back. back: a program of an agent is in it. how: ENDED, CUT or UNKNOWN.
-# typed: what opens its conversation again, "" when that is not known. gone: its worktree is no longer there.
-Lost = collections.namedtuple("Lost", "address where holds folder began back state how typed note gone")
+# One terminal that was brought back. back: a program of an agent is in it. how: ENDED, CUT, UNKNOWN or AGAIN.
+# typed: what opens its conversation again, "" when that is not known. over: there is nothing to have back, since
+# its worktree is gone or its run had ended.
+Lost = collections.namedtuple("Lost", "address where holds folder began back state how typed note over")
+# The conversation that was in a terminal. path: its file, or None. note: how sure that is. since: a session
+# worked here after the terminal was brought back, so there is nothing to have back.
+Found = collections.namedtuple("Found", "path note since")
 
 
 # ---- when a terminal was brought back ----
@@ -102,13 +106,12 @@ def entries(lines):
 
 
 def turn(path):
-    """ENDED, CUT, or UNKNOWN, by the last entry that says something of a turn."""
+    """ENDED, CUT, or UNKNOWN, by the last entry that says something of a turn. That a conversation was made shorter
+    says nothing: Claude Code does it to one that is idle as well."""
     for entry in entries(reversed(restart.last_lines(path))):
         kind, message = entry.get("type"), entry.get("message") or {}
         if kind == "system" and entry.get("subtype") == "turn_duration":
             return ENDED
-        if kind == "system" and entry.get("subtype") == "compact_boundary":
-            return ENDED if (entry.get("compactMetadata") or {}).get("trigger") == "manual" else CUT
         if kind == "assistant":
             if entry.get("isApiErrorMessage"):
                 return ENDED
@@ -125,18 +128,26 @@ def turn(path):
 
 
 def first(path):
-    """(the kind of session its first words make it, or "", the folder it was opened in)"""
-    kind, folder = "", ""
+    """(the kind of session its first words make it, or "", the folder it was opened in, when it began)"""
+    folder, when = "", 0
     try:
         with open(path, "rb") as f:
             for entry in entries(f):
-                folder = folder or str(entry.get("cwd") or "")
+                folder, when = folder or str(entry.get("cwd") or ""), when or seconds(entry.get("timestamp"))
                 if entry.get("type") == "user" and not entry.get("isMeta") and not words(entry).startswith(LOCAL):
                     found = KIND.match(words(entry))
-                    return found.group(1) if found else "", folder
+                    return found.group(1) if found else "", folder, when
     except OSError:
         pass
-    return kind, folder
+    return "", folder, when
+
+
+def seconds(stamp):
+    """2026-12-25T22:45:31.120Z in seconds since 1970, or 0."""
+    try:
+        return calendar.timegm(time.strptime(str(stamp)[:19], "%Y-%m-%dT%H:%M:%S"))
+    except ValueError:
+        return 0
 
 
 def kind_of(labels):
@@ -189,30 +200,41 @@ def session_id(path):
 
 
 def found_in(terminal, when, kept, listed, others):
-    """(the file of the conversation that was in this terminal or None, a word on how sure that is). False in place of
-    the file: a session worked here after the terminal was brought back, so there is nothing to have back."""
+    """The Found, of a terminal that came back as a shell at when. others: how many more were lost in its folder."""
     said = kept.get(terminal["address"])
     if said:
         paths = restart.records("*", glob.escape(said[1]))
         if said[0] > when:
-            return False, ""
+            return Found(None, "", True)
         if paths:
-            return paths[0], ""
+            return Found(paths[0], "", False)
     labels = terminal.get("labels") or {}
     if not holds(labels):
-        return None, ""
-    paths = in_folder(terminal.get("cwd"), kind_of(labels))
-    if (labels.get("dev.item") or labels.get("dev.items")) and paths and modified(paths[0]) > when:
-        return False, ""
+        return Found(None, "", False)
     open_now = {e.get("sessionId") for e in listed if e.get("pid")}
+    paths = in_folder(terminal.get("cwd"), kind_of(labels))
+    # Not one that came back in another tab: this one was lost all the same.
+    if (labels.get("dev.item") or labels.get("dev.items")) and any(
+            modified(p) > when and (session_id(p) not in open_now or first(p)[2] > when) for p in paths):
+        return Found(None, "", True)
     # What it did last is from after the terminal was made, and from before it was lost.
     paths = [p for p in paths if (terminal.get("created_ms") or 0) / 1000 <= modified(p) <= when
              and session_id(p) not in open_now]
-    if not paths:
-        return None, ""
-    if others:
-        return None, "one of %d conversations of its folder, where %d tabs were lost" % (len(paths), others + 1)
-    return paths[0], "" if len(paths) == 1 else "the newest of %d conversations of its folder" % len(paths)
+    if paths and others:
+        return Found(None, "one of %d conversations of its folder, where %d tabs were lost" % (len(paths), others + 1), False)
+    note = "the newest of %d conversations of its folder" % len(paths) if len(paths) > 1 else ""
+    return Found(paths[0] if paths else None, note, False)
+
+
+def worktree_gone(labels, folder):
+    """Whether the worktree of a dispatched item is no longer there. The folder may be one inside it."""
+    slug, tree = str(labels.get("dev.item") or "").split("/")[-1], folder
+    if not slug:
+        return False
+    while os.path.basename(tree) != slug and os.path.dirname(tree) != tree:
+        tree = os.path.dirname(tree)
+    # With no folder of that name above it, the session was in another place, and nothing is known of the worktree.
+    return os.path.basename(tree) == slug and not os.path.exists(os.path.join(tree, ".git"))
 
 
 def line_for(path, folder):
@@ -232,33 +254,36 @@ def brought_back(terminals, since, me, when_began=began):
 
 def lost(again, terminals, listed, kept):
     """The Lost, of what brought_back() gave."""
-    kinds = collections.Counter(place(t) for t, _ in again if not restart.harness(t) and t["address"] not in kept)
+    kinds = collections.Counter(place(t) for t, _ in again if not restart.harness(t) and t["address"] not in kept
+                                and holds(t.get("labels") or {}))
     agents = collections.Counter(restart.slashes(t.get("cwd")).lower() for t in terminals if restart.harness(t) == "claude")
     result = []
     for t, when in again:
         labels, harness = t.get("labels") or {}, restart.harness(t)
         state = (t.get("status") or {}).get("state") if harness else None
         folder, how, typed, note = restart.slashes(t.get("cwd")), UNKNOWN, "", ""
-        gone = bool(labels.get("dev.item")) and not os.path.exists(os.path.join(folder, ".git"))
-        if harness == "claude":
+        ran = bool(labels.get("dev.ran"))
+        over = not harness and (ran or worktree_gone(labels, folder))
+        if state == restart.WORKING:
+            how = AGAIN   # it was set going already
+        elif harness and ran:
+            how = ENDED
+        elif harness == "claude":
             entry = restart.entry_of(t, listed, agents[folder.lower()] == 1)
             name = entry["sessionId"] if entry else kept.get(t["address"], (0, ""))[1]
             paths = restart.records("*", glob.escape(name)) if name else []
-            if state != restart.WORKING and paths:   # one at work was set going already
-                how = turn(paths[0])
-            elif state == restart.WORKING:
-                how = ENDED
+            how = turn(paths[0]) if paths else UNKNOWN
         elif harness:
             note = restart.NAMES.get(harness, harness)
-        elif not labels.get("dev.ran") and not gone:
-            path, note = found_in(t, when, kept, listed, kinds[place(t)] - 1)
-            if path is False or (path is None and not holds(labels)):
+        elif not over:
+            found = found_in(t, when, kept, listed, kinds[place(t)] - 1)
+            if found.since or not (found.path or holds(labels)):
                 continue   # a session was here since, or nothing says that there ever was one
-            if path:
-                how, typed = turn(path), line_for(path, folder)
+            note = found.note
+            if found.path:
+                how, typed = turn(found.path), line_for(found.path, folder)
         result.append(Lost(t["address"], labels.get("where") or t.get("title") or "?",
-                           labels.get("dev.ran") or holds(labels), folder, when, bool(harness), state, how, typed, note,
-                           gone or bool(labels.get("dev.ran"))))
+                           labels.get("dev.ran") or holds(labels), folder, when, bool(harness), state, how, typed, note, over))
     return result
 
 
@@ -288,18 +313,20 @@ def lines(some, now, me, since=0):
     def typed(s):
         note = " (%s)" % s.note if s.note else ""
         return ": in its tab type  %s%s" % (s.typed, note) if s.typed else ": its conversation is not known%s" % note
-    wanted = [s for s in some if not s.gone]
+    wanted = [s for s in some if not s.over]
     back, away = [s for s in wanted if s.back], [s for s in wanted if not s.back]
     yield from part("Back, and cut off in the middle of something:", [s for s in back if s.how == CUT],
                     lambda s: ", stands at a question for the person" if s.state == restart.BLOCKED else "")
     yield from part("Not back, and cut off in the middle of something:", [s for s in away if s.how == CUT], typed)
     yield from part("Not back, and had stopped, or was quit by the person:", [s for s in away if s.how == ENDED], typed)
     yield from part("Not back, and nothing says what it was at:", [s for s in away if s.how == UNKNOWN], typed)
+    if any(not s.typed for s in away):
+        yield "  A list to pick from, typed in its tab: %s, or %s" % (restart.PICK["claude"], restart.PICK["codex"])
     yield from part("Back, and its screen has to say whether it was cut off:", [s for s in back if s.how == UNKNOWN],
                     lambda s: ", " + s.note if s.note else "")
-    yield from part("Back, with nothing cut off, or at work again:", [s for s in back if s.how == ENDED])
+    yield from part("Back, with nothing cut off, or at work again:", [s for s in back if s.how in (ENDED, AGAIN)])
     yield from part("Nothing to have back, its worktree is gone or its run had ended. Its tab can be closed:",
-                    [s for s in some if s.gone])
+                    [s for s in some if s.over])
     if me:
         # Up, so that the next look leaves out what was just told.
         yield ""
@@ -326,7 +353,7 @@ def main():
 
 def listed():
     try:
-        return [e for e in restart.data("claude", "agents", "--json") if isinstance(e, dict) and e.get("sessionId")]
+        return restart.claudes_own()
     except restart.Failed:
         return []   # without it, a session is known by what the status line kept
 

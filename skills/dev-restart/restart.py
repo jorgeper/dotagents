@@ -187,6 +187,11 @@ def resume(session):
     return "claude --resume %s%s" % (session["sessionId"], " --effort %s" % known if known else "")
 
 
+def claudes_own():
+    """Claude Code's own list of its sessions."""
+    return [e for e in data("claude", "agents", "--json") if isinstance(e, dict) and e.get("sessionId")]
+
+
 def told_folder():
     return os.path.join(os.path.expanduser("~"), ".claude", "cache", "statusline-resume")
 
@@ -314,7 +319,7 @@ def read():
             unseen.append("Herdr did not say which sessions there are: %s" % str(e)[:300])
             blind = True
     try:
-        listed = [e for e in data("claude", "agents", "--json") if isinstance(e, dict) and e.get("sessionId")]
+        listed = claudes_own()
     except Failed as e:
         if shutil.which("claude"):
             unseen.append("Claude Code did not say which sessions it has, so one outside Herdr "

@@ -486,22 +486,24 @@ answer, also when the answer is to a session's message:
 1. **`TOO EARLY`:** wait as long as it says and run it again, before anything is said or written.
 2. **Read the screen** of each one it says the screen has to tell of, and of each that is back in a lane that was `running`: one
    that had stopped to wait for something of its own, a build or a helper, was cut off as well. The script cannot
-   see that.
+   see that. The planner's own last turn may have been cut off too, and the script leaves the planner out: when it was, look at
+   what is there of what it was doing, a session it was opening say, before it is done again.
 3. **Write the file.** The lane of a session that was cut off or is not back is `stopped`, with `needs` "a restart cut
    it off". One that had stopped already, for the person or on hold, stays as it is. One question for all of them
    goes in `asks`, with the id `restart`: its `story` names each one by its item, so that a planner that is cleared
-   knows which are meant, and its `say` is "set them going again" and "leave them". Never "go on" there, which is too near
-   to "go". With none cut off and all back there is no question.
-4. **Say it.** 📣 has one line that counts who came back, and one for each that did not or was cut off. 👉 has the
-   question. Tabs with nothing to have back are one line under 💡, with the words that close them.
+   knows which are meant, its `lanes` the lanes that wait for it, and its `say` is "set them going again" and "leave them". Never "go on" there, which is too near
+   to "go". With none of them there is no question. **One that
+   had stopped, is not back and holds no lane is not in it:** the person may have quit it, and nothing tells the two apart.
+4. **Say it.** 👉 has the question, with each one that was cut off or is not back named there and not in the news. 📣 has one
+   line that counts the ones that are back. The ones left out of the question are a line under 💡, with the words that open
+   them again, and so are the tabs with nothing to have back, with the words that close them.
 
-   > 📣 **News:** This computer was restarted. 6 sessions are back, and 2 of them were cut off in the middle.
-   > - Cut off: the upload page `street #12` (lane 1), and the release of Tofu 0.36.0 (lane 3).
-   > - Not back: the shell bug `tofu #8` (lane 2), also cut off.
+   > 📣 **News:** This computer was restarted, and 6 sessions are back.
    >
    > 👉 **You decide:**
-   > - A restart cut off lane 1, lane 2 and lane 3, and lane 2's session did not come back. **It asks:** are they to go on?
-   >   Say "set them going again", or "leave them".
+   > - The restart cut off lane 1, the upload page `street #12`, and lane 3, the release of Tofu 0.36.0. Lane 2, the shell bug
+   >   `tofu #8`, was cut off too, and its session is not back. **It asks:** are they to go on? Say "set them going
+   >   again", or "leave them".
 5. **Run the script's last line**, the label `dev.restart`, right before the answer: it is asked once, and the next answers say no
    more of it than the question that is still open.
 
@@ -516,8 +518,8 @@ the person left out:
 
   Then check that it started (`SKILL.md`, "Starting a session", step 7): `idle`, with its conversation on the screen. One that
   had stopped is told nothing more.
-- **Its conversation is not known:** say so, with what the script says of it. `claude --resume` in its tab gives the person a
-  list to pick from. Only when there is no conversation to be had does the item get a new session, with the "go
+- **Its conversation is not known:** say so, with what the script says of it, and the line that gives the person a list to
+  pick from: a Codex session is never known here. Only when there is no conversation to be had does the item get a new session, with the "go
   back" message (`SKILL.md`, "Starting a session", step 5).
 - **Each one that was cut off** is told so, once it is back and `idle`:
 

@@ -136,6 +136,7 @@ are next: say so where goals are shown. The call gives all of it as `place`.
 | "count next" | next |
 | "fixes later" | later: it keeps its items, and is out of sight |
 | "count now, fixes later" | both, and the one that goes makes the place |
+| "no goal today", "none of these now" | those that are now become next |
 
 - **A fourth cannot be made now.** Say which three are, in order, and ask which one goes. Change nothing
   until they answer. The one that goes is next, unless they say later. Under 👉, offer the last two of the

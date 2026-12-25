@@ -69,8 +69,8 @@ python <this folder>/board.py fields                             # every field, 
   would read as something else has `=` before it: `=12` for a tab called 12, `=true`, `=@home`.
 - **Where a field names a lane that was picked, the value is its number** and no text: `set
   lanes.2.waits_for 1`, and `"after": 1` in a step. Anything that is no lane is a few words. **A lane that
-  is left is never named by a number**: `needs_first`, `collides_with` and a question's `lanes` take its id,
-  and words say what it is.
+  is left is never named by a number**: a question's `lanes` take its id, and words say what it is.
+  `needs_first` and `collides_with` always take an id, of a picked lane too.
 - **Several `set` in one call are one change:** all are written, or none. A lane's `state` set anew
   drops `waits_for` and `needs`: the new state's own is given in the same call.
 - **What names a thing goes before it, and comes after it:** an issue is added to `issues` before
@@ -369,7 +369,7 @@ every turn.
   (`dev-issues`). A lane with no item, such as an install, has none to file.
 - **A lane that is left keeps its id and its steps** until it is picked or is nothing to do any more. `add` puts
   one after the others of its goal. For one that belongs further up, set all of `left` anew.
-- **The usual lane of an item is "start → review → fix → stop for you".** "start" is building it. One that was
+- **The usual lane of an item is "start → review → fix → stop for you".** "start" opens its session, which builds it before anything else. One that was
   asked for as "start street 7" and was not in `left` is "start → stop for you": no more was asked.
 - **Every step is named**, and the version a release would get ("release 0.34.0"), as far as it can be told: look
   again when it is on offer. "fix" is always the
@@ -426,8 +426,9 @@ turn. The first stands alone: with no goal now, none of the others is said. Of t
   says "away, being worked out". What it filed is in the plan at the next answer.
 - **When no goal is next**, say so in the place of offering one, with "show me the later ones". A goal that is
   later is offered only where no goal is now.
-- **Told that they want no goal** ("none today"), take the question out, write that in `plan`, and do not ask
-  again until they name a goal or a new day begins.
+- **Told that they want no goal** ("none today"), the goals that are now become next (`dev-goals`, "Now, next and
+  later"). Take the question out, write that in `plan`, and do not ask again until they name a goal or a new day
+  begins.
 
 ## Picking
 
@@ -477,7 +478,8 @@ turn. The first stands alone: with no goal now, none of the others is said. Of t
   for it is a line of `plan`. With what it needs, say the words that start that one ("start tofu 8"): in the same
   sentence when it is in `left` as well, and as a line of `could` only when it is nowhere in the file. Once theirs
   can start, say so by name, "which you asked for", with "start street 7". It is not started for them: that may be
-  days later.
+  days later. When they send its goal away after that ("icon later"), what they asked for goes with it: out of
+  `left`, `plan` and `could`, and say so.
 - **When a lane has ended**, its row is shown once more to the person, 🟢, in the next whole answer. It is
   taken out of the file in a later turn, once they have spoken after that answer, and its number is
   then free.

@@ -194,7 +194,7 @@ sign that something failed: these checks say.
 
 **A runner's report is checked** the same way. A cleanup: what it says it removed is in neither `git -C <main>
 worktree list` nor `git -C <main> branch`. A setup: `git -C <main> show main:AGENTS.md` has the section. What a
-cleanup left, and why, is a line of the news, or a lane to offer. A setup's commit is not pushed: say so.
+cleanup left, and why, is a line of the news, or one under "You could". A setup's commit is not pushed: say so.
 
 A report that names an empty folder left behind (a Windows session cannot remove the folder it sits in):
 once that session's tab is closed, `rmdir <folder>`. It refuses a folder with anything in it. Force

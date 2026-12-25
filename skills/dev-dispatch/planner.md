@@ -357,7 +357,7 @@ A whole answer to the person:
 > |---|---|---|---|
 > | **3** | **tofu** | the shell bug `#8` | start → review → fix → stop for you |
 >
-> I recommend lane 3. "Go" runs lane 3 only. 3 more have to wait.
+> "Go" runs lane 3.
 >
 > 🟠 **Other sessions:**
 > - **1** · tab **street › 12-upload-page**, `street #12`: Reviewed, and 5 of its 6 findings are fixed.

@@ -231,7 +231,7 @@ class Check(unittest.TestCase):
         self.refused(lambda b: b["lanes"][1].update(letter="C"), "letter is not a field here")
 
     def test_a_lane_has_an_id_that_can_be_said_in_the_words_of_go(self):
-        for wrong in ("", "3", "Rows", "the rows", "a.b", "-a", "and", "anyway", 3, None, ["a"]):
+        for wrong in ("", "3", "Rows", "the rows", "a.b", "-a", "all", "and", "anyway", 3, None, ["a"]):
             self.refused(lambda b: b["left"][1].update(id=wrong), "must be a word of small letters")
         self.refused(lambda b: b["left"][1].pop("id"), "id is missing")
         self.refused(lambda b: b["left"][1].update(id="shell"), "id shell is there twice")
@@ -591,6 +591,7 @@ class Paths(unittest.TestCase):
 
     def test_a_lane_that_was_given_up_and_put_back_is_still_waited_for(self):
         b = whole()
+        b["dial"]["lanes"] = 5
         again = copy.deepcopy(b["left"][0])
         board.pick(b, "shell", "go", "x")
         board.put(b, "lanes.3.state", "ended")
@@ -598,6 +599,25 @@ class Paths(unittest.TestCase):
         board.take(b, "lanes.3")
         self.assertEqual(board.why(b, board.get(b, "left.bar")), "would collide with shell: both change the shell")
         self.assertEqual(board.check(b, numbered=False), [])
+
+    def test_a_lane_that_was_put_back_waits_for_the_one_that_was_run_beside_it(self):
+        b = whole()
+        b["dial"]["lanes"] = 5
+        again = copy.deepcopy(b["left"][0])
+        board.go(b, "go: shell, bar anyway. Five at once.", "x")
+        board.put(b, "lanes.shell.state", "ended")
+        board.add(b, "left", again)
+        board.settle(b)
+        self.assertEqual(board.check(b), [])
+        self.assertEqual(board.why(b, board.get(b, "left.shell")), "would collide with bar: both change the shell")
+        self.assertNotIn("number", board.get(b, "left.shell"))
+
+    def test_a_picked_lane_keeps_its_number(self):
+        b = whole()
+        board.put(b, "lanes.1.number", 1)
+        with self.assertRaises(board.Refused) as e:
+            board.put(b, "lanes.1.number", 9)
+        self.assertIn("a lane that was picked keeps its number", str(e.exception))
 
     def test_a_lane_under_way_that_others_wait_for_is_not_taken_out(self):
         b = whole()
@@ -703,7 +723,7 @@ class Rule(unittest.TestCase):
         self.assertEqual(board.why(b, board.get(b, "left.kit")), "needs tofu first")
 
     def test_the_words_of_go(self):
-        for words, want in (("go", ([], None)), ("Go.", ([], None)), ("go 1 and 3", ([("1", False), ("3", False)], None)),
+        for words, want in (("go", ([], None)), ("Go.", ([], None)), ("go all", ([], None)), ("go 1 and 3", ([("1", False), ("3", False)], None)),
                             ("3", ([("3", False)], None)), ("1, 2 and 3", ([("1", False), ("2", False), ("3", False)], None)),
                             ("three at once", (None, 3)), ("Five at once.", (None, 5)), ("2 at once", (None, 2)),
                             ("go: rows. One at once.", ([("rows", False)], 1)),
@@ -744,7 +764,7 @@ class Upgrade(unittest.TestCase):
 
     def test_what_was_on_offer_is_what_is_left(self):
         b = second()
-        self.assertEqual(board.upgrade(b), {"picked": {}, "left": {"tofu-8": 3}})
+        self.assertEqual(board.upgrade(b), {"picked": {}, "left": {"tofu-8": 3}, "go": ["tofu-8"]})
         board.settle(b)
         self.assertEqual(board.check(b), [])
         self.assertEqual([(lane["number"], lane["id"]) for lane in b["lanes"] + b["left"]],
@@ -780,7 +800,7 @@ class Upgrade(unittest.TestCase):
 
     def test_letters_become_numbers_everywhere(self):
         b = lettered()
-        self.assertEqual(board.upgrade(b), {"picked": {"A": 1, "B": 2}, "left": {"tofu-8": "C"}})
+        self.assertEqual(board.upgrade(b), {"picked": {"A": 1, "B": 2}, "left": {"tofu-8": "C"}, "go": ["tofu-8"]})
         board.settle(b)
         self.assertEqual(board.check(b), [])
         want = second()
@@ -815,7 +835,7 @@ class Upgrade(unittest.TestCase):
         b["asks"][0].update(lanes=["CY"], say=["wait for lane CW", "leave it out"])
         b["waits"][0]["lane"] = "CW"
         b["could"].append({"id": "x", "about": "Tofu", "text": "its bar is tall, by lane DB"})
-        self.assertEqual(board.upgrade(b), {"picked": {"CW": 1, "CY": 2}, "left": {"tofu-8": "DB"}})
+        self.assertEqual(board.upgrade(b), {"picked": {"CW": 1, "CY": 2}, "left": {"tofu-8": "DB"}, "go": ["tofu-8"]})
         self.assertEqual(board.check(b, numbered=False), [])
         self.assertEqual(b["lanes"][1]["note"], "after lane 1, not lane ZZ")
         self.assertEqual(b["asks"][0]["say"], ["wait for lane 1", "leave it out"])
@@ -1090,6 +1110,35 @@ class Commands(unittest.TestCase):
         self.assertEqual(status, 0, said)
         self.assertEqual((self.read()["version"], len(self.read()["lanes"])), (3, 3))
         self.assertNotIn("put in the goals", self.run_it("check")[1])
+
+    def test_the_numbers_read_in_an_older_file_are_the_ones_that_count(self):
+        def old(version, *names):
+            b = second() if version == 2 else lettered()
+            key = "number" if version == 2 else "letter"
+            b["offers"] = [dict(b["offers"][0], issues=[], title="item " + word, recommended=word != "two", **{key: name})
+                           for name, word in zip(names, ("one", "two", "three"))]
+            # The first one waits, so the script gives the ones after it other numbers.
+            b["offers"][0]["steps"] = [{"name": "start", "after": names[1]}]
+            self.path.write_text(json.dumps(b), encoding="utf-8")
+
+        self.path.parent.mkdir(parents=True)
+        for command in (["go", "go 4"], ["go", "4"], ["pick", "4", "4"]):
+            old(2, 3, 4, 5)
+            status, said = self.run_it(*command)
+            self.assertEqual(status, 0, said)
+            self.assertIn("Lane 4 is item-two", said)
+        old(1, "C", "D", "E")
+        self.assertIn("is item-three", self.run_it("go", "go E")[1])
+        old(2, 3, 4, 5)
+        self.assertIn("no lane on offer had the number 6", self.run_it("go", "go 6")[1])
+        self.assertIn("item-one needs item-two first", self.run_it("go", "go 3")[1])
+        # "Go" is what was recommended there, with the numbers it had.
+        b = second()
+        b["offers"].insert(0, dict(b["offers"][0], number=4, issues=[], title="the bar", recommended=False))
+        self.path.write_text(json.dumps(b), encoding="utf-8")
+        status, said = self.run_it("go", "go")
+        self.assertEqual(status, 0, said)
+        self.assertEqual([(lane["number"], lane["id"]) for lane in self.read()["lanes"]][2:], [(3, "tofu-8")])
 
     def test_a_noticed_line_with_no_words_to_act_on_it_is_said_to_be_sorted(self):
         b = lettered()

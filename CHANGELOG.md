@@ -11,7 +11,8 @@ What changed for the people who use dotagents, newest first.
 - A goal can have a plan: say "plan the away goal", and a session works out its lanes with you, in order, with which one needs another first and which would collide. One yes files the issues and writes the plan on the goal's issue.
 - "Show me the plan of the away goal" says what can start and what has to wait, and why.
 - A goal may now be vague, an idea kept until you work it out, or a bucket with no end, such as the fixes of one app.
-- The planner keeps the whole plan of the goals you are on in its board's file, and not five lanes of it: all that is left in them, in order, and for each lane that has to wait, what it needs first or which lane it would collide with. Say "three at once" to set how many lanes run at once, from one to five. "Go" then starts the first ones that can start, as many as there are free places, and a lane that waits for you takes a place too. A lane that would only collide starts when you say "run it anyway". One that needs another first never does.
+- The planner's board now holds all that is left in the goals you are on, in order, and for each lane that has to wait, what it needs first or which lane it would collide with. One that would only collide starts when you say "run it anyway".
+- Say "three at once" to the planner to set how many lanes run at once, from one to five. "Go" starts the first ones that can start, as many as there are free places, and a lane that waits for you takes a place too.
 
 ### Changed
 
@@ -19,8 +20,9 @@ What changed for the people who use dotagents, newest first.
 - Work outside the goals that are now is done when you ask for it, and a few words say that it is outside. The planner offers nothing from a goal that is later.
 - You are no longer warned about having more than three goals open.
 - "Where am I" shows the goals that are now and next, and only counts the later ones.
-- A lane has a number of its own once you start it. The lanes on offer have the lowest numbers that are free, so those can change when one lands or you change how many run at once, and what comes after them has none. "Why now" is gone from the lanes on offer, and the planner no longer picks which of them to recommend: they are the first ones that can start.
-- The planner's board file has a new form, version 3, with your goals, how many lanes run at once and all that is left. A board of the form before is carried over at the planner's next change, and the planner says once which lane on offer has another number. A terminal app's panel that does not know the new form shows the planner's own answer until it is updated.
+- A lane has a number of its own once it is started. Lanes on offer have the lowest numbers that are free, which may change when one lands, and the lanes after them have none.
+- The planner no longer picks which lanes to recommend, and "Why now" is gone: on offer are the first ones that can start.
+- The planner's board file has a new form, version 3, and a board of the form before is carried over at the planner's next change. A terminal app's panel that does not know the new form shows the planner's own answer until it is updated.
 
 ## 1.3.0 - 2026-12-24
 

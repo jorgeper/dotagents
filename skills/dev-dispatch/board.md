@@ -48,7 +48,7 @@ python <this folder>/board.py check                              # is it in orde
 python <this folder>/board.py get lanes.1                        # the file, or one part of it
 python <this folder>/board.py set lanes.1.steps.0.done true      # put a value at a path
 python <this folder>/board.py set lanes.1.state stopped lanes.1.needs "at the review: a finding is the person's"
-python <this folder>/board.py add lanes @<a file with the lane>  # add to a list. - in place of @<file> reads the input
+python <this folder>/board.py add left @<a file with the lane>   # add to a list. - in place of @<file> reads the input
 python <this folder>/board.py del left.bar                       # take away
 python <this folder>/board.py left                               # all that is left, in order: what "go" starts, what else can, why the others wait
 python <this folder>/board.py go "go 1 and 3"                    # what the person picked starts, as one change ("What a page sends")
@@ -93,7 +93,7 @@ What it holds, with one of each:
     {"name": "search", "issue": {"repo": "pasta", "number": 12}}
   ],
   "lanes": [
-    {"number": 1, "id": "upload", "repo": "street", "title": "the upload page",
+    {"number": 1, "id": "upload", "goal": "street", "repo": "street", "title": "the upload page",
      "issues": [{"repo": "street", "number": 12}],
      "picked": {"at": "2026-12-22 21:40", "words": "1 and 2"},
      "steps": [{"name": "review", "done": true, "by": "session", "given": true},
@@ -101,6 +101,7 @@ What it holds, with one of each:
                {"name": "land", "done": false, "by": "session", "given": true}],
      "state": "stopped", "needs": "at the fix: the sixth finding is the person's", "terminal": "t7"},
     {"number": 2, "id": "installs", "repo": "all apps", "title": "installs from main", "issues": [],
+     "collides_with": [{"lane": "upload", "both": "both restart Street", "anyway": true}],
      "picked": {"at": "2026-12-22 21:40", "words": "1 and 2"},
      "steps": [{"name": "install main: gargoyle", "done": true, "by": "releaser", "given": true},
                {"name": "install main: street", "done": false, "by": "releaser", "after": 1}],
@@ -117,7 +118,7 @@ What it holds, with one of each:
      "needs_first": [{"lane": "shell"}, {"lane": "bar"}]},
     {"id": "dates", "goal": "search", "repo": "pasta", "title": "search by date", "issues": [{"repo": "pasta", "number": 18}],
      "steps": [{"name": "start"}, {"name": "review"}, {"name": "fix"}, {"name": "stop for you"}],
-     "needs_first": [{"lane": "tofu-out", "why": "its date box is new in that release"}]}
+     "needs_first": [{"lane": "tofu-out", "why": "its date box is new in that release"}, {"what": "the list of day words you are to send"}]}
   ],
   "asks": [
     {"id": "street-install", "story": "Street has never been installed on this machine, and a first install asks you things.",
@@ -157,7 +158,7 @@ numbers and their order.
 | Part | Holds | Put in | Taken out |
 |---|---|---|---|
 | `dial` | how many lanes run at once: 3 is the usual | when the person says another number | never |
-| `goals` | the goals that are now, in their order, as `dev-goals` says which. Empty when none is | when a goal is made now, or their order changes | when it is now no more, with its lanes in `left` in the same change |
+| `goals` | the goals the person is on now, in their order (`dev-goals`), three at most. Empty when there is none | when a goal is made now, or their order changes | when it is now no more, with its lanes in `left` in the same change |
 | `lanes` | the lanes the person picked | at the pick, before the first step starts | once its ended row was shown to the person |
 | `left` | all that is left in those goals, and not picked: also what has to wait, and why | when it is known: an item is filed under one of them, a goal is made now | when it is picked (it becomes a lane), or is nothing to do any more |
 | `asks` | the planner's own questions | when it asks | when the person answered |
@@ -208,7 +209,8 @@ notes "For the next planner" as `left`, `asks`, `could` and `plan`, then delete 
 **From before it held the plan of the goals** (its lanes on offer were `offers`): the script makes them
 `left`, gives each lane an id and sets the dial at 3. `check` says which lane on offer has another number
 now or none, and the first change writes it so. Say that once, in the news. Then put in the goals that are
-now, and what is left in them. When the person has just picked by the numbers they saw, start that first.
+now, and what is left in them. When the person has just picked, start that first: `go` and `pick` take the
+numbers and the "go" of the older file until the first change is written.
 
 **From before lanes had numbers:** a planner that finds lanes with letters gives them numbers at once, in
 the first turn it reads these rules, the running lanes too: no lane ends or starts over for it, and no
@@ -233,8 +235,10 @@ change counts it.
   one ended, for what is no lane there (`what`) until the planner takes it out, and for each in its
   `collides_with` until that one ended or the person said to run it anyway (`anyway`). It waits for a lane
   that is only left, too: what stands first in the plan goes first.
-- **Of two that would collide the later one waits.** When the person ran that one anyway before the other
-  was started, the script turns the entry around: the other one is then the later of the two.
+- **Of two that would collide the one with the entry waits**, and the planner puts it on the later one in the
+  plan. When goals change their order and that puts the two the other way round, the planner moves it. One
+  that is under way waits for nothing: when the other is still left, or was put back there, the script puts
+  the entry on that one.
 - **Up to the cut-off**, and so on offer, are the first ones that can start, as many as there are free
   places: goal after goal, in the order they stand in. "Go" starts those.
 - **Numbers:** a picked lane keeps its own. The ones up to the cut-off get the lowest that no lane in
@@ -303,11 +307,9 @@ its issues after its title, as on the board. Where a lane comes from is not said
 > |---|---|---|---|
 > | **3** | **tofu** | the shell bug `#8` | start → review → fix → stop for you |
 >
-> I recommend lane 3. "Go" runs lane 3 only. 3 more have to wait.
+> "Go" runs lane 3.
 
-The line under it names the lanes on offer, which are what "Go" runs, and counts the rest of `left`: how
-many more can start, and how many have to wait. "Show me the whole plan" gives them all, each with why it
-waits, as `board.py left` has it.
+The line under it says what "Go" runs, which is every lane on offer.
 
 ## Offering one
 

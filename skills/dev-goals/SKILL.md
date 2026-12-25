@@ -47,10 +47,11 @@ def how_hard: [.body | gsub("\r";"") | split("\n")[] | capture("^How hard: (?<ho
 def line($l): [.body | split("\n")[] | select(startswith($l)) | ltrimstr($l) | gsub("^\\s+|\\s+$";"")][0];
 .data.search as $s | ($s.nodes | length) as $read
 | [$s.nodes[] | [.labels.nodes[].name] as $l
-    | .at = ([["now 1","now 2","now 3","next"][] as $p | select($l | index($p)) | $p][0] // "later")]
-| sort_by(({"now 1":1,"now 2":2,"now 3":3,"next":4}[.at] // 5), .createdAt) | to_entries[] | .key as $k | .value
+    | .nth = ([$l[] | ascii_downcase | capture("^now (?<n>[1-9][0-9]{0,3})$").n | tonumber] | min)
+    | .at = (if .nth then "now \(.nth)" elif any($l[]; ascii_downcase == "next") then "next" else "later" end)]
+| sort_by(.nth // {"next":10000,"later":10001}[.at], .createdAt) | to_entries[] | .key as $k | .value
 | {goal: "\(.repository.nameWithOwner)#\(.number)", title, url, name: line("Short name:"), run: line("Run:"),
-  place: (if (.at | startswith("now")) then (if $k < 3 then "now, \($k + 1)" else "next" end) else .at end), label: .at,
+  place: (if .nth then "now, \($k + 1)" else .at end), label: .at,
   done: .subIssuesSummary.completed, of: .subIssuesSummary.total,
   below: [.subIssues.nodes[] | {item: "\(.repository.nameWithOwner)#\(.number)", url,
     open: (.subIssuesSummary.total - .subIssuesSummary.completed)} | select(.open > 0)],
@@ -65,7 +66,7 @@ def line($l): [.body | split("\n")[] | select(startswith($l)) | ltrimstr($l) | g
 - **`<owner>`** is the account `gh` is signed in as (`gh api user --jq .login`): the person's goals are
   in their own repos. When the repo at hand has another owner
   (`gh repo view --json owner --jq .owner.login`), as a fork's or an organisation's has, run the call
-  for that owner too. The three goals that are now are three over both.
+  for that owner too. The goals of both are in one order, by `label`.
 - **`name`** is the goal's short name. A goal with none is spoken of by its title, cut to a few words.
 - **`place`** is what counts, and `label` what its issue has ("Now, next and later").
 - **`open`** is what is left under it, and `waits_for` what an item is blocked by. `how_hard` is what its issue
@@ -122,13 +123,13 @@ in the call above. "Show me the plan of the search goal" is `plan.md`, "Showing 
 
 | Its place | Its label | |
 |---|---|---|
-| **now** | `now 1`, `now 2` or `now 3` | what the person is on: three at most, in an order |
+| **now** | `now 1`, `now 2` and so on, as many as there are goals now | what the person is on, in an order |
 | **next** | `next` | what comes after, in no order of its own |
 | **later** | none | out of sight until asked for |
 
-**The order is by the label, then by which goal is older.** Two goals with the same label, or a gap, break
-nothing. When more than three have a label for now, the first three in that order are now and the others
-are next: say so where goals are shown. The call gives all of it as `place`.
+**The order is by the label's number, then by which goal is older.** Two goals with the same label, or a gap,
+break nothing. Every goal with a label for now is now. The call gives all of it as `place`. Jackrabbit's list
+reads and writes the same labels by the same rule.
 
 **The person says it, to any session**, and that is the yes for the labels:
 
@@ -138,22 +139,21 @@ are next: say so where goals are shown. The call gives all of it as `place`.
 | "icon first", "icon second", "icon before fixes" | that place among those that are now. One that was not now is now |
 | "count next" | next |
 | "fixes later" | later: it keeps its items, and is out of sight |
-| "count now, fixes later" | both, and the one that goes makes the place |
+| "count now, fixes later" | both |
 | "no goal today", "none today", "none of these now" | those that are now become next |
 
-- **A fourth cannot be made now.** Say which three are, in order, and ask which one goes. Change nothing
-  until they answer. The one that goes is next, unless they say later. Under 👉, offer the last two of the
-  three as the options ("search goes", "icon goes") and name the first in a line under them.
+- **As many are now as the person wants.** However many there are, another one is made now with no question
+  and no warning, and none of the others goes for it.
 - **A name that could be two goals** ("fixes", with `fixes` and `pasta fixes` open): in a session in one of
   their repos it is that one, and anywhere else ask which.
 - **Changing it** is a swap of labels, never an edit of the issue's text:
-  1. Read the goals, and write down the new order of those that are now, three at most.
-  2. The first gets `now 1`, the second `now 2`, the third `now 3`, and a goal that has one of those and
-     is not among the three gets `next`, or none when it is to be later. Change only the issues whose `label` is another. That closes gaps
-     and doubles too.
+  1. Read the goals, and write down the new order of those that are now.
+  2. The first gets `now 1`, the second `now 2`, and so on to the last. One that is not now any more gets
+     `next`, or none when it is to be later. Change only the issues whose `label` is another. That closes
+     gaps and doubles too.
 
      ```sh
-     gh label create "now 1" -R <owner>/<repo> --color ff6fb5 --description "A goal the person is on: the first."     # "now 2": the second, "now 3": the third
+     gh label create "now 1" -R <owner>/<repo> --color ff6fb5 --description "A goal the person is on: the first."     # "now 2": the second, "now 3": the third, "now 4": number 4, and so on
      gh label create next -R <owner>/<repo> --color ff6fb5 --description "A goal that comes after the ones that are now."
      gh issue edit <n> -R <owner>/<repo> --add-label "now 1" --remove-label "<the label it had>"
      ```
@@ -191,7 +191,7 @@ it, or the yes to "Shall I start a goal for it?", is the yes for filing it.
    - **Not included:** what someone might take for granted that it covers.
    - **The short name:** one or two words, in small letters, that no other open goal has.
    - A vague goal has "Nothing named yet." under what is not included, and one sentence of theirs is enough.
-   - **Its place:** next, or now when they say so. A fourth that would be now: "Now, next and later".
+   - **Its place:** next, or now when they say so.
 5. **Show it whole, with its place, and file it on their yes** (a vague one is filed without this). The
    body has this form, and the two lines at its top are written exactly so: jackrabbit reads them.
 
@@ -256,8 +256,7 @@ it. Read the open goals first, the later ones too, and take the first of these t
    settle, and that no goal is after. This holds too when they only say that they want it, and ask for no
    issue. Only then ask, once, before anything is filed: "That is new, and fits none of your goals. Shall I
    start a goal for it, for next or for now?" Say the repo and the short name it would get, so that the yes is for
-   those too, and when three are now, that "for now" needs one of them to go. On a yes it is filed as a goal
-   ("Making one"): vague, in their words, unless they want to work it out at once. On a no there is no goal:
+   those too. On a yes it is filed as a goal ("Making one"): vague, in their words, unless they want to work it out at once. On a no there is no goal:
    an issue they had asked for is filed under none, and that is said. An idea they only mentioned is not
    filed.
 
@@ -371,8 +370,8 @@ line, and what to say when it is reached.
    owner than the goal's has that owner first (`someone/tofu #28`).
 4. **Say** that it is closed, and of what is still open under it, that each stays open as it is. The
    person may say "close them too" or "take them out": each on that word, for the ones they name. When it
-   was now, say which goals still are, and which are next: its place is free, and the person says what
-   takes it. Its label stays on it and means nothing: only an open goal has a place.
+   was now, say which goals still are, and which are next. Its label stays on it and means nothing: only an
+   open goal has a place.
 
-Reached by mistake: `gh issue reopen <n>`, on their word. It has the label it had. When that would make a
-fourth that is now, ask which one goes.
+Reached by mistake: `gh issue reopen <n>`, on their word. It has the label it had, so it may
+be now again: say its place.

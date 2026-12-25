@@ -71,8 +71,6 @@ BY = ("session", "releaser", "runner", "planner")
 # How many lanes run at once: the least, the usual and the most the dial takes.
 LEAST, USUAL, MOST = 1, 3, 5
 AT_ONCE = ("one", "two", "three", "four", "five")
-# So many goals are now at most.
-MOST_GOALS = 3
 # So many answers a question of the planner's offers at most: as many as there are goals to suggest.
 MOST_ANSWERS = 3
 # Who says what a lane runs on: the rule of its kind of agent, or the person for this lane alone.
@@ -108,7 +106,7 @@ is: its number is not its own until it starts.
 dial      how much may run at once. An object, so that a limit of another kind can stand beside:
   lanes     how many lanes: 1 to 5. 3 is the usual one.
 
-goals     the goals that are now, in their order, three at most. Each:
+goals     the goals that are now, in their order, as many as there are. Each:
   name      its short name ("search").
   issue     {"repo": "pasta", "number": 12}. How far it is stands on GitHub, and not here.
 
@@ -681,8 +679,6 @@ def check(board, numbered=True):
             if "issue" in goal:
                 _issue(errs, w + ".issue", goal["issue"])
     goals = _ids(errs, "goals", got["goals"], "name")
-    if len(got["goals"]) > MOST_GOALS:
-        errs.append("goals: %d are now, and %d is the most" % (len(got["goals"]), MOST_GOALS))
 
     for part in ("lanes", "left"):
         for i, lane in enumerate(got[part]):

@@ -169,7 +169,7 @@ numbers, their order and what they run on (`runs`).
 | Part | Holds | Put in | Taken out |
 |---|---|---|---|
 | `dial` | how many lanes run at once: 3 is the usual | when the person says another number | never |
-| `goals` | the goals the person is on now, in their order (`dev-goals`), three at most. Empty when there is none | when a goal is made now, or their order changes | when it is now no more, with its lanes in `left` in the same change |
+| `goals` | the goals the person is on now, in their order (`dev-goals`), as many as there are. Empty when there is none | when a goal is made now, or their order changes | when it is now no more, with its lanes in `left` in the same change |
 | `lanes` | the lanes the person picked | at the pick, before the first step starts | once its ended row was shown to the person |
 | `left` | all that is left in those goals, and not picked: also what has to wait, and why | when it is known: an item is filed under one of them, a goal is made now | when it is picked (it becomes a lane), or is nothing to do any more |
 | `asks` | the planner's own questions, each with one to three answers | when it asks | when the person answered |
@@ -438,7 +438,7 @@ turn. The first stands alone: with no goal now, none of the others is said. Of t
 | every place is taken, and only by lanes that wait for the person | under the table: "Nothing new is offered until one of the three that wait has landed: go to the tab of lane 1, lane 2 or lane 4." 🟠 has what each asks | |
 | every place is taken, and some of those lanes work | under the table: "No place is free: two work and one waits for you." With more under way than the dial says: "Four run, one of them beside lane 1 on your word, and the dial is at three." | |
 | places are free, and fewer can start than there are | under the table: how many can, and what the others wait for: "Nothing more can start now: the bar would collide with lane 3, and the release needs both first." What can be run anyway is named first, with "run the bar anyway". With nothing left at all: "Nothing is left to start in your goals." | |
-| a place is free and no lane that is left can start, so "go" would start nothing; or a goal was just reached. Only while fewer than three goals are now | under 💡: the first goal that is next, and how many of its lanes can start, those under way not counted, or that it is not worked out yet | `could`, id `next-goal`: "count now" |
+| a place is free and no lane that is left can start, so "go" would start nothing; or a goal was just reached. However many goals are now | under 💡: the first goal that is next, and how many of its lanes can start, those under way not counted, or that it is not worked out yet | `could`, id `next-goal`: "count now" |
 | everything under a goal that is now is done (`dev-goals` says when that is), a fixes goal too | under 💡: "Everything under the search goal is done, 5 of 5." | `could`, id `reached-search`: "the search goal is reached" |
 | a goal that is now is vague: no items and no plan | under 💡: "Away has nothing to start: it is not worked out yet." | `could`, id `plan-away`: "plan the away goal" |
 

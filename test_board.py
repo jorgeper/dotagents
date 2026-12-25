@@ -251,9 +251,12 @@ class Check(unittest.TestCase):
         self.refused(lambda b: b.update(dial=3), "dial: must be an object")
         self.refused(lambda b: b.pop("dial"), "dial is missing")
 
-    def test_three_goals_are_now_at_most_and_each_has_its_issue(self):
+    def test_as_many_goals_are_now_as_the_person_wants_and_each_has_its_issue(self):
         goal = {"name": "x", "issue": {"repo": "pasta", "number": 12}}
-        self.refused(lambda b: b["goals"].extend(dict(goal, name=n) for n in "abc"), "goals: 4 are now, and 3 is the most")
+        b = whole()
+        b["goals"].extend(dict(goal, name=n) for n in "abcdefghijk")
+        b["left"][1]["goal"] = "k"
+        self.assertEqual(board.check(b, numbered=False), [])
         self.refused(lambda b: b["goals"].append(dict(goal, name="paste")), "name paste is there twice")
         self.refused(lambda b: b["goals"][0].pop("issue"), "goals.paste: issue is missing")
         self.refused(lambda b: b["issues"].pop(), "goals.paste: names pasta #12, which is not in issues")

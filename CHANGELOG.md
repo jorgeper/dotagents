@@ -6,7 +6,7 @@ What changed for the people who use dotagents, newest first.
 
 ### Added
 
-- Say which goals you are on, to any session: "count now", "icon first", "fixes later". Three at most are now, in an order, and the others are next or later; the goals you have today are later until you say otherwise.
+- Say which goals you are on, to any session: "count now", "icon first", "fixes later". As many are now as you want, in an order, and the others are next or later; the goals you have today are later until you say otherwise.
 - "Show me my goals" gives the ones that are now, in order, then the next ones, and only counts the later ones.
 - A goal can have a plan: say "plan the away goal", and a session works out its lanes with you, in order, with which one needs another first and which would collide. One yes files the issues and writes the plan on the goal's issue.
 - "Show me the plan of the away goal" says what can start and what has to wait, and why.

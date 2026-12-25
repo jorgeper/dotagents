@@ -113,8 +113,9 @@ guide". Two lines it sends are the person's word, passed on:
   only."** Their word for a run, with what they see: "Run the search goal", below, from step 1, and with
   the goal ready the run is started at step 5 with no question in between, since the guide asked it. With a
   line open, start nothing, and send the guide what is open (`hc send <the guide> "The search goal does not
-  run yet: <the open lines>"`). Either way the planner's next answer says it under 📣, as news the person
-  did not ask this session for.
+  run yet: <the open lines>"`). Started, send it that: `hc send <the guide> "The search goal runs: <what
+  started by itself>"`. Either way the planner's next answer says it under 📣, as news the person did not ask
+  this session for.
 
 A session with the label `dev.review` (`<repo>/<slug>`), or in a tab called `review-<slug>`, is a
 reviewer (`reviewer.md`, beside this file): it sits in that item's worktree and is not the item's

@@ -275,9 +275,9 @@ it, or the yes to "Shall I start a goal for it?", is the yes for filing it.
    - **Not included:** what someone might take for granted that it covers.
    - **The short name:** one or two words, in small letters, that no other open goal has.
    - A vague goal has "Nothing named yet." under what is not included, and one sentence of theirs is enough.
-   - **Its place:** next, or now when they say so. When they did not say, it is asked at the end of the
-     stages (`stages.md`, stage 6), and the goal is filed as next until then.
-   - **Manual or a swarm:** asked when the goal is shown whole (`stages.md`, stage 2).
+   - **Its place:** next, or now when they say so. A session that leads them through the stages
+     (`stages.md`) files it with no place where they said none, and asks at stage 6.
+   - **Manual or a swarm:** a question of its own, once the goal is filed (`stages.md`, stage 2).
 5. **Show it whole, with its place, and file it on their yes** (a vague one is filed without this). The
    body has this form, and the two lines at its top are written exactly so: jackrabbit reads them.
 
@@ -298,8 +298,10 @@ it, or the yes to "Shall I start a goal for it?", is the yes for filing it.
    - <what it does not cover>
    ```
 
-   - `Run:` is what they answered at stage 2, and `manual` for a goal that was only noted. `Run: swarm`
-     says what the goal is meant for and starts nothing ("How a goal is run").
+   - `Run:` is `manual` for a goal that was only noted, or filed by a session that does not lead them
+     through the stages. One that does leaves the line out, and writes it with their answer at stage 2. A
+     goal with no such line is read as manual everywhere. `Run: swarm` says what the goal is meant for and
+     starts nothing ("How a goal is run").
    - The title is what the person is after, in a few words, as they would say it.
    - `## Plan` comes after these, once the goal is worked out (`plan.md`), and `## Decided ahead` before
      it, once the goal was interviewed (`interview.md`).

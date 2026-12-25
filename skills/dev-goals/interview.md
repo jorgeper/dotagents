@@ -76,7 +76,8 @@ counted, and what is dealt with on "enough".
 
    **The costly ones come first**, of every lane: someone who says "enough" after three has then answered
    what matters most. After them the others, lane by lane, in the plan's order. A question that hangs on
-   one they kept ("ask me") is kept with it, and not asked.
+   one they kept ("ask me") is kept with it, and not asked: it is said in the same line as the one it hangs
+   on, and is not counted by itself.
 
 **Not asked:** what is cheap to undo and what they would not notice. A name in the code, where a function
 lives, which of two libraries when the repo already has one, how a test is laid out. A session decides

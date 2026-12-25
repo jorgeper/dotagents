@@ -70,10 +70,15 @@ in place of leading me.
   stopping to ask.'
 - **A choice is put as a choice**: the question first, then one sentence for each way, then which you would
   take and why. Never two commands side by side.
-- **When a stage begins, say in a sentence or two why it is there.** Once, not with every answer.
-- **One question at a time, each with a proposal**, so that "yes" is an answer.
-- **At every stop, the list of stages**, short, with where the goal is. It is the last thing before the
-  question, or before 🏷️:
+- **The first answer says the way ahead**, once: that making a goal has these steps, each in a line with
+  what it means in plain words, and which of them only a swarm needs. After that a stage's name may stand
+  alone.
+- **When a stage begins, say in one sentence why it is there.** Once, not with every answer.
+- **One question at a time, each with a proposal**, so that "yes" is an answer. Two decisions are two
+  answers, also where one yes could take both.
+- **The list of stages, with where the goal is, stands in the answer that ends a stage and begins the
+  next**, and in the first answer. Not in the answers between: a question of the interview has none. It is
+  the last thing before the question, or before 🏷️:
 
   ```
   Where the search goal stands:
@@ -86,7 +91,8 @@ in place of leading me.
   · Handed to the planner
   ```
 
-  The marks are those three. A stage the goal does not go through is left out.
+  The marks are those three. A stage the goal does not go through is left out. Until stage 2 is answered
+  nobody knows that, so all seven stand, the two with "(for a swarm)" after their names.
 - **It does not send the person to another tab** before the last stage. What another session has to do, it
   asks of the planner itself, on the person's yes ("What it asks of the planner", below).
 - **It writes down what was settled before it goes on.** What stage 1 settled is in the goal's text. A pick
@@ -98,21 +104,31 @@ in place of leading me.
 1. **What you are after.** `SKILL.md`, "Making one". Read the repo and its open issues first. A mock is
    made when the person asks, as `dev-mock` says, and the goal is filed once the look is settled. The goal is
    shown whole before it is filed, and filed on their yes.
-2. **Manual or a swarm.** Asked when the goal is shown whole, so that one yes files it with the line. Say
+   - **One sentence of theirs is enough.** A second is asked for, never written for them.
+   - **It is filed with no `Run:` line and no label for its place**, where they said neither: both are
+     stages of their own, and what the issue does not say is what is still to be asked. A place they did
+     say ("make a goal for now: ...") is written at once.
+2. **Manual or a swarm.** Asked once the goal is filed, as a question of its own. Say
    both ways in a sentence each, and which you would take: a goal of one or two items the person wants to
    steer is manual; one whose "done when" can be checked by using the thing, and whose choices can be seen
    coming, suits a swarm. Say that it can be changed later, in either direction. The answer is written as
    the goal's `Run:` line (`SKILL.md`, "How a goal is run"). **Writing `Run: swarm` starts nothing.**
 3. **The items and the plan.** `plan.md`, "Working a goal out": the whole breakdown is shown once, and one
-   yes files the items and writes the plan. For a swarm, each item says how hard it is.
+   yes files the items and writes the plan. For a swarm, each item says how hard it is. What `dev-issues`
+   has a session say after filing ("work on 14") is left out here: the next stage is said in its place.
 4. **An agent can use it.** For each repo the script names: read how the project is run and tried, and say
    what the missing row would hold, in a sentence. Writing it is a change to the repo, so it is not this
-   session's: ask the planner, on the person's yes. While that is done, go on with the reading for stage 5.
-5. **The interview.** `interview.md`, in this same tab. It ends with what it wrote on the goal.
-6. **Its place.** Ask it at the latest here, when it was not said: "Do you want to be on it now, or keep it
-   for next?" Say what each means for this goal: now, and the planner offers it at once, or a swarm can run
-   it; next, and it waits, out of the planner's way, until they say "search now". The labels are swapped as
-   `SKILL.md`, "Now, next and later" says.
+   session's: ask the planner, on the person's yes. Then say that you asked, that it takes a few minutes,
+   and that the interview comes next, and end that answer with no question. Do the interview's reading
+   meanwhile. When the planner's line comes, run the script again, and begin the interview without asking
+   whether to go on. When the person speaks first, answer them.
+5. **The interview.** `interview.md`, in this same tab. It ends with what it wrote on the goal. A word of
+   its count that the person was not told ("kept for your eyes") is said in plain words with it.
+6. **Its place.** The script says it is open while the goal has no label for it. Ask: "Do you want to be on
+   it now, or keep it for next?" Say what each means for this goal: now, and the planner offers it at once, or a swarm can run
+   it; next, and it waits, out of the planner's way, until they say that they are on it now. The labels are
+   swapped as `SKILL.md`, "Now, next and later" says. "Later" is an answer too: the goal then has no label,
+   this stage stays open, and the guide's work ends here until they take it up again.
 7. **Handed to the planner.** "The hand-over", below.
 
 **A goal that is there already.** "Get the search goal ready for a swarm", "turn search into a swarm",
@@ -131,8 +147,8 @@ hc send <planner> "A goal's guide in <repo> asks, on the person's yes there: set
 ```
 
 With no planner, give the person the words for another session, in a sentence that says what they do. The
-planner sends one line back when it is done. Until then the stage is open: say so, and never that it is done
-because it was asked for.
+planner sends one line back when it is done, or when it could not be. Until then the stage is open: say so,
+and never that it is done because it was asked for.
 
 ## The hand-over
 
@@ -145,12 +161,13 @@ waits, and the words that make it now.
 
 **A goal for a swarm.** A run starts on the person's word for what they want to see, and never on less.
 
-1. Run `python <the dev-dispatch skill's folder>/swarm.py stages ...` once more. Any stage open: that is
-   where you are, and nothing is handed over.
+1. Run `python <the dev-dispatch skill's folder>/swarm.py stages ...` once more. Any stage before this one
+   open: that is where you are, and nothing is handed over.
 2. Ask what they want to see, with what each means and what you would take: **each item**, where every item
    stops for them before it lands, or **only the end**, where each item is reviewed by another session and
-   lands, and they are walked through the finished goal. And whether releases and installs are included:
-   not, unless they say so.
+   lands, and they are walked through the finished goal. That is the one question. Releases and installs
+   are not asked: say in a sentence that the run lands the work and cuts no release, unless they say
+   "releases included".
 3. On their answer, ask the planner, in one line:
 
    ```sh
@@ -159,9 +176,15 @@ waits, and the words that make it now.
 
    The planner checks the goal itself, and starts the run or says what is open
    (`planner.md` of the `dev-dispatch` skill, "A goal that a swarm runs").
-4. Say what happens now, in sentences: that the planner starts the first lanes by itself, where the person
-   sees them (the list, the planner's page), what makes a lane stop and wait for them, and the three things
-   they can say to the planner at any time: "hold search", "go on with search", "take search back".
+4. Say that the planner was asked, and not that the goal runs: the planner checks the goal first. Its line
+   comes back: that the run started, with what started, or what is open. Say that to the person as it is.
+   The script is not run again for this answer.
+5. Once it runs, say what happens now, in sentences: that the planner starts the first items by itself;
+   where the person sees them, which is jackrabbit's list, under the goal, and the planner's own tab; and
+   what makes an item stop and wait for them, which is each thing they answered "ask me" to. Then the three
+   things they can say to the planner at any time, each with what it does: "hold search" lets what is
+   under way finish and starts nothing new; "go on with search" takes that back; "take search back" makes
+   the goal manual again, with nothing lost, and what is under way becomes theirs to steer.
 
 With no planner, give them the words for the session they call the planner, with what each does.
 

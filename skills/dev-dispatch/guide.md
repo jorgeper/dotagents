@@ -25,8 +25,8 @@ person never asks for "a guide": they say what they want of a goal.
 A goal the person only wants noted ("just note it", "for later") gets no guide: whoever was asked files it
 at once (`dev-goals`, "Making one").
 
-1. **Is there one already?** A terminal whose label `dev.goal` names this goal (`hc list --json`, or the
-   tabs in `herdr-app ls`): say which tab it is, and that the person can go on there. Open no second one.
+1. **Is there one already?** A terminal whose label `dev.goal` names this goal (`hc ls`, which prints JSON
+   when it is piped): say which tab it is, and that the person can go on there. Open no second one.
    One whose session has ended is closed first, and a new one opened: it goes on from where the goal stands.
 2. **The folder:** the main checkout of the goal's repo, `<the folder in ~/.config/dev/home>/<its name>`.
    Not there: say so, and stop.

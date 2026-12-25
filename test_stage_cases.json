@@ -64,6 +64,32 @@
    }
   },
   {
+   "name": "A goal that was just filed by its guide",
+   "why": "It has no Run line and no place yet: what the issue does not say is what is still to be asked. Who builds it is asked first.",
+   "goal": {
+    "repo": "pasta",
+    "number": 12,
+    "state": "OPEN",
+    "body": "Short name: search\n\n## What I am after\n\nI can find an old paste again.\n\n## Done when\n\n- I type three letters and see the paste.\n- I can search by a day.\n\n## Not included\n\n- Searching pictures.\n",
+    "labels": [
+     "goal"
+    ],
+    "items": []
+   },
+   "board": null,
+   "proven": {},
+   "at": "run",
+   "states": {
+    "after": "done",
+    "run": "open",
+    "plan": "open",
+    "proven": "none",
+    "interview": "none",
+    "place": "open",
+    "handed": "open"
+   }
+  },
+  {
    "name": "A manual goal with one item needs no plan",
    "why": "One item has no order to say.",
    "goal": {

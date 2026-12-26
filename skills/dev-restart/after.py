@@ -153,14 +153,15 @@ def seconds(stamp):
 
 
 def kind_of(labels):
-    """The kinds of first words that a session with these labels may have had."""
+    """The kinds of first words that a session with these labels may have had, the likelier first."""
     if labels.get("dev.review"):
         return ("reviewer",)
     if labels.get("dev.try"):
         return ("tester",)
     if labels.get("dev.think"):
-        # A goal's guide is a thinker by that label, and has the label of its goal too (guide.md).
-        return ("guide",) if labels.get("dev.goal") else ("thinker",)
+        # A goal's guide is a thinker by that label, and has the label of its goal too (guide.md). But a thinker may be
+        # attached to a goal, and a guide taken off its own (thinker.md, "Its goal"): its first words stay.
+        return ("guide", "thinker") if labels.get("dev.goal") else ("thinker", "guide")
     if labels.get("dev.walk"):
         return ("walkthrough",)
     return ("releaser", "runner") if labels.get("dev.run") else ("",)
@@ -206,9 +207,8 @@ def session_id(path):
     return os.path.basename(path)[:-len(".jsonl")]
 
 
-def found_in(terminal, when, kept, listed, others, thinkers=0):
-    """The Found, of a terminal that came back as a shell at when. others: how many more were lost in its folder.
-    thinkers: how many plain thinkers were lost there."""
+def found_in(terminal, when, kept, listed, others):
+    """The Found, of a terminal that came back as a shell at when. others: how many more were lost in its folder."""
     said = kept.get(terminal["address"])
     if said:
         paths = restart.records("*", glob.escape(said[1]))
@@ -226,16 +226,16 @@ def found_in(terminal, when, kept, listed, others, thinkers=0):
             modified(p) > when and (session_id(p) not in open_now or first(p)[2] > when) for p in paths):
         return Found(None, "", True)
     # What it did last is from after the terminal was made, and from before it was lost.
-    def at_the_time(paths):
-        return [p for p in paths if (terminal.get("created_ms") or 0) / 1000 <= modified(p) <= when
-                and session_id(p) not in open_now]
-    paths = at_the_time(paths)
-    if not paths and labels.get("dev.think") and labels.get("dev.goal"):
-        # No guide's conversation: it may be a thinker that was attached to its goal later (thinker.md, "Its goal").
-        paths, others = at_the_time(in_folder(terminal.get("cwd"), ("thinker",))), others + thinkers
+    paths = [p for p in paths if (terminal.get("created_ms") or 0) / 1000 <= modified(p) <= when
+             and session_id(p) not in open_now]
     if paths and others:
         return Found(None, "one of %d conversations of its folder, where %d tabs were lost" % (len(paths), others + 1), False)
     note = "the newest of %d conversations of its folder" % len(paths) if len(paths) > 1 else ""
+    if labels.get("dev.think"):
+        # A guide's words for one that has a goal, and a thinker's for one that has none, before the newest.
+        kinds = [first(p)[0] for p in paths]
+        if len(set(kinds)) > 1:
+            paths, note = [paths[kinds.index(kind_of(labels)[0])]], "a guess: %d conversations of its folder may be its own" % len(paths)
     return Found(paths[0] if paths else None, note, False)
 
 
@@ -289,7 +289,7 @@ def lost(again, terminals, listed, kept):
         elif harness:
             note = restart.NAMES.get(harness, harness)
         elif not over:
-            found = found_in(t, when, kept, listed, kinds[place(t)] - 1, kinds[place(t)[0], ("thinker",)])
+            found = found_in(t, when, kept, listed, kinds[place(t)] - 1)
             if found.since or not (found.path or holds(labels)):
                 continue   # a session was here since, or nothing says that there ever was one
             note = found.note
@@ -301,7 +301,8 @@ def lost(again, terminals, listed, kept):
 
 
 def place(terminal):
-    return restart.slashes(terminal.get("cwd")).lower(), kind_of(terminal.get("labels") or {})
+    """What two that were lost have the same of when the conversation of one may be the other's."""
+    return restart.slashes(terminal.get("cwd")).lower(), tuple(sorted(kind_of(terminal.get("labels") or {})))
 
 
 # ---- what is said ----

@@ -247,8 +247,7 @@ class NotBack(Case):
         self.conversation("guide", said("You are a goal's guide, as guide.md of the dev-dispatch skill says: read it first"), TOOL)
         self.assertEqual("claude --resume guide", self.one(self.terminal("t1", dev_think="almanac", dev_goal="almanac/12")).typed)
         self.assertEqual("claude --resume x", self.one(self.terminal("t1", dev_item="r/a")).typed)
-        # A thinker in the same folder is not taken for the guide, nor the guide for it.
-        self.assertEqual("", self.one(self.terminal("t1", dev_think="almanac")).typed)
+        # With both kinds in the folder each is taken for what its labels say, and said to be a guess.
         self.conversation("think", said("You are a thinker, as thinker.md of the dev-dispatch skill says: read it first"), TOOL, at=LOST - 10)
         self.assertEqual("claude --resume think", self.one(self.terminal("t1", dev_think="almanac")).typed)
         self.assertEqual("claude --resume guide", self.one(self.terminal("t1", dev_think="almanac", dev_goal="almanac/-")).typed)
@@ -257,14 +256,25 @@ class NotBack(Case):
                              "You are a goal's guide, as", "You are the walkthrough of the search goal", "You are a thinker, as",
                              "You are the walkthrough.", ))))
 
-    def test_a_thinker_that_was_attached_to_a_goal_is_found_by_a_thinkers_first_words(self):
+    def test_a_thinker_attached_to_a_goal_and_a_guide_taken_off_keep_their_first_words(self):
+        thinker = said("You are a thinker, as thinker.md of the dev-dispatch skill says: read it first")
         attached = self.terminal("t1", dev_think="almanac", dev_goal="almanac/12")
-        self.conversation("think", said("You are a thinker, as thinker.md of the dev-dispatch skill says: read it first"), TOOL)
-        self.assertEqual("claude --resume think", self.one(attached).typed)
-        # With a plain thinker lost beside it, which of the two that conversation is of is not guessed.
-        got = self.lost(attached, self.terminal("t2", dev_think="almanac"))
-        self.assertEqual("", got[0].typed)
-        self.assertIn("where 2 tabs were lost", got[0].note)
+        plain = self.terminal("t2", dev_think="almanac")
+        self.conversation("think", thinker, TOOL)
+        self.assertEqual(("claude --resume think", ""), (self.one(attached).typed, self.one(attached).note))
+        # Two that were lost there, whichever kind: not guessed, for either.
+        self.conversation("other", thinker, TOOL)
+        for got in self.lost(attached, plain):
+            self.assertEqual(("", "one of 2 conversations of its folder, where 2 tabs were lost"), (got.typed, got.note))
+        # An older guide whose tab was closed: a guide's words are likelier, and it is said that it is a guess.
+        self.conversation("guide", said("You are a goal's guide, as guide.md of the dev-dispatch skill says"), TOOL, at=LOST - 60)
+        got = self.one(attached)
+        self.assertEqual("claude --resume guide", got.typed)
+        self.assertIn("a guess: 3 conversations", got.note)
+
+    def test_a_guide_that_was_taken_off_its_goal_is_found(self):
+        self.conversation("guide", said("You are a goal's guide, as guide.md of the dev-dispatch skill says"), TOOL)
+        self.assertEqual("claude --resume guide", self.one(self.terminal("t1", dev_think="almanac")).typed)
 
     def test_the_first_words_of_a_guide_and_a_walkthrough_are_those_that_are_given(self):
         folder = HERE / "skills" / "dev-dispatch"

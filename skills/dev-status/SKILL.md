@@ -29,7 +29,7 @@ git -C <main> fetch --prune origin            # so "pushed" is true as of now
 | **Landed, not removed** | worktrees and local `work/*` branches with nothing past their `<base>` (`git branch --merged <base>`). A `goal/*` branch is never one, also with nothing past `main` | there is any |
 | **Worktree folders with no worktree** | folders under the **Worktrees** row's folder that `git worktree list` does not name | there is any |
 | **Goals** | the open goals and how far each is (`dev-goals`, "The goals, and how far each is": one call). Of those, the ones that live in this repo or have an item in it. One that is later is only counted | there is any |
-| **Issues left open** | open issues, but those labelled `built`, that commits on `main` name: `gh issue list --state open --json number,title`, then `git log --oneline -E --grep "#<n>\b" main` | there is any |
+| **Issues left open** | open issues, but those labelled `built`, that commits on `main` name: `gh issue list --state open --json number,title`, then `branches.py refs <main> main <n>` | there is any |
 | **Released** | the newest version tag and its date, and how many commits and lines under `## Unreleased` `main` has since | always |
 | **Installed** | what the **Install** row's command says is installed. For a Space Monkey app (its `package.json` depends on `spacemonkey`), what `spacemonkey-install` says is running (`<app> about --json`, or `build` in `~/.<app>/install.json`) | the section has an **Install** row, or the repo is a Space Monkey app |
 

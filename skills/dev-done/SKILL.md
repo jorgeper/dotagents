@@ -145,8 +145,9 @@ is done. Landing one alone means splitting its commits out, and only when they a
    gh issue close <n> --comment "<the comment>"
    ```
 
-   **The comment's last line is a mark**, also on an issue that stays open: `<!-- dev-done on=<base> commit=<the commit, short> -->`.
-   A swarm's program reads it to know that the item landed, once the worktree is gone. It is written for a landing and for nothing else.
+   **The comment's last line is a mark**, also on an issue that stays open: `<!-- dev-done item=<slug> on=<base> commit=<the commit, short> -->`.
+   A swarm's program reads it to know that the item landed, once the worktree is gone. `<slug>` is the name of the worktree that landed, also
+   on an issue that its commits only name: that issue's own item did not land by it. It is written for a landing and for nothing else.
 
    An issue that this item plainly does not finish (the person said so, or the issue asks for more than
    was built) gets the comment and stays open: say which, and what is left. An issue in another repo is

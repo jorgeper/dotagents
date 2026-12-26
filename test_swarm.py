@@ -105,6 +105,9 @@ class World(object):
             if argv[1] == "read":
                 return (0, self.screens[argv[2]]) if argv[2] in self.screens else (1, "")
             if argv[1] == "send":
+                # hc types nothing at a question of a session's harness.
+                if ((self.sessions.get(argv[2]) or {}).get("status") or {}).get("state") == "blocked":
+                    return 1, "%s is blocked" % argv[2]
                 self.sent.append((argv[2], argv[3]))
                 return 0, ""
             if argv[1] == "label":
@@ -394,12 +397,11 @@ class Rules(unittest.TestCase):
 
     def test_the_mark_of_a_landing_is_the_one_that_dev_done_writes(self):
         text = (HERE / "skills" / "dev-done" / "SKILL.md").read_text(encoding="utf-8")
-        for words in (re.search(r"`(<!-- dev-done [^`]*-->)`", text).group(1), re.search(r'"(Built, and on `goal/[^"]*)"', text).group(1)):
-            self.assertTrue(swarm.LANDED.search(words), words)
+        self.assertEqual(swarm.LANDED.findall(re.search(r"`(<!-- dev-done [^`]*-->)`", text).group(1)), ["<slug>"])
 
     def test_no_rule_reads_the_issues_of_a_commit_by_itself(self):
         for path in (HERE / "skills").rglob("*.md"):
-            self.assertNotRegex(path.read_text(encoding="utf-8"), r"grep[^\n]*Refs", str(path))
+            self.assertNotRegex(path.read_text(encoding="utf-8"), r"grep[^\n]*(Refs|#<n>)", str(path))
 
     def read(self, *name):
         with io.open(os.path.join(str(HERE), "skills", *name), encoding="utf-8") as f:
@@ -1076,7 +1078,7 @@ class OnlyOnce(InAWorld):
         self.assertEqual(swarm.branches.refs(str(self.work("kiln-3-tidy"))), ["someone/kiln#3"])
         self.git("merge", "-q", "--ff-only", "work/kiln-3-tidy", cwd=self.work("goal-search"))
         # It stays open, and has the comment of a landing.
-        self.world.issue("someone/kiln/3", comment="Tidied, and checked.\n\n<!-- dev-done on=goal/search commit=1a2b3c4 -->")
+        self.world.issue("someone/kiln/3", comment="Tidied, and checked.\n\n<!-- dev-done item=kiln-3-tidy on=goal/search commit=1a2b3c4 -->")
         self.gone("kiln-3-tidy", "t41")
         swarm.tick(now=1060)
         self.assertEqual((self.lane("tidy")["state"], self.tabs().count("kiln-3-tidy")), ("ended", 1))
@@ -1144,12 +1146,15 @@ class OnlyOnce(InAWorld):
         self.run_goal()
         swarm.tick()
         lane, path = self.lane("box"), "someone/almanac/14"
-        built = "Built, and on `goal/search` in 1a2b3c4: not on `main` yet."
+        built = "Built, and on `goal/search` in 1a2b3c4: not on `main` yet.\n\n<!-- dev-done item=14-box on=goal/search commit=1a2b3c4 -->"
         day = 24 * 3600
         for want, more in ((False, {}), (True, {"labels": ["Built"]}), (True, {"state": "closed", "reason": "completed"}), (True, {"state": "closed"}),
                            (False, {"state": "closed", "reason": "not_planned"}), (False, {"state": "closed", "reason": "completed", "at": time.time() - day}),
                            (True, {"comment": built}), (False, {"comment": built, "at": time.time() - day}), (False, {"comment": built, "by": "NONE"}),
-                           (False, {"comment": "Nothing is built yet"}), (True, {"comment": "Half of it.\n\n<!-- dev-done on=main commit=1a2b3c4 -->"})):
+                           (False, {"comment": "Nothing is built yet"}),
+                           # Built in a worktree that somebody made for it, and one of another item, whose commit names this one too.
+                           (True, {"comment": "Half of it.\n\n<!-- dev-done item=14-find on=main commit=1a2b3c4 -->"}),
+                           (False, {"comment": built.replace("14-box", "15-dates")})):
             self.world.issues.clear()
             self.world.comments.clear()
             self.world.issue(path, **more)
@@ -1157,7 +1162,7 @@ class OnlyOnce(InAWorld):
 
     def test_a_fix_that_did_not_land_is_no_landing(self):
         # The box was built the day before, did not work after all, and its label is off again.
-        self.world.issue("someone/almanac/14", comment="Built, and on `goal/search` in 1a2b3c4: not on `main` yet.", at=time.time() - 24 * 3600)
+        self.world.issue("someone/almanac/14", comment="Built.\n\n<!-- dev-done item=14-box on=goal/search commit=1a2b3c4 -->", at=time.time() - 24 * 3600)
         self.run_goal()
         swarm.tick(now=1000)
         self.gone("14-box", "t41")
@@ -1209,10 +1214,13 @@ class OnlyOnce(InAWorld):
         folder = swarm.slash(str(self.work("14-box")))
         lane = dict(self.board()["left"][0], number=1)
 
+        def at_work(at):
+            return (swarm.at_work_on(self.board(), str(self.main), lane, at)[0] or ("",))[0]
+
         def who(at=folder, **more):
             self.world.sessions = {"t5": self.world.sessions["t5"]}
             self.world.session("t33", **more)
-            return (swarm.at_work_on(lane, at)[0] or ("",))[0]
+            return at_work(at)
         # By the folder it stands in, also deeper, or by what its labels say.
         self.assertEqual(who(state="done", cwd=folder.replace("/", os.sep)), "t33")
         self.assertEqual(who(state="done", cwd=folder + "/src"), "t33")
@@ -1228,10 +1236,35 @@ class OnlyOnce(InAWorld):
         for labels, want in (({}, ""), ({"dev.item": "almanac/14-box"}, "t33")):
             who(cwd=folder, labels=labels)
             self.world.sessions["t33"].update(status=None, foreground={"name": "pwsh"})
-            self.assertEqual((swarm.at_work_on(lane, folder)[0] or ("",))[0], want)
+            self.assertEqual(at_work(folder), want)
         with self.failing(lambda argv: argv[:2] == ["hc", "ls"]):
             with self.assertRaises(swarm.NotKnown):
-                swarm.at_work_on(lane, folder)
+                at_work(folder)
+        # One of another computer counts by its label, and never by its folder.
+        for labels, want in (({}, ""), ({"dev.item": "almanac/14-box"}, "mac/t9")):
+            self.world.sessions = {"t5": self.world.sessions["t5"]}
+            self.world.session("mac/t9", state="done", cwd=folder, labels=labels)
+            self.assertEqual((at_work(folder), at_work("")), (want, want))
+
+    def test_an_issue_that_somebody_took_on_in_the_worktree_of_another(self):
+        self.run_goal()
+        self.git("worktree", "add", "-q", "-b", "work/22-foo", str(self.work("22-foo")), "main")
+        self.git("commit", "-q", "--allow-empty", "-m", "mine\n\nRefs #22, #14", cwd=self.work("22-foo"))
+        self.world.session("t33", state="done", labels={"dev.items": "almanac/22-foo"})
+        swarm.tick()
+        self.assertEqual((self.tabs(), self.lane("box")["needs"]), (["15-dates"], "a session is at work on it already, in t33 (almanac/22-foo)"))
+
+    def test_a_commit_of_another_lane_that_names_the_issue_holds_nothing(self):
+        b = almanac()
+        b["dial"]["swarm"] = 1
+        self.run_goal("the end", b)
+        swarm.tick(now=1000)
+        self.git("commit", "-q", "--allow-empty", "-m", "leaves room for the dates\n\nRefs #14 and #15", cwd=self.work("14-box"))
+        b = self.board()
+        b["dial"]["swarm"] = 2
+        self.write(b)
+        swarm.tick(now=1060)
+        self.assertEqual(self.tabs(), ["14-box", "15-dates"])
 
     # ---- started over
 
@@ -1269,6 +1302,86 @@ class OnlyOnce(InAWorld):
         self.world.session("t41", state="done", labels=self.world.sessions["t41"]["labels"])
         swarm.tick(now=1180)
         self.assertEqual((self.live(), [to for to, _ in self.world.sent]), (["t43"], ["t41", "t5", "t5"]))
+
+    def test_what_one_that_is_waited_for_does_with_the_item_is_seen(self):
+        for lands in (True, False):
+            self.doCleanups()
+            self.setUp()
+            self.run_goal()
+            swarm.tick(now=1000)
+            self.over()
+            swarm.tick(now=1060)
+            # Its label is on the issue before its worktree is gone: it is not stopped in the middle of its landing.
+            if lands:
+                self.world.issue("someone/almanac/14", labels=["built"])
+                self.assertEqual((swarm.tick(now=1080)[0], self.lane("box")["state"]), ([], "running"))
+                self.land("box", 14)
+            else:
+                self.gone("14-box", "t41")
+            said = swarm.tick(now=1120)[0]
+            self.assertEqual(self.tabs().count("14-box"), 1)
+            if lands:
+                self.assertIn("Lane 1 (the search box) landed.", said)
+                self.assertEqual((self.lane("box")["state"], self.board()["goals"][0]["landed"]), ("ended", [{"repo": "almanac", "number": 14}]))
+            else:
+                self.assertEqual(self.lane("box")["needs"], swarm.NOTHING_LEFT)
+                swarm.change("over", "1")
+                swarm.tick(now=1180)
+                self.assertEqual(self.tabs().count("14-box"), 2)
+
+    def test_one_at_a_question_of_its_harness_is_told_once_it_is_past_it(self):
+        self.run_goal()
+        swarm.tick(now=1000)
+        labels = self.world.sessions["t41"]["labels"]
+        self.world.session("t41", state="blocked", labels=labels)
+        self.over()
+        swarm.tick(now=1060)
+        self.assertEqual([to for to, _ in self.world.sent], ["t5"])
+        self.assertIn("at a question of its harness, and is told once that is answered", self.told()[0])
+        self.world.session("t41", state="working", labels=labels)
+        swarm.tick(now=1120)
+        swarm.tick(now=1180)
+        self.assertEqual(([to for to, _ in self.world.sent], self.tabs().count("14-box")), (["t5", "t41"], 1))
+        self.world.session("t41", state="done", labels=labels)
+        swarm.tick(now=1240)
+        self.assertEqual((self.live(), [to for to, _ in self.world.sent]), (["t43"], ["t5", "t41", "t5"]))
+
+    def test_one_whose_round_was_cut_off_after_it_was_written_is_not_given_back(self):
+        self.run_goal()
+        took, remember, dead = swarm.took, swarm.remember, []
+
+        def cut(*x):
+            took(*x)
+            dead.append(1)
+            raise KeyboardInterrupt()
+        with patch.object(swarm, "took", cut), patch.object(swarm, "remember", lambda state: None if dead else remember(state)):
+            with self.assertRaises(KeyboardInterrupt):
+                swarm.tick(now=1000)
+        self.assertIn("box", swarm.remembered()["opened"])
+        swarm.tick(now=1060)
+        self.world.session("t41", state="done", labels=self.world.sessions["t41"]["labels"])
+        self.over()
+        swarm.tick(now=1120)
+        self.assertEqual((self.lane("box")["terminal"], len(self.live())), (self.world.opened[-1]["terminal"], 1))
+        self.assertNotEqual(self.lane("box")["terminal"], "t41")
+
+    def test_a_walkthrough_that_is_started_over_leaves_one_too(self):
+        b = almanac()
+        b["left"] = [item("box", "the search box", 14)]
+        self.run_goal("the end", b)
+        swarm.tick(now=1000)
+        self.land("box", 14)
+        self.world.session("t41", gone=True)
+        swarm.tick(now=1060)
+        was = self.lane("walk-search")
+        self.world.session(was["terminal"], state="done", labels=self.world.sessions[was["terminal"]]["labels"])
+        swarm.change("set", "lanes.%d.state" % was["number"], "stopped", "lanes.%d.needs" % was["number"], swarm.TWICE)
+        swarm.change("over", str(was["number"]))
+        swarm.tick(now=1120)
+        there = [address for address, got in self.world.sessions.items() if got["labels"].get("dev.walk") and got["exit_code"] is None]
+        self.assertEqual((there, len([to for to, _ in self.world.sent if to == was["terminal"]])), ([self.lane("walk-search")["terminal"]], 1))
+        self.assertNotEqual(there, [was["terminal"]])
+        self.assertIn("its tab can be closed", self.told()[-1])
 
     def test_nothing_is_typed_into_the_shell_of_one_that_is_started_over(self):
         self.run_goal()
@@ -1404,7 +1517,12 @@ class AnyOrder(InAWorld):
             return real(argv, cwd, wait)
 
         def happens(lane):
-            address, name = lane["terminal"], "%d-%s" % (lane["issues"][0]["number"], lane["id"])
+            name = "%d-%s" % (lane["issues"][0]["number"], lane["id"])
+            # A lane that is started over waits for the session it had, which goes on meanwhile.
+            address = lane.get("terminal") or next((a for a, got in self.world.sessions.items() if got["exit_code"] is None and
+                                                    got["labels"].get("dev.item") == "almanac/" + name), None)
+            if not address:
+                return
             got, folder = self.world.sessions[address], self.root / "src" / "almanac-work" / name
             turns[address] = turns.get(address, 3) + 1
             keep = dict(turn=turns[address], labels={k: v for k, v in got["labels"].items() if k != "dev.waits"})
@@ -1457,7 +1575,7 @@ class AnyOrder(InAWorld):
                     if lane["state"] == "stopped" and r.random() < 0.4:
                         swarm.change("over", str(lane["number"]))
                         dropped.discard(lane["id"])
-                    elif lane.get("terminal"):
+                    else:
                         happens(lane)
         return wrong, k
 

@@ -50,7 +50,7 @@ Newest first. One row per issue, nothing wrapped onto a second line where it can
   |---|---|
   | `in progress` and the worktree's name | a `work/*` branch's commits name it |
   | `built`, and where ("built, on goal/search") | open, with the label `built`: it is on the branch of its goal, and not on `main` (`branch.md` of the `dev-goals` skill) |
-  | `built in part` | open, and commits on `main` name it: `git log --oneline -E --grep "#<n>\b" main` |
+  | `built in part` | open, and commits on `main` name it: `python <the dev-dispatch skill's folder>/branches.py refs <main> main <n>` |
   | `goal`, its place and how far it is ("goal, now: 2 of 5") | the label `goal`: its `place`, `done` and `of` in the one call of `dev-goals` |
   | `bug` | the label |
   | `open` | none of the above |

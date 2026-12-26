@@ -80,7 +80,7 @@ nothing else. "Land it" there is their "it is done".
   one has landed. Look when the planner says so, and always before landing:
 
   ```sh
-  git log --oneline -E --grep 'Refs #<n>([^0-9]|$)' HEAD..<base>   # <n>: the other item's issue. A line: it has landed, and is not in here yet
+  python <this folder>/branches.py refs . HEAD..<base> <n>   # <n>: the other item's issue. A line: it has landed, and is not in here yet
   ```
 
   Nothing there: go on, there is nothing to take in. Otherwise build what you are at to a commit, read what the
@@ -228,6 +228,9 @@ which.
 - **A message from the program that fills the run's places** says that this session stopped without a word:
   go on with the steps that are left. When the session waits for the person, say so again under 👉, with
   the mark that it waits, so that the lane is seen to wait.
+- **Told by that program that the item is started over**, since another session goes on with it: this session holds the item
+  no more. Change nothing in the worktree from then on, start nothing, land nothing and send the planner nothing: say in one
+  line that you stopped. The planner says that the tab can be closed.
 
 ## A lane of a night
 

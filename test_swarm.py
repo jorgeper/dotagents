@@ -2,6 +2,7 @@ import importlib.util
 import io
 import json
 import os
+import random
 from pathlib import Path
 import re
 import shutil
@@ -69,13 +70,29 @@ class World(object):
         self.sent, self.opened, self.labels, self.spaces = [], [], [], [{"id": "sp1", "name": "almanac"}]
         self.refuse_tab = False
         self.n = 40
+        # What GitHub has of an issue, by its owner, repo and number. One that nothing is said of is open.
+        self.issues, self.comments = {}, {}
 
-    def session(self, address, state="working", waits=False, gone=False, argv=None, turn=3, msg="", labels=None):
+    def issue(self, path, state="open", labels=(), reason=None, comment=None, by="OWNER", at=None):
+        """Something happened to an issue ("someone/almanac/14") now, or at a time."""
+        at = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(at))
+        self.issues[path] = {"state": state, "state_reason": reason, "closed_at": at if state == "closed" else None, "labels": [{"name": x} for x in labels]}
+        if comment:
+            self.comments.setdefault(path, []).append({"body": comment, "author_association": by, "created_at": at})
+
+    def github(self, path):
+        m = re.match(r"^repos/([^/]+)/([^/]+)/issues/(\d+)(/comments\?per_page=100&since=(\S+))?$", path)
+        key = "/".join(m.groups()[:3])
+        if m.group(4):
+            return 0, json.dumps([x for x in self.comments.get(key, []) if x["created_at"] >= m.group(5)])
+        return 0, json.dumps(self.issues.get(key, {"state": "open", "state_reason": None, "closed_at": None, "labels": []}))
+
+    def session(self, address, state="working", waits=False, gone=False, argv=None, turn=3, msg="", labels=None, cwd=None):
         """`waits`: the turn it wrote in its label before it stopped, or True for one turn before this one."""
         label = dict(labels or {}, **({} if waits is False else {"dev.waits": str(turn - 1 if waits is True else waits)}))
         self.sessions[address] = {"address": address, "state": "live", "exit_code": 1 if gone else None, "finished_ms": None, "turn": turn,
                                   "status": {"app": "claude-code", "state": state, "msg": msg}, "labels": label,
-                                  "foreground": {"argv": argv or []}}
+                                  "foreground": {"argv": argv or []}, "cwd": cwd or (self.sessions.get(address) or {}).get("cwd")}
 
     def run(self, argv, cwd=None, wait=None):
         if argv[0] == "hc":
@@ -93,30 +110,39 @@ class World(object):
             if argv[1] == "label":
                 self.labels.append((argv[2], argv[3:]))
                 if argv[2] in self.sessions:
-                    self.sessions[argv[2]]["labels"].update(dict(x.split("=", 1) for x in argv[3:]))
+                    has = self.sessions[argv[2]]["labels"]
+                    has.update(dict(x.split("=", 1) for x in argv[3:]))
+                    # One that is set to nothing is taken off.
+                    self.sessions[argv[2]]["labels"] = {k: v for k, v in has.items() if v}
                 return 0, ""
             if argv[1] == "ls":
-                # As the terminal app lists them: those with the label asked for, the status as its one word.
-                name, value = argv[argv.index("--label") + 1].split("=", 1)
-                return 0, json.dumps({"terminals": [dict({k: v for k, v in s.items() if k != "foreground"}, status=(s["status"] or {}).get("state"), agent=(s.get("foreground") or {}).get("name"))
-                                                     for s in self.sessions.values() if s["labels"].get(name) == value]})
+                # As the terminal app lists them: only the live ones, those with the label asked for, the status as its
+                # one word, and no labels.
+                name, value = argv[argv.index("--label") + 1].split("=", 1) if "--label" in argv else ("", None)
+                return 0, json.dumps({"terminals": [dict({k: v for k, v in s.items() if k not in ("foreground", "labels")}, status=(s["status"] or {}).get("state"),
+                                                         agent=(s.get("foreground") or {}).get("name"))
+                                                     for s in self.sessions.values() if s["exit_code"] is None and (not name or s["labels"].get(name) == value)]})
         if argv[0] == "herdr-app":
             if argv[1] == "ls":
-                return 0, json.dumps({"spaces": self.spaces})
+                return 0, json.dumps({"spaces": [dict(space, tabs=space.get("tabs", []) + [
+                    {"name": tab.get("--tab") or tab["--name"], "terminals": [{"terminal": tab["terminal"]}]} for tab in self.opened if tab["in"] == space["id"]])
+                    for space in self.spaces]})
             if self.refuse_tab:
                 return 1, json.dumps({"error": "the window is not open"})
             self.n += 1
             address = "t%d" % self.n
             got = dict(zip(argv[3::2], argv[4::2]))
-            self.opened.append(dict(got, command=argv[2], terminal=address))
-            self.session(address, argv=json.loads(got["--argv"]) + ([got["--task"]] if "--task" in got else []))
+            if argv[2] == "space.new":
+                self.spaces.append({"id": "sp%d" % self.n, "name": got["--name"]})
+            self.opened.append(dict(got, command=argv[2], terminal=address, **{"in": got.get("--space") or self.spaces[-1]["id"]}))
+            self.session(address, cwd=got["--folder"], argv=json.loads(got["--argv"]) + ([got["--task"]] if "--task" in got else []))
             return 0, json.dumps({"pane": "p1", "terminal": address})
         if argv[0] == "gh":
-            return 0, GOAL
+            return self.github(argv[2]) if argv[1] == "api" and argv[2].startswith("repos/") else (0, GOAL)
         return swarm_run(argv, cwd, wait)
 
 
-swarm_run = swarm.run
+swarm_run, owner_of = swarm.run, swarm.branches.owner_of
 
 
 def item(word, title, number, goal="search", **more):
@@ -157,6 +183,7 @@ class InAWorld(unittest.TestCase):
         env = patch.dict(os.environ, {"DEV_BOARD": str(self.root / "dev" / "board.json"), "HC_TERMINAL_ID": "t5",
                                       "DEV_MODELS": str(self.root / "dev" / "models.json"), "DEV_SWARM": str(self.root / "dev" / "swarm.json")})
         for p in (env, patch.object(swarm, "run", self.world.run), patch.object(swarm, "home", lambda: str(self.root / "src")),
+                  patch.object(swarm.branches, "owner_of", lambda main: owner_of(main) or (("someone", os.path.basename(main)) if main else None)),
                   patch.dict(os.environ, self.git_vars)):
             p.start()
             self.addCleanup(p.stop)
@@ -185,12 +212,15 @@ class InAWorld(unittest.TestCase):
         swarm.change("run", "search", words)
 
     def land(self, word, number, there=None):
-        """What dev-done leaves: the item's commit on the branch of its goal, or on main, and no worktree."""
+        """What dev-done leaves: the item's commit on the branch of its goal, or on main, its issue labelled built, or
+        closed, and no worktree."""
         folder = self.root / "src" / "almanac-work" / ("%d-%s" % (number, word))
         self.git("commit", "-q", "--allow-empty", "-m", "the item\n\nRefs #%d" % number, cwd=folder)
         self.git("merge", "-q", "--ff-only", "work/%d-%s" % (number, word), cwd=there or self.root / "src" / "almanac-work" / "goal-search")
         self.git("worktree", "remove", "--force", str(folder))
         self.git("branch", "-q", "-D", "work/%d-%s" % (number, word))
+        path = "someone/almanac/%d" % number
+        self.world.issue(path, state="closed", reason="completed") if there else self.world.issue(path, labels=["built"])
 
 
 class Ready(InAWorld):
@@ -264,10 +294,11 @@ class Ready(InAWorld):
         self.assertEqual([line["line"] for line in self.board()["goals"][0]["ready"]], [x for x in board.LINES if x != "how"])
         self.assertEqual(self.board()["planner"], "t5")
         swarm.change("run", "search", "the end")
-        with self.assertRaises(swarm.Refused):
-            swarm.ready("search")
-        self.git("remote", "add", "origin", "https://github.com/someone/almanac.git")
-        said = swarm.ready("search")
+        with patch.object(swarm.branches, "owner_of", owner_of):
+            with self.assertRaises(swarm.Refused):
+                swarm.ready("search")
+            self.git("remote", "add", "origin", "https://github.com/someone/almanac.git")
+            said = swarm.ready("search")
         self.assertIn("  yes   How it runs: only the end, landing only", said)
         self.assertEqual(self.board()["goals"][0]["ready"][-1]["line"], "how")
         with self.assertRaises(swarm.Refused):
@@ -348,8 +379,11 @@ class Words(InAWorld):
         self.assertEqual(swarm.worktrees_folder(str(self.main)), swarm.slash(str(self.main)) + "-work")
         lane = item("rows", "the rows", 18)
         lane["issues"] += [{"repo": "almanac", "number": 21}, {"repo": "kiln", "number": 3}]
-        self.assertEqual(swarm.slug_of(lane), "18-21-rows")
+        self.assertEqual(swarm.slug_of(lane), "18-21-kiln-3-rows")
         self.assertIsNone(swarm.worktree_of(str(self.main), lane))
+        # One from before the other repo's issue was in the name, and one that somebody made for that issue.
+        there = [name for name in ("18-21-rows", "kiln-3-tidy", "4-kiln-3", "kiln-31-tidy", "my-kiln-3", "3-tidy") if swarm.is_for(name, lane)]
+        self.assertEqual(there, ["18-21-rows", "kiln-3-tidy", "4-kiln-3"])
         self.git("worktree", "add", "-q", "-b", "work/21-reverse-rows", str(self.root / "src" / "almanac-work" / "21-reverse-rows"), "main")
         self.assertEqual(swarm.worktree_of(str(self.main), lane)[1], "21-reverse-rows")
         self.assertIsNone(swarm.worktree_of(str(self.main), item("x", "x", 2)))
@@ -357,6 +391,15 @@ class Words(InAWorld):
 
 class Rules(unittest.TestCase):
     """What the program tells a session names parts of the rules by their headings."""
+
+    def test_the_mark_of_a_landing_is_the_one_that_dev_done_writes(self):
+        text = (HERE / "skills" / "dev-done" / "SKILL.md").read_text(encoding="utf-8")
+        for words in (re.search(r"`(<!-- dev-done [^`]*-->)`", text).group(1), re.search(r'"(Built, and on `goal/[^"]*)"', text).group(1)):
+            self.assertTrue(swarm.LANDED.search(words), words)
+
+    def test_no_rule_reads_the_issues_of_a_commit_by_itself(self):
+        for path in (HERE / "skills").rglob("*.md"):
+            self.assertNotRegex(path.read_text(encoding="utf-8"), r"grep[^\n]*Refs", str(path))
 
     def read(self, *name):
         with io.open(os.path.join(str(HERE), "skills", *name), encoding="utf-8") as f:
@@ -975,6 +1018,459 @@ class Nights(InAWorld):
         self.assertEqual(self.lane("typo")["state"], "ended")
 
 
+class OnlyOnce(InAWorld):
+    """An item is built once, and one session at a time is at work on it."""
+
+    def work(self, name):
+        return self.root / "src" / "almanac-work" / name
+
+    def tabs(self):
+        return [tab.get("--tab") or tab["--name"] for tab in self.world.opened]
+
+    def told(self):
+        return [text for to, text in self.world.sent if to == "t5"]
+
+    def gone(self, name, address):
+        """The worktree and its branch are removed, and the tab that worked there is closed."""
+        self.git("worktree", "remove", "--force", str(self.work(name)))
+        self.git("branch", "-q", "-D", "work/" + name)
+        self.world.session(address, gone=True)
+
+    def live(self, holds="almanac/14-box"):
+        """The live sessions that say they hold an item."""
+        return [address for address, got in self.world.sessions.items() if got["exit_code"] is None and got["labels"].get("dev.item") == holds]
+
+    def failing(self, fails):
+        """The world, where the commands that `fails` says yes to do not answer."""
+        real = self.world.run
+        return patch.object(swarm, "run", lambda argv, cwd=None, wait=None: (124, "it did not end") if fails(argv) else real(argv, cwd, wait))
+
+    # ---- what landed
+
+    def test_two_issues_on_one_line_landed(self):
+        b = almanac()
+        b["left"] = [item("box", "the search box", 14)]
+        b["left"][0]["issues"].append({"repo": "almanac", "number": 15})
+        self.run_goal("the end", b)
+        swarm.tick(now=1000)
+        self.git("commit", "-q", "--allow-empty", "-m", "the item\n\nRefs #14, #15", cwd=self.work("14-15-box"))
+        self.git("merge", "-q", "--ff-only", "work/14-15-box", cwd=self.work("goal-search"))
+        self.assertEqual(swarm.branches.refs(str(self.work("goal-search")), "main..goal/search"), ["#14", "#15"])
+        for n in (14, 15):
+            self.world.issue("someone/almanac/%d" % n, labels=["built"])
+        self.gone("14-15-box", "t41")
+        swarm.tick(now=1060)
+        self.assertEqual((self.lane("box")["state"], self.tabs().count("14-15-box")), ("ended", 1))
+
+    def test_an_issue_of_another_repo_landed(self):
+        b = almanac()
+        b["issues"].append({"repo": "kiln", "number": 3, "title": "x"})
+        b["left"] = [item("tidy", "tidy the rows", 3)]
+        b["left"][0]["issues"] = [{"repo": "kiln", "number": 3}]        # filed there, built here
+        self.run_goal("the end", b)
+        swarm.tick(now=1000)
+        task = self.world.opened[0]["--task"]
+        self.assertIn("Work on issue someone/kiln#3, as the dev-start skill says", task)
+        self.assertIn("each commit for it says 'Refs someone/kiln#3'", task)
+        self.git("commit", "-q", "--allow-empty", "-m", "tidy\n\nRefs someone/kiln#3", cwd=self.work("kiln-3-tidy"))
+        self.assertEqual(swarm.branches.refs(str(self.work("kiln-3-tidy"))), ["someone/kiln#3"])
+        self.git("merge", "-q", "--ff-only", "work/kiln-3-tidy", cwd=self.work("goal-search"))
+        # It stays open, and has the comment of a landing.
+        self.world.issue("someone/kiln/3", comment="Tidied, and checked.\n\n<!-- dev-done on=goal/search commit=1a2b3c4 -->")
+        self.gone("kiln-3-tidy", "t41")
+        swarm.tick(now=1060)
+        self.assertEqual((self.lane("tidy")["state"], self.tabs().count("kiln-3-tidy")), ("ended", 1))
+
+    def test_a_git_log_that_does_not_answer_decides_nothing(self):
+        self.run_goal()
+        swarm.tick(now=1000)
+        self.land("box", 14)
+        self.world.session("t41", gone=True)
+        with self.failing(lambda argv: argv[0] == "git" and "log" in argv):
+            swarm.tick(now=1060)
+        self.assertEqual(self.tabs().count("14-box"), 1)
+
+    def test_a_github_that_does_not_answer_decides_nothing(self):
+        self.run_goal()
+        with self.failing(lambda argv: argv[0] == "gh"):
+            said = swarm.tick(now=1000)[0]
+            self.assertEqual((self.tabs(), self.lane("box")["state"]), ([], "running"))
+            self.assertEqual(len([line for line in said if "is left as it is: GitHub did not answer" in line]), 2)
+        swarm.tick(now=1060)
+        self.land("box", 14)
+        self.world.session("t41", gone=True)
+        before = self.lane("box")
+        with self.failing(lambda argv: argv[0] == "gh"):
+            swarm.tick(now=1120)
+        self.assertEqual((self.lane("box"), self.tabs().count("14-box")), (before, 1))
+        self.assertIn("Lane 1 (the search box) landed.", swarm.tick(now=1180)[0])
+
+    def test_an_item_that_was_given_up_is_not_built_again(self):
+        self.run_goal()
+        swarm.tick(now=1000)
+        self.gone("14-box", "t41")
+        swarm.tick(now=1060)
+        self.assertEqual(self.tabs().count("14-box"), 1)
+        self.assertTrue(self.told())
+        self.assertEqual((self.lane("box")["state"], self.lane("box")["needs"]), ("stopped", swarm.NOTHING_LEFT))
+        # It stays so, and is said once. On their word it is built from the start.
+        self.assertEqual((swarm.tick(now=1120)[0], len(self.told())), ([], 1))
+        swarm.change("over", "1")
+        swarm.tick(now=1180)
+        self.assertEqual((self.tabs().count("14-box"), self.lane("box")["state"]), (2, "running"))
+
+    def test_an_item_that_was_given_up_did_not_land(self):
+        self.git("commit", "-q", "--allow-empty", "-m", "a first part\n\nRefs #14")
+        self.run_goal()
+        swarm.tick(now=1000)
+        self.gone("14-box", "t41")
+        said = swarm.tick(now=1060)[0]
+        self.assertNotIn("Lane 1 (the search box) landed.", said)
+        self.assertNotIn("landed", self.board()["goals"][0])
+        self.assertNotIn("16-marks", self.tabs())
+
+    def test_an_item_given_up_in_a_tab_that_stays_is_not_told_to_go_on(self):
+        self.run_goal()
+        swarm.tick(now=1000)
+        self.git("commit", "-q", "--allow-empty", "-m", "dates\n\nleaves room for the box. Refs #15 and #14", cwd=self.work("goal-search"))
+        self.gone("14-box", "t41")
+        self.world.session("t41", state="done", labels={"dev.item": "almanac/14-box"})
+        swarm.tick(now=1060)
+        self.assertEqual((self.lane("box")["needs"], [to for to, _ in self.world.sent]), (swarm.NOTHING_LEFT, ["t5"]))
+        # The commit that names it is no landing, and the planner is told of it.
+        self.assertRegex(self.told()[0], r"[0-9a-f]{7,} on goal/search names #14\.$")
+
+    def test_what_github_says_of_a_landing(self):
+        self.run_goal()
+        swarm.tick()
+        lane, path = self.lane("box"), "someone/almanac/14"
+        built = "Built, and on `goal/search` in 1a2b3c4: not on `main` yet."
+        day = 24 * 3600
+        for want, more in ((False, {}), (True, {"labels": ["Built"]}), (True, {"state": "closed", "reason": "completed"}), (True, {"state": "closed"}),
+                           (False, {"state": "closed", "reason": "not_planned"}), (False, {"state": "closed", "reason": "completed", "at": time.time() - day}),
+                           (True, {"comment": built}), (False, {"comment": built, "at": time.time() - day}), (False, {"comment": built, "by": "NONE"}),
+                           (False, {"comment": "Nothing is built yet"}), (True, {"comment": "Half of it.\n\n<!-- dev-done on=main commit=1a2b3c4 -->"})):
+            self.world.issues.clear()
+            self.world.comments.clear()
+            self.world.issue(path, **more)
+            self.assertEqual(swarm.issue_landed(lane, lane["issues"][0]), want, more)
+
+    def test_a_fix_that_did_not_land_is_no_landing(self):
+        # The box was built the day before, did not work after all, and its label is off again.
+        self.world.issue("someone/almanac/14", comment="Built, and on `goal/search` in 1a2b3c4: not on `main` yet.", at=time.time() - 24 * 3600)
+        self.run_goal()
+        swarm.tick(now=1000)
+        self.gone("14-box", "t41")
+        swarm.tick(now=1060)
+        self.assertEqual((self.lane("box")["state"], self.tabs().count("14-box")), ("stopped", 1))
+
+    def test_an_item_with_no_issue_is_never_built_again_either(self):
+        b = almanac()
+        b["left"] = [dict(item("tidy", "tidy the rows", 14), issues=[])]
+        self.run_goal("the end", b)
+        swarm.tick(now=1000)
+        self.gone("tidy", "t41")
+        swarm.tick(now=1060)
+        self.assertEqual((self.lane("tidy")["needs"], self.tabs()), (swarm.NOTHING_LEFT, ["tidy"]))
+
+    # ---- what is done already, or in somebody's hands
+
+    def test_an_item_that_is_built_already_is_not_built_again(self):
+        self.world.issue("someone/almanac/14", labels=["built"])
+        self.world.issue("someone/almanac/15", state="closed", reason="completed")
+        self.run_goal()
+        said = swarm.tick()[0]
+        self.assertEqual(self.tabs(), [])
+        self.assertIn("Lane 1 (the search box) does not start: almanac #14 is built.", said)
+        self.assertEqual((self.lane("box")["state"], self.lane("dates")["needs"]), ("stopped", "not started: almanac #15 is closed"))
+        self.assertEqual(len(self.told()), 2)
+
+    def test_no_second_session_where_somebody_works(self):
+        self.run_goal()
+        self.git("worktree", "add", "-q", "-b", "work/14-find", str(self.work("14-find")), "main")
+        self.git("commit", "-q", "--allow-empty", "-m", "mine\n\nRefs #14", cwd=self.work("14-find"))
+        self.world.session("t33", labels={"dev.items": "almanac/3-other,almanac/14-find"})
+        was = self.git("rev-parse", "HEAD", cwd=self.work("14-find"))
+        swarm.tick()
+        self.assertEqual([tab for tab in self.world.opened if tab["--folder"].endswith("14-find")], [])
+        self.assertEqual(self.git("rev-parse", "HEAD", cwd=self.work("14-find")), was)
+        self.assertEqual(self.lane("box")["needs"], "a session is at work on it already, in t33 (almanac/14-find)")
+        self.assertIn("lane 1 (the search box) does not start", self.told()[0])
+        # That session lands it: the lane ends, what waited for it starts, and the run does not say that it landed it.
+        self.git("worktree", "remove", "--force", str(self.work("14-find")))
+        self.git("branch", "-q", "-D", "work/14-find")
+        self.world.issue("someone/almanac/14", state="closed", reason="completed")
+        swarm.tick()
+        self.assertEqual((self.lane("box")["state"], "16-marks" in self.tabs()), ("ended", True))
+        self.assertNotIn("landed", self.board()["goals"][0])
+
+    def test_who_is_at_work_on_an_item(self):
+        self.run_goal()
+        folder = swarm.slash(str(self.work("14-box")))
+        lane = dict(self.board()["left"][0], number=1)
+
+        def who(at=folder, **more):
+            self.world.sessions = {"t5": self.world.sessions["t5"]}
+            self.world.session("t33", **more)
+            return (swarm.at_work_on(lane, at)[0] or ("",))[0]
+        # By the folder it stands in, also deeper, or by what its labels say.
+        self.assertEqual(who(state="done", cwd=folder.replace("/", os.sep)), "t33")
+        self.assertEqual(who(state="done", cwd=folder + "/src"), "t33")
+        self.assertEqual(who(state="done", labels={"dev.item": "almanac/14-box"}), "t33")
+        self.assertEqual(who(cwd=folder + "-2"), "")
+        self.assertEqual(who(labels={"dev.item": "kiln/14-box"}), "")
+        self.assertEqual(who(cwd=folder, gone=True), "")
+        # Its reviewer holds nothing, and one whose worktree is gone holds it only while it works.
+        self.assertEqual(who(cwd=folder, labels={"dev.review": "almanac/14-box"}), "")
+        self.assertEqual(who("", state="done", labels={"dev.item": "almanac/14-box"}), "")
+        self.assertEqual(who("", labels={"dev.item": "almanac/14-box"}), "t33")
+        # A shell somebody left there is no session. One that a restart left, with the item's label, can be opened again.
+        for labels, want in (({}, ""), ({"dev.item": "almanac/14-box"}, "t33")):
+            who(cwd=folder, labels=labels)
+            self.world.sessions["t33"].update(status=None, foreground={"name": "pwsh"})
+            self.assertEqual((swarm.at_work_on(lane, folder)[0] or ("",))[0], want)
+        with self.failing(lambda argv: argv[:2] == ["hc", "ls"]):
+            with self.assertRaises(swarm.NotKnown):
+                swarm.at_work_on(lane, folder)
+
+    # ---- started over
+
+    def over(self, needs=swarm.TWICE):
+        swarm.change("set", "lanes.1.state", "stopped", "lanes.1.needs", needs)
+        swarm.change("over", "1")
+
+    def test_started_over_leaves_one_session_on_the_item(self):
+        self.run_goal()
+        swarm.tick(now=1000)
+        self.world.session("t41", state="done", labels=dict(self.world.sessions["t41"]["labels"], **{"dev.items": "almanac/14-box,kiln/2-x"}))
+        self.over()
+        said = swarm.tick(now=1060)[0]
+        self.assertEqual((self.live(), self.lane("box")["terminal"]), (["t43"], "t43"))
+        self.assertTrue([line for line in said if line.startswith("Lane 1 (the search box) was started over, in t43")], said)
+        self.assertEqual(self.world.sessions["t41"]["labels"], {"dev.items": "kiln/2-x", "dev.was": "almanac/14-box"})
+        self.assertEqual([to for to, _ in self.world.sent], ["t41", "t5"])
+        self.assertIn("another session goes on with it", self.world.sent[0][1])
+        self.assertIn("t41 had it before, holds it no more, and its tab can be closed", self.told()[0])
+        # The old tab is still there: started over once more, only the newest one holds the item.
+        self.world.session("t43", state="done", labels=self.world.sessions["t43"]["labels"])
+        self.over()
+        swarm.tick(now=1120)
+        self.assertEqual(self.live(), ["t44"])
+
+    def test_one_that_still_works_is_waited_for_before_another_is_opened(self):
+        self.run_goal()
+        swarm.tick(now=1000)
+        self.over()
+        swarm.tick(now=1060)
+        swarm.tick(now=1120)
+        self.assertEqual((self.live(), self.tabs().count("14-box")), (["t41"], 1))
+        self.assertEqual([to for to, _ in self.world.sent], ["t41", "t5"])
+        self.assertIn("is started over once t41 has stopped", self.told()[0])
+        self.world.session("t41", state="done", labels=self.world.sessions["t41"]["labels"])
+        swarm.tick(now=1180)
+        self.assertEqual((self.live(), [to for to, _ in self.world.sent]), (["t43"], ["t41", "t5", "t5"]))
+
+    def test_nothing_is_typed_into_the_shell_of_one_that_is_started_over(self):
+        self.run_goal()
+        swarm.tick(now=1000)
+        self.world.sessions["t41"].update(status=None, foreground={"name": "pwsh", "argv": ["pwsh"]})
+        self.over(swarm.SHELL)
+        swarm.tick(now=1060)
+        self.assertEqual((self.live(), [to for to, _ in self.world.sent]), (["t43"], ["t5"]))
+
+    def test_a_mark_left_over_from_a_worktree_that_is_gone_is_taken_off(self):
+        self.run_goal()
+        self.world.session("t33", state="done", labels={"dev.item": "almanac/14-box"})
+        swarm.tick()
+        self.assertEqual((self.live(), self.world.sessions["t33"]["labels"]), (["t41"], {"dev.was": "almanac/14-box"}))
+
+    # ---- a round that is cut off
+
+    def test_a_round_that_was_killed_right_after_a_tab_opened(self):
+        self.run_goal()
+        real = self.world.run
+
+        def run(argv, cwd=None, wait=None):
+            if argv[:2] == ["hc", "label"]:
+                raise KeyboardInterrupt()
+            return real(argv, cwd, wait)
+        with patch.object(swarm, "run", run):
+            with self.assertRaises(KeyboardInterrupt):
+                swarm.tick(now=1000)
+        swarm.tick(now=1060)
+        self.assertEqual(self.tabs().count("14-box"), 1)
+        self.assertEqual((self.live(), self.lane("box")["terminal"]), (["t41"], "t41"))
+
+    def test_a_round_that_was_killed_before_it_wrote_down_which_tab_it_opened(self):
+        self.run_goal()
+        real, remember, dead = self.world.run, swarm.remember, []
+
+        def run(argv, cwd=None, wait=None):
+            got = real(argv, cwd, wait)
+            if argv[:3] == ["herdr-app", "do", "tab.new"]:
+                dead.append(1)
+                raise KeyboardInterrupt()
+            return got
+        # Nothing at all is written after that moment, as when its process is ended.
+        with patch.object(swarm, "run", run), patch.object(swarm, "remember", lambda state: None if dead else remember(state)):
+            with self.assertRaises(KeyboardInterrupt):
+                swarm.tick(now=1000)
+        self.assertNotIn("terminal", swarm.remembered()["opened"]["box"])
+        swarm.tick(now=1060)
+        self.assertEqual((self.tabs().count("14-box"), self.live(), self.lane("box")["terminal"]), (1, ["t41"], "t41"))
+        self.assertTrue(all(step["given"] for step in self.lane("box")["steps"]))
+
+    def test_a_tab_that_opened_though_the_answer_came_late(self):
+        self.run_goal()
+        real = self.world.run
+
+        def run(argv, cwd=None, wait=None):
+            got = real(argv, cwd, wait)
+            return (124, "it did not end") if argv[:3] == ["herdr-app", "do", "tab.new"] else got
+        with patch.object(swarm, "run", run):
+            swarm.tick(now=1000)
+        if self.lane("box")["state"] == "stopped":
+            swarm.change("over", "1")
+        swarm.tick(now=1060)
+        self.assertEqual(self.tabs().count("14-box"), 1)
+        self.assertEqual(self.live(), ["t41"])
+
+    def test_a_tab_that_opens_only_after_the_round_gave_up(self):
+        self.run_goal()
+        late = []
+
+        def run(argv, cwd=None, wait=None):
+            if argv[:3] == ["herdr-app", "do", "tab.new"]:
+                late.append(argv)
+                return 124, "it did not end"
+            return self.world.run(argv, cwd, wait)
+        with patch.object(swarm, "run", run):
+            swarm.tick(now=1000)
+        self.assertEqual((self.lane("box")["state"], "terminal" in self.lane("box")), ("running", False))
+        self.world.run(late[0])
+        swarm.tick(now=1060)
+        self.assertEqual((self.tabs().count("14-box"), self.live(), self.lane("box")["terminal"]), (1, ["t41"], "t41"))
+        # The one that never opened is opened now.
+        self.assertEqual(self.tabs().count("15-dates"), 1)
+
+    # ---- the planner's file
+
+    def test_one_issue_in_two_lanes_is_refused(self):
+        self.run_goal()
+        swarm.tick()
+        with self.assertRaises(swarm.Refused):
+            swarm.change("add", "left", json.dumps(item("rows", "the rows", 14)))
+
+    def test_one_session_on_two_lanes_is_refused(self):
+        self.run_goal()
+        swarm.tick()
+        with self.assertRaises(swarm.Refused):
+            swarm.change("set", "lanes.2.terminal", "t41")
+
+
+class AnyOrder(InAWorld):
+    """Made-up runs, in which anything may happen to an item and to a round, in any order. SWARM_RUNS says how many are
+    tried, and SWARM_SEED with which one they begin: thirty is a good look after a change of a round."""
+
+    ROUNDS = 30
+
+    def one(self, seed):
+        r = random.Random(seed)
+        b = almanac()
+        many = r.randint(3, 5)
+        b["left"] = []
+        for i in range(many):
+            more = {"collides_with": [{"lane": "w%d" % r.randrange(i), "both": "the list"}]} if i and r.random() < 0.2 else {}
+            b["left"].append(item("w%d" % i, "thing %d" % i, 14 + i, **more))
+        b["issues"] = [{"repo": "almanac", "number": n, "title": "x"} for n in [12, 30] + list(range(14, 14 + many))]
+        b["dial"]["swarm"] = r.randint(1, 4)
+        self.run_goal("the end", b)
+        real, remember, at = self.world.run, swarm.remember, {"round": False, "dead": False}
+        landed, dropped, turns, wrong = set(), set(), {}, []
+
+        def run(argv, cwd=None, wait=None):
+            if not at["round"] or argv[0] == "git" and "list" not in argv:
+                return real(argv, cwd, wait)
+            x = r.random()
+            if x < 0.004:
+                # The round is ended, before this command or right after it, and writes nothing any more.
+                real(argv, cwd, wait) if x < 0.002 else None
+                at["dead"] = True
+                raise KeyboardInterrupt()
+            if x < 0.03:
+                # It does not answer in time, and what it does may be done all the same.
+                real(argv, cwd, wait) if r.random() < 0.5 else None
+                return 124, "it did not end"
+            return real(argv, cwd, wait)
+
+        def happens(lane):
+            address, name = lane["terminal"], "%d-%s" % (lane["issues"][0]["number"], lane["id"])
+            got, folder = self.world.sessions[address], self.root / "src" / "almanac-work" / name
+            turns[address] = turns.get(address, 3) + 1
+            keep = dict(turn=turns[address], labels={k: v for k, v in got["labels"].items() if k != "dev.waits"})
+            x = r.random()
+            if got["exit_code"] is not None or not folder.exists():
+                return
+            if x < 0.25:
+                self.git("commit", "-q", "--allow-empty", "-m", "the item\n\nRefs #%d" % lane["issues"][0]["number"], cwd=folder)
+                self.git("rebase", "-q", "goal/search", cwd=folder)
+                self.land(lane["id"], lane["issues"][0]["number"])
+                landed.add(lane["id"])
+                self.world.session(address, state="done", gone=r.random() < 0.6, **keep)
+            elif x < 0.33:
+                self.git("worktree", "remove", "--force", str(folder))
+                self.git("branch", "-q", "-D", "work/" + name)
+                dropped.add(lane["id"])
+                self.world.session(address, state="done", gone=r.random() < 0.6, **keep)
+            elif x < 0.43:
+                self.world.session(address, gone=True, **keep)
+            elif x < 0.55:
+                self.world.session(address, state="done", waits=True, **keep)
+            elif x < 0.60:
+                self.world.session(address, state="blocked", **keep)
+            elif x < 0.70:
+                self.world.session(address, state="done", **keep)
+            else:
+                self.world.session(address, state="working", **keep)
+
+        with patch.object(swarm, "run", run), patch.object(swarm, "remember", lambda state: None if at["dead"] else remember(state)):
+            for k in range(self.ROUNDS):
+                opened, over = len(self.world.opened), set(dropped)
+                at.update(round=True, dead=False)
+                try:
+                    swarm.tick(now=1000 + 200 * k)
+                except (KeyboardInterrupt, swarm.Refused):
+                    pass
+                at["round"] = False
+                b = self.board()
+                for name in set(got["labels"].get("dev.item") for got in self.world.sessions.values()) - {None}:
+                    there = [address for address, got in self.world.sessions.items() if got["exit_code"] is None and got["labels"].get("dev.item") == name]
+                    wrong += ["round %d: %s has %s" % (k, name, there)] if len(there) > 1 else []
+                for tab in self.world.opened[opened:]:
+                    word = (tab.get("--tab") or tab["--name"]).split("-", 1)[-1]
+                    wrong += ["round %d: %s was built again" % (k, word)] if word in landed | over else []
+                listed = set("w%d" % (issue["number"] - 14) for issue in b["goals"][0].get("landed", []))
+                wrong += ["round %d: %s did not land" % (k, listed - landed)] if listed - landed else []
+                if any(lane["id"].startswith(board.WALK) for lane in b["lanes"]):
+                    break
+                for lane in [lane for lane in b["lanes"] if lane["state"] != "ended"]:
+                    if lane["state"] == "stopped" and r.random() < 0.4:
+                        swarm.change("over", str(lane["number"]))
+                        dropped.discard(lane["id"])
+                    elif lane.get("terminal"):
+                        happens(lane)
+        return wrong, k
+
+    def test_an_item_is_built_once_and_has_one_session_whatever_happens(self):
+        first, wrong = int(os.environ.get("SWARM_SEED", "1")), []
+        for seed in range(first, first + int(os.environ.get("SWARM_RUNS", "3"))):
+            self.doCleanups()
+            self.setUp()
+            said, rounds = self.one(seed)
+            wrong += ["seed %d, %s" % (seed, line) for line in said]
+        self.assertEqual(wrong, [])
+
+
 class Asked(InAWorld):
     """What the terminal app and git say of a lane, and what is done when they say nothing."""
 
@@ -1052,6 +1548,7 @@ class Asked(InAWorld):
         swarm.tick()
         self.git("commit", "-q", "--allow-empty", "-m", "a first part\n\nRefs #14")
         # Lane 2 has no session: it would get a worktree, were its own not looked for.
+        self.world.session("t42", state="done")
         swarm.change("set", "lanes.2.state", "stopped", "lanes.2.needs", "the person looks at it")
         swarm.change("over", "2")
         real = self.world.run

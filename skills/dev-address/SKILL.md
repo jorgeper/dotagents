@@ -38,8 +38,8 @@ The issue is the record. The person reads the outcome in the conversation, never
 
 ## Which findings
 
-1. **The item's issues:** `git log --format=%B <base>..HEAD | grep -oE "Refs #[0-9]+" | sort -u`, where `<base>` is what
-   `python <the dev-dispatch skill's folder>/branches.py base` prints in the worktree: `main`, or the branch of its goal.
+1. **The item's issues:** `python <the dev-dispatch skill's folder>/branches.py refs`, in the worktree, prints each issue that
+   its commits name: `#14`, or `someone/kiln#3` for one of another repo.
 2. **The newest review.** For each of those issues:
 
    ```sh

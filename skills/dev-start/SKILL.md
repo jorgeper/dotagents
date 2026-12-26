@@ -82,8 +82,8 @@ item lands.
    get, and ask once whether to file it (`dev-issues` files it). Filed, the worktree and its commits name
    it. On a no, the worktree is named for the change and has no issue: do not ask again for this item.
 2. **Is it started already?** `git worktree list`, and for an issue whose number is in no worktree's name,
-   `git log --oneline --grep "Refs #<n>" <base>..work/<slug>` for each `work/*` branch, with its own `<base>`
-   (`branches.py base <its folder>`). When a worktree holds
+   `python <the dev-dispatch skill's folder>/branches.py refs <its folder>` for each worktree on a `work/*` branch: it prints the
+   issues that its commits name. When a worktree holds
    it, go into that one (steps 5 and 6) and say where it stands. Never make a second one for the same issue.
    An issue with the label `built` is built already, and waits on the branch of its goal: say so, and ask what is
    still to be done.

@@ -78,7 +78,7 @@ one (its first message said so, or its terminal has the label `dev.review`) foll
 2. **The issues**, from the commits, never from the worktree's name:
 
    ```sh
-   git log --format=%B <base>..HEAD | grep -oE "Refs #[0-9]+" | sort -u
+   python <the dev-dispatch skill's folder>/branches.py refs      # in the worktree: #14, or someone/kiln#3 for one of another repo
    ```
 
    Read each one whole: `gh issue view <n> --comments`. The decisions are in the comments.

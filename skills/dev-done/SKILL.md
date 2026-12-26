@@ -51,8 +51,11 @@ Done is said of the worktree: everything in it lands together. Which issues it h
 commits, not its name:
 
 ```sh
-git log --format=%B <base>..work/<slug> | grep -oE "Refs #[0-9]+" | sort -u
+python <the dev-dispatch skill's folder>/branches.py refs <main> <base>..work/<slug>
 ```
+
+It prints each issue on a line, `#14`, and one that is filed in another repo as `someone/kiln#3`. Every number of a
+line like "Refs #14, #15" is there: go by this, and by no search of your own.
 
 When the person names one issue of several, say which others would land with it and ask whether all of it
 is done. Landing one alone means splitting its commits out, and only when they ask for that.
@@ -142,10 +145,13 @@ is done. Landing one alone means splitting its commits out, and only when they a
    gh issue close <n> --comment "<the comment>"
    ```
 
+   **The comment's last line is a mark**, also on an issue that stays open: `<!-- dev-done on=<base> commit=<the commit, short> -->`.
+   A swarm's program reads it to know that the item landed, once the worktree is gone. It is written for a landing and for nothing else.
+
    An issue that this item plainly does not finish (the person said so, or the issue asks for more than
    was built) gets the comment and stays open: say which, and what is left. An issue in another repo is
-   named with its repo (`Refs owner/repo#5`) and closed there only when the person says this item
-   finishes it.
+   named with its repo (`Refs owner/repo#5`). It gets the comment there (`-R owner/repo`), and is closed only when the
+   person says this item finishes it.
 
    **An issue under a goal** moves that goal on. `gh issue view <n> --json parent` gives its parent's
    url, when it has one, and nothing that says whether that is a goal. So read the parent:
@@ -223,7 +229,7 @@ in the steps above. What is different:
 | 4, 5 | the same. The checks run on the item together with all that the branch has |
 | 6 | when the branch is on GitHub (`git -C <main> rev-parse -q --verify origin/goal/search`), what will leave is `origin/goal/search..HEAD`. When it is not, nothing of the code leaves: only the comment is read before it is sent. `ran.py` is run the same way |
 | 7 | `git -C <goal folder> merge --ff-only work/<slug>`. Pushed (`git -C <goal folder> push origin goal/search`) only when the branch is on GitHub already. Refused because another item landed meanwhile: back to step 3 |
-| 8 | each issue that this item finishes gets the comment, whose first words are "Built, and on `goal/search` in `<commit, short>`: not on `main` yet.", and the label `built` (`branch.md`, "An item of such a goal", has the commands). **It stays open.** One that is not finished gets the comment and no label. The goal is said as one with a branch: "**search** `pasta #12`: 3 of 5 built, none on `main`." With everything built: "land the search goal" is what they could say, and not that it is reached |
+| 8 | each issue that this item finishes gets the comment, whose first words are "Built, and on `goal/search` in `<commit, short>`: not on `main` yet.", and the label `built` (`branch.md`, "An item of such a goal", has the commands), one of another repo too. **It stays open.** One that is not finished gets the comment and no label. The mark is the comment's last line here too. The goal is said as one with a branch: "**search** `pasta #12`: 3 of 5 built, none on `main`." With everything built: "land the search goal" is what they could say, and not that it is reached |
 | 10 | the branch is removed from the goal's folder, since git compares it with what is checked out there: `git -C <goal folder> branch -d work/<slug>` |
 | 11 | the report says "on `goal/search`, not on `main`", pushed or on this computer only. No option releases, installs or bundles either: the item is on no `main`. In their place: the goal's next item, "land the search goal" once everything is built |
 

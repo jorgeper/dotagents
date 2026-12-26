@@ -26,10 +26,10 @@ it is" line comes from it, not from the title alone.
 What is in progress is read from the worktrees. For each `work/*` branch in `git worktree list`:
 
 ```sh
-git log --format=%B <base>..<branch> | grep -oE "Refs #[0-9]+" | sort -u
+python <the dev-dispatch skill's folder>/branches.py refs <the worktree>
 ```
 
-`<base>` is what `python <the dev-dispatch skill's folder>/branches.py base <the worktree>` prints: `main`, or the branch of its goal.
+It prints the issues that the worktree's own commits name, one a line: `#14`, or `someone/kiln#3` for one of another repo.
 
 ## The table
 

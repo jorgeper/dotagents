@@ -224,6 +224,23 @@ class Check(unittest.TestCase):
     def test_a_whole_board_is_in_order(self):
         self.assertEqual(board.check(whole()), [])
 
+    def test_an_issue_and_a_session_stand_in_one_lane(self):
+        b = whole()
+        b["left"][1]["issues"] = [{"repo": "Street", "number": 12}]
+        b["issues"].append({"repo": "Street", "number": 12, "title": "x"})
+        b["lanes"][1]["terminal"] = "t7"
+        self.assertEqual(board.check(b), ["lanes.1 and lanes.2 both have the terminal t7: a session works on one lane",
+                                          "lanes.1 and left.bar both have Street #12: an issue is worked on in one lane. Take it out of one of them"])
+        # A lane that ended holds neither any more.
+        b["lanes"][0].update(state="ended")
+        del b["lanes"][0]["needs"]
+        self.assertEqual([line for line in board.check(b) if "both have" in line], [])
+        # The walkthrough's lane has the goal's own issue, which an item may have too.
+        b = whole()
+        b["left"][1]["issues"] = [{"repo": "pasta", "number": 12}]
+        b["lanes"][1].update(id="walk-paste", issues=[{"repo": "pasta", "number": 12}])
+        self.assertEqual([line for line in board.check(b) if "both have" in line], [])
+
     def test_an_empty_board_is_in_order(self):
         self.assertEqual(board.check(board.empty()), [])
 
@@ -1181,6 +1198,9 @@ class Upgrade(unittest.TestCase):
         b["plan"] = ["Lane 3 first, then lane 4, and lane 1."]
         board.upgrade(b)
         board.settle(b)
+        # The release had the item's issue there. An issue stands in one lane now, so the planner takes it out.
+        self.assertEqual(board.check(b), ["left.tofu-8 and left.tofu-8-2 both have tofu #8: an issue is worked on in one lane. Take it out of one of them"])
+        b["left"][1]["issues"] = []
         self.assertEqual(board.check(b), [])
         self.assertEqual(b["left"][0]["needs_first"], [{"lane": "street-12"}])
         self.assertEqual(b["left"][1]["id"], "tofu-8-2")
@@ -1587,7 +1607,7 @@ class Commands(OnDisk):
     def test_what_the_line_says_of_the_plan(self):
         b = whole()
         for word in ("one", "two"):
-            b["left"].append(dict(b["left"][0], id=word))
+            b["left"].append(dict(b["left"][0], id=word, issues=[]))
         self.assertIn('3 at once, 1 free · "go" starts 3 shell (Opus high, hard) · 2 more can start · 2 have to wait', self.run_it("write", stdin=json.dumps(b))[1])
         self.assertIn('4 at once, 2 free · "go" starts 3 shell (Opus high, hard) · 2 have to wait · nothing else can start', self.run_it("write", stdin=json.dumps(dict(whole(), dial={"lanes": 4})))[1])
         self.assertIn("3 at once, 3 free · nothing can start", self.run_it("write", stdin="{}")[1])
@@ -1829,6 +1849,17 @@ class Commands(OnDisk):
         lane.update(state="stopped", needs="x")
         del lane["picked"]["by"]
         self.assertRaisesRegex(board.Refused, "was not started by a run", board.start_over, b, "1")
+
+    def test_a_lane_on_hold_that_is_started_over_is_off_hold(self):
+        b = almanac()
+        b["goals"][0].update(ready=ready(), run="swarm", stops="the end", included="landing only", since="2026-12-25 09:00")
+        board.fill(b, "2026-12-25 09:01")
+        lane = b["lanes"][0]
+        lane.update(state="stopped", needs="its session stopped twice without a word", on_hold=True, terminal="t9")
+        self.assertIn("Lane 1 is off hold, and gets a new session", board.start_over(b, "1"))
+        self.assertNotIn("on_hold", lane)
+        board.settle(b)
+        self.assertEqual(board.check(b), [])
 
 
 class Night(unittest.TestCase):

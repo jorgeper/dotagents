@@ -22,7 +22,7 @@ git -C <main> fetch --prune origin            # so "pushed" is true as of now
 |---|---|---|
 | **The clone** | `~/.config/dev/home` holds the folder the person's clones live in on this machine. Is `<main>` directly under it, and is the same repo also there? | `<main>` is somewhere else: first, before everything |
 | **Goals' branches** | `python <the dev-dispatch skill's folder>/branches.py list <main>`: each goal that is kept apart from `main`, what it holds, what of `main` it misses, whether GitHub has it, and what is being built on it (`branch.md` of the `dev-goals` skill) | there is any |
-| **In progress** | each `work/*` branch with a worktree: `git log --oneline <base>..<branch>`, with `<base>` from `branches.py base <its folder>` (`main`, or the branch of its goal), its issues (`grep -oE "Refs #[0-9]+"` over `git log --format=%B`), `git -C <its folder> status --short` | always |
+| **In progress** | each `work/*` branch with a worktree: `git log --oneline <base>..<branch>`, with `<base>` from `branches.py base <its folder>` (`main`, or the branch of its goal), its issues (`branches.py refs <its folder>`), `git -C <its folder> status --short` | always |
 | **Not committed** | `git -C <folder> status --short` in `<main>` and each worktree | there is any |
 | **Not pushed** | `git rev-list --count origin/main..main`; and each local branch with commits that no remote branch has: `git log --oneline <branch> --not --remotes` | there is any |
 | **Behind** | `git rev-list --count main..origin/main` | not 0 |

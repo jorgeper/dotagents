@@ -75,8 +75,7 @@ are left. What is under the goal is said by its sub-issues, and never by the pla
 
   ```sh
   git -C <clone> for-each-ref --format='%(refname:short)' refs/heads/work        # 18-search-box, 18-21-search-box
-  python <the dev-dispatch skill's folder>/branches.py base <its worktree>      # <base>: main, or the branch of its goal
-  git -C <clone> log --format=%B <base>..<branch> | grep -oE "Refs #[0-9]+" | sort -u
+  python <the dev-dispatch skill's folder>/branches.py refs <its worktree>      # the issues its commits name
   ```
 
 Any other lane that is not done **has to wait** for the first of these that holds, and otherwise it **can

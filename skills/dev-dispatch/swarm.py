@@ -29,25 +29,29 @@
 
 A round does only what takes no judgment, by the rules of board.md ("A goal that a swarm runs"):
 
-- a lane a run started whose item landed, on the branch of its goal or on main, with its worktree gone, has
-  ended;
+- a lane a run started whose item landed, on the branch of its goal or on main, has ended: its worktree is gone,
+  and GitHub says of each of its issues that it landed. That a commit names an issue is no proof;
 - a session that ended, or stopped without a word, is started over or told to go on, once. The second time
-  its lane stops for the person;
+  its lane stops for the person. With the worktree and the branch gone there is nothing to go on with: the item
+  was given up, or landed in a way nobody can tell, and its lane stops;
 - a session that waits for the person, or at a question of its harness, has its lane stopped;
 - every lane that a run or a night starts by itself starts (board.py fill), unless the week is past the line;
 - a night whose time is over, or whose list has all started, is taken off its goal (board.py fill too);
 - a lane with no session gets its worktree, made from the branch of its goal (branches.py), and its session,
   with all of its steps in the first message. One of a night is made from main: a goal with no end has no branch;
+- an item that is closed or built already is not started, and neither is one that a session is at work on;
+- a lane that is started over has one session: the one before it is told so, and holds the item no more;
 - a release or an install of a goal that is on its branch has to wait until the goal is on main;
 - a release or an install that a run includes is left to the planner, which is told that it is due.
 
 What a round could not read decides nothing: a session of which the terminal app says nothing, a repo
-whose worktrees git does not list. Its lane is left as it is, with nothing written and nothing sent, and is
+whose worktrees git does not list, an issue of which GitHub says nothing. Its lane is left as it is, with nothing written and nothing sent, and is
 looked at again at the next round. A session is gone only when the terminal app says that it is.
 
 The planner's file says what was done: a lane's state, its terminal, how often it was started over. What the
 program has to remember besides, how long a session has been silent say, is in a file of its own beside
-it, swarm.json. The planner is sent one line when a lane stopped for the person, and when the program itself
+it, swarm.json. A session is written down there before it is opened, and again once it is there: a round that
+is cut off in between leaves none that nobody knows of. The planner is sent one line when a lane stopped for the person, and when the program itself
 is in the way: a round failed, two in a row were refused, a session is open that the file does not name,
 the settings cannot be read. For nothing else.
 
@@ -102,6 +106,9 @@ WALKED_APART = "the walkthrough is written: does the goal go on main?"
 SHELL = "its session is not in its tab any more"
 # What the planner writes of a lane after a restart (planner.md, "After a restart").
 RESTART = "a restart cut it off"
+# Not started, or not started over, and for the planner to settle: the program sets none of these going again.
+NOTHING_LEFT = "its worktree and its branch are gone, and GitHub does not say that it landed"
+HELD = "a session is at work on it already"
 OURS = (WAITS, ASKS, WALKED, WALKED_APART, SHELL, RESTART)
 # The programs that are a shell, as restart.py of dev-restart has them: test_swarm.py holds the two equal.
 SHELLS = ("powershell", "pwsh", "cmd", "bash", "zsh", "sh", "dash", "fish", "nu")
@@ -112,11 +119,14 @@ IN_WORDS = {"start": "build it", "build": "build it", "review": "review it", "fi
 STOP = "stop for you"
 # What the program's own file keeps of each lane, by the lane's id: since when its session is silent, the
 # first message it was sent, which session was told to go on, when it was last told so at its limit, why
-# nothing could be read of it, where its session stood when the program stopped the lane, and a session
-# that was opened for it and that the planner's file does not name yet.
-OF_A_LANE = ("quiet", "sent", "nudged", "limit", "unknown", "stopped", "opened")
+# nothing could be read of it, where its session stood when the program stopped the lane, a session that is
+# being opened for it, or that the planner's file does not name yet, the session it had last with the name of
+# its worktree, and the one that was told that another takes its place.
+OF_A_LANE = ("quiet", "sent", "nudged", "limit", "unknown", "stopped", "opened", "session", "leaving")
 # The labels of an item's second session: a reviewer's, and a tester's (reviewer.md).
 SECOND = ("dev.review", "dev.try")
+# The label of a session whose lane was started over: what it held. It holds that no more.
+WAS = "dev.was"
 MARK = re.compile(r"<!--\s*dev-interview\b([^>]*?)-->")
 
 
@@ -204,21 +214,56 @@ def numbers(lane):
     return [issue["number"] for issue in lane.get("issues", []) if issue.get("repo", "").lower() == lane["repo"].lower()]
 
 
+def elsewhere(lane):
+    """A lane's issues that are filed in another repo than the one it is built in."""
+    return [issue for issue in lane.get("issues", []) if issue.get("repo", "").lower() != lane["repo"].lower()]
+
+
+def in_a_name(issue):
+    """An issue of another repo in a worktree's name: kiln-3."""
+    return "%s-%d" % (re.sub(r"[^a-z0-9]+", "-", issue["repo"].lower()).strip("-"), issue["number"])
+
+
 def slug_of(lane):
-    """What a lane's worktree is called: its issues' numbers, then its id."""
-    return "-".join([str(n) for n in numbers(lane)] + [lane["id"]])
+    """What a lane's worktree is called: its issues' numbers, those of another repo after that repo's name, then its id."""
+    return "-".join([str(n) for n in numbers(lane)] + [in_a_name(issue) for issue in elsewhere(lane)] + [lane["id"]])
+
+
+def is_for(name, lane):
+    """Whether a worktree of that name holds a lane's item: the one the program would make, or one that someone
+    made for one of its issues, which is named for the issue's number."""
+    # One from before an issue of another repo was in the name has the lane's own numbers and its id.
+    if name in (slug_of(lane), "-".join([str(n) for n in numbers(lane)] + [lane["id"]])):
+        return True
+    rest = re.sub(r"^(?:\d+-)+", "", name) + "-"
+    return any(n in issues_named(name) for n in numbers(lane)) or any(rest.startswith(in_a_name(issue) + "-") for issue in elsewhere(lane))
 
 
 def worktree_of(main, lane):
-    """The worktree that holds a lane's item, as (folder, slug), or None: the one the program would make, or
-    one that someone made for one of its issues, which is named for the issue's number. NotKnown when git
-    does not list the worktrees."""
-    want = slug_of(lane)
+    """The worktree that holds a lane's item, as (folder, slug), or None. NotKnown when git does not list the
+    worktrees."""
     for folder, branch in worktrees(main):
         name = os.path.basename(folder)
-        if name == want or branch == "work/" + want or any(n in issues_named(name) for n in numbers(lane)):
+        if is_for(name, lane) or branch == "work/" + slug_of(lane):
             return folder, name
     return None
+
+
+def github_of(lane, issue):
+    """The GitHub owner and name of the repo an issue is filed in, or None: from that repo's clone here, and with
+    none the owner of the lane's own repo."""
+    own = branches.owner_of(main_of(lane["repo"]))
+    if issue["repo"].lower() == lane["repo"].lower():
+        return own
+    return branches.owner_of(main_of(issue["repo"])) or ((own[0], issue["repo"]) if own else None)
+
+
+def as_named(lane, issue):
+    """An issue as a commit in the lane's repo names it: #14, or someone/kiln#3."""
+    if issue["repo"].lower() == lane["repo"].lower():
+        return "#%d" % issue["number"]
+    whose = github_of(lane, issue)
+    return "%s#%d" % ("/".join(whose) if whose else issue["repo"], issue["number"])
 
 
 def goal_branch(main, name):
@@ -235,18 +280,85 @@ def apart(b, name):
     return any(goal_branch(main_of(repo), name) for repo in repos)
 
 
+def ask_github(what):
+    """What GitHub's API answers, or NotKnown."""
+    status, text = run(["gh", "api", what])
+    got = read_json(text) if status == 0 else None
+    if not isinstance(got, (dict, list)):
+        raise NotKnown("GitHub did not answer for %s: %s" % (what.split("?")[0], (text.strip().splitlines() or ["it said nothing"])[-1][:200]))
+    return got
+
+
+def path_of(lane, issue):
+    """Where GitHub's API has an issue, or NotKnown when it is not known whose repo it is in."""
+    whose = github_of(lane, issue)
+    if not whose:
+        raise NotKnown("%s has no clone here with a GitHub remote, so nothing says how its #%d stands" % (issue["repo"], issue["number"]))
+    return "repos/%s/%s/issues/%d" % (whose + (issue["number"],))
+
+
+def is_built(got):
+    return branches.BUILT in [str(x.get("name", "")).lower() for x in got.get("labels") or [] if isinstance(x, dict)]
+
+
+def done_already(lane):
+    """Which issues of a lane nothing is left to do for, in words, before it is started: closed, or built. NotKnown when
+    GitHub does not say."""
+    said = []
+    for issue in lane.get("issues", []):
+        got = ask_github(path_of(lane, issue))
+        how = "is closed" if got.get("state") == "closed" else "is built" if is_built(got) else ""
+        said += ["%s #%d %s" % (issue["repo"], issue["number"], how)] if how else []
+    return said
+
+
+# What dev-done ends the comment of a landing with, and what the comment on a goal's branch begins with.
+LANDED = re.compile(r"<!--\s*dev-done\b.*?-->|^\s*Built, and on `goal/")
+# Whose word a comment is: on a public repo anybody can write one.
+OURS_TO_SAY = ("OWNER", "MEMBER", "COLLABORATOR")
+
+
+def began(lane):
+    """When a lane was picked, as GitHub writes a time. Two minutes are given for clocks that do not agree."""
+    at = time.mktime(time.strptime(lane["picked"]["at"], "%Y-%m-%d %H:%M"))
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(at - 120))
+
+
+def issue_landed(lane, issue):
+    """Whether GitHub says that an issue landed since its lane began: it was closed as done, it has the label built,
+    or it has the comment that dev-done writes at a landing. NotKnown when GitHub does not say."""
+    path, since = path_of(lane, issue), began(lane)
+    got = ask_github(path)
+    if is_built(got):
+        return True
+    if got.get("state") == "closed" and (got.get("closed_at") or since) >= since:
+        # Closed as not planned, or as another one's double, is given up.
+        return got.get("state_reason") in (None, "completed")
+    return any(isinstance(x, dict) and x.get("author_association") in OURS_TO_SAY and (x.get("created_at") or "") >= since and LANDED.search(x.get("body") or "")
+               for x in ask_github("%s/comments?per_page=100&since=%s" % (path, since)))
+
+
 def landed(main, lane):
-    """Whether a lane's item landed, on main or on the branch of its goal: its worktree is gone, and a commit
-    there names each of its issues. A lane with no issue is never taken as landed by the program, nor one
-    whose worktree git still lists. NotKnown when git does not list them."""
-    if not numbers(lane) or worktree_of(main, lane):
-        return False
-    there = [MAIN] + [x for x in [goal_branch(main, lane.get("goal"))] if x]
-    for n in numbers(lane):
-        status, text = run(["git", "-C", main, "log", "--oneline", "-1", "-E", "--grep", r"Refs #%d\b" % n] + there)
-        if status != 0 or not text.strip():
-            return False
-    return True
+    """Whether a lane's item landed, on main or on the branch of its goal: its worktree is gone, and GitHub says it of
+    each of its issues. That a commit names an issue says nothing: work that does not finish it names it too.
+    One with no issue is never taken as landed by the program. NotKnown when git or GitHub does not say."""
+    return bool(lane.get("issues")) and not worktree_of(main, lane) and all(issue_landed(lane, issue) for issue in lane["issues"])
+
+
+def nothing_left(main, lane, slug):
+    """Whether there is nothing to go on with for a lane: its worktree is gone, and so is its branch."""
+    return not worktree_of(main, lane) and not branches.is_there(main, "work/" + slug)
+
+
+def named_by(main, lane):
+    """Which commits since a lane began name one of its issues, on main and on the branch of its goal, in words, or "".
+    It is no proof of a landing, and helps the planner to find out."""
+    apart_on, found = goal_branch(main, lane.get("goal")), []
+    for on, span in [(MAIN, MAIN)] + ([(apart_on, MAIN + ".." + apart_on)] if apart_on else []):
+        for issue in lane.get("issues", []):
+            for line in branches.refs(main, span, as_named(lane, issue), began(lane))[:1]:
+                found.append("%s on %s names %s" % (line.split(" ")[0], on, as_named(lane, issue)))
+    return " " + board._and(found) + "." if found else ""
 
 
 # ---- the sessions ----
@@ -397,19 +509,107 @@ def tell(b, text):
         run(["hc", "send", b["planner"], "From the program that fills a run's places: " + text])
 
 
-def space_of(repo):
-    """The id of the space that is called after a repo, or ""."""
+def spaces_now():
+    """The spaces of the terminal app, with their tabs, or None when it does not list them."""
     status, text = run(["herdr-app", "ls"])
-    spaces = read_json(text) if status == 0 else None
-    spaces = spaces.get("spaces", []) if isinstance(spaces, dict) else []
-    for space in spaces if isinstance(spaces, list) else []:
-        if isinstance(space, dict) and str(space.get("name", "")).lower() == repo.lower():
+    got = read_json(text) if status == 0 else None
+    got = got.get("spaces") if isinstance(got, dict) else None
+    return [space for space in got if isinstance(space, dict)] if isinstance(got, list) else None
+
+
+def space_of(repo):
+    """The id of the space that is called after a repo, or "" when there is none. NotKnown when the terminal app does not
+    list them: a second one would be made for the repo."""
+    spaces = spaces_now()
+    if spaces is None:
+        raise NotKnown("the terminal app does not list its spaces")
+    for space in spaces:
+        if str(space.get("name", "")).lower() == repo.lower():
             return str(space.get("id", ""))
     return ""
 
 
+def stands_in(got, folder):
+    """Whether a terminal stands in a folder, or in one under it."""
+    def same(path):
+        return os.path.normcase(slash(path)).replace("\\", "/").rstrip("/") + "/"
+    return any(isinstance(at, str) and at and same(at).startswith(same(folder)) for at in (got.get("cwd"), (got.get("foreground") or {}).get("cwd")))
+
+
+def tabs_called(name, folder):
+    """The terminals in a tab of that name on this computer that stand in that folder, and are not gone. NotKnown when the
+    terminal app does not list its tabs."""
+    spaces, found = spaces_now(), []
+    if spaces is None:
+        raise NotKnown("the terminal app does not list its tabs")
+    for space in [space for space in spaces if not space.get("machine")]:
+        for tab in [tab for tab in space.get("tabs") or [] if tab.get("name") == name]:
+            for address in [str(term.get("terminal")) for term in tab.get("terminals") or [] if term.get("terminal")]:
+                got = session(address)
+                if how_it_is(got) != "gone" and stands_in(got, folder):
+                    found.append(address)
+    return found
+
+
+def every_session():
+    """Every terminal of this computer that is not gone, as [(its address, what the terminal app says of it)]. The
+    terminal app lists them without their labels, so each is asked for. NotKnown when it does not say."""
+    status, text = run(["hc", "ls", "--json"])
+    found = read_json(text) if status == 0 else None
+    found = found.get("terminals") if isinstance(found, dict) else found
+    if not isinstance(found, list):
+        raise NotKnown("the terminal app does not list the sessions")
+    every = []
+    for address in [str(x.get("address") or "") for x in found if isinstance(x, dict)]:
+        # One of another computer has that one's name before it, and stands in no folder of this one.
+        got = session(address) if address and "/" not in address else None
+        if how_it_is(got) != "gone":
+            every.append((address, got))
+    return every
+
+
+def held_by(got, lane):
+    """The worktrees that a session's labels say it holds, by name, of those that are for a lane's item."""
+    labels = got.get("labels") or {}
+    names = [x.strip() for x in [str(labels.get("dev.item") or "")] + str(labels.get("dev.items") or "").split(",")]
+    of_repo = [x.split("/", 1)[1] for x in names if x.lower().startswith(lane["repo"].lower() + "/")]
+    return sorted(set(name for name in of_repo if is_for(name, lane)))
+
+
+def at_work_on(lane, folder, but=""):
+    """Which session holds a lane's item or stands in its worktree, as (its address, where it is), or None, and with it
+    those whose label dev.item is only left over from a worktree that is gone, as [(address, what is said of it)].
+    `folder`: the item's worktree, or "" when there is none. `but`: the session the lane had before.
+
+    Not one of the first: a reviewer or a tester, which sits in the worktree and holds nothing; a shell that names no
+    item; and one that was told that another took its place, or whose worktree is gone, unless it works all the same."""
+    over = []
+    for address, got in every_session():
+        labels, how = got.get("labels") or {}, how_it_is(got)
+        if address == but or any(labels.get(label) for label in SECOND + ("dev.program",)):
+            continue
+        holds = held_by(got, lane)
+        if not holds and not (folder and how != "shell" and stands_in(got, folder)):
+            continue
+        if (not folder or (labels.get(WAS) and not holds)) and how not in ("working", "blocked"):
+            over += [(address, got)] if labels.get("dev.item") == "%s/%s" % (lane["repo"], slug_of(lane)) else []
+            continue
+        return (address, str(labels.get("where") or got.get("where") or "/".join([lane["repo"]] + holds[:1]))), over
+    return None, over
+
+
+def let_go(address, got, lane, slug):
+    """Take a lane's item off a session: its labels say no more that it holds it, and say what it held."""
+    mine = "%s/%s" % (lane["repo"], slug)
+    others = [x for x in str((got.get("labels") or {}).get("dev.items") or "").split(",") if x.strip() and x.strip() != mine]
+    status, text = run(["hc", "label", address, "dev.item=", "dev.items=" + ",".join(others), "dev.swarm=", "dev.planner=", "dev.waits=", "%s=%s" % (WAS, mine)])
+    if status != 0:
+        raise NotKnown("the labels of %s could not be taken off: %s" % (address, (text.strip().splitlines() or ["it said nothing"])[-1][:200]))
+
+
 def open_tab(name, repo, folder, argv, task):
-    """A new tab with a session in it, in the repo's space. Gives the terminal's address."""
+    """A new tab with a session in it, in the repo's space. Gives the terminal's address. NotKnown when the terminal
+    app did not answer in time: the tab may be there all the same."""
     space = space_of(repo)
     if space:
         cmd = ["herdr-app", "do", "tab.new", "--name", name, "--space", space]
@@ -418,6 +618,8 @@ def open_tab(name, repo, folder, argv, task):
     cmd += ["--folder", folder, "--argv", json.dumps(argv), "--focus", "false"] + (["--task", task] if task else [])
     status, text = run(cmd)
     got = read_json(text)
+    if status == NO_END:
+        raise NotKnown("the terminal app did not say whether it opened a session")
     if status != 0 or not isinstance(got, dict) or not got.get("terminal"):
         raise Refused(["the terminal app opened no session: %s" % (text.strip().splitlines() or ["it said nothing"])[-1]])
     return str(got["terminal"])
@@ -434,10 +636,17 @@ def in_words(steps):
 
 
 def issues_in_words(lane):
-    ns = ["#%d" % n for n in numbers(lane)]
+    ns = [as_named(lane, issue) for issue in lane["issues"]]
     if not ns:
         return "the item '%s'" % lane["title"].replace('"', "'")
     return "issue " + ns[0] if len(ns) == 1 else "issues " + board._and(ns)
+
+
+def other_repo_words(lane):
+    """What a session is told of the issues that are filed in another repo, or ""."""
+    ns = [as_named(lane, issue) for issue in elsewhere(lane)]
+    return "%s %s filed in another repo: each commit for it says 'Refs %s', and gh is given that repo. " % (
+        board._and(ns), "is" if len(ns) == 1 else "are", ", ".join(ns)) if ns else ""
 
 
 def lane_words(b, lane, steps=None):
@@ -484,13 +693,13 @@ def first_message(b, lane, folder, slug, new=True, over=False, on=MAIN):
         text = ("Work on %s, as the dev-start skill says. Its worktree is already made and this session is in it: %s, on the "
                 "branch work/%s. It is new: run this repo's 'After making a worktree' step if it has one. "
                 % (issues_in_words(lane), folder, slug))
-        return text + on_words(on) + lane_words(b, lane)
-    ns = ["#%d" % n for n in numbers(lane)]
+        return text + other_repo_words(lane) + on_words(on) + lane_words(b, lane)
+    ns = [as_named(lane, issue) for issue in lane["issues"]]
     its = "It has no issue" if not ns else "Its issue is " + ns[0] if len(ns) == 1 else "Its issues are " + board._and(ns)
     text = "Go back to %s, as the dev-start skill says: this session is in its worktree, %s. %s. Read where it stands and say so. " % (slug, folder, its)
     if over:
         text += "The session before this one ended without a word: read on its issue what is done already, and go on from there. "
-    return text + on_words(on) + lane_words(b, lane, [step for step in lane["steps"] if not step.get("done")] or lane["steps"])
+    return text + other_repo_words(lane) + on_words(on) + lane_words(b, lane, [step for step in lane["steps"] if not step.get("done")] or lane["steps"])
 
 
 def go_on(b, lane):
@@ -646,6 +855,18 @@ def look(b, lane, state, now):
     got = session(address)
     how = how_it_is(got)
     ours = lane["state"] == "stopped" and lane.get("needs") in OURS
+    if not walk and main:
+        held = worktree_of(main, lane)
+        kept = state["session"].get(key)
+        slug = held[1] if held else kept["slug"] if kept else slug_of(lane)
+        # What "start over" takes off the lane is still known here, so that the session it had is told.
+        state["session"][key] = {"terminal": address, "slug": slug}
+        if how in ("gone", "shell", "silent") and (lane["state"] == "running" or ours) and not held and nothing_left(main, lane, slug):
+            why = named_by(main, lane)
+            stop(lane, NOTHING_LEFT)
+            tell(b, "%s stopped: %s. It was given up, or it landed in a way that nobody can tell, so it is not started over.%s"
+                 % (name_of(lane), NOTHING_LEFT, why))
+            return ["%s stopped: %s. It is not started over." % (name_of(lane, True), NOTHING_LEFT)]
     if walk and how == "gone" and (lane["state"] == "running" or ours):
         # A walkthrough closes its own tab once it has the person's answer (walkthrough.md): that is its
         # end, and no session that ended without a word. It is never started over.
@@ -737,8 +958,64 @@ def look(b, lane, state, now):
         return said + ["%s stopped for the person: its session ended twice without a word." % name_of(lane, True)]
     # One change: counted and without its session, or neither.
     write(lane, "again", "1", away=("terminal",))
+    kept = state["session"].get(key)
     forget(state, key)
+    if kept:
+        state["session"][key] = kept
     return said + ["The session of %s ended without a word: it is started over, once." % name_of(lane)]
+
+
+def ended_elsewhere(b, lane, state):
+    """A lane that did not start, since a session was at work on its item: it ends once that one landed it. Gives what
+    to say. None of its steps was done here, so the run does not count it among what it landed."""
+    main = main_of(lane["repo"])
+    if not main or not landed(main, lane):
+        return []
+    write(lane, "state", "ended")
+    forget(state, lane["id"])
+    return ["%s ended: the session that was at work on it has landed it." % name_of(lane, True)]
+
+
+def took(b, lane, state, address, slug, task):
+    """A session that was opened for a lane is written down as the lane's: its labels, and its address in the planner's
+    file. Raises what the change of that file raises."""
+    walk = lane["id"].startswith(board.WALK)
+    labels = ["dev.walk=%s/%s" % (lane["repo"], lane.get("goal", ""))] if walk else ["dev.item=%s/%s" % (lane["repo"], slug)]
+    labels += ["dev.swarm=%s" % lane.get("goal", "")] + (["dev.planner=%s" % b["planner"]] if b.get("planner") else [])
+    run(["hc", "label", address] + labels)
+    given = []
+    for i, step in enumerate(lane["steps"]):
+        given += [] if step.get("given") else ["steps.%d.given" % i, "true"]
+    write(lane, *(["terminal", "=" + address] + given))
+    forget(state, lane["id"])
+    state["sent"][lane["id"]] = task
+    state["session"][lane["id"]] = {"terminal": address, "slug": slug}
+
+
+def leave(b, lane, state, last):
+    """The session a lane had before is told that another one takes its place, and holds the item no more. Gives whether
+    the other one has to wait, since this one is still at work in the worktree, and what to say."""
+    key, address, said = lane["id"], last["terminal"], []
+    got = session(address)
+    how = how_it_is(got)
+    if how == "gone" or (got.get("labels") or {}).get(WAS) == "%s/%s" % (lane["repo"], last["slug"]):
+        return False, []
+    busy = how in ("working", "blocked")
+    if state["leaving"].get(key) != address:
+        state["leaving"][key] = address
+        # Nothing is typed into a shell.
+        if how != "shell":
+            run(["hc", "send", address, "From the program that fills a run's places: this item is started over, so another session goes on with "
+                                        "it, in this worktree. You hold it no more: change nothing there from now on, and start nothing. Say in "
+                                        "one line that you stopped."])
+        if busy:
+            tell(b, "%s is started over once %s has stopped: it is %s. It was told to stop, and closing its tab does it too."
+                 % (name_of(lane), address, "at work" if how == "working" else "at a question of its harness"))
+            said = ["%s is started over once %s has stopped: two sessions never work in one worktree." % (name_of(lane, True), address)]
+    if not busy:
+        let_go(address, got, lane, last["slug"])
+        tell(b, "%s is started over: %s had it before, holds it no more, and its tab can be closed." % (name_of(lane), address))
+    return busy, said
 
 
 def open_lane(b, lane, state, settings):
@@ -751,18 +1028,17 @@ def open_lane(b, lane, state, settings):
             tell(b, "%s is due, and the run includes it: run its steps as board.md says." % name_of(lane))
             return ["%s is due: the planner was told, since a release or an install is the planner's to open." % name_of(lane, True)]
         return []
-    given = []
-    for i, step in enumerate(lane["steps"]):
-        given += [] if step.get("given") else ["steps.%d.given" % i, "true"]
-    before = state["opened"].get(lane["id"])
+    key, last = lane["id"], state["session"].get(lane["id"])
+    before = state["opened"].get(key)
     if before:
-        # A session was opened for it in an earlier round, and the file could not be written then.
-        if how_it_is(session(before["terminal"])) != "gone":
-            write(lane, *(["terminal", "=" + before["terminal"]] + given))
-            state["opened"].pop(lane["id"], None)
-            state["sent"][lane["id"]] = before["task"]
-            return ["%s has the session that was opened for it before, in %s." % (name_of(lane, True), before["terminal"])]
-        state["opened"].pop(lane["id"], None)
+        # A session was opened for it in an earlier round, or was about to be: that round was cut off, the terminal app
+        # answered too late, or the file could not be written then.
+        address = before.get("terminal") or next((x for x in tabs_called(before["slug"], before["folder"]) if x not in before["there"]), "")
+        if address and how_it_is(session(address)) != "gone":
+            state["opened"][key] = dict(before, terminal=address)
+            took(b, lane, state, address, before.get("slug") or slug_of(lane), before["task"])
+            return ["%s has the session that was opened for it before, in %s." % (name_of(lane, True), address)]
+        state["opened"].pop(key, None)
     walk = lane["id"].startswith(board.WALK)
     main = main_of(lane["repo"])
     if not main:
@@ -771,6 +1047,18 @@ def open_lane(b, lane, state, settings):
     if not set_up(main):
         stop(lane, "its repo, %s, is not set up for the dev skills" % lane["repo"])
         return ["%s stopped: its repo is not set up for the dev skills." % name_of(lane, True)]
+    held = None if walk else worktree_of(main, lane)
+    if not walk:
+        done = done_already(lane)
+        if done:
+            stop(lane, "not started: %s" % board._and(done))
+            tell(b, "%s does not start: %s. Its item was built or given up somewhere else." % (name_of(lane), board._and(done)))
+            return ["%s does not start: %s." % (name_of(lane, True), board._and(done))]
+        who, over_there = at_work_on(lane, held[0] if held else "", last["terminal"] if last else "")
+        if who:
+            stop(lane, "%s, in %s (%s)" % ((HELD,) + who))
+            tell(b, "%s does not start: %s, in %s (%s). One item has one session, and its worktree was not touched." % ((name_of(lane), HELD) + who))
+            return ["%s does not start: %s, in %s (%s)." % ((name_of(lane, True), HELD) + who)]
     if "runs" not in lane:
         lane = dict(lane, runs=board.by_rule(settings, lane))
     try:
@@ -783,8 +1071,13 @@ def open_lane(b, lane, state, settings):
     if walk:
         folder, slug = slash(main), lane["id"]
     else:
-        held = worktree_of(main, lane)
-        slug = held[1] if held else slug_of(lane)
+        slug = held[1] if held else last["slug"] if last and branches.is_there(main, "work/" + last["slug"]) else slug_of(lane)
+        for address, got in over_there:
+            let_go(address, got, lane, slug)
+        if last:
+            wait, said = leave(b, lane, state, last)
+            if wait:
+                return said
         try:
             if held and branches.folder_of(main, "work/" + slug) != held[0]:
                 # Someone made it by hand, on a branch of another name: it is left as it is.
@@ -799,28 +1092,34 @@ def open_lane(b, lane, state, settings):
             stop(lane, "its worktree could not be made: %s" % e.lines[0][:200])
             return ["%s stopped: its worktree could not be made." % name_of(lane, True)]
     task = first_message(b, lane, folder, slug, new, over, on)
+    # Written down before it is opened: a round that is cut off in between leaves no session that nobody knows of.
+    about_to = {"slug": slug, "folder": folder, "task": task, "there": tabs_called(slug, folder)}
+    state["opened"][key] = about_to
+    remember(state)
     try:
         address = open_tab(slug, lane["repo"], folder, argv, task)
-    except Refused as e:
-        stop(lane, e.lines[0][:200])
-        return ["%s stopped: %s." % (name_of(lane, True), e.lines[0])]
-    labels = ["dev.walk=%s/%s" % (lane["repo"], lane.get("goal", ""))] if walk else ["dev.item=%s/%s" % (lane["repo"], slug)]
-    labels += ["dev.swarm=%s" % lane.get("goal", "")] + (["dev.planner=%s" % b["planner"]] if b.get("planner") else [])
-    run(["hc", "label", address] + labels)
+    except (Refused, NotKnown) as e:
+        # It may have opened the tab all the same.
+        address = next((x for x in tabs_called(slug, folder) if x not in about_to["there"]), "")
+        if not address and isinstance(e, NotKnown):
+            raise
+        if not address:
+            state["opened"].pop(key, None)
+            stop(lane, e.lines[0][:200])
+            return ["%s stopped: %s." % (name_of(lane, True), e.lines[0])]
+    about_to["terminal"] = address
+    remember(state)
     try:
-        write(lane, *(["terminal", "=" + address] + given))
+        took(b, lane, state, address, slug, task)
     except (Refused, Moved) as e:
         # The session is there, and the file does not say so: it is kept here, so that the next round
         # writes it and does not open a second one.
-        state["opened"][lane["id"]] = {"terminal": address, "task": task}
         why = "a session was opened for %s, in %s, and the planner's file does not say so yet (%s)" % (name_of(lane), address, e.lines[0].strip())
         tell(b, why + ". The next round writes it, if the lane still has no session then: else nobody holds that tab.")
         if isinstance(e, Refused):
             raise Refused([why] + e.lines)
         return ["%s got a session in %s, and was changed meanwhile: it is written at the next round, if the lane has no session then." % (name_of(lane, True), address)]
-    forget(state, lane["id"])
-    state["sent"][lane["id"]] = task
-    return ["%s %s, in %s: %s." % (name_of(lane, True), "was started over" if over else "started by itself", address,
+    return ["%s %s, in %s: %s." % (name_of(lane, True), "was started over" if over or last else "started by itself", address,
                                    " → ".join(step["name"] for step in lane["steps"]))] + ["%s." % line for line in also]
 
 
@@ -1016,6 +1315,8 @@ def lanes_round(b, theirs, state, now, between):
         if "terminal" in lane:
             between()
             said += one(look, b, lane, state, now)
+        elif lane["state"] == "stopped" and lane["needs"].startswith(HELD):
+            said += one(ended_elsewhere, b, lane, state)
     try:
         said += releases_wait(read_board(), state)
     except NotKnown:

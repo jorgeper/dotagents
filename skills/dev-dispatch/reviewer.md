@@ -171,8 +171,7 @@ change is read: no diff, no file of the change, no commit message beyond its `Re
 the item's session. A tester reads none of them afterwards either.
 
 1. **Read the issue, and only that**: the text of each issue the commits name
-   (`git log --format=%B <base>..HEAD | grep -oE "Refs #[0-9]+" | sort -u`, with `<base>` from
-   `python <this folder>/branches.py base`: main, or the branch of its goal), with the decisions in its
+   (`python <this folder>/branches.py refs`, in the worktree), with the decisions in its
    comments. What the item's session wrote there is left for the review: a comment that starts with a
    marker, and one headed "Decided on the way".
 

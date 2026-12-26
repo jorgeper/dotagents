@@ -292,6 +292,10 @@ change counts it.
 - **Numbers:** a picked lane keeps its own. The ones up to the cut-off get the lowest that no lane in
   `lanes` has, in their order. One that ended has its number for as long as its row is in the file.
 
+**An issue stands in one lane**, of those that have not ended, and so does a session: the script refuses a second one, since
+two sessions would then work in one worktree. Two parts of one issue are two issues, or one lane. Only the walkthrough's lane has
+the goal's own issue beside another.
+
 What a lane needs first cannot be overruled, and the script starts no such lane. When the need turns out to
 be none, the planner takes the entry out (`board.py del left.dates.needs_first.0`), and says so. "I don't care
 about the release" does not say that: say what the lane needs from it, and ask whether it can be built without. That two would collide the person may overrule: a
@@ -800,17 +804,20 @@ that goal's checklist (`goals.<name>.ready`) and nothing else.
 
 | It sees | It does |
 |---|---|
-| a lane's item is on the branch of its goal, or on `main`, and its worktree is gone. One in the middle of a rebase is still there | the lane has `ended`, with every step `done`. The script lists its issues on the goal, in `landed`, for the walkthrough |
+| a lane's worktree is gone, and GitHub says of each of its issues that it landed since the lane began: it is closed as done, has the label `built`, or has the comment `dev-done` ends with its mark. A commit that names the issue is no proof. A worktree in the middle of a rebase is still there | the lane has `ended`, with every step `done`. The script lists its issues on the goal, in `landed`, for the walkthrough |
 | a session of a run waits for the person: the mark of the global rules | its lane is `stopped`, with `needs` "its session waits for you", and the planner is sent a line |
 | a session waits at a question of its harness | its lane is `stopped`, with "its session waits at a question of its harness", and the planner is sent a line |
 | a session stopped with no word, and stays so for five minutes | it is told to go on, once. The second time its lane is `stopped`: "its session stopped twice without a word" |
 | the same, and its own status line says that the 5-hour limit is used up | the limit stopped it: it is told to go on every half hour, until it works again, and that is not counted |
 | a session stopped with no word, and a reviewer or a tester is at work on its item (a terminal with the label `dev.review` or `dev.try` for its worktree) | nothing: it waits to be told, as `reviewer.md` says, and is not silent until that session is through |
-| the terminal app does not answer, or git does not list the worktrees | nothing: the lane is left as it is, and that is said once in the program's tab |
+| a lane's session ended or stopped, its worktree and its branch are gone, and GitHub does not say that it landed | nothing is started over: the item was given up, or landed in a way nobody can tell. Its lane is `stopped`: "its worktree and its branch are gone, and GitHub does not say that it landed", and the planner is sent a line |
+| the terminal app or GitHub does not answer, or git does not list the worktrees | nothing: the lane is left as it is, and that is said once in the program's tab |
 | a session ended: the terminal app says that its terminal is not there | a new one is opened in the same worktree, once (`again` is 1), with the steps that are left. The second time its lane is `stopped`: "its session ended twice without a word" |
 | a lane's tab is there and has a shell in front, with no session: a restart brought it back so. It stays so for five minutes | nothing is sent there, and no second session is opened. Its lane is `stopped`: "its session is not in its tab any more", and the planner opens it again in its own tab (`planner.md`, "After a restart") |
 | the program's own tab has its label and the program was not heard of for five minutes, as after a restart. It says that it is there before each lane of a round | `start` takes the label off that tab and opens the program in a new one. A program whose label was taken off ends before its next lane |
-| a lane that a run started has no session | its worktree, named `<its issues' numbers>-<its id>` and made from the branch of its goal (`branches.py`), which first takes `main` in. Where it cannot, the lane starts all the same, and the planner is sent a line. And its session, on what its row says, with all of its steps in the first message (`swarm.py message <lane>` prints it). The steps are then `given`, and the lane has its `terminal`. The session has the labels `dev.item`, `dev.planner` and `dev.swarm`, the goal's name |
+| a lane that a run started has no session, and one of its issues is closed or has the label `built` | it does not start: its lane is `stopped`, and the planner is sent a line |
+| the same, and a session is there: one whose `dev.item` or `dev.items` names the item, or that stands in its worktree. A reviewer and a tester are none | it does not start, and the worktree is not touched, nor put on another branch. Its lane is `stopped`: "a session is at work on it already", with which, and the planner is sent a line. Once that session has landed it, the lane has `ended` |
+| a lane that a run started has no session, and none of that holds | its worktree, named `<its issues' numbers>-<its id>`, an issue of another repo as `kiln-3`, and made from the branch of its goal (`branches.py`), which first takes `main` in. Where it cannot, the lane starts all the same, and the planner is sent a line. And its session, on what its row says, with all of its steps in the first message (`swarm.py message <lane>` prints it). The steps are then `given`, and the lane has its `terminal`. The session has the labels `dev.item`, `dev.planner` and `dev.swarm`, the goal's name |
 | a release or an install of a goal that runs, and that goal is on its branch and not on `main` | it has to wait: `needs_first` gets "the search goal is on main", which goes once no repo has the branch any more. The walkthrough does not wait for it. Where an item needs that release first, the run cannot get past it: the planner is sent a line, once |
 | a release or an install that the run includes is due | the planner is sent a line: a releaser is the planner's to open ("Running a lane") |
 | all of a goal's plan is done | the walkthrough's lane, `walk-<the goal>`, with a hyphen for each space (`walk-match-day`), which `fill` makes, and its session (`walkthrough.md`) |
@@ -825,7 +832,10 @@ that goal's checklist (`goals.<name>.ready`) and nothing else.
   its session's turn has moved since the lane stopped, when no round saw it at work: the person may have
   answered in the session's tab. A lane the planner stopped is the planner's.
 - **A lane whose session stopped or ended twice** stays stopped until the person says so ("start 2 over"):
-  `board.py over 2`, and the next round opens a new session in its worktree, with the steps that are left. Its
+  `board.py over 2`, and the next round opens a new session in its worktree, with the steps that are left. **The old
+  one holds the item no more:** it is told so, its labels come off (`dev.was` says what it had), and the planner is told that
+  its tab can be closed. While it is still at work, or at a question of its harness, the new one waits until it has stopped.
+  A lane on hold is taken up again by "start 2 over". Its
   line under 🟠 says what the old session's screen shows last, when its tab is still there.
 - **It decides nothing.** Answering a session, changing the plan, turning a dial, a release, a first install,
   the news and every question to the person stay the planner's.
@@ -834,7 +844,8 @@ that goal's checklist (`goals.<name>.ready`) and nothing else.
   round runs at a time, whoever asks for it.
 - **What it remembers besides** is in `swarm.json`, beside the board: how long a session has been silent, what it
   has said already and to which session, where a session stood when its lane stopped, which notes it wrote,
-  and a session that was opened and is not in the file yet. Nobody else reads it.
+  the session each lane had last, and a session that is about to be opened, before it is, or that is not in the file yet: a round
+  that was cut off leaves no second one. Nobody else reads it.
 
 ### The limits
 

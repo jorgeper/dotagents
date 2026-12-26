@@ -202,7 +202,8 @@ lanes     the lanes the person picked. Each:
             goals is outside what the person is on.
   repo      "street", or "all apps".
   title     a few words for the item, with no issue number.
-  issues    [{"repo": "street", "number": 12}]. May be empty: an install has none.
+  issues    [{"repo": "street", "number": 12}]. May be empty: an install has none. An issue stands in one
+            lane at a time, of those that have not ended: only the walkthrough's has the goal's own.
   how_hard  how hard its issue says the work is (dev-issues, "How hard it is"). Left out when it does not
             say: the work is then usual. Of several issues the hardest, with one that does not say as usual.
     how       "light", "usual" or "hard".
@@ -238,7 +239,7 @@ lanes     the lanes the person picked. Each:
             All else of it stays, its entry in waits too, and other lanes still wait for it. Left out
             otherwise.
   note      a few words more, when there are any ("landed on the person's word").
-  terminal  its session's address, when it has one.
+  terminal  its session's address, when it has one. No other lane that has not ended has the same.
   again     how often its session was started over, after it ended without a word. Left
             out before. After one such time the lane stops for the person.
 
@@ -881,6 +882,7 @@ def check(board, numbered=True):
                 errs.append("lanes and left: id %s is there twice" % word)
             ids.add(word)
     every |= ids
+    errs += _twice(board)
 
     def known(where, number):
         if _whole(number, 1) and number not in numbers:
@@ -1022,6 +1024,28 @@ def check(board, numbered=True):
 def _numbers(board):
     """The number of every lane that was picked, also of one that ended and is still in the file."""
     return [lane["number"] for lane in _objects(board, "lanes") if _whole(lane.get("number"), 1)]
+
+
+def _twice(board):
+    """An issue, or a session, that stands in two lanes that have not ended: the second session would be opened in
+    the first one's worktree. The walkthrough's lane has the goal's own issue, and works on none."""
+    errs, issues, terminals = [], {}, {}
+    for part, lanes in (("lanes", under_way(board)), ("left", _objects(board, "left"))):
+        for i, lane in enumerate(lanes):
+            # By its id where it is left: its number there is not its own.
+            w = "%s.%s" % (part, _name(lane if part == "lanes" else {"id": lane.get("id")}, i))
+            walk = str(lane.get("id", "")).startswith(WALK)
+            for key in sorted(set(key for key in map(_issue_key, [] if walk else _objects(lane, "issues")) if key)):
+                same = (key[0].lower(), key[1])
+                if same in issues:
+                    errs.append("%s and %s both have %s #%d: an issue is worked on in one lane. Take it out of one of them" % ((issues[same], w) + key))
+                issues.setdefault(same, w)
+            address = lane.get("terminal")
+            if isinstance(address, str):
+                if address in terminals:
+                    errs.append("%s and %s both have the terminal %s: a session works on one lane" % (terminals[address], w, address))
+                terminals.setdefault(address, w)
+    return errs
 
 
 def _lowest(taken):
@@ -1911,10 +1935,12 @@ def start_over(board, name):
         raise Refused(["lane %s was not started by a run: its session is the planner's to open" % lane["number"]])
     if lane["state"] != "stopped":
         raise Refused(["lane %s has not stopped: it is %s" % (lane["number"], lane["state"])])
-    for field in ("needs", "again", "terminal"):
+    was_held = is_on_hold(lane)
+    for field in ("needs", "again", "terminal", "on_hold"):
         lane.pop(field, None)
     lane["state"] = "running"
-    return "Lane %s gets a new session at the next round, in its worktree, with the steps that are left." % lane["number"]
+    return "Lane %s %sgets a new session at the next round, in its worktree, with the steps that are left." % (
+        lane["number"], "is off hold, and " if was_held else "")
 
 
 def came_in(board, lane):

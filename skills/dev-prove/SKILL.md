@@ -180,8 +180,7 @@ shows. Never commit one to the repo.
 ## The comment
 
 One comment for a try, on the issue with the lowest number of those the item's commits name
-(`git log --format=%B <base>..HEAD | grep -oE "Refs #[0-9]+" | sort -u`, with `<base>` as
-`python <the dev-dispatch skill's folder>/branches.py base` prints it). Read it before it is sent, as the
+(`python <the dev-dispatch skill's folder>/branches.py refs` prints them, in the worktree). Read it before it is sent, as the
 global rules say: output is cut to the lines that matter, and holds no token, no address of a private
 machine and no name that is not already in the repo. It is sent with
 `gh issue comment <n> --body-file <a file in the scratch folder>`.

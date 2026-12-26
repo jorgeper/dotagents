@@ -286,6 +286,30 @@ class TakeIn(InARepo):
         self.assertIn("have parted", self.say("take-in", self.main)[1])
 
 
+class Refs(InARepo):
+    """Which issues the commits name: the one place that reads such a line."""
+
+    def test_every_number_after_refs_counts(self):
+        for text, want in (("Refs #14, #15", [14, 15]), ("Refs #14, refs #15", [14, 15]), ("refs #14 and #15", [14, 15]), ("REFS: #1 & #2", [1, 2]),
+                           ("Text (Refs #14, #15, and #16).", [14, 15, 16]), ("Refs #14,\n#15\n\n#16", [14, 15]), ("Refs #3\nRefs #4", [3, 4]),
+                           # What comes after the list is none of it, and neither is a number with no such word before it.
+                           ("Refs #14: leaves room for #15", [14]), ("Fixes #5, cross-refs #6, xrefs #7", []), ("Refs 14", [])):
+            self.assertEqual(branches.named(text), [("", n) for n in want], text)
+        self.assertEqual(branches.named("Refs Someone/Almanac#9, someone/kiln#3, #9", "someone/almanac"), [("", 9), ("someone/kiln", 3)])
+
+    def test_the_issues_of_an_item_and_the_commits_that_name_one(self):
+        item = branches.make_item(self.main, "14-box", "search").folder
+        self.commit("not the item's\n\nRefs #99")
+        self.assertEqual(self.say("refs", item), (0, ""))
+        self.commit("the box\n\nRefs #15, refs #14", item)
+        self.commit("wider\n\nrefs #14 and someone/kiln#3", item)
+        self.assertEqual(self.say("refs", item)[1].split(), ["#14", "#15", "someone/kiln#3"])
+        self.assertEqual(self.say("refs", self.main, "goal/search..work/14-box")[1].split(), ["#14", "#15", "someone/kiln#3"])
+        for issue, want in (("14", ["wider", "the box"]), ("#15", ["the box"]), ("someone/kiln#3", ["wider"]), ("someone/almanac#15", ["the box"]), ("3", []), ("1", [])):
+            self.assertEqual([line.split(" ", 1)[1] for line in self.say("refs", item, "goal/search..HEAD", issue)[1].splitlines()], want, issue)
+        self.assertEqual((self.say("refs", item, "nothing..HEAD")[0], self.say("refs", item, "HEAD", "the box")[0]), (1, 1))
+
+
 class Listed(InARepo):
     def test_what_each_goals_branch_holds(self):
         self.assertEqual(self.say("list", self.main), (0, ""))

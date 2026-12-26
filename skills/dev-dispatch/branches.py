@@ -16,6 +16,11 @@
                                             put what main has into each goal's branch of this repo, or into
                                             the one named. Ends with 1 when one could not take it in
     python branches.py list <main>          each goal's branch: what it holds, what it misses, what is built on it
+    python branches.py refs [<folder>] [<range>] [<issue>]
+                                            the issues that the commits of a range name, one a line: #14, or
+                                            someone/kiln#3 for one of another repo. With no range it is
+                                            the item's own commits, <base>..HEAD. With an issue (14, or
+                                            someone/kiln#3): the commits there that name it, one a line
 
 <main> is a repo's main checkout, <goal> a goal's short name, always in quotes, since it may have two
 words, <slug> an item's (dev-start).
@@ -325,6 +330,53 @@ def goal_of_all(main, numbers):
     return names[0] if names else ""
 
 
+# ---- the issues that commits name ----
+
+# How a commit names its issues: the word Refs, with small letters or capitals, and every number in the list
+# after it: "Refs #14, #15", "Refs #14, refs #15", "refs #14 and someone/kiln#3". What comes after the list is
+# none of it ("Refs #14: leaves room for #15"). This is the one place that says so: the rules call `refs`.
+_ONE = r"(?:[\w.-]+/[\w.-]+)?#\d+\b"
+REFS = re.compile(r"(?<![\w-])refs:?[ \t]+(%s(?:(?:[ \t;&]|,\s*|and\b|refs\b:?)*%s)*)" % (_ONE, _ONE), re.I)
+
+
+def named(text, own=""):
+    """The issues that a commit's text names, as [(repo, number)]: the repo is "" for the commit's own, and
+    otherwise its owner and name. `own`: the owner and name of the commit's own repo, when it is known."""
+    found = []
+    for m in REFS.finditer(text):
+        for one in re.findall(_ONE, m.group(1)):
+            repo, number = one.split("#")
+            key = ("" if repo.lower() == own.lower() else repo, int(number))
+            if (key[0].lower(), key[1]) not in [(x[0].lower(), x[1]) for x in found]:
+                found.append(key)
+    return found
+
+
+def commits(folder, span, since=""):
+    """The commits of a range, newest first, as [(its short name and its first line, its whole text)]. `since`: none
+    from before that time. NotKnown when git does not say."""
+    status, text = git(folder, "log", "--format=%x1e%h %s%x1f%B", *(["--since=" + since] if since else []) + [span, "--"])
+    if status != 0:
+        raise NotKnown("git did not list the commits of %s: %s" % (span, last(text)))
+    return [tuple(part.split("\x1f", 1)) for part in text.split("\x1e")[1:]]
+
+
+def refs(folder, span="", issue="", since=""):
+    """What `refs` prints: the issues that the commits of a range name, or the commits that name one issue."""
+    own = "/".join(owner_of(folder) or ())
+    found = commits(folder, span or base(folder) + "..HEAD", since)
+    if issue:
+        m = re.match(r"^(?:([\w.-]+/[\w.-]+)?#)?(\d+)$", issue)
+        if not m:
+            raise Refused(["%s is no issue: 14, or someone/kiln#3" % issue])
+        repo = "" if (m.group(1) or "").lower() == own.lower() else (m.group(1) or "").lower()
+        return [line for line, text in found if (repo, int(m.group(2))) in [(r.lower(), n) for r, n in named(text, own)]]
+    keys = set()
+    for _, text in found:
+        keys.update((repo.lower(), n) for repo, n in named(text, own))
+    return ["%s#%d" % key for key in sorted(keys)]
+
+
 # ---- making them ----
 
 def make_goal(main, goal):
@@ -495,7 +547,7 @@ def checkout(folder):
     return slash(text.splitlines()[0][len("worktree "):].strip())
 
 
-COMMANDS = {"base": (0, 1), "item": (2, 3), "where": (2, 99), "goal": (2, 2), "take-in": (1, 2), "list": (1, 1)}
+COMMANDS = {"base": (0, 1), "item": (2, 3), "where": (2, 99), "goal": (2, 2), "take-in": (1, 2), "list": (1, 1), "refs": (0, 3)}
 
 
 def main(argv):
@@ -511,6 +563,13 @@ def main(argv):
             folder = args[0] if args else "."
             checkout(folder)
             out(base(folder))
+            return 0
+        if cmd == "refs":
+            folder = args[0] if args else "."
+            checkout(folder)
+            lines = refs(folder, *args[1:])
+            if lines:
+                out("\n".join(lines))
             return 0
         repo = checkout(args[0])
         if cmd == "item":

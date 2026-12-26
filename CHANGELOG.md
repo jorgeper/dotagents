@@ -10,6 +10,13 @@ What changed for the people who use dotagents, newest first.
 - When something of one goal cannot start, only that goal is left out of the run. The others go on, and the planner says which goal it is and why.
 - A second walkthrough of a goal starts also while the planner still has something written down about the first one.
 - A goal is found whether its name is written with capitals or not.
+- A run no longer builds an item twice. An item counts as landed only when its issue on GitHub says so, and one that you gave up in its own tab stays given up: its lane stops, and the planner is told. One that was built or closed somewhere else is not started again.
+- A run never puts a second session in a folder where somebody is at work, you included, and never moves the branch under them. The lane does not start, and the planner says which tab has the item.
+- "Start 1 over" leaves one session on the item: the old one is told that another goes on, and you hear that its tab can be closed. One that is still at work is waited for first. A lane on hold can be started over too.
+- A run that was cut off while it opened a session, or whose terminal app answered late, finds that session again and opens no second one.
+- A commit that names several issues on one line ("Refs #14, #15") counts for each of them, when an item lands, is reviewed or is listed. An issue filed in another repo is named to the session that builds it.
+- One issue can no longer stand in two lanes of the planner's board, nor one session on two.
+- The planner notices when the program behind a run was killed, and starts it again before its next answer.
 
 ## 1.8.0 - 2026-12-25
 

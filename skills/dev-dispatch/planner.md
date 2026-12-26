@@ -75,7 +75,7 @@ The person said so ("you are the planner"), or its first message did. With Herdr
 
 ```sh
 herdr-app ls                 # spaces > tabs > terminals, each with its status
-hc get <t> --json            # one terminal: its labels (dev.item, dev.items, dev.run, dev.ran, dev.think, dev.review, dev.try, dev.walk, dev.swarm, dev.program, dev.waits, dev.hold), its status, its turn, its folder
+hc get <t> --json            # one terminal: its labels (dev.item, dev.items, dev.run, dev.ran, dev.think, dev.review, dev.try, dev.walk, dev.swarm, dev.program, dev.waits, dev.hold, dev.was), its status, its turn, its folder
 hc read <t> --lines 0        # its screen, as it is now
 python <the dev-restart skill's folder>/after.py   # one line, or what a restart cut off since it was last told: "After a restart"
 python <this folder>/board.py get   # at the first answer: what the planner wrote down. After that, board.py check, for what it counts
@@ -140,7 +140,9 @@ walkthrough at the end of a run (`walkthrough.md`, beside this file): it holds n
 the lane `walk-<goal>`, or of `walk-<goal>-2` when it is the second one. A terminal with the label
 `dev.program` is the program that fills a run's places
 (`board.md`, "The program that fills the places"): it is no session, is in no part of an answer and in no
-count, and is never said to wait. With `ended` there it is over, and only its tab is left.
+count, and is never said to wait. With `ended` there it is over, and only its tab is left. A session with `dev.was`
+(`<repo>/<slug>`) had that item before its lane was started over: it holds it no more, is in no part of an answer, and its tab
+can be closed, which is said once.
 
 - **An item whose session said it waits for its reviewer or its tester** is being reviewed or tried, and
   does not wait on the person, for as long as that session is `working`. When it has stopped or its tab
@@ -448,15 +450,15 @@ collide, turning a dial, or saying that the goal is reached. Each of those is as
 - **A lane of a run is written by the program**: that it started, its session, that its first step is done,
   that it stopped or ended. The planner writes what the program cannot know: the entry of `waits`, with what
   its session asks, and what the person said of it.
-- **The program fills the places, and the planner does what takes judgment.** Before every answer, look
-  whether the program runs (`herdr-app ls`: a tab called `swarm`, whose terminal has the label `dev.program`
-  with `swarm`). When it does not, open it (`swarm.py start`), and when that is refused do a round yourself
+- **The program fills the places, and the planner does what takes judgment.** Before every answer, run
+  `python <this folder>/swarm.py start`, always: it says that the program runs, or opens it anew. Do not judge that yourself by its tab or
+  its label `dev.program`: a program that was killed leaves both there. When it is refused, do a round yourself
   (`swarm.py tick`) and say what it printed, a line each.
 - **A line from the program** arrives tagged, as a session's does, and begins "From the program that fills a
   run's places:". It is a report: read the lane it names, as for any session, write what the file still
   misses (the entry of `waits`, with what that session asks), and answer as "An answer to a session's
-  message" says. A release or an install that it says is due is run as `board.md` says ("Running a lane"). Five of its
-  lines are about the program itself:
+  message" says. A release or an install that it says is due is run as `board.md` says ("Running a lane"). Some of its lines
+  are yours to act on:
 
   | It says | Do |
   |---|---|
@@ -464,6 +466,11 @@ collide, turning a dial, or saying that the goal is reached. Each of those is as
   | "2 rounds in a row were refused, and what they would have started or stopped is not done: ..." | read the reason: it is the file's (`board.py check`). Put right what it names, and say so |
   | "left out, the match day goal: ... Nothing more of that goal starts until this is put right" | the other goals go on. Read the reason, as `board.py check` words it, put right what it names, and say so |
   | "a session was opened for lane N (...), in tX, and the planner's file does not say so yet (...)" | nothing to open: the next round writes it. Never start that lane again meanwhile |
+  | "lane N (...) stopped: its worktree and its branch are gone, and GitHub does not say that it landed" | find out which: its tab, when it is there, its issue, and the commit the line names. Given up: the lane has `ended`, and what waited for it is asked about. Landed after all: the same, and its issue gets what `dev-done` writes. Neither shows: ask the person. "Start N over" builds it again from the start, on their word only |
+  | "lane N (...) does not start: almanac #14 is built" (or "is closed") | nothing is left to do for it, or it was given up: read the issue. With all of it done, the lane has `ended`. One of several: take that issue out of the lane, then `board.py over N` |
+  | "lane N (...) does not start: a session is at work on it already, in tX (...)" | that session has the item, and nothing of it was touched. Say whose it is. The lane ends by itself once that session landed it. Given up there: `board.py over N`, on the person's word |
+  | "lane N (...) is started over once tX has stopped" | tX was told to stop. Still at work a few minutes later: tell the person, who may close its tab |
+  | "lane N (...) is started over: tX had it before ..." | say once that the tab of tX can be closed |
   | "the settings of what agents run on cannot be read (...)" | look at `models.json` (`models.py show`), and say what is wrong with it. Nothing new starts until it reads |
 - **It says little.** A turn nobody asked for is a line or two: what started by itself, what landed, what
   stopped.
@@ -508,7 +515,7 @@ Everything they can say in manual work they can say now: start an item, "run the
 | "take search back" | `board.py back "search"`: the goal is manual again, each free place waits for "go", and its lanes under way are the person's from now on: each takes one of their places, and the planner looks after it as after any lane. The script names the lanes that would have landed by themselves: send each one's session the line below, always. Then write `Run: manual` on the goal's issue, and take the other two lines out |
 | "show me each item from now on", "only the end from now on" | `board.py run "search" "each item"`: the lanes that start after this follow it, and the goal's issue says it. One under way keeps its steps |
 | "2, stop for me" | that lane, under way, ends in "stop for you" in the place of "land": write its `steps`, and tell its session |
-| "start 2 over", of a lane of a run whose session stopped or ended twice | `board.py over 2`: the program opens a new session in its worktree at its next round |
+| "start 2 over", of a lane of a run whose session stopped or ended twice | `board.py over 2`: the program opens a new session in its worktree at its next round, and takes the item off the old one. One that was on hold is taken up again by it |
 | "take it in", of an issue that came later | `board.py in <its id>`. It was not in the interview: say so, and offer to have the goal interviewed again |
 | "two for the swarm", "stop at 80%" | `board.py go "<their words>"` |
 | "interview me on the search goal" | the goal's guide (`guide.md`), for a goal that runs too. What it writes holds for the lanes that start after it |

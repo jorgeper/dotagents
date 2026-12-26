@@ -1,6 +1,6 @@
 # Swarm mode: the spec
 
-A design, for the person to pick from. **Nothing in it is built.** It is the first item (`#68`) of the goal
+A design, for the person to pick from. **It was written before anything was built**, and its end says what was built since. It is the first item (`#68`) of the goal
 "A swarm works a goal by itself" (`#67`). The pictures are in `swarm-mode.html`, beside this file: a walk
 through twelve scenarios, to click through. The apps and issues in the examples (Almanac, Kiln, Ferry) are
 made up.
@@ -455,7 +455,7 @@ this goal is built in manual mode, and each stage is tried on a real goal before
 
 - Before a run I am interviewed, one question at a time, until an agent can check each line of my "done
   when" list, and each choice that can be seen coming is decided, left to the agents, or kept for me.
-- I say "run the search goal", see once what the run would be, and say "go".
+- I say "run the search goal", see once what the run would be, and answer what I want to see.
 - From then on the next lane starts without my "go", as many at once as I allow. Nothing new starts once
   the week is past the line I set.
 - A run goes on while the planner's session is at its limit or closed: no model is needed for the next

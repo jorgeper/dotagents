@@ -16,6 +16,9 @@ hc get "$HC_TERMINAL_ID" --json      # labels: dev.item is <repo>/<slug>, dev.pl
 - **The item** is the one in `dev.item`, or the one the first message named. `dev.items` is another label,
   which any session writes for what it holds (`dev-start`, "The session's mark"): it does not say that a
   session was dispatched.
+- **Told to read its rules again**, by the planner or by the person ("read your rules again"): read again
+  the global rules at the agent's own path and each file of the dev skills this session went by, and say
+  in one line which. An install changed them under it.
 - **The planner** is the session at the address in `dev.planner`. When there is no such label, or that
   terminal is gone, it is the session in a tab called `planner` (`herdr-app ls`). There may be none, and
   without Herdr there is none: then every "tell the planner" below is said to the person in its place.
@@ -150,11 +153,12 @@ different is who decides.
 
 1. **Read what was decided ahead, before anything is built:** the newest comment headed "Decided ahead" on
    the item's issue, and the section `## Decided ahead` of its goal's issue, which is the item's parent.
-   The goal's "done when" and "not included" are read with it. An item with no such comment had nothing
+   The goal's "done when" and "not included" are read with it, and a comment on the goal headed "How it
+   looks", where there is one: what the person picked from a mock. An item with no such comment had nothing
    decided for it alone: the goal's section is then all there is.
 
    ```sh
-   gh issue view <n> --json parent --jq '.parent.number'     # the goal's issue. Then: gh issue view <that> 
+   gh issue view <n> --json parent --jq '.parent.url'     # the goal's issue, which may be in another repo. Then: gh issue view <that url> --comments 
    ```
 
    | A line there says | Then |
@@ -205,7 +209,8 @@ which.
 - **A bug outside the item is not offered here**: nobody is there to answer. It is a word in the report to
   the planner ("Noticed: ..."), which offers it to the person.
 - **When its item has landed, it reports and closes its own tab, without asking**: nobody is there to
-  answer the offer ("Ending", step 3).
+  answer the offer ("Ending", step 3). That holds also when it landed on the person's "it is done" at a
+  stop: the run goes on without this tab.
 - **A lane whose goal's stops are `each item`** ends in "stop for you": it reads what was decided ahead and
   asks by the same test while it builds, and then stops for the person as any lane does.
 - **Every item of a run is used by a tester**, whatever its lane's steps are. A lane with no step "review
@@ -254,7 +259,8 @@ After `dev-done` has landed the item, in place of that skill's closing options:
    It ends this session at once, so everything else is said first. Without Herdr, say that the terminal
    can be closed.
 
-   **A lane of a run that landed its item itself closes its tab with no offer**, right after the report and
+   **A lane of a run closes its tab with no offer once its item has landed**, by itself or on the
+   person's word, right after the report and
    the line that says it is finished ("A lane of a run").
 
 The other parts of the global rules are kept, in their order.

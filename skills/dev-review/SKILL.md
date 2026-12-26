@@ -47,7 +47,7 @@ The issue is the record. The person reads the review in the conversation, never 
 |---|---|
 | "review this", "review it again", a lane's step "review" | this session, by the rest of this file |
 | "review it with codex", "have another session review it", a lane's step "review by another" or "review with codex" | a reviewer: a session of its own, opened in the item's worktree, that did not write the code. `reviewer.md` in the `dev-dispatch` skill's folder, "Opening one", says how it is opened and what is done when it reports |
-| "have another session try it and review it", "try and review it with codex", and every lane's step "review by another" | the same reviewer, which uses the item before it reads the code, with the issue alone to go by, and writes what it saw on the issue (`reviewer.md`, "It uses the item") |
+| "have another session try it and review it", "try and review it with codex", and every lane's step "review by another" or "review with codex" | the same reviewer, which uses the item before it reads the code, with the issue alone to go by, and writes what it saw on the issue (`reviewer.md`, "It uses the item") |
 | "have a session try it", "try it with a tester", a lane's step "try by another" | nobody: that is a tester, which uses the item and reviews nothing (`dev-prove`) |
 
 A reviewer is asked for by name, and never opened in the place of a plain "review it". A session that is

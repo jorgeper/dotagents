@@ -128,7 +128,7 @@ gh issue view <n> --json comments --jq '.comments[].body'
   its place: the person asked for another session. In a lane it is a step that failed.
 
 **A report can go missing**: `hc send` refuses a session that is `blocked`, and a harness may
-end before it sends. Asked where the review or the try is, or told to address, look at the issue in the
+end before it sends. Asked where the review or the try is, told to address, or told to go on by the planner or the program, look at the issue in the
 same way first, then at the second session's tab (`hc get`, `hc read`).
 
 **Without Herdr**, no session can be opened or report back. Print the two lines for the person, as

@@ -147,6 +147,7 @@ hc send <planner> "<repo> setup finished: the section is in AGENTS.md, commit <s
 hc send <planner> "<repo> setup ended with nothing committed: <taken back, or never written, or left in the main checkout: which files>."
 hc send <planner> "<repo> setup finished: the way a change is proven was tried and held, the row says Tried on <the day>, commit <short>, on the local main and not pushed."
 hc send <planner> "<repo> setup ended with nothing committed: the way a change is proven was tried and did not hold: <what happened, and first what of the person's changed, if anything did>."
+hc send <planner> "<repo> setup finished: the way a change is proven was tried and is not safe: <what of the person's it touched>. The row says Not safe, commit <short>, on the local main and not pushed."
 ```
 
 A setup that wrote the section says in its `Noticed:` part whether its **Prove a change** row was tried and

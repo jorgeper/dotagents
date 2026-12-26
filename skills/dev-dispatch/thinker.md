@@ -102,6 +102,10 @@ thinker is a session of its own.
   though the session stops there too. An old mark is left as it is: nothing
   takes it off.
 
+**Told to read its rules again**, by the planner or by the person ("read your rules again"): read again the
+global rules at the agent's own path and each file of the dev skills this session went by, and say in one
+line which. An install changed them under it.
+
 ## What is not a thinker's
 
 | The person asks | The thinker |

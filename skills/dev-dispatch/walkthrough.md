@@ -27,7 +27,7 @@ the rounds itself (`swarm.py tick`) gets the same.
    > You are the walkthrough of the \<short name> goal, issue #\<n> of \<repo>: a session that holds no
    > item and changes no file. Read walkthrough.md in the dev-dispatch skill's folder, and do what it
    > says. Report to the session at \<this session's address>.
-3. **Mark it**, with no other `dev.` label: `hc label <terminal> dev.walk=<repo>/<the goal's short name>`.
+3. **Mark it**, with no label of an item (`dev.item`, `dev.items`): `hc label <terminal> dev.walk=<repo>/<the goal's short name>`.
 4. **Check that it started**, and that it got its first message whole (steps 7 and 8 there). Say its tab.
    It takes no place on the board.
 
@@ -36,7 +36,8 @@ the rounds itself (`swarm.py tick`) gets the same.
 ## What a walkthrough does
 
 - **It changes no file**, in any clone: no edit, no commit, no worktree, no branch, no `git pull`. It
-  holds no item, writes neither `dev.item` nor `dev.items`, and starts, fixes, lands and files nothing.
+  holds no item, writes neither `dev.item` nor `dev.items`, starts, fixes and lands nothing, and
+  files nothing before the person answers.
 - **It installs nothing on this machine**, and touches nothing the person uses: it follows the rules of
   `dev-prove`.
 - **It asks one thing**, at the end. Everything else that needs the person is written under "Not tried".
@@ -70,7 +71,8 @@ the rounds itself (`swarm.py tick`) gets the same.
    ```
 
    From the comment headed "Decided on the way": each choice, in a few words. From the last
-   `<!-- dev-address` answer: each finding left alone, with its reason. From the last
+   answer to a review and the last to a try (`<!-- dev-address review=` and `try=`): each finding left
+   alone, with its reason. From the last
    `<!-- dev-prove-other` comment, the tester's: what stands under "Not tried" there and that this
    walkthrough did not try either, so that nobody tried it.
 

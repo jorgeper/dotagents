@@ -68,8 +68,7 @@ For `bash <clone>/install.sh ...` below use `& $bash "$clone\install.sh" ...`.
 
      It reads its own rules again, and passes the same on to a lane's session with the next thing it sends
      there. No other session is sent a line: a session that waits on the person would lose that mark.
-   - **Say to the person** which kinds of session are open with the old rules, when you can see them (`hc
-     list`), and the words that put one right: "read your rules again", said in its tab.
+   - **Say to the person** which kinds of session are open with the old rules, when you can see them (`hc ls`), and the words that put one right: "read your rules again", said in its tab.
 5. **Check the agents** below after a successful refresh or first install. Use the same tag as the install.
 
 **This machine had a checkout or `main`, not a release** (`"source"` is `checkout` or `main`; the

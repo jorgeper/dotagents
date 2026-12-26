@@ -103,13 +103,13 @@ A session with the label `dev.think` (`jackrabbit`, or `-` for no repo) is a thi
 it is there and does not track it: it is in no part of an answer and in no count, it is never said to
 wait, whatever its status, its label `dev.waits` and its screen say, and it is never said to be an item
 without a session. When it asks the person something, jackrabbit's list shows that. Asked which sessions
-there are, the planner names it by its tab. One thing it does read: while a thinker works a goal out
-(`think-away`), the plan says "away, being worked out" and offers no other for it. A line it sends ("A thinker in jackrabbit asks, on the person's
+there are, the planner names it by its tab. One thing it does read: while a goal's guide works a goal out
+(below), the plan says "away, being worked out" and offers no other for it. A line it sends ("A thinker in jackrabbit asks, on the person's
 yes there: start jackrabbit 12 ...") is a request to start an item, as from any session.
 
 A session with both `dev.think` and `dev.goal` (`pasta/12`, or `pasta/-` before its goal is filed) is a
-goal's guide (`guide.md`): a thinker for all of the above, and the plan says of its goal "search, with its
-guide". A line of its own that asks to start an item ("... start pasta 19 (...), and tell me when it has
+goal's guide (`guide.md`): a thinker for all of the above, and the plan says of its goal "search, being worked
+out" (`board.md`). A line of its own that asks to start an item ("... start pasta 19 (...), and tell me when it has
 landed") is a thinker's, with one thing more: when that item has landed, send the guide one line
 (`hc send <the guide> "pasta 19 has landed"`). Two more lines it sends are the person's word, passed on:
 
@@ -321,9 +321,13 @@ until step 5.
 
 **"Turn search into a swarm", "make search a swarm goal"** is not a run. It says what the goal is meant
 for: write `Run: swarm` on its issue (`dev-goals`, "How a goal is run"), say that nothing is started by it,
-then say where the goal stands (`python <this folder>/swarm.py stages <repo> <number>`) and offer its guide
-for what is open, as in step 2. Said of a goal whose items are under way by hand: they go on as they are,
+then open its guide for what is open, or name the one that is open (`guide.md`): it says where the goal
+stands. Said of a goal whose items are under way by hand: they go on as they are,
 and are the person's.
+
+**A goal with a line `Open again:` at the top of its issue is not run**: the person went back to a stage
+with its guide (`stages.md` of the `dev-goals` skill, "Going back to a stage"). Say which stage is open,
+and name its guide.
 
 **The word for a run is never a plain "go"**: "go" starts the lanes on offer, by hand, as ever, and lanes of
 this goal may be on offer at that moment. The run starts on what they see ("each item", "the end"), on "run
@@ -391,7 +395,8 @@ it", or on "run the search goal" said with what they see.
 
    The round is done here always, so that the answer can say what started. "A round is under way already"
    means the program was quicker: `board.py check` then says what runs. `swarm.py start`, said again later,
-   says when the program did its last round, and that it may be stuck when that was long ago.
+   says that the program runs, and when it did its last round. When it was not heard of for over five
+   minutes, as after a restart, it takes the label off that tab and opens the program anew.
 
    Then answer, under 💬 **Result:**: that the goal runs, what they see and what is included, what started
    by itself, in which tab, and that nothing waits for them. It is a whole answer, as every answer to the
@@ -468,7 +473,7 @@ Everything they can say in manual work they can say now: start an item, "run the
 | "start 2 over", of a lane of a run whose session stopped or ended twice | `board.py over 2`: the program opens a new session in its worktree at its next round |
 | "take it in", of an issue that came later | `board.py in <its id>`. It was not in the interview: say so, and offer to have the goal interviewed again |
 | "two for the swarm", "stop at 80%" | `board.py go "<their words>"` |
-| "interview me on the search goal" | a thinker (`thinker.md`), for a goal that runs too. What it writes holds for the lanes that start after it |
+| "interview me on the search goal" | the goal's guide (`guide.md`), for a goal that runs too. What it writes holds for the lanes that start after it |
 
 What a lane is told when its goal is taken back:
 
@@ -501,8 +506,8 @@ list, and writes one comment on the goal's issue. When it waits, its line under 
 
 | The person says | Done |
 |---|---|
-| "the search goal is reached" | `dev-goals`, "Reached". The goal is out of the file with the others that are no longer now, and the walkthrough's lane has ended |
-| "not yet", and what is missing | each thing is filed under the goal (`dev-issues`), comes into `left` as a lane that came later, and is taken in on their word. The walkthrough's lane has ended. Once the new lanes are done, a new walkthrough follows |
+| "the search goal is reached" | `dev-goals`, "Reached". The goal is out of the file with the others that are no longer now, and the walkthrough's lane is written `ended`: the program does it once the walkthrough's tab is gone, and the planner does where no program runs. No second walkthrough is opened |
+| "not yet", and what is missing | each thing is filed under the goal (`dev-issues`), comes into `left` as a lane that came later, and is taken in on their word. The walkthrough's lane is written `ended`, as above. Once the new lanes are done, a new walkthrough follows |
 
 The planner never says that a goal is reached, and a walkthrough that saw every line is no reason to.
 

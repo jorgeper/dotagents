@@ -29,6 +29,10 @@ A round does only what takes no judgment, by the rules of board.md ("A goal that
 - a lane with no session gets its worktree and its session, with all of its steps in the first message;
 - a release or an install that a run includes is left to the planner, which is told that it is due.
 
+What a round could not read decides nothing: a session of which the terminal app says nothing, a repo
+whose worktrees git does not list. Its lane is left as it is, with nothing written and nothing sent, and is
+looked at again at the next round. A session is gone only when the terminal app says that it is.
+
 The planner's file says what was done: a lane's state, its terminal, how often it was started over. What the
 program has to remember besides, how long a session has been silent say, is in a file of its own beside
 it, swarm.json. The planner is sent one line when a lane stopped for the person, and for nothing else.
@@ -40,6 +44,7 @@ Python 3.7, the standard library only. Read and written as UTF-8 bytes, whatever
 import json
 import os
 import re
+import signal
 import subprocess
 import sys
 import time
@@ -80,18 +85,82 @@ IN_WORDS = {"start": "build it", "build": "build it", "review": "review it", "fi
             "review by another": "have another session use it and review it",
             "try by another": "have another session try it", "land": "land it"}
 STOP = "stop for you"
+# What the program's own file keeps of each lane, by the lane's id: since when its session is silent, the
+# first message it was sent, that it was told to go on, when it was last told so at its limit, and why
+# nothing could be read of it.
+OF_A_LANE = ("quiet", "sent", "nudged", "limit", "unknown")
 # The labels of an item's second session: a reviewer's, and a tester's (reviewer.md).
 SECOND = ("dev.review", "dev.try")
 MARK = re.compile(r"<!--\s*dev-interview\b([^>]*?)-->")
 
 
-def run(argv, cwd=None, wait=120):
-    """A command, as (its status, what it printed). A program that is not there gives 127."""
+# How long a command may take, in seconds: one of the terminal app, and any other.
+WAIT_HC, WAIT = 30, 120
+# What run gives as the status of a command that did not end in time, and of one that is not there.
+NO_END, NOT_THERE = 124, 127
+
+
+class NotKnown(Exception):
+    """Something could not be read this round: nothing is decided from it, and the lane is left as it is."""
+
+
+def end(proc):
+    """End a command and whatever it started: a child it left behind may hold its output open."""
     try:
-        done = subprocess.run(argv, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, timeout=wait)
-        return done.returncode, done.stdout.decode("utf-8", "replace")
-    except (OSError, subprocess.SubprocessError) as e:
-        return 127, str(e)
+        if os.name == "nt":
+            subprocess.run(["taskkill", "/T", "/F", "/PID", str(proc.pid)], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                           stderr=subprocess.DEVNULL, timeout=15)
+        else:
+            os.killpg(proc.pid, signal.SIGKILL)
+    except (OSError, subprocess.SubprocessError):
+        pass
+    try:
+        proc.kill()
+    except OSError:
+        pass
+
+
+def run(argv, cwd=None, wait=None):
+    """A command, as (its status, what it printed). Of one that ended well that is its output alone: a
+    warning it wrote beside it is not part of what is read. Of one that failed, what it wrote beside it
+    comes after, since that says why. A program that is not there gives 127, and one that did not end in
+    time 124: it is ended, with whatever it started, and given up."""
+    wait = wait or (WAIT_HC if argv[0] == "hc" else WAIT)
+    try:
+        # Elsewhere than on Windows it gets a group of its own, which is ended whole.
+        proc = subprocess.Popen(argv, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, stdin=subprocess.DEVNULL,
+                                start_new_session=os.name != "nt")
+    except (OSError, ValueError, subprocess.SubprocessError) as e:
+        return NOT_THERE, str(e)
+    try:
+        said, beside = proc.communicate(timeout=wait)
+    except subprocess.TimeoutExpired:
+        end(proc)
+        try:
+            proc.communicate(timeout=5)
+        except (OSError, ValueError, subprocess.SubprocessError):
+            pass
+        return NO_END, "%s did not end within %d seconds" % (argv[0], wait)
+    text = said.decode("utf-8", "replace")
+    if proc.returncode != 0:
+        text += beside.decode("utf-8", "replace")
+    return proc.returncode, text
+
+
+def read_json(text):
+    """What a command printed, read as JSON, or None when it is none. Lines before it are passed over."""
+    try:
+        return json.loads(text)
+    except ValueError:
+        pass
+    lines = text.splitlines()
+    for at, line in enumerate(lines):
+        if line.lstrip()[:1] in ("{", "["):
+            try:
+                return json.JSONDecoder().raw_decode("\n".join(lines[at:]).lstrip())[0]
+            except ValueError:
+                return None
+    return None
 
 
 def out(text):
@@ -197,32 +266,55 @@ def slug_of(lane):
 
 
 def worktrees(main):
-    """A repo's worktrees but the main checkout, as [(folder, branch)]."""
+    """A repo's worktrees but the main checkout, as [(folder, branch)]. The branch is "" for one that is on
+    none, as in the middle of a rebase: it is a worktree all the same. The main checkout is the first one
+    git lists, whatever it is on. One whose folder is gone, and that git only still knows of, is left out.
+    NotKnown when git does not say."""
     status, text = run(["git", "-C", main, "worktree", "list", "--porcelain"])
-    found, folder = [], None
-    for line in text.splitlines() if status == 0 else []:
+    if status != 0:
+        raise NotKnown("git did not list the worktrees of %s" % os.path.basename(main))
+    found = []
+    for line in text.splitlines():
         if line.startswith("worktree "):
-            folder = line[len("worktree "):].strip()
-        elif line.startswith("branch ") and folder:
-            found.append((slash(folder), line[len("branch refs/heads/"):].strip()))
-            folder = None
-    return found[1:]
+            found.append([slash(line[len("worktree "):].strip()), "", True])
+        elif line.startswith("branch refs/heads/") and found:
+            found[-1][1] = line[len("branch refs/heads/"):].strip()
+        elif line.split(" ")[0] == "prunable" and found:
+            found[-1][2] = False
+    return [(folder, branch) for folder, branch, there in found[1:] if there]
+
+
+# A day at the start of a folder's name ("2026-12-25-notes"): its numbers are no issues'.
+A_DAY = re.compile(r"^(?:19|20)\d\d-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$")
+
+
+def issues_named(name):
+    """The numbers of the issues a worktree is named for: the numbers its name starts with, as dev-start
+    names one ("21-22-video-fixes": 21 and 22). A day at its start is not that, nor a number that starts
+    with 0."""
+    m = re.match(r"^((?:\d+-)+)", name)
+    parts = m.group(1).rstrip("-").split("-") if m else []
+    if A_DAY.match("-".join(parts[:3])):
+        parts = parts[3:]
+    return [int(part) for part in parts if not part.startswith("0")]
 
 
 def worktree_of(main, lane):
     """The worktree that holds a lane's item, as (folder, slug), or None: the one the program would make, or
-    one that someone made for one of its issues, which is named for the issue's number."""
+    one that someone made for one of its issues, which is named for the issue's number. NotKnown when git
+    does not list the worktrees."""
     want = slug_of(lane)
     for folder, branch in worktrees(main):
         name = os.path.basename(folder)
-        if name == want or branch == "work/" + want or any(re.match(r"^(?:\d+-)*%d-" % n, name) for n in numbers(lane)):
+        if name == want or branch == "work/" + want or any(n in issues_named(name) for n in numbers(lane)):
             return folder, name
     return None
 
 
 def landed(main, lane):
     """Whether a lane's item is on main: its worktree is gone, and a commit on main names each of its
-    issues. A lane with no issue is never taken as landed by the program."""
+    issues. A lane with no issue is never taken as landed by the program, nor one whose worktree git still
+    lists. NotKnown when git does not list them."""
     if not numbers(lane) or worktree_of(main, lane):
         return False
     for n in numbers(lane):
@@ -234,16 +326,40 @@ def landed(main, lane):
 
 # ---- the sessions ----
 
+def no_such(status, text):
+    """Whether the terminal app answered that there is no such terminal: its status 3, and an error of the
+    kind not_found."""
+    return status == 3 or "not_found" in text
+
+
+def answers():
+    """Whether the terminal app answers at all: asked for this tab, which is there, or for its core when
+    this is no tab of its own."""
+    me = os.environ.get("HC_TERMINAL_ID")
+    status, text = run(["hc", "get", me, "--json"] if me else ["hc", "server", "status"])
+    if status == 0:
+        return not me or isinstance(read_json(text), dict)
+    return bool(me) and status not in (NO_END, NOT_THERE) and no_such(status, text)
+
+
 def session(address):
-    """What the terminal app says of a session, or None when it is gone."""
-    status, text = run(["hc", "get", address, "--json"])
-    if status != 0:
-        return None
-    try:
-        got = json.loads(text)
-    except ValueError:
-        return None
-    return got if isinstance(got, dict) else None
+    """What the terminal app says of a session, or None when it says that there is no such terminal.
+
+    Anything else says nothing of the session: a command that did not end, a core that is starting again,
+    an answer that is no JSON. Then the terminal app is asked once whether it answers at all. If it does
+    not, NotKnown. If it does, the session is asked for once more, and one that is refused again while
+    the terminal app answers is gone."""
+    for again in (False, True):
+        status, text = run(["hc", "get", address, "--json"])
+        got = read_json(text) if status == 0 else None
+        if isinstance(got, dict):
+            return got
+        refused = status not in (0, NO_END, NOT_THERE)
+        if refused and (again or no_such(status, text)):
+            return None
+        if again or not answers():
+            break
+    raise NotKnown("the terminal app does not say what became of %s" % address)
 
 
 def in_front(got):
@@ -287,27 +403,47 @@ def reviewed(lane):
     for slug in sorted(set([slug_of(lane)] + ([held[1]] if held else []))):
         for label in SECOND:
             status, text = run(["hc", "ls", "--label", "%s=%s/%s" % (label, lane["repo"], slug), "--json"])
-            try:
-                found = json.loads(text) if status == 0 else []
-            except ValueError:
-                found = []
+            found = read_json(text) if status == 0 else None
             found = found.get("terminals", []) if isinstance(found, dict) else found
-            for got in found if isinstance(found, list) else []:
+            if not isinstance(found, list):
+                raise NotKnown("the terminal app does not say whether a reviewer is at work on %s" % slug)
+            for got in found:
                 if isinstance(got, dict) and how_it_is(dict(got, state=got.get("state", "live"))) == "working":
                     return True
     return False
 
 
+# The mark the status line prints before the limits (statusline.py), and one limit as it prints it: its
+# name, a bar, the percent that is used, and when it starts anew.
+HOURGLASS = "\u23f3"
+ONE_LIMIT = re.compile("\\s*([^\u2588\u2591%\u21bb]+?)\\s+[\u2588\u2591]*\\s*(\\d{1,3})%(?:\\s*\u21bb\\S+)?")
+
+
+def limits_of(screen):
+    """What the status line on a screen says of the limits, as the percent used by each one's name:
+    {"5h": 99, "week": 30, "fable wk": 4}. Only a line with the status line's mark is read, the last one on
+    the screen, and there what comes after the mark: what a session talks of above is no status line."""
+    for line in reversed(re.sub(r"\033\[[0-9;]*m", "", screen).splitlines()):
+        if HOURGLASS not in line:
+            continue
+        found = {}
+        for m in ONE_LIMIT.finditer(line.split(HOURGLASS)[-1].split("\u2502")[0]):
+            name = " ".join(m.group(1).lower().split())
+            if name not in found and int(m.group(2)) <= 100:
+                found[name] = int(m.group(2))
+        if found:
+            return found
+    return {}
+
+
 def week_of(screen):
     """How many percent of the week's limit a status line says are used, or None."""
-    found = re.findall(r"\bweek\b[^%\n]*?(\d{1,3})%", screen)
-    return int(found[-1]) if found and int(found[-1]) <= 100 else None
+    return limits_of(screen).get("week")
 
 
 def five_of(screen):
     """How many percent of the 5-hour limit a status line says are used, or None."""
-    found = re.findall(r"\b5h\b[^%\n]*?(\d{1,3})%", screen)
-    return int(found[-1]) if found and int(found[-1]) <= 100 else None
+    return limits_of(screen).get("5h")
 
 
 def at_its_limit(address):
@@ -317,14 +453,17 @@ def at_its_limit(address):
 
 
 def week_now(b):
-    """How much of the week is used, from the first session that shows it, or None."""
+    """How much of the week is used, or None when no session shows it: the highest among the sessions that
+    do, since a status line is as old as its session's last turn."""
+    shown = []
     for address in [b.get("planner")] + [lane.get("terminal") for lane in board.under_way(b)]:
         if not address:
             continue
         status, text = run(["hc", "read", address, "--lines", "0"])
-        if status == 0 and week_of(text) is not None:
-            return week_of(text)
-    return None
+        week = week_of(text) if status == 0 else None
+        if week is not None:
+            shown.append(week)
+    return max(shown) if shown else None
 
 
 def tell(b, text):
@@ -336,11 +475,9 @@ def tell(b, text):
 def space_of(repo):
     """The id of the space that is called after a repo, or ""."""
     status, text = run(["herdr-app", "ls"])
-    try:
-        spaces = json.loads(text).get("spaces", []) if status == 0 else []
-    except ValueError:
-        spaces = []
-    for space in spaces:
+    spaces = read_json(text) if status == 0 else None
+    spaces = spaces.get("spaces", []) if isinstance(spaces, dict) else []
+    for space in spaces if isinstance(spaces, list) else []:
         if isinstance(space, dict) and str(space.get("name", "")).lower() == repo.lower():
             return str(space.get("id", ""))
     return ""
@@ -355,10 +492,7 @@ def open_tab(name, repo, folder, argv, task):
         cmd = ["herdr-app", "do", "space.new", "--name", repo, "--tab", name, "--machine", ""]
     cmd += ["--folder", folder, "--argv", json.dumps(argv), "--focus", "false"] + (["--task", task] if task else [])
     status, text = run(cmd)
-    try:
-        got = json.loads(text)
-    except ValueError:
-        got = {}
+    got = read_json(text)
     if status != 0 or not isinstance(got, dict) or not got.get("terminal"):
         raise Refused(["the terminal app opened no session: %s" % (text.strip().splitlines() or ["it said nothing"])[-1]])
     return str(got["terminal"])
@@ -439,13 +573,33 @@ def swarm_path():
 
 
 def remembered():
+    """What the program wrote down. Only a file that is not there is an empty one: one that cannot be read,
+    or does not read as what the program writes, is refused, so that a round does not write nothing in its
+    place."""
+    path, raw = swarm_path(), None
+    for left in range(4, -1, -1):
+        try:
+            with open(path, "rb") as f:
+                raw = f.read()
+        except FileNotFoundError:
+            raw = b"{}"
+        except PermissionError as e:
+            # On Windows, for a moment, while another round puts a new file in its place.
+            if not left:
+                raise Refused(["%s cannot be read: %s" % (path, e)])
+            time.sleep(0.1)
+            continue
+        except OSError as e:
+            raise Refused(["%s cannot be read: %s" % (path, e)])
+        break
     try:
-        with open(swarm_path(), "rb") as f:
-            got = json.loads(f.read().decode("utf-8-sig"))
-    except (OSError, ValueError):
-        got = {}
-    got = got if isinstance(got, dict) else {}
-    for key in ("quiet", "sent", "told", "nudged", "limit"):
+        got = json.loads(raw.decode("utf-8-sig"))
+    except ValueError as e:
+        got = e
+    if not isinstance(got, dict):
+        raise Refused(["%s is not what the program wrote: %s" % (path, got if isinstance(got, ValueError) else "it holds no object"),
+                       "Take the file away, and the program starts from nothing: what it had told a session is forgotten"])
+    for key in ("told",) + OF_A_LANE:
         if not isinstance(got.get(key), dict):
             got[key] = {}
     return got
@@ -518,7 +672,7 @@ def look(b, lane, state, now):
     if not walk and main and landed(main, lane):
         steps = [dict(step, done=True) for step in lane["steps"]]
         change("set", "lanes.%d.steps" % lane["number"], json.dumps(steps), "lanes.%d.state" % lane["number"], "ended")
-        for part in ("quiet", "sent", "nudged", "limit"):
+        for part in OF_A_LANE:
             state[part].pop(key, None)
         return ["%s landed." % name_of(lane, True)]
     got = session(address)
@@ -544,7 +698,7 @@ def look(b, lane, state, now):
         said = []
         sent = state["sent"].pop(key, None)
         argv = ((got.get("foreground") or {}).get("argv") or []) if sent else []
-        if sent and len(argv) > 1 and sent not in argv and any(sent.startswith(str(part)) for part in argv[1:]):
+        if sent and len(argv) > 1 and sent not in argv and any(str(part) and sent.startswith(str(part)) for part in argv[1:]):
             run(["hc", "send", address, "The first message of this session arrived cut short. Whole, it reads: " + sent])
             said.append("%s got its first message cut short, and was sent it whole." % name_of(lane, True))
         first = lane["steps"][0]
@@ -710,7 +864,16 @@ def note_same_files(b):
     return said
 
 
-def round_lock(wait=0.0):
+def not_known(state, lane, why):
+    """A lane of which something could not be read this round: nothing is written and nothing is sent. Said
+    once, for as long as it lasts."""
+    if state["unknown"].get(lane["id"]):
+        return []
+    state["unknown"][lane["id"]] = str(why)
+    return ["%s is left as it is: %s. It is looked at again at each round." % (name_of(lane, True), why)]
+
+
+def round_lock():
     """One round at a time, whoever asks for it: the program, or the planner in its place."""
     lock = swarm_path() + ".lock"
     os.makedirs(os.path.dirname(os.path.abspath(lock)), exist_ok=True)
@@ -740,7 +903,11 @@ def tick(now=None):
         state, said = remembered(), []
         for lane in theirs:
             if "terminal" in lane:
-                said += look(b, lane, state, now)
+                try:
+                    said += look(b, lane, state, now)
+                    state["unknown"].pop(lane["id"], None)
+                except NotKnown as e:
+                    said += not_known(state, lane, e)
         b = read_board()
         week = week_now(b)
         text = change(*(["fill"] + (["--week", str(week)] if week is not None else [])))
@@ -759,10 +926,17 @@ def tick(now=None):
                 stop(lane, "the settings of what agents run on could not be read")
                 said.append("%s stopped: %s" % (name_of(lane, True), why_not.splitlines()[0] if why_not else "no settings"))
                 continue
-            said += open_lane(b, lane, state, settings)
-        said += note_same_files(read_board())
+            try:
+                said += open_lane(b, lane, state, settings)
+                state["unknown"].pop(lane["id"], None)
+            except NotKnown as e:
+                said += not_known(state, lane, e)
+        try:
+            said += note_same_files(read_board())
+        except NotKnown:
+            pass
         ids = set(lane["id"] for lane in board.under_way(read_board()))
-        for part in ("quiet", "sent", "nudged", "limit"):
+        for part in OF_A_LANE:
             state[part] = {k: v for k, v in state[part].items() if k in ids}
         remember(state)
         return said, True
@@ -1074,9 +1248,10 @@ GOAL_QUERY = """query($o:String!,$r:String!,$n:Int!){repository(owner:$o,name:$r
 
 
 def read_goal(repo, number):
-    """A goal and its items, as stages_of takes them, read with gh."""
+    """A goal and its items, as stages_of takes them, read with gh. The owner and the repo are given as
+    text (-f): as a value that is read (-F), one made of digits would be a number."""
     owner, name = owner_of(repo)
-    status, text = run(["gh", "api", "graphql", "-f", "query=" + GOAL_QUERY, "-F", "o=" + owner, "-F", "r=" + name, "-F", "n=%d" % number])
+    status, text = run(["gh", "api", "graphql", "-f", "query=" + GOAL_QUERY, "-f", "o=" + owner, "-f", "r=" + name, "-F", "n=%d" % number])
     try:
         issue = json.loads(text)["data"]["repository"]["issue"] if status == 0 else None
     except (ValueError, KeyError, TypeError):
@@ -1141,10 +1316,7 @@ def program_tab():
     """The terminal that has the program's label, other than this one, or "". It may be one that a restart
     brought back as a shell: `running` says whether the program is there."""
     status, text = run(["hc", "ls", "--label", "dev.program=swarm", "--json"])
-    try:
-        found = json.loads(text) if status == 0 else []
-    except ValueError:
-        found = []
+    found = read_json(text) if status == 0 else []
     found = found.get("terminals", []) if isinstance(found, dict) else found
     me = os.environ.get("HC_TERMINAL_ID")
     for got in found if isinstance(found, list) else []:
@@ -1157,9 +1329,10 @@ def program_tab():
 def space_with(address):
     """The id of the space a terminal's tab is in, or "" when it is not found."""
     status, text = run(["herdr-app", "ls"])
+    spaces = read_json(text) if status == 0 else None
     try:
-        spaces = json.loads(text).get("spaces", []) if status == 0 else []
-    except (ValueError, AttributeError):
+        spaces = spaces.get("spaces", []) if isinstance(spaces, dict) else []
+    except AttributeError:
         return ""
     for space in spaces:
         for tab in space.get("tabs", []):
@@ -1189,10 +1362,7 @@ def start():
     if space:
         cmd += ["--space", space]
     status, text = run(cmd)
-    try:
-        got = json.loads(text)
-    except ValueError:
-        got = {}
+    got = read_json(text)
     if status != 0 or not isinstance(got, dict) or not got.get("terminal"):
         raise Refused(["the terminal app opened no tab for the program: %s" % (text.strip().splitlines() or ["it said nothing"])[-1],
                        "Until it runs, the planner does a round itself before each answer: python swarm.py tick"])
@@ -1216,7 +1386,10 @@ def watch(every=60, rounds=None, sleep=time.sleep):
     idle = done = 0
     while rounds is None or done < rounds:
         # Another tab took the program over, or `start` took this one's label off: one program is enough.
-        mine = ((session(me) or {}).get("labels") or {}).get("dev.program") if me and done else None
+        try:
+            mine = ((session(me) or {}).get("labels") or {}).get("dev.program") if me and done else None
+        except NotKnown:
+            mine = None
         if mine not in (None, "swarm"):
             out("%s  This tab does not have the program's label any more: the program ends here." % time.strftime("%H:%M"))
             return 0
@@ -1288,6 +1461,9 @@ def main(argv):
             if not found:
                 out("No lane of a run changes a file that other work changes too.")
         return 0
+    except NotKnown as e:
+        out("Not known: %s." % e)
+        return 1
     except (Refused, models.Refused) as e:
         out("Refused:")
         for line in e.lines if isinstance(e, Refused) else str(e).splitlines():

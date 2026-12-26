@@ -4,9 +4,11 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from unittest.mock import patch
 
@@ -75,11 +77,14 @@ class World(object):
                                   "status": {"app": "claude-code", "state": state, "msg": msg}, "labels": label,
                                   "foreground": {"argv": argv or []}}
 
-    def run(self, argv, cwd=None, wait=120):
+    def run(self, argv, cwd=None, wait=None):
         if argv[0] == "hc":
             if argv[1] == "get":
+                # As hc says it: an error is JSON, and one that is not there has the status 3.
                 got = self.sessions.get(argv[2])
-                return (0, json.dumps(got)) if got else (1, "no such terminal")
+                return (0, json.dumps(got)) if got else (3, json.dumps({"error": {"kind": "not_found", "message": "there is no terminal " + argv[2]}}))
+            if argv[1] == "server":
+                return 0, "the core runs"
             if argv[1] == "read":
                 return (0, self.screens[argv[2]]) if argv[2] in self.screens else (1, "")
             if argv[1] == "send":
@@ -709,6 +714,225 @@ class Rounds(InAWorld):
         self.assertEqual(said, ["No goal is run by a swarm."])
         self.assertEqual(self.lane("box")["state"], "running")
         self.assertEqual(len(self.world.opened), 2)
+
+
+class Run(unittest.TestCase):
+    """A command, as the program runs it."""
+
+    def test_a_command_is_given_up_when_what_it_left_behind_holds_its_output(self):
+        # What a hook, a credential helper or a shim leaves: a child that lives on, with the output still open.
+        child = "import subprocess,sys,time; subprocess.Popen([sys.executable,'-c','import time; time.sleep(20)']); time.sleep(40)"
+        began = time.time()
+        status, text = swarm_run([sys.executable, "-c", child], wait=2)
+        self.assertEqual(status, 124, text)
+        self.assertLess(time.time() - began, 12)
+
+    def test_what_a_command_says_beside_its_output_is_kept_apart(self):
+        status, text = swarm_run([sys.executable, "-c", "import sys; sys.stderr.write('warning: a newer one is there\\n'); print('{}')"])
+        self.assertEqual((status, text.strip()), (0, "{}"))
+        # Of one that failed, why is given too.
+        status, text = swarm_run([sys.executable, "-c", "import sys; sys.stderr.write('no such thing\\n'); sys.exit(3)"])
+        self.assertEqual((status, text.strip()), (3, "no such thing"))
+        self.assertEqual(swarm_run(["no-such-program-of-dotagents"])[0], 127)
+
+    def test_json_is_read_past_a_line_before_it(self):
+        self.assertEqual(swarm.read_json('warning: a newer hc is there\n{"state": "live"}\n'), {"state": "live"})
+        self.assertEqual(swarm.read_json('[1]'), [1])
+        self.assertIsNone(swarm.read_json("timed out"))
+        self.assertIsNone(swarm.read_json(""))
+
+
+class Asked(InAWorld):
+    """What the terminal app and git say of a lane, and what is done when they say nothing."""
+
+    def answering(self, answer, only=None):
+        """The world, where `hc get` gives this answer: of every terminal, or of the ones named. A function
+        is given what the world would answer."""
+        real = self.world.run
+
+        def run(argv, cwd=None, wait=None):
+            if argv[:2] == ["hc", "get"] and (only is None or argv[2] in only):
+                return answer(real(argv, cwd, wait)) if callable(answer) else answer
+            return real(argv, cwd, wait)
+        return patch.object(swarm, "run", run)
+
+    def test_a_session_that_the_terminal_app_says_nothing_of_is_not_gone(self):
+        self.run_goal()
+        swarm.tick()
+        swarm.tick()
+        before = self.board()["lanes"]
+        # A command that did not end, a core that is starting again, and an answer that is no JSON.
+        for answer in ((124, "hc did not end within 30 seconds"), (1, json.dumps({"error": {"kind": "unavailable", "message": "the core is starting"}})),
+                       (0, "not what was asked for")):
+            with self.answering(answer):
+                said = swarm.tick()[0]
+            self.assertEqual([x for x in said if "ended" in x or "started" in x], [], answer)
+            self.assertEqual((len(self.world.opened), self.board()["lanes"], self.world.sent), (2, before, []), answer)
+        # It is said once for as long as it lasts, and nothing of it is left once the terminal app answers.
+        with self.answering((124, "hc did not end within 30 seconds")):
+            self.assertEqual(swarm.tick()[0], [])
+        self.assertEqual(swarm.tick()[0], [])
+        self.assertEqual((len(self.world.opened), self.board()["lanes"]), (2, before))
+
+    def test_a_line_before_the_answer_does_not_make_a_session_gone(self):
+        self.run_goal()
+        swarm.tick()
+        with self.answering(lambda got: (got[0], "warning: a newer hc is there\n" + got[1])):
+            self.assertEqual(swarm.tick()[0], [])
+        self.assertEqual((len(self.world.opened), self.lane("box")["terminal"]), (2, "t41"))
+        self.assertNotIn("again", self.lane("box"))
+
+    def test_a_terminal_that_is_refused_twice_while_the_app_answers_is_gone(self):
+        self.run_goal()
+        swarm.tick()
+        with self.answering((1, "hc: something else went wrong"), only=("t41",)):
+            said = swarm.tick()[0]
+        self.assertEqual(said[0], "The session of lane 1 (the search box) ended without a word: it is started over, once.")
+        # One that the terminal app says is not there is gone at once.
+        self.assertIsNone(swarm.session("t77"))
+        with self.answering((124, "hc did not end within 30 seconds")):
+            with self.assertRaises(swarm.NotKnown):
+                swarm.session("t41")
+
+    def test_a_worktree_on_no_branch_is_still_there(self):
+        self.run_goal()
+        swarm.tick()
+        # An earlier commit on main names the issue, and its worktree is in the middle of a rebase.
+        self.git("commit", "-q", "--allow-empty", "-m", "a first part\n\nRefs #14")
+        box = self.root / "src" / "almanac-work" / "14-box"
+        self.git("checkout", "-q", "--detach", cwd=box)
+        self.assertIn("detached", self.git("worktree", "list", "--porcelain"))
+        self.assertEqual(swarm.worktree_of(str(self.main), self.lane("box"))[1], "14-box")
+        said = swarm.tick()[0]
+        self.assertEqual((said, self.lane("box")["state"]), ([], "running"))
+        self.assertNotIn("landed", self.board()["goals"][0])
+
+    def test_the_main_checkout_is_left_out_whatever_it_is_on(self):
+        self.run_goal()
+        swarm.tick()
+        self.git("checkout", "-q", "--detach")
+        self.assertEqual([(os.path.basename(folder), branch) for folder, branch in swarm.worktrees(str(self.main))],
+                         [("14-box", "work/14-box"), ("15-dates", "work/15-dates")])
+
+    def test_when_git_does_not_list_the_worktrees_nothing_is_decided(self):
+        self.run_goal()
+        swarm.tick()
+        self.git("commit", "-q", "--allow-empty", "-m", "a first part\n\nRefs #14")
+        # Lane 2 has no session: it would get a worktree, were its own not looked for.
+        swarm.change("set", "lanes.2.state", "stopped", "lanes.2.needs", "the person looks at it")
+        swarm.change("over", "2")
+        real = self.world.run
+
+        def run(argv, cwd=None, wait=None):
+            if argv[0] == "git" and "worktree" in argv and "list" in argv:
+                return 128, "fatal: unable to read the index"
+            return real(argv, cwd, wait)
+        with patch.object(swarm, "run", run):
+            with self.assertRaises(swarm.NotKnown):
+                swarm.worktrees(str(self.main))
+            swarm.tick()
+        self.assertEqual((self.lane("box")["state"], self.lane("dates")["state"], len(self.world.opened)), ("running", "running", 2))
+        self.assertNotIn("landed", self.board()["goals"][0])
+        self.assertNotIn("terminal", self.lane("dates"))
+        swarm.tick()
+        self.assertEqual((self.lane("dates")["terminal"], len(self.world.opened)), ("t43", 3))
+
+    def test_a_folder_named_by_a_day_is_no_issues_worktree(self):
+        work = self.root / "src" / "almanac-work"
+        self.git("worktree", "add", "-q", "-b", "work/2026-12-25-notes", str(work / "2026-12-25-notes"), "main")
+        self.git("worktree", "add", "-q", "-b", "work/21-22-video-fixes", str(work / "21-22-video-fixes"), "main")
+        for number in (12, 25, 2026):
+            self.assertIsNone(swarm.worktree_of(str(self.main), item("x", "x", number)), number)
+        for number in (21, 22):
+            self.assertEqual(swarm.worktree_of(str(self.main), item("x", "x", number))[1], "21-22-video-fixes")
+        self.assertEqual([swarm.issues_named(name) for name in ("14-box", "21-22-video-fixes", "2026-12-25-notes", "2026-12-25-14-notes", "notes", "007-notes")],
+                         [[14], [21, 22], [], [14], [], []])
+
+    def test_an_owner_made_of_digits_stays_text(self):
+        asked = []
+
+        def run(argv, cwd=None, wait=None):
+            asked.append(argv)
+            return 1, "gh: not reached"
+        with patch.object(swarm, "run", run), patch.object(swarm, "owner_of", lambda repo: ("1234", "5678")):
+            with self.assertRaises(swarm.Refused):
+                swarm.read_goal("almanac", 12)
+        argv = asked[-1]
+        self.assertEqual([argv[at - 1] for at, part in enumerate(argv) if part in ("o=1234", "r=5678", "n=12")], ["-f", "-f", "-F"])
+
+    def test_an_empty_part_of_what_a_session_was_opened_with_is_no_start_of_its_message(self):
+        self.run_goal()
+        swarm.tick()
+        whole = self.world.opened[0]["--task"]
+        self.world.session("t41", argv=["claude", "--model", "x", "", whole + " "])
+        self.assertEqual((swarm.tick()[0], self.world.sent), ([], []))
+
+    def test_a_file_of_its_own_that_cannot_be_read_is_not_taken_for_an_empty_one(self):
+        self.run_goal()
+        swarm.tick(now=1000)
+        self.world.session("t41", state="done")
+        swarm.tick(now=1010)
+        self.assertEqual(swarm.remembered()["quiet"], {"box": 1010})
+        real = open
+
+        def no(path, *args, **more):
+            if str(path) == os.environ["DEV_SWARM"]:
+                raise OSError(5, "Input/output error")
+            return real(path, *args, **more)
+        with patch("builtins.open", no):
+            with self.assertRaises(swarm.Refused):
+                swarm.tick(now=1020)
+        self.assertEqual(swarm.remembered()["quiet"], {"box": 1010})
+        # Only one that is not there is empty.
+        os.remove(os.environ["DEV_SWARM"])
+        self.assertEqual(swarm.remembered()["quiet"], {})
+        Path(os.environ["DEV_SWARM"]).write_bytes(b"{")
+        with self.assertRaises(swarm.Refused):
+            swarm.remembered()
+
+
+class Limits(InAWorld):
+    """The limits, read from what statusline.py prints."""
+
+    def status_line(self, **limits):
+        """What the status line prints for a session with these limits (percent used, and seconds until it
+        starts anew), as a screen shows it: without its colours."""
+        folder = Path(tempfile.mkdtemp(dir=str(self.root)))
+        # The script alone: what tells the terminal of a session stands beside it, and is left out.
+        shutil.copy(str(HERE / "statusline" / "statusline.py"), str(folder))
+        told = {"session_id": "made-up", "cwd": str(folder), "model": {"display_name": "Fable"}, "context_window": {"used_percentage": 40},
+                "rate_limits": {name: {"used_percentage": used, "resets_at": time.time() + left} for name, (used, left) in limits.items()}}
+        env = {k: v for k, v in os.environ.items() if k not in ("OSC7577_TOKEN", "CLAUDE_PID")}
+        env.update(HOME=str(self.root), USERPROFILE=str(self.root), COLUMNS="200")
+        done = subprocess.run([sys.executable, str(folder / "statusline.py")], input=json.dumps(told).encode("utf-8"), stdout=subprocess.PIPE,
+                              stderr=subprocess.PIPE, env=env, timeout=60)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        return re.sub(r"\033\[[0-9;]*m", "", done.stdout.decode("utf-8"))
+
+    def test_each_limit_is_read_by_its_own_name(self):
+        # The week starts anew in five hours: its "5h" is not the 5-hour limit.
+        screen = self.status_line(five_hour=(99, 750), seven_day=(30, 5 * 3600 + 90), seven_day_fable=(4, 3 * 86400))
+        self.assertRegex(screen, r"⏳ 5h █+░* 99% ↻12m  week █+░+ 30% ↻5h  Fable wk ░+ 4% ↻\w+")
+        self.assertEqual((swarm.five_of(screen), swarm.week_of(screen)), (99, 30))
+        self.assertEqual(swarm.limits_of(screen), {"5h": 99, "week": 30, "fable wk": 4})
+        # A limit with nothing used, and one that says no time.
+        screen = self.status_line(five_hour=(0, 3 * 3600 + 90), seven_day=(100, -5))
+        self.assertEqual((swarm.five_of(screen), swarm.week_of(screen)), (0, 100))
+
+    def test_only_a_status_line_is_read(self):
+        screen = "  the week is at 91%, and nothing new starts past 70%\n  5h of work, 97% done\n\n" + self.status_line(five_hour=(12, 3 * 3600 + 90))
+        self.assertEqual((swarm.five_of(screen), swarm.week_of(screen)), (12, None))
+        self.assertEqual((swarm.five_of("no status line: 5h 99%, week 80%"), swarm.week_of("no status line: 5h 99%, week 80%")), (None, None))
+        self.assertIsNone(swarm.week_of(self.status_line()))
+
+    def test_the_week_is_the_highest_that_a_session_shows(self):
+        self.run_goal()
+        swarm.tick()
+        # The planner's status line is as old as its last turn.
+        self.world.screens["t5"] = self.status_line(seven_day=(12, 86400))
+        self.world.screens["t41"] = self.status_line(five_hour=(50, 600), seven_day=(30, 86400))
+        self.world.screens["t42"] = self.status_line(five_hour=(50, 600))
+        self.assertEqual(swarm.week_now(self.board()), 30)
 
 
 class Program(InAWorld):

@@ -433,6 +433,14 @@ gh issue edit <n> -R <owner>/<repo> --parent <the goal's url>
 An issue has one parent, and this command replaces it. When it is under another issue already, say which,
 and ask before moving it.
 
+**An issue that is started or built** has code somewhere, and moving the issue does not move that. Look before it is put
+under a goal, moved to another one or taken out: its worktree (`git -C <main> worktree list`) and the label `built`.
+
+| It is | Then |
+|---|---|
+| started, and not built | moved on their word. Then its worktree goes where the issue lands now: `python <the dev-dispatch skill's folder>/branches.py item <main> <slug> <goal>`, or `--main` for a goal with no branch or for none. With a session at work in it, that session is told to run it. Say where the item lands from now on |
+| built, on the branch of its goal | its code goes on `main` with **that** goal, whatever goal the issue is under. Say so, and suggest moving it once that goal is on `main`. Where they want it now all the same, move it, leave the label, and say in a comment on it which goal's landing puts it on `main`: that landing closes it (`branch.md`) |
+
 **An issue found under a goal's item** (`below`, in the call above) is said in a line, wherever that goal
 is said, with the offer to move it straight under the goal. `gh issue view <the item's url> --json
 subIssues` names it. It is moved on the person's word, with the same command. When nothing in it says what

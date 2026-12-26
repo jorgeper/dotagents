@@ -291,8 +291,14 @@ The planner lands nothing itself, also when the item's session is gone.
 For a goal that has a branch of its own (`branch.md` of the `dev-goals` skill). It is asked for by itself, and "it is
 done" of an item, "go" and the word for a run are no yes for it.
 
+- **A goal that runs is held first**, unless everything of its plan is built: `board.py hold search`, before the runner is
+  opened. Otherwise its next lane starts from a branch that is about to go. Say that it is held for the landing. Once the
+  goal is on `main`, or the landing was not done after all, take back a hold of your own (`board.py on search`), and leave one that
+  the person asked for: what is left then starts from a new branch.
 - **Open a runner for it** (`runner.md`, "The landing of a goal"), whatever is not ready: the runner reads that, and asks. It
   takes no place on the dial. Say its tab, and that nothing is released by it.
+- **A lane that was under way on the branch** does not land once that is on `main`: it stops for the person (`dispatched.md`, "A lane
+  of a run"), who says whether it goes on a new branch of the goal or on `main`. Tell its session that the goal landed without it.
 - **Offer it** as a line of `could`, id `land-<goal>` (`land-match-day`), once everything under the goal is built and none of it is on
   `main`: "Everything under the search goal is built, 5 of 5, and none of it is on main." The words are "land the
   search goal". Before a run's walkthrough is through, it is not offered: that asks it itself.
@@ -306,7 +312,8 @@ done" of an item, "go" and the word for a run are no yes for it.
 - **Reported finished:** check it (`git -C <main> log --oneline -3 origin/main` in each repo it names), say that the goal is on
   `main`, that its release can start now, and, with nothing open under it, what they say when it is reached.
 - **"Drop the search goal's branch"** is asked about and run by a session that reads `branch.md`, "Giving the goal up": a runner
-  too, named `drop-<goal>`.
+  too, named `drop-<goal>`. A goal that runs is taken back once the person said yes there and before the branch goes (`board.py back
+  search`, with what "take search back" says below): its next lane would make the branch again. The runner asks here for it, and waits.
 
 ## Which try is on the machine
 
@@ -352,8 +359,9 @@ until step 5.
 **"Turn search into a swarm", "make search a swarm goal"** is not a run. It says what the goal is meant
 for: write `Run: swarm` on its issue (`dev-goals`, "How a goal is run"), say that nothing is started by it,
 then open its guide for what is open, or name the one that is open (`guide.md`): it says where the goal
-stands. Said of a goal whose items are under way by hand: they go on as they are,
-and are the person's.
+stands. Said of a goal whose items are under way by hand: they go on, and are the person's. They land on the goal's
+branch from then on, and no longer on `main`: say so, and have each one moved there once the line `Branch:` is written (`branch.md` of
+the `dev-goals` skill, "An item of such a goal").
 
 **A goal with a line `Open again:` at the top of its issue is not run**: the person went back to a stage
 with its guide (`stages.md` of the `dev-goals` skill, "Going back to a stage"). Say which stage is open,
@@ -546,7 +554,7 @@ its session: the walkthrough (`walkthrough.md`). It uses the thing for each line
 list, and writes one comment on the goal's issue. When it waits, its line under 🟠 says so:
 
 > 🟠 **Other sessions:**
-> - **4** · tab **almanac › walk-search**, `almanac #12`: The walkthrough of the search goal is written: 3
+> - **4**   tab **almanac › walk-search**, `almanac #12`: The walkthrough of the search goal is written: 3
 >   lines seen, 1 for your eyes. **It asks:** does the search goal go on `main`?
 
 | The person says | Done |
@@ -672,10 +680,10 @@ sessions", above) is told here and nowhere else, also when its question is one t
 asked: try it, land it, a finding to decide, a folder to trust.
 
 > 🟠 **Other sessions:**
-> - **2** · tab **jackrabbit › 18-several-choices**, `jackrabbit #18`: Built and reviewed, and 4 of its 5
+> - **2**   tab **jackrabbit › 18-several-choices**, `jackrabbit #18`: Built and reviewed, and 4 of its 5
 >   findings are fixed. Not landed. **It asks:** the fifth finding is yours to decide.
 >   - 👀 Land it before lane 3: that one is then checked by a check that passes.
-> - 👀 **1** · tab **the-count › 1-first-round**, `the-count #1`: The first round can be played while it is
+> - 👀 **1**   tab **the-count › 1-first-round**, `the-count #1`: The first round can be played while it is
 >   built, on a port of its own.
 >
 > Answer the one that waits in its tab.
@@ -728,9 +736,9 @@ question, and does not mark the planner's terminal as waiting.
 "Nothing about the plan" is said only when neither a question nor an offer is there.
 
 ```
-🧭 **For you:** 👉 1 question about the plan · 💡 lane 3 on offer · 🟠 2 sessions wait: lane 1, `pasta #19`
-🧭 **For you:** 💡 lane 1, lane 2 and lane 3 on offer · no session waits
-🧭 **For you:** nothing about the plan · no session waits
+🧭 **For you:** 👉 1 question about the plan   💡 lane 3 on offer   🟠 2 sessions wait: lane 1, `pasta #19`
+🧭 **For you:** 💡 lane 1, lane 2 and lane 3 on offer   no session waits
+🧭 **For you:** nothing about the plan   no session waits
 ```
 
 A whole answer to the person:
@@ -752,16 +760,16 @@ A whole answer to the person:
 >   install it in lane 2, or leave it out, and lane 2 ends after Pasta. Say "install it" or "leave it out".
 >
 > 🟠 **Other sessions:**
-> - **1** · tab **street › 12-upload-page**, `street #12`: Reviewed, and 5 of its 6 findings are fixed.
+> - **1**   tab **street › 12-upload-page**, `street #12`: Reviewed, and 5 of its 6 findings are fixed.
 >   Not landed. **It asks:** the sixth finding is yours to decide.
 >
 > Answer the one that waits in its tab.
 >
 > 📣 **News:** Gargoyle's install from main finished (lane 2).
 >
-> 🏷️ **Issues:** `street #12` the upload page · `tofu #8` the shell bug
+> 🏷️ **Issues:** `street #12` the upload page   `tofu #8` the shell bug
 >
-> 🧭 **For you:** 👉 1 question about the plan · 💡 lane 3 on offer · 🟠 1 session waits: lane 1
+> 🧭 **For you:** 👉 1 question about the plan   💡 lane 3 on offer   🟠 1 session waits: lane 1
 
 ## An answer to a session's message
 
@@ -802,14 +810,14 @@ and that it filed an issue on the way. Lane 2 went on. The planner still asks ab
 >   install it in lane 2, or leave it out, and lane 2 ends after Pasta. Say "install it" or "leave it out".
 >
 > 🟠 **Other sessions:**
-> - **1** · tab **street › 12-upload-page**, `street #12`: Reviewed, and its findings are dealt with.
+> - **1**   tab **street › 12-upload-page**, `street #12`: Reviewed, and its findings are dealt with.
 >   Filed on the way: `street #15`. Not landed. **It asks:** try it, or say it is done.
 >
 > Answer the one that waits in its tab.
 >
-> 🏷️ **Issues:** `street #12` the upload page · `street #15` drag and drop on the phone
+> 🏷️ **Issues:** `street #12` the upload page   `street #15` drag and drop on the phone
 >
-> 🧭 **For you:** 👉 1 question about the plan · 💡 lane 3 on offer · 🟠 1 session waits: lane 1
+> 🧭 **For you:** 👉 1 question about the plan   💡 lane 3 on offer   🟠 1 session waits: lane 1
 
 **When the person speaks, the answer is whole again:** every part that has something to say, from the
 file and from what is true. A lane that ended is shown for the last time (`board.md`, "Picking",

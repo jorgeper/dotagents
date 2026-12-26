@@ -20,7 +20,12 @@ python <the dev-dispatch skill's folder>/branches.py item <main> <slug>       # 
 python <the dev-dispatch skill's folder>/branches.py where <main> <issue> ...    # where an issue lands, by its goal
 python <the dev-dispatch skill's folder>/branches.py take-in <main> ["<goal>"]  # main into each goal's branch, or into one
 python <the dev-dispatch skill's folder>/branches.py list <main>              # each goal's branch, and what is built on it
+python <the dev-dispatch skill's folder>/branches.py land <folder>            # put an item, or a whole goal, where it lands
+python <the dev-dispatch skill's folder>/branches.py landed <folder>          # whether it is there, here and on GitHub
 ```
+
+Any number of sessions may run these at the same moment: one waits for the other. **"Busy"** means that it waited for a
+minute and a half, and changed nothing: the same command again. So nothing is merged by hand where one of them does it.
 
 **Ask `base` each time, and never take `main` for granted**: a review, a landing or a count against the wrong
 one takes in every other item of the goal.
@@ -41,7 +46,8 @@ There is no branch for a release: a release stays a tag on `main`.
 
 The branch itself is made by the first item that starts in a repo. **Another short name** for a goal that has
 one means three more changes, together: the line, `git branch -m` in each repo, and `dev-base` for each item
-that is being built on it.
+that is being built on it. Two goals whose names give one branch ("C++" and "c#") cannot both have it: the second is
+refused, and gets another short name.
 
 ## An item of such a goal
 
@@ -49,8 +55,15 @@ It is an item like any other, with a worktree and a session of its own, and seve
 different is only where it starts and where it lands:
 
 - **Started** by `branches.py item`, which reads the goal from the issue, makes the goal's branch where it is
-  not there, takes `main` into it, and writes down what the item is built on (`dev-start`, "Starting"). One that
-  was made from `main` before anyone looked is moved there by the same command.
+  not there, takes `main` into it, and writes down what the item is built on (`dev-start`, "Starting").
+- **One that was started from `main` before the goal had a branch is moved there** by the same command. Whoever
+  writes the line `Branch: goal/...` runs it, for each worktree in `git worktree list` that is named for an open issue
+  of the goal. Where a session is at work in one, tell that session to run it in place of doing it under its hands. One
+  that has changes that are not committed is refused: it is moved once they are. What nobody moved is found
+  when it lands (`dev-done`, step 3).
+- **One whose issue was moved to another goal** stays on the branch it was started from until it is moved:
+  `branches.py item` says so, with the command, and `land` refuses it. `SKILL.md`, "An issue that is started or built", has
+  the rule.
 - **Read, reviewed, tried and compared** against `<base>`.
 - **"It is done" lands it on the goal's branch** (`dev-done`): nothing goes on `main`, and its issue stays open,
   with the label `built`. The label is what says that an item is built. That a commit names an issue is not
@@ -79,7 +92,9 @@ and ends with 1:
 |---|---|
 | both changed some files | the next session that lands an item on that branch, in the goal's worktree, or the one that lands the goal. Not the session that landed something else on `main`: it says the line in its report, and goes on |
 | a line of the goal would stand under a version that is released already | the same. Git moves such a line without a conflict: it puts what was added under `## Unreleased` into the version that `main` made of it. Put the goal's own lines back under `## Unreleased`, and leave the released sections as `main` has them |
-| changes that are not committed | whoever left them. They are never committed or thrown away by another session |
+| changes that are not committed, or a merge that is under way | whoever left them. They are never committed, ended or thrown away by another session |
+| untracked files would be overwritten, with their names | the same as changes that are not committed: say the names, and whose they may be |
+| its worktree is on no branch, or on another one | whoever left it so. `git -C <the goal's worktree> status` says what is under way. The other goals took `main` in all the same |
 | here and on GitHub have parted | the person is told: each side has work the other has not |
 
 By hand it is `git -C <the goal's worktree> merge --no-commit main`, each conflict resolved for what both sides
@@ -118,12 +133,17 @@ bundle of steps").
 (`runner.md` of the `dev-dispatch` skill, "The landing of a goal"). A dispatched session passes it on to its
 planner.
 
+**While a swarm runs the goal, the run is held first** (`board.py hold search`, which the planner does before it opens
+the runner), unless everything of its plan is built: otherwise its next lane starts from a branch that is about to go.
+Any other session that is asked passes the word on to the planner, where one runs the goal.
+
 1. **What it holds.** Its items, from GitHub (`SKILL.md`, "The goals, and how far each is"), and each repo that
    has the branch, from `branches.py list <main>` in the clone of each repo it has an item in. An item that is
    labelled `built` in a repo with no such branch: stop. The branch is on another computer.
 2. **Say what is not ready, and ask once**, when there is any of these. With none, go on without a question:
    - items that are not built, by name: they would come after, and this would be half a goal;
-   - items that are being built on the branch now, from the same list: each goes on from `main` afterwards;
+   - items that are being built on the branch now, from the same list: each has to be moved afterwards, to a new branch
+     of the goal or to `main`, and none lands before that is said (step 7);
    - a line under "Does not work" in the newest walkthrough or in a try that nobody answered.
 3. **Make every repo ready before any of them lands**, so that a repo that cannot land is found while nothing
    is on `main` yet. In each:
@@ -131,6 +151,8 @@ planner.
      is there"), and neither the goal's worktree nor the main checkout has anything that is not committed
      (`git status --short` in both). In the main checkout, what is in no file that the goal changes
      (`git diff --name-only main...goal/<name>`) is not in the way: it is another session's, and stays;
+   - the main checkout is on `main`: `git -C <main> symbolic-ref --short HEAD` says so. On another branch, or on none, nothing
+     is landed in any repo: say what it is on, and that `git -C <main> switch main` puts it back, on the person's word;
    - `git -C <main> fetch origin`, and `main` brought up to `origin/main` as `dev-done` says (step 3);
    - `branches.py take-in <main> "<goal>"`, and what it could not take in settled as above;
    - in the goal's worktree: the **After making a worktree** row, where `main` came in, then the **Check before
@@ -157,21 +179,31 @@ planner.
 4. **Land them, one repo after another**, first the one that the others take something from. In each:
 
    ```sh
-   git -C <main> merge --no-ff -m "The search goal: <what the person can now do, in a few words>" goal/search
-   git -C <main> diff --stat goal/search main        # nothing: main is what was checked
+   python <the dev-dispatch skill's folder>/branches.py land <the goal's worktree> "The search goal: <what the person can now do, in a few words>"
    git -C <main> push origin main
+   python <the dev-dispatch skill's folder>/branches.py landed <the goal's worktree>    # looks it up, here and on GitHub
    ```
 
-   `main` moved since step 3, so the last command but one shows something, or the push is refused: that repo goes
-   back to step 3. A merge that was not pushed is taken back with `git -C <main> reset --keep ORIG_HEAD`, right
-   after it and only while it is the last commit.
+   `land` refuses when `main` moved since step 3, so that `main` is always what was checked, and when the main checkout is
+   not on `main`. Then, and when the push is refused because GitHub has more, that repo goes back to step 3. A merge that
+   was not pushed is taken back with `git -C <main> reset --keep ORIG_HEAD`, right after it and only while it is
+   the last commit. **Nothing is closed or removed in a repo before `landed` ends with 0 there.**
 5. **A later repo fails after an earlier one landed.** What is on `main` stays there: it is pushed, and nothing
    is taken off `main`. Do not go on to a repo that needs the one that failed. The goal is then on `main` in one
    repo and on its branch in the other, and both are said so, with what the second one needs. **No release of
    either is cut or offered until both are in**, when they need each other. "Land the search goal", said again,
    goes on with the repo that is left.
-6. **Close the issues, repo by repo, once that repo's `main` is pushed:** each open item of the goal **in that
-   repo** that has the label `built`, and no other.
+6. **Close the issues, repo by repo, once that repo's `main` is pushed:** each open issue **in that repo** that has the
+   label `built` **and whose code was on this branch**, and no other. The label does not say on which branch it is
+   built, since an issue can be moved to another goal: the comment from its landing does.
+
+   ```sh
+   gh issue view <n> -R <owner>/<repo> --json comments --jq '[.comments[].body | capture("on `(?<on>goal/[^`]+)` in `(?<commit>[0-9a-f]+)`")] | last'
+   git -C <main> merge-base --is-ancestor <that commit> goal/search      # 0: it was on this branch
+   ```
+
+   Look at each item of the goal, and at each issue that the branch's commits name. One of another goal by now is closed too when
+   its code was on this branch. One of this goal that was built on another branch stays open, with its label: name both in the report.
 
    ```sh
    gh issue close <n> -R <owner>/<repo> --comment "On main with the search goal, in <the merge commit, short>. What was built and how it was checked is in the comment from when it landed on goal/search."
@@ -181,8 +213,15 @@ planner.
    An issue that the commits name and that is not labelled `built` stays open: name it in the report.
 7. **Remove the branch in that repo**, in this order: `git -C <main> worktree remove <the goal's worktree>`, then
    `git -C <main> push origin --delete goal/search` where it was on GitHub, then `git -C <main> branch -d goal/search`.
-   While GitHub has the branch git compares the two, and not with `main`: it would refuse. Git refuses where something would be lost: find out what, and force nothing. An item that was being
-   built on it is on `main` from here on, with nothing to do: its base is gone, and `base` says `main`.
+   While GitHub has the branch git compares the two, and not with `main`: it would refuse. Git refuses where something would be lost: find out what, and force nothing.
+
+   **An item that was being built on it does not land by itself after this.** Its base is gone: `base` says `main` for
+   it, and `land` refuses it until one of the two is said:
+   - its goal goes on, on a new branch: `branches.py item <main> <slug> search` makes that and moves the item there;
+   - it goes on `main` by itself: `land <its folder> --main`, on the person's word for that item.
+
+   A lane of a run stops for the person there, and never goes on `main` (`dispatched.md` of the `dev-dispatch` skill, "A
+   lane of a run"). Tell the session of each such item.
 8. **When no repo has the branch any more**, take the line `Branch:` off the goal's issue (`SKILL.md`, "How a goal is run",
    has the way to change a line). What is still open under it then starts as in any goal: for a swarm goal from a
    new branch.
@@ -195,6 +234,10 @@ planner.
 ## Giving the goal up
 
 "Drop the search goal's branch", "give the search goal up". `main` never had any of it.
+
+**A run is ended first**, once the person said yes in step 2 and before anything goes: the planner takes the goal back
+(`board.py back search`). Otherwise its next lane makes the branch again. Any other session asks the planner for that, and
+waits for its answer.
 
 1. **Show what is lost**, in each repo: `git log --oneline main..goal/search`, the items that are built, by name,
    and those that are being built on it, each with its commits and its changes that are not committed

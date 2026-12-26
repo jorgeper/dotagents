@@ -55,7 +55,7 @@ An "item" is what one worktree holds: one issue, or several the person wants wor
 | a worktree made for #22, with no commits yet | "work on #22", or a first message saying the worktree is already made | it is that item: read its issue ("Starting", step 1), then the command of step 3, which says what it is built on, and steps 4, 6 and 7. Nothing to make or move into |
 | a worktree | "let's work on #5", "#5 too" | **here** ("Another issue, in this worktree"). No new worktree |
 | a worktree | "work on #5 in its own worktree" | a new worktree for #5 |
-| anywhere | "go back to foo" | into the worktree that holds it ("Starting", steps 5 and 6) |
+| anywhere | "go back to foo" | the command of "Starting", step 3, which puts back a worktree that is gone and moves one whose goal got a branch since. Refused: say its words, and go on. Then into the worktree that holds it (steps 5 and 6) |
 
 Work never starts in the main checkout, whatever the words were: a worktree is made first.
 
@@ -98,7 +98,9 @@ item lands.
    person when it says that something could not be done. **Refused:** say its words, and make nothing by hand
    around it. Where it only could not read GitHub, `--main` at its end makes the item from `main`, once the person
    said that its goal has no branch. For a worktree that is there it says what it is built on, and one that was
-   made from `main` for a goal with a branch is moved there.
+   made from `main` for a goal with a branch is moved there. One that is on the branch of another goal than its issue is under
+   now stays, and that is said with the command that moves it: ask the person, once. **Busy:** nothing was changed, and the same
+   command is run again.
 
    Changes in the main checkout that are not committed are not carried over. When there are some
    (`git -C <main> status --short`), say so: they are probably another session's, and they stay there.

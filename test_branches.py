@@ -3,9 +3,11 @@ import io
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import unittest
 from unittest.mock import patch
 
@@ -177,7 +179,7 @@ class Item(InARepo):
     def test_what_cannot_be_right_is_refused_and_makes_nothing(self):
         self.goals = {1: "refused", 2: self.goal("Short name: search\nBranch: goal/find"), 3: self.goal("Branch: goal/find"),
                       4: self.goal("Short name: search\nBranch: goal/search", items=[issue(5, labels=["built"]), issue(6, "CLOSED", ["built"]), issue(7, labels=["built"], repo="kiln")])}
-        for n, words in ((1, "not signed in"), (2, "put one of the two right"), (3, "no short name"), (4, "#5 is built on goal/search")):
+        for n, words in ((1, "not signed in"), (2, "put one of the two right"), (3, "no short name"), (4, "#5 is labelled built under this goal, and goal/search is neither here nor on GitHub")):
             status, said = self.say("item", self.main, "%d-x" % n)
             self.assertEqual((status, words in said), (1, True), said)
         self.assertEqual((branches.worktrees(str(self.main)), branches.goals_here(str(self.main))), ([], []))
@@ -195,10 +197,11 @@ class Item(InARepo):
         self.assertEqual(branches.base(early), "goal/search")
         self.assertEqual(self.git("log", "--format=%s", "goal/search..HEAD", cwd=early), "box")
         self.assertTrue((Path(early) / "dates.js").exists())
-        # Asked again it is left where it is, and nothing is read.
-        self.asked = []
+        # Asked again it is left where it is, also when its goal cannot be read.
         self.assertEqual(branches.make_item(str(self.main), "14-box"), (early, "goal/search", False, True, []))
-        self.assertEqual(self.asked, [])
+        self.goals = {14: "refused"}
+        folder, on, _, _, said = branches.make_item(str(self.main), "14-box")
+        self.assertEqual((folder, on, "could not be read, so it stays on goal/search" in said[0]), (early, "goal/search", True), said)
 
     def test_one_that_does_not_go_there_by_itself_is_left_as_it_was(self):
         early = branches.make_item(str(self.main), "14-box", "")[0]
@@ -284,6 +287,386 @@ class TakeIn(InARepo):
         self.assertEqual(self.git("rev-parse", "goal/search"), self.git("rev-parse", "origin/goal/search"))
         self.git("commit", "-q", "--amend", "-m", "parted", cwd=self.folder)
         self.assertIn("have parted", self.say("take-in", self.main)[1])
+
+
+class SeveralAtOnce(InARepo):
+    def at_once(self, *calls):
+        """Each call in a thread of its own, all at the same moment. Gives what each gave, or what it raised."""
+        gave, start = [None] * len(calls), threading.Barrier(len(calls))
+
+        def one(i):
+            start.wait()
+            try:
+                gave[i] = calls[i]()
+            except Exception as e:
+                gave[i] = e
+        threads = [threading.Thread(target=one, args=(i,)) for i in range(len(calls))]
+        [t.start() for t in threads]
+        [t.join() for t in threads]
+        return gave
+
+    def test_a_landing_beside_a_take_in(self):
+        for i in range(10):
+            goal, slug = "g%d" % i, "x%d" % i
+            item = branches.make_item(str(self.main), slug, goal).folder
+            self.write("i%d.js" % i, "i\n", item)
+            self.commit("the item's", item)
+            self.write("m%d.js" % i, "m\n")
+            self.commit("main's")
+            branch = "goal/" + goal
+            landed, taken = self.at_once(lambda: branches.land(item), lambda: branches.take_in(str(self.main), branch))
+            self.assertEqual(taken[0], True, taken)
+            folder = branches.folder_of(str(self.main), branch)
+            self.assertEqual(self.git("status", "--porcelain", cwd=folder), "")
+            self.assertTrue(branches.has_all(str(self.main), branch, "main"))
+            # The one that came second says what came first, by name, and lands once that is taken in.
+            if isinstance(landed, Exception):
+                self.assertIn("something else landed there meanwhile", str(landed))
+                self.git("rebase", "-q", branch, cwd=item)
+                branches.land(item)
+            self.assertTrue(branches.has_all(str(self.main), branch, "work/" + slug))
+
+    def test_two_items_that_land_at_once(self):
+        folders = [branches.make_item(str(self.main), name, "").folder for name in ("one", "two")]
+        for folder in folders:
+            self.write(os.path.basename(folder) + ".js", "x\n", folder)
+            self.commit("work", folder)
+        gave = self.at_once(*[lambda f=folder: branches.land(f) for folder in folders])
+        self.assertEqual(sorted(isinstance(x, branches.Refused) for x in gave), [False, True], gave)
+        self.assertEqual((self.git("status", "--porcelain"), branches.between(str(self.main), "HEAD~1", "main")), ("", 1))
+
+    def test_one_that_waits_too_long_changes_nothing_and_says_so(self):
+        branches.make_goal(str(self.main), "search")
+        held, done = threading.Event(), threading.Event()
+
+        def hold():
+            with branches.one_at_a_time(str(self.main)):
+                held.set()
+                done.wait(60)
+        other = threading.Thread(target=hold)
+        other.start()
+        held.wait(60)
+        try:
+            with patch.object(branches, "WAIT_LOCK", 0.2):
+                status, said = self.say("item", self.main, "33-footer", "--main")
+        finally:
+            done.set()
+            other.join()
+        self.assertEqual((status, said.startswith("Busy: another command has been changing almanac")), (1, True), said)
+        self.assertEqual(self.say("item", self.main, "33-footer", "--main")[0], 0)
+
+    def test_another_process_is_waited_for_and_one_that_was_ended_holds_nothing(self):
+        code = ("import sys, time; sys.dont_write_bytecode = True; sys.path.insert(0, sys.argv[1]); import branches\n"
+                "with branches.one_at_a_time(sys.argv[2]):\n    print('held', flush=True)\n    time.sleep(60)\n")
+        other = subprocess.Popen([sys.executable, "-c", code, str(SCRIPT.parent), str(self.main)], stdout=subprocess.PIPE)
+        self.addCleanup(other.stdout.close)
+        try:
+            self.assertEqual(other.stdout.readline().strip(), b"held")
+            with patch.object(branches, "WAIT_LOCK", 0.2), self.assertRaises(branches.Busy):
+                branches.make_goal(str(self.main), "search")
+        finally:
+            other.kill()
+            other.wait()
+        self.assertEqual(branches.make_goal(str(self.main), "search")[0], "goal/search")
+
+    def test_two_take_ins_at_once_leave_the_folder_clean(self):
+        for i in range(25):
+            branch, folder, _ = branches.make_goal(str(self.main), "g%d" % i)
+            self.write("g%d.js" % i, "g\n", folder)
+            self.commit("the goal's", folder)
+            self.write("m%d.js" % i, "m\n")
+            self.commit("main's")
+            both = [threading.Thread(target=branches.take_in, args=(str(self.main), branch)) for _ in range(2)]
+            [t.start() for t in both]
+            [t.join() for t in both]
+            self.assertEqual(self.git("status", "--porcelain", cwd=folder), "", "try %d" % i)
+            self.assertEqual(branches.between(str(self.main), branch, "main"), 0, "try %d" % i)
+
+
+class Landing(InARepo):
+    """What is said to be on main is on main."""
+
+    def github(self):
+        self.git("init", "-q", "--bare", "-b", "main", str(self.root / "github.git"))
+        self.git("remote", "add", "origin", str(self.root / "github.git"))
+        self.git("push", "-q", "-u", "origin", "main")
+
+    def item(self, slug, goal="", name="box.js"):
+        folder = branches.make_item(str(self.main), slug, goal).folder
+        self.write(name, "x\n", folder)
+        self.commit("work\n\nRefs #14", folder)
+        return folder
+
+    def test_an_item_lands_and_is_looked_up_after_the_push(self):
+        self.github()
+        folder = self.item("14-box")
+        status, said = self.say("landed", folder)
+        self.assertEqual((status, said), (1, "14-box is not on main: 1 commit of it is not there. Nothing of it is to be closed or removed.\n"))
+        status, said = self.say("land", folder)
+        self.assertEqual((status, said), (0, "14-box is on main, in %s: 1 commit. It is not pushed.\n" % self.git("rev-parse", "--short", "main")))
+        self.assertTrue((self.main / "box.js").exists())
+        status, said = self.say("landed", folder)
+        self.assertEqual((status, "here, and not on GitHub: it is not pushed" in said), (1, True), said)
+        self.git("push", "-q", "origin", "main")
+        self.assertEqual(self.say("landed", folder), (0, "main has 14-box, here and on GitHub.\n"))
+        self.assertEqual(self.say("land", folder), (0, "main has all of 14-box already: there was nothing to land.\n"))
+
+    def test_with_no_github_it_is_here_only(self):
+        folder = self.item("14-box")
+        self.say("land", folder)
+        self.assertEqual(self.say("landed", folder), (0, "main has 14-box, on this computer only: GitHub has no main.\n"))
+
+    def test_when_github_cannot_be_read_it_is_not_said_to_be_there(self):
+        self.github()
+        folder = self.item("14-box")
+        self.say("land", folder)
+        self.git("push", "-q", "origin", "main")
+        self.git("remote", "set-url", "origin", str(self.root / "gone.git"))
+        self.assertEqual(self.say("landed", folder)[0], 1)
+
+    def test_the_main_checkout_is_not_on_main(self):
+        self.github()
+        folder = self.item("14-box")
+        goal = branches.make_goal(str(self.main), "kit")[1]
+        self.write("kit.js", "x\n", goal)
+        self.commit("kit", goal)
+        was = self.git("rev-parse", "main")
+        for how, words in ((["--detach"], "is on no branch (a detached HEAD at "), (["-b", "spike"], "is on spike, and not on main")):
+            self.git("checkout", "-q", *how)
+            self.commit("something looked at")
+            for argv in (("land", folder), ("land", goal, "A kit is there")):
+                status, said = self.say(*argv)
+                self.assertEqual((status, words in said, "1 commit that main has not" in said or "2 commits that main has not" in said), (1, True, True), said)
+            self.assertEqual((self.git("rev-parse", "main"), self.say("landed", folder)[0]), (was, 1))
+        # An item of a goal goes on the goal's branch, whatever the main checkout is on.
+        self.assertEqual(self.say("land", self.item("15-dates", "search", "dates.js"), "search")[0], 0)
+
+    def test_what_was_merged_by_hand_with_the_checkout_on_no_branch_is_not_there(self):
+        folder = self.item("14-box")
+        self.git("checkout", "-q", "--detach")
+        self.git("merge", "-q", "--ff-only", "work/14-box")
+        self.assertEqual(self.say("landed", folder)[0], 1)
+
+    def test_a_goal_lands_whole_as_one_merge(self):
+        self.github()
+        self.goals = {14: self.goal("Short name: search\nRun: swarm")}
+        self.assertEqual(self.say("land", self.item("14-box", "search"))[0], 0)
+        goal = branches.folder_of(str(self.main), "goal/search")
+        self.write("n.js", "n\n")
+        self.commit("main moved")
+        status, said = self.say("land", goal, "The search goal: find a paste")
+        self.assertEqual((status, "main has 1 commit that goal/search has not" in said), (1, True), said)
+        self.say("take-in", self.main)
+        self.assertEqual([self.say("land", goal, *x)[0] for x in ((), ("--main",), (" ",))], [1, 1, 1])
+        self.assertEqual(self.say("land", goal, "The search goal: find a paste")[0], 0)
+        self.assertEqual((self.git("log", "-1", "--format=%s"), self.git("diff", "--stat", "goal/search", "main")), ("The search goal: find a paste", ""))
+        self.assertEqual(self.say("landed", goal)[0], 1)
+        self.git("push", "-q", "origin", "main")
+        self.assertEqual(self.say("landed", goal), (0, "main has goal/search, here and on GitHub.\n"))
+
+    def test_a_lane_whose_goal_landed_meanwhile_stops(self):
+        self.goals = {14: self.goal("Short name: search\nRun: swarm"), 15: self.goal("Short name: search\nRun: swarm")}
+        box = self.item("14-box", "search")
+        self.say("land", self.item("15-dates", "search", "dates.js"))
+        goal = branches.folder_of(str(self.main), "goal/search")
+        self.say("land", goal, "The search goal")
+        self.git("worktree", "remove", goal)
+        self.git("branch", "-d", "goal/search")
+        was = self.git("rev-parse", "main")
+        for argv in ((), ("search",)):
+            status, said = self.say("land", box, *argv)
+            self.assertEqual((status, "goal/search, which is not there any more" in said, "only on the person's word" in said), (1, True, True), said)
+        self.assertEqual(self.git("rev-parse", "main"), was)
+        # The goal gets a new branch, or the person says that it goes on main.
+        self.assertEqual(self.say("item", self.main, "14-box")[0], 0)
+        self.assertEqual((branches.base(box), self.git("log", "--format=%s", "goal/search..HEAD", cwd=box)), ("goal/search", "work"))
+        self.git("worktree", "remove", branches.folder_of(str(self.main), "goal/search"))
+        self.git("branch", "-D", "goal/search")
+        self.git("rebase", "-q", "main", cwd=box)
+        self.assertEqual(self.say("land", box, "--main")[0], 0)
+        self.assertEqual(self.git("rev-parse", "main"), self.git("rev-parse", "work/14-box"))
+
+    def test_one_that_was_started_before_its_goal_had_a_branch(self):
+        box = self.item("14-box")
+        self.goals = {14: self.goal("Short name: search\nBranch: goal/search")}
+        branches.make_goal(str(self.main), "search")
+        was = self.git("rev-parse", "main")
+        status, said = self.say("land", box)
+        self.assertEqual((status, "built on main, and by its goal it lands on goal/search" in said, "14-box \"search\"' moves it there" in said), (1, True, True), said)
+        self.assertEqual((self.say("item", self.main, "14-box", "search")[0], self.say("land", box)[0]), (0, 0))
+        self.assertEqual((self.git("rev-parse", "main"), branches.has_all(str(self.main), "goal/search", "work/14-box")), (was, True))
+
+    def test_one_whose_issue_was_moved_lands_where_its_goal_says_now(self):
+        box = self.item("14-box", "search")
+        self.write("other.js", "o\n", branches.folder_of(str(self.main), "goal/search"))
+        self.commit("search's own", branches.folder_of(str(self.main), "goal/search"))
+        self.git("rebase", "-q", "goal/search", cwd=box)
+        for top, want, how in (("Short name: kit\nBranch: goal/kit", "goal/kit", "kit"), ("Short name: fixes", "main", "--main")):
+            self.goals = {14: self.goal(top, 40)}
+            on = branches.base(box)
+            status, said = self.say("land", box)
+            self.assertEqual((status, "built on %s, and by its goal it lands on %s" % (on, want) in said), (1, True), said)
+            # Asked for with nothing named, it stays, and that is said.
+            self.assertIn("lands on %s, and it is built on %s" % (want, on), self.say("item", self.main, "14-box")[1])
+            self.assertEqual(branches.base(box), on)
+            status, said = self.say("item", self.main, "14-box", how)
+            self.assertEqual((status, branches.base(box), self.git("log", "--format=%s", want + "..HEAD", cwd=box)), (0, want, "work"), said)
+        self.assertFalse((Path(box) / "other.js").exists())
+        self.assertEqual(self.say("land", box)[0], 0)
+        self.assertEqual(self.git("rev-parse", "main"), self.git("rev-parse", "work/14-box"))
+
+    def test_with_no_number_in_its_name_its_commits_say_which_issue(self):
+        folder = self.item("signin")
+        self.goals = {14: self.goal("Short name: search\nBranch: goal/search")}
+        self.assertIn("by its goal it lands on goal/search", self.say("land", folder)[1])
+        self.goals = {14: "refused"}
+        self.assertIn("or --main", self.say("land", folder)[1])
+        self.assertEqual(self.say("land", folder, "--main")[0], 0)
+
+    def test_what_holds_no_item_does_not_land(self):
+        folder = self.item("14-box")
+        self.assertIn("is the main checkout", self.say("land", self.main)[1])
+        self.git("checkout", "-q", "--detach", cwd=folder)
+        self.assertIn("is on no branch", self.say("land", folder)[1])
+
+    def test_a_file_that_is_changed_in_the_main_checkout_is_named(self):
+        folder = self.item("14-box", name="list.js")
+        self.write("list.js", "another session's\n")
+        status, said = self.say("land", folder)
+        self.assertEqual((status, "list.js" in said, (self.main / "list.js").read_bytes()), (1, True, b"another session's\n"), said)
+
+
+class InABadState(InARepo):
+    def test_an_item_whose_issue_was_moved_to_another_goal(self):
+        self.goals = {14: self.goal("Short name: search\nBranch: goal/search")}
+        self.say("item", self.main, "14-box")
+        self.goals = {14: self.goal("Short name: kit\nBranch: goal/kit", 40)}
+        status, said = self.say("item", self.main, "14-box")
+        self.assertIn("goal/kit", said)
+
+    def test_one_goal_in_a_bad_state_does_not_stop_the_others(self):
+        alpha = branches.make_goal(str(self.main), "alpha")[1]
+        branches.make_goal(str(self.main), "beta")
+        self.git("checkout", "-q", "--detach", cwd=alpha)
+        self.write("n.js", "n\n")
+        self.commit("main moved")
+        self.say("take-in", self.main)
+        self.assertEqual(branches.between(str(self.main), "goal/beta", "main"), 0)
+
+    def test_an_item_whose_branch_is_there_and_its_worktree_is_gone(self):
+        folder = branches.make_item(str(self.main), "14-box", "search").folder
+        self.write("box.js", "b\n", folder)
+        self.commit("the box", folder)
+        self.git("worktree", "remove", folder)
+        status, said = self.say("item", self.main, "14-box", "search")
+        self.assertEqual(status, 0, said)
+
+    def test_a_goals_folder_that_was_deleted_by_hand(self):
+        shutil.rmtree(branches.make_goal(str(self.main), "search")[1])
+        status, said = self.say("item", self.main, "14-box", "search")
+        self.assertEqual(status, 0, said)
+
+    def test_a_file_in_the_way_is_named(self):
+        folder = branches.make_goal(str(self.main), "search")[1]
+        self.write("g.js", "g\n", folder)
+        self.commit("the goal's", folder)
+        self.write("notes.js", "not tracked\n", folder)
+        self.write("notes.js", "main's\n")
+        self.commit("main's")
+        self.assertIn("notes.js", self.say("take-in", self.main, "search")[1])
+
+    def test_a_branch_that_was_dropped_elsewhere_does_not_come_back(self):
+        self.git("init", "-q", "--bare", "-b", "main", str(self.root / "github.git"))
+        self.git("remote", "add", "origin", str(self.root / "github.git"))
+        self.git("push", "-q", "-u", "origin", "main")
+        other = self.root / "other"
+        self.git("clone", "-q", str(self.root / "github.git"), str(other), cwd=self.root)
+        self.git("checkout", "-q", "-b", "goal/search", cwd=other)
+        self.write("dropped.js", "given up\n", other)
+        self.commit("given up", other)
+        self.git("push", "-q", "-u", "origin", "goal/search", cwd=other)
+        self.git("fetch", "-q", "origin")
+        self.git("push", "-q", "origin", "--delete", "goal/search", cwd=other)
+        folder = branches.make_goal(str(self.main), "search")[1]
+        self.assertFalse((Path(folder) / "dropped.js").exists())
+
+    def test_an_item_starts_from_what_github_has_of_its_goal_now(self):
+        self.git("init", "-q", "--bare", "-b", "main", str(self.root / "github.git"))
+        self.git("remote", "add", "origin", str(self.root / "github.git"))
+        branches.make_goal(str(self.main), "search")
+        self.git("push", "-q", "-u", "origin", "main", "goal/search")
+        other = self.root / "other"
+        self.git("clone", "-q", "-b", "goal/search", str(self.root / "github.git"), str(other), cwd=self.root)
+        self.write("newer.js", "n\n", other)
+        self.commit("from another computer", other)
+        self.git("push", "-q", "origin", "goal/search", cwd=other)
+        self.assertTrue((Path(branches.make_item(str(self.main), "14-box", "search").folder) / "newer.js").exists())
+        self.git("remote", "set-url", "origin", str(self.root / "gone.git"))
+        self.assertIn("Also: GitHub could not be read", self.say("item", self.main, "15-dates", "search")[1])
+
+    def test_a_goal_on_no_branch_is_named_with_what_to_do(self):
+        folder = branches.make_goal(str(self.main), "alpha")[1]
+        self.git("checkout", "-q", "--detach", cwd=folder)
+        status, said = self.say("take-in", self.main)
+        self.assertEqual((status, "goal/alpha's worktree, %s, is on no branch" % folder in said), (1, True), said)
+
+    def test_only_the_worktree_that_was_deleted_is_let_go(self):
+        gone, other = [branches.make_item(str(self.main), x, "").folder for x in ("14-box", "15-dates")]
+        for folder in (gone, other):
+            shutil.rmtree(folder)
+        self.assertEqual(self.say("item", self.main, "14-box", "--main")[0], 0)
+        self.assertEqual([there for _, _, there in branches.known_worktrees(str(self.main))].count(False), 1)
+
+    def test_a_merge_that_another_began_is_not_taken_back(self):
+        folder = branches.make_goal(str(self.main), "search")[1]
+        self.write("list.js", "the goal's\n", folder)
+        self.commit("goal", folder)
+        self.write("list.js", "main's\n")
+        self.commit("main")
+        subprocess.run(["git", "merge", "--no-commit", "main"], cwd=folder, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        self.write("list.js", "the goal's\n", folder)     # settled for the goal's side: nothing differs, and the merge is still open
+        self.git("add", "list.js", cwd=folder)
+        status, said = self.say("take-in", self.main)
+        self.assertEqual((status, "a merge is under way" in said, branches.merging(folder)), (1, True, True), said)
+
+    def test_a_word_put_right_in_a_version_that_is_out(self):
+        folder = branches.make_goal(str(self.main), "search")[1]
+        self.write("CHANGELOG.md", LOG.replace("- the first", "- the very first"), folder)
+        self.commit("a word", folder)
+        self.write("n.js", "n\n")
+        self.commit("main moved")
+        self.assertEqual(self.say("take-in", self.main), (0, "goal/search took in 1 commit of main.\n"))
+
+    def test_two_goals_whose_names_give_one_branch(self):
+        self.assertEqual(self.say("goal", self.main, "C++")[0], 0)
+        status, said = self.say("goal", self.main, "c#")
+        self.assertEqual((status, "goal/c is the branch of the goal 'C++'" in said), (1, True), said)
+        self.assertEqual([self.say(*x)[0] for x in (("goal", self.main, "c++"), ("take-in", self.main, "C++"), ("goal", self.main, "Match marks"), ("goal", self.main, "match-marks"))], [0, 0, 0, 0])
+        # A goal that got another short name, with its branch.
+        self.git("branch", "-m", "goal/c", "goal/kit")
+        self.assertEqual(self.say("goal", self.main, "kit")[0], 0)
+
+
+class Addresses(unittest.TestCase):
+    def test_who_owns_a_repo_by_its_address(self):
+        def owner(address):
+            with patch.object(branches, "ask", lambda *a: address):
+                return branches.owner_of("x")
+        for address in ("git@github.com:someone/almanac.git", "https://github.com/someone/almanac", "git@github.com-work:someone/almanac.git", "https://github.com/someone/almanac.git/",
+                        "https://GitHub.com/someone/almanac.git", "ssh://git@ssh.github.com:443/someone/almanac.git", "https://github.com/someone/almanac/", "github.com:someone/almanac"):
+            self.assertEqual(owner(address), ("someone", "almanac"), address)
+        for address in ("git@work:someone/almanac.git", "https://notgithub.com/someone/almanac", "https://github.com.example.com/someone/almanac", "C:/src/github.git", ""):
+            self.assertEqual(owner(address), None, address)
+
+    def test_an_address_that_says_no_repo_is_said_and_never_taken_for_main(self):
+        for address, far in (("git@work:someone/almanac.git", True), ("https://example.com/someone/almanac", True), ("C:/src/almanac.git", False), ("C:\\src\\almanac.git", False),
+                             ("/src/almanac.git", False), ("../almanac.git", False), ("file:///src/almanac.git", False), ("", False)):
+            with patch.object(branches, "ask", lambda *a: address):
+                if far:
+                    with self.assertRaises(branches.Refused):
+                        branches.parent_of("x", 14)
+                else:
+                    self.assertEqual(branches.parent_of("x", 14), None, address)
 
 
 class Refs(InARepo):

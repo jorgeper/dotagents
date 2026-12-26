@@ -8,6 +8,11 @@ What changed for the people who use dotagents, newest first.
 
 - "Start 1 over" also takes up a lane that is on hold.
 
+### Changed
+
+- An item that was still being built when you said "land the search goal" does not go on `main` by itself any more. It stops, and you say whether it goes on a new branch of the goal or on `main`. The planner holds a run while its goal lands.
+- An item that was started before its goal had a branch goes on that branch when it is done, and not on `main`. One whose issue you moved to another goal lands where that goal says, and you are asked before one goes on `main` that was not built for it.
+
 ### Fixed
 
 - A swarm can run a goal whose short name has two words ("match day") to its end. Before, every run stood still once such a goal was built.
@@ -21,6 +26,16 @@ What changed for the people who use dotagents, newest first.
 - A commit that names several issues on one line ("Refs #14, #15") counts for each of them, when an item lands, is reviewed or is listed. An issue filed in another repo is named to the session that builds it.
 - One issue can no longer stand in two lanes of the planner's board, nor one session on two.
 - The planner notices when the program behind a run was killed, and starts it again before its next answer.
+- "It is done" is only said to be on `main` when `main` has it, here and on GitHub, looked up after the push. With the main checkout on another branch or on none, nothing is landed, closed or removed, and you are told what it is on.
+- Several agents can land, start items and take `main` in at the same moment: one waits for the other, and no goal's folder is left half done.
+- One goal in a bad state no longer keeps what lands on `main` out of all the others.
+- The branch of an item that was on GitHub is removed after it lands.
+- An item whose worktree is gone, or a goal whose folder was deleted by hand, is put back. Before, no item of it could be started.
+- What stands in the way of a landing or of starting an item is said by name, a file that git does not track too.
+- The branch of a goal that was given up on another computer does not come back, and an item starts from the newest state that GitHub has of its goal.
+- An item no longer goes on `main` without a word when its repo's address on GitHub is written in a way that was not understood.
+- Two goals whose names give the same branch, "C++" and "c#" say, no longer share it.
+- A goal that corrects a word under a released version in the changelog can take `main` in.
 
 ## 1.8.0 - 2026-12-25
 

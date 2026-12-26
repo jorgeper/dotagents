@@ -90,7 +90,25 @@ is done. Landing one alone means splitting its commits out, and only when they a
    it, with each finding answered, nothing stands under "Does not work" in the newest try, and
    nothing is open that only the person can answer (`dispatched.md`, "A lane of a run"). With one missing,
    stop for the person and say which.
-3. **Take in what GitHub and `main` have.** `git -C <main> fetch origin`. When `origin/main` has commits
+3. **Look where it lands, before anything is merged.** Two things have to hold, and a chain that goes on without
+   one of them puts the item in the wrong place, or on no branch at all:
+
+   ```sh
+   git -C <main> symbolic-ref --short HEAD                                              # main
+   python <the dev-dispatch skill's folder>/branches.py where <main> <its issues>       # the same as <base>
+   ```
+
+   - **The main checkout is on another branch, or on none** (the first command then fails): stop. Nothing is
+     merged, closed or removed. Say what it is on, and that `git -C <main> switch main` puts it back: it is the
+     person's to say, since someone may be looking at something there. An item that lands on the branch of its goal
+     goes on: leave the local `main` as it is in this step, and say so in the report.
+   - **The second says another place than `<base>`:** the item was started before its goal had a branch, or its
+     issue was moved since. `branches.py item <main> <slug> <goal>` moves it to the branch of the goal it is under
+     now: say so, and go on from here with that as `<base>`. When it says `main` for an item that is built on the
+     branch of a goal, ask once whether it goes on `main`: the person may not know that it would. On a yes,
+     `branches.py item <main> <slug> --main`.
+
+   **Then take in what GitHub and `main` have.** `git -C <main> fetch origin`. When `origin/main` has commits
    the local `main` lacks, `git -C <main> merge --ff-only origin/main`; when that refuses, the two have
    parted: stop and say. Then `git rebase main` in the worktree. A conflict under `## Unreleased` in
    `CHANGELOG.md` is two items adding lines at the same place: keep both. Any other conflict is resolved
@@ -124,14 +142,29 @@ is done. Landing one alone means splitting its commits out, and only when they a
 7. **Put it on `main`, and push**, as the same commits, in order, with no merge commit:
 
    ```sh
-   git -C <main> merge --ff-only work/<slug>
+   python <the dev-dispatch skill's folder>/branches.py land <the worktree's folder>
    git -C <main> push origin main
+   python <the dev-dispatch skill's folder>/branches.py landed <the worktree's folder>    # looks it up, here and on GitHub
    ```
 
-   Git refuses the merge when a file the item changed has changes in the main checkout that are not
-   committed: stop, say which files, and leave both as they are. A refused push stops the chain with the
-   item on the local `main` only: say so, and what refused it. A `main` with no upstream is landed and
-   not pushed: say so and go on.
+   **Never the merge by hand:** `land` waits for the others that land, start an item or take `main` in at the same
+   moment, and looks once more at what step 3 looked at. What it refuses, it says with what to do:
+
+   | It says | Then |
+   |---|---|
+   | something else landed there meanwhile | back to step 3 |
+   | by its goal it lands somewhere else, or the main checkout is not on `main` | step 3 says what to do |
+   | what it was built on is not there any more | its goal is on `main` already, or was given up. Ask once whether this item goes on `main` by itself. On a yes: `land <folder> --main`. **A lane of a run never does that by itself** (`dispatched.md`, "A lane of a run") |
+   | a file is in the way | it has changes in the main checkout that are not committed: stop, say which files, and leave both as they are |
+   | Busy | nothing was changed: the same command again |
+   | gh could not read its goal | `land <folder> <goal>`, or `--main`, only where it is known from this conversation or the person says it |
+
+   A refused push stops the chain with the item on the local `main` only: say so, and what refused it. A `main`
+   with no upstream is landed and not pushed: say so and go on.
+
+   **Go on only when `landed` ends with 0.** With anything else no issue is closed and nothing is removed: say what
+   it said. "Land it, do not push" is the one exception: it then says that `main` has the item here and that it is not
+   pushed, which is what was asked for.
 
    **Then each goal's branch of this repo takes `main` in**: `python <the dev-dispatch skill's
    folder>/branches.py take-in <main>`. One that could not is left as it was: put its line in the report and go on.
@@ -181,11 +214,12 @@ is done. Landing one alone means splitting its commits out, and only when they a
 
     ```sh
     git -C <main> worktree remove <the worktree's folder>
-    git -C <main> branch -d work/<slug>
     git -C <main> push origin --delete work/<slug>    # only when the branch was ever pushed
+    git -C <main> branch -d work/<slug>
     ```
 
-    The first two refuse when something would be lost: find out what is left, and force nothing. A
+    In this order: while GitHub has the branch, git compares the two and not with `main`, and refuses an item that
+    was rebased. The first and the last refuse when something would be lost: find out what is left, and force nothing. A
     session that was started inside the worktree's folder has no folder after this: say so, and that the
     next thing is said in a session in `<main>`. On Windows such a session cannot remove the folder it
     sits in: the first command says `failed to delete … Permission denied`, with the worktree gone from
@@ -226,11 +260,11 @@ in the steps above. What is different:
 
 | Step | Then |
 |---|---|
-| 3 | `git -C <main> fetch origin`, `main` brought up as above, then `branches.py take-in <main> "search"`. **What it could not take in is settled here**, before the item lands: `branch.md`, "`main` comes in". Then `git rebase goal/search` in the item's worktree |
+| 3 | the two looks. `git -C <main> fetch origin`, `main` brought up as above where the main checkout is on it, then `branches.py take-in <main> "search"`. **What it could not take in is settled here**, before the item lands: `branch.md`, "`main` comes in". Then `git rebase goal/search` in the item's worktree |
 | 4, 5 | the same. The checks run on the item together with all that the branch has |
 | 6 | when the branch is on GitHub (`git -C <main> rev-parse -q --verify origin/goal/search`), what will leave is `origin/goal/search..HEAD`. When it is not, nothing of the code leaves: only the comment is read before it is sent. `ran.py` is run the same way |
-| 7 | `git -C <goal folder> merge --ff-only work/<slug>`. Pushed (`git -C <goal folder> push origin goal/search`) only when the branch is on GitHub already. Refused because another item landed meanwhile: back to step 3 |
-| 8 | each issue that this item finishes gets the comment, whose first words are "Built, and on `goal/search` in `<commit, short>`: not on `main` yet.", and the label `built` (`branch.md`, "An item of such a goal", has the commands), one of another repo too. **It stays open.** One that is not finished gets the comment and no label. The mark is the comment's last line here too. The goal is said as one with a branch: "**search** `pasta #12`: 3 of 5 built, none on `main`." With everything built: "land the search goal" is what they could say, and not that it is reached |
+| 7 | the same `land` and `landed`: they know where it lands. Pushed in between (`git -C <goal folder> push origin goal/search`) only when the branch is on GitHub already. Refused since that branch is not there any more: the table in step 7 |
+| 8 | each issue that this item finishes gets the comment, whose first words are "Built, and on `goal/search` in `<commit, short>`: not on `main` yet.", in exactly this form, since the landing of the goal reads the branch and the commit from it, and the label `built` (`branch.md`, "An item of such a goal", has the commands), one of another repo too. **It stays open.** One that is not finished gets the comment and no label. The mark is the comment's last line here too. The goal is said as one with a branch: "**search** `pasta #12`: 3 of 5 built, none on `main`." With everything built: "land the search goal" is what they could say, and not that it is reached |
 | 10 | the branch is removed from the goal's folder, since git compares it with what is checked out there: `git -C <goal folder> branch -d work/<slug>` |
 | 11 | the report says "on `goal/search`, not on `main`", pushed or on this computer only. No option releases, installs or bundles either: the item is on no `main`. In their place: the goal's next item, "land the search goal" once everything is built |
 

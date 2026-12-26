@@ -196,6 +196,12 @@ and no lane's. It lands when all of this holds:
    it" (`reviewer.md`, "Opening one"). A second comment with a line there stops the lane.
 4. Nothing is open that only the person can answer, by the test above.
 
+**Its goal went on `main` meanwhile**, or its branch was given up: the branch it was built on is gone, `branches.py base` says
+`main`, and `branches.py land` refuses it. **It stops for the person**, and never adds `--main` by itself: their word for the
+run was for the goal's branch. Under 👉, first "put it on a new branch of the goal"
+(`branches.py item <main> <slug> <goal>`, then the checks and the landing there), then "land it on `main`". The same holds
+where `branches.py where` says `main` for it, since its issue was taken out of the goal.
+
 What nobody could try holds nothing up: it stands under "Not tried" on the issue, and the walkthrough at the
 end of the run carries it to the person. A fix of a finding that no try showed lands on the checks, and
 the report says `at an earlier commit`. With one of the four missing, the lane stops for them, and says

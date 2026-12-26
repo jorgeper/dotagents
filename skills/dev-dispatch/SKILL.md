@@ -138,7 +138,9 @@ be named ("with codex").
    > It is built on goal/search, the branch of its goal, and not on main: read, review and land it
    > against that branch, as branch.md of the dev-goals skill says.
 
-   For a worktree that had no session ("go back"), with the same sentence where it holds:
+   For a worktree that had no session ("go back"), with the same sentence where it holds. Run the command of step 4 for it
+   first: its goal may have got a branch since it was started, and the item is then moved there. Refused, the session is opened
+   all the same, and told why:
 
    > Go back to \<slug>, as the dev-start skill says: this session is in its worktree, \<folder>. Its issue
    > is #\<n>. Read where it stands and say so. Change nothing yet.

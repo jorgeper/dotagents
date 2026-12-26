@@ -129,7 +129,10 @@ search goal", whole, with its question where something is not ready.
   the next one. It looks in each repo for a releaser, another runner and an item landing before it begins there, and
   again right before it merges.
 - **The first message** says: "\<land the search goal>. Not included: a release, an install, and closing the goal."
+- **The planner held the run** before it opened this session, where the goal has one and is not built whole. The report says when it is
+  through, or that it did not land: the planner takes its hold back then.
 - **Giving the branch up** is the part "Giving the goal up" of the same file, with its question, opened the same way.
+  Before the branch goes, ask the planner to take a goal that runs back, and wait for its answer.
 - **It fixes nothing of the goal's.** A check that fails stops it: what is wrong is an item of its own, or the word
   back to the session that built it. A merge of `main` that has to be decided is its work, as `branch.md` says.
 

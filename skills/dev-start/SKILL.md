@@ -150,6 +150,8 @@ it. Either way say nothing about it to the person.
 ```sh
 hc get "$HC_TERMINAL_ID" --json                       # labels: dev.items, when it holds something already
 hc label "$HC_TERMINAL_ID" dev.items=<repo>/<slug>    # replaces the whole value
+python <the dev-dispatch skill's folder>/branches.py under <main> <n>     # the goal the issue is under, as pasta/12, or nothing
+hc label "$HC_TERMINAL_ID" dev.goal=<what it printed>                     # only when it printed one and dev.goal is not there yet
 ```
 
 - `<repo>` is the name of `<main>`'s folder, and `<slug>` the name of the worktree's folder.
@@ -157,8 +159,10 @@ hc label "$HC_TERMINAL_ID" dev.items=<repo>/<slug>    # replaces the whole value
   `dev.items=daemon/75-first-reply,daemon/80-quiet-hours`. The label is replaced and not added to, so
   write the ones already there too, each once. Leave out one whose worktree is gone.
 - **Never write `dev.item`.** That label says a session was dispatched. A dispatched session has both.
+- **`dev.goal` is the goal it works for**, by which the list puts it there: of several items, the goal of the first that has
+  one. An issue under no goal, or one whose goal could not be read, gets no such label.
 - `dev-done` takes the item off again.
-- `dev.waits` is a third label, for a session that ended with 👉, or a thinker that ended with a question.
+- `dev.waits` is another label, for a session that ended with 👉, or a thinker that ended with a question.
   The global rules say when it is written and how; nothing takes it off.
 
 ## An issue in another repo ("work on tofu issue 12")

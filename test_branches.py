@@ -176,6 +176,14 @@ class Item(InARepo):
         self.assertEqual([self.say("where", self.main, *x)[0] for x in (("14", "33"), ("box",))], [1, 1])
         self.assertEqual(branches.goals_here(str(self.main)), [])
 
+    def test_the_goal_that_an_issue_is_under(self):
+        self.goals = {14: self.goal("Short name: search"), 20: self.goal("x", number=9, labels=("bug",)), 33: None, 1: "refused"}
+        self.assertEqual(self.say("under", self.main, "14"), (0, "almanac/12\n"))
+        # The first that is under one says it. An issue under one that is no goal is under none.
+        self.assertEqual(self.say("under", self.main, "33", "#20", "14"), (0, "almanac/12\n"))
+        self.assertEqual(self.say("under", self.main, "20", "33"), (0, ""))
+        self.assertEqual([self.say("under", self.main, x)[0] for x in ("1", "box")], [1, 1])
+
     def test_what_cannot_be_right_is_refused_and_makes_nothing(self):
         self.goals = {1: "refused", 2: self.goal("Short name: search\nBranch: goal/find"), 3: self.goal("Branch: goal/find"),
                       4: self.goal("Short name: search\nBranch: goal/search", items=[issue(5, labels=["built"]), issue(6, "CLOSED", ["built"]), issue(7, labels=["built"], repo="kiln")])}

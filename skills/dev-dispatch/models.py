@@ -347,7 +347,7 @@ def opened_on(settings, setting):
     word, short = found(settings, setting["model"])
     family = settings["families"][word]
     if word != CLAUDE:
-        raise Refused("a session on %s cannot be opened from here yet" % family["name"])
+        raise Refused("an agent on %s cannot be opened from here yet" % family["name"])
     return ["claude", "--model", model_id(settings, short), "--effort", effort_named(family, setting["effort"])]
 
 
@@ -442,7 +442,7 @@ def answer(settings, what, setting, was):
     if what == "planner":
         line = "The next planner is to run on %s.%s The one that is open keeps what it started with." % (setting_in_words(settings, setting), before)
         if setting["model"] in settings["families"][CLAUDE]["models"]:
-            line += " No session opens a planner, so start it in a new tab with: %s" % " ".join(argv(settings, "planner")[0])
+            line += " No agent opens a planner, so start it in a new tab with: %s" % " ".join(argv(settings, "planner")[0])
         return line + "\n" + PLUS_START
     also = " and the other runners" if what == "releaser" else ""
     line = "%ss%s always run on %s, from the next one on.%s One that is open keeps what it started with." % (

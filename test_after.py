@@ -282,7 +282,7 @@ class NotBack(Case):
         self.assertRegex((folder / "walkthrough.md").read_text(encoding="utf-8"), "> *You are the walkthrough of\\b")
         # The program that fills a run's places opens a walkthrough with the same words.
         self.assertIn('"You are the walkthrough of the %s goal', (folder / "swarm.py").read_text(encoding="utf-8"))
-        self.assertIn("dev.walk=", (folder / "swarm.py").read_text(encoding="utf-8"))
+        self.assertIn('"dev.walk"', (folder / "swarm.py").read_text(encoding="utf-8"))
 
     def test_a_shell_that_was_always_one_is_left_out(self):
         self.conversation("x", PROMPT, TOOL)

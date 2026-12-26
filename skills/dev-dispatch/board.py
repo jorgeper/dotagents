@@ -1315,10 +1315,10 @@ def change_runs(board, settings, name, words, was=None):
     lane = under_way(board)[picked[0]] if picked else _left(board, name, was)
     # One whose first step was given has its session, or is about to.
     if picked and ("terminal" in lane or any(step.get("given") for step in lane["steps"])):
-        raise Refused(["lane %s is under way, and a session that is open is not changed" % lane["number"]])
+        raise Refused(["lane %s is under way, and an agent that is at it is not changed" % lane["number"]])
     rule = by_rule(settings, lane)
     if rule is None:
-        raise Refused(["the planner does %s itself: no session is opened for it" % lane["id"]])
+        raise Refused(["the planner does %s itself: no agent is opened for it" % lane["id"]])
     now = lane.setdefault("runs", rule)
     setting = models.on(now["model"], now["effort"])
     note = "Only this one."
@@ -1334,7 +1334,7 @@ def change_runs(board, settings, name, words, was=None):
         lane["runs"] = rule
     else:
         if kind_of(lane) != "worker":
-            raise Refused(["%s does not go by how hard it is: only an item's session does" % lane["id"]])
+            raise Refused(["%s does not go by how hard it is: only an item's agent does" % lane["id"]])
         lane["how_hard"] = {"how": what, "why": "the person said so"}
         lane["runs"] = by_rule(settings, lane)
         if lane["runs"]["by"] == "always":
@@ -1350,7 +1350,7 @@ def argv_of(board, settings, name):
         raise Refused(["there is no lane %s" % name])
     lane = lanes[hits[0]]
     if "runs" not in lane:
-        raise Refused(["%s has no runs: no session of Claude Code is opened for it" % lane["id"]])
+        raise Refused(["%s has no runs: no agent in Claude Code is opened for it" % lane["id"]])
     return models.opened_on(settings, lane["runs"])
 
 
@@ -1932,14 +1932,14 @@ def start_over(board, name):
         raise Refused(["%s is no lane that is under way" % name])
     lane = board["lanes"][hits[0]]
     if not by_run(lane):
-        raise Refused(["lane %s was not started by a run: its session is the planner's to open" % lane["number"]])
+        raise Refused(["lane %s was not started by a run: its agent is the planner's to open" % lane["number"]])
     if lane["state"] != "stopped":
         raise Refused(["lane %s has not stopped: it is %s" % (lane["number"], lane["state"])])
     was_held = is_on_hold(lane)
     for field in ("needs", "again", "terminal", "on_hold"):
         lane.pop(field, None)
     lane["state"] = "running"
-    return "Lane %s %sgets a new session at the next round, in its worktree, with the steps that are left." % (
+    return "Lane %s %sgets a new agent at the next round, in its worktree, with the steps that are left." % (
         lane["number"], "is off hold, and " if was_held else "")
 
 
@@ -1989,7 +1989,7 @@ def take_back(board, name):
     line = "%s is manual again: each free place waits for \"go\", and its lanes under way are yours." % goal["name"]
     if told:
         line += " Tell %s to stop for the person in the place of landing, unless its landing is under way: %s." % (
-            "its session" if len(told) == 1 else "each of these sessions",
+            "its agent" if len(told) == 1 else "each of these agents",
             ", ".join("lane %d%s" % (lane["number"], " (%s)" % lane["terminal"] if "terminal" in lane else "") for lane in told))
     return line
 
@@ -2313,7 +2313,7 @@ def summary(board):
     parts.append(_many(len(asks), "question", "questions") + " of the planner's")
     waits = ["lane %d" % w["lane"] if "lane" in w else ("%s #%d" % (w["issues"][0]["repo"], w["issues"][0]["number"]) if w["issues"] else w["tab"])
              for w in board["waits"] if w.get("lane") not in numbers and w["terminal"] not in terminals]
-    parts.append(_many(len(waits), "session waits", "sessions wait") + (": " + ", ".join(waits) if waits else ""))
+    parts.append(_many(len(waits), "agent waits", "agents wait") + (": " + ", ".join(waits) if waits else ""))
     if board["could"]:
         parts.append(_many(len(board["could"]), "other offer", "other offers"))
     if board["told"]:
@@ -2343,7 +2343,7 @@ def started(lane, settings, unread):
     if "runs" not in lane:
         return line
     if unread:
-        return line + (". On %s, as usual work, but nobody has read how hard its issue says it is. Read that before its session "
+        return line + (". On %s, as usual work, but nobody has read how hard its issue says it is. Read that before its agent "
                        "is opened, and where it says: set lanes.%d.how_hard, then runs %d rule"
                        % (model_of(lane), lane["number"], lane["number"]))
     line += ". On %s" % runs_on(lane)

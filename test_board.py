@@ -1473,13 +1473,13 @@ class Commands(OnDisk):
         self.assertRegex(b["written"], r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$")
         self.assertIn("2 lanes: 1 stopped, 2 waiting", said)
         self.assertIn('3 at once, 1 free · "go" starts 3 shell (Opus high, hard) · 2 have to wait', said)
-        self.assertIn("1 session waits: lane 1", said)
+        self.assertIn("1 agent waits: lane 1", said)
         self.assertIn("2 only to know", said)
         b = whole()
         b["waits"][0].pop("lane")
-        self.assertIn("1 session waits: street #12", self.run_it("write", stdin=json.dumps(b))[1])
+        self.assertIn("1 agent waits: street #12", self.run_it("write", stdin=json.dumps(b))[1])
         b["waits"][0]["issues"] = []
-        self.assertIn("1 session waits: 12-upload-page", self.run_it("write", stdin=json.dumps(b))[1])
+        self.assertIn("1 agent waits: 12-upload-page", self.run_it("write", stdin=json.dumps(b))[1])
 
     def test_write_fills_in_the_lists_that_were_left_out(self):
         status, said = self.run_it("write", stdin='{"plan": ["Start Tofu next."]}')
@@ -1621,9 +1621,9 @@ class Commands(OnDisk):
         status, said = self.run_it("set", "lanes.1.on_hold", "true")
         self.assertEqual(status, 0, said)
         self.assertIn('2 lanes: 1 on hold, 2 waiting · 2 at once, 1 free · "go" starts 3 shell', said)
-        self.assertIn("1 question of the planner's · 0 sessions wait", said)
+        self.assertIn("1 question of the planner's · 0 agents wait", said)
         self.assertEqual(self.read()["waits"], before["waits"])
-        self.assertIn("0 sessions wait", self.run_it("del", "waits.t7.lane")[1])
+        self.assertIn("0 agents wait", self.run_it("del", "waits.t7.lane")[1])
         self.assertIn("0 questions", self.run_it("set", "asks.street-install.lanes", "[1]")[1])
         self.run_it("set", "waits.t7.lane", "1", "asks.street-install.lanes", "[2]")
         self.assertIn("upload: both change the page", self.run_it("left")[1])
@@ -1631,7 +1631,7 @@ class Commands(OnDisk):
         self.assertEqual([lane["number"] for lane in self.read()["lanes"]], [1, 2, 3])
         status, said = self.run_it("del", "lanes.1.on_hold")
         self.assertIn("1 stopped, 2 waiting, 3 running · 2 at once, no place free", said)
-        self.assertIn("1 session waits: lane 1", said)
+        self.assertIn("1 agent waits: lane 1", said)
         self.assertEqual(self.read()["lanes"][0], before["lanes"][0])
 
     def test_a_lane_that_goes_on_is_off_hold(self):
@@ -1843,7 +1843,7 @@ class Commands(OnDisk):
         lane = b["lanes"][0]
         self.assertRaisesRegex(board.Refused, "has not stopped", board.start_over, b, "1")
         lane.update(state="stopped", needs="its session ended twice without a word", again=1, terminal="t9")
-        self.assertIn("gets a new session at the next round", board.start_over(b, "1"))
+        self.assertIn("gets a new agent at the next round", board.start_over(b, "1"))
         self.assertEqual((lane["state"], "needs" in lane, "again" in lane, "terminal" in lane), ("running", False, False, False))
         self.assertRaisesRegex(board.Refused, "no lane that is under way", board.start_over, b, "9")
         lane.update(state="stopped", needs="x")
@@ -2171,7 +2171,7 @@ class RunsOn(OnDisk):
         self.assertIn("lane 3, \"go\" starts it. On Opus medium, usual: its issue does not say", self.run_it("left")[1])
         self.run_it("set", "left.shell.steps", '[{"name": "file it", "by": "planner"}]')
         self.assertIsNone(self.runs("shell"))
-        self.assertIn("no session is opened", self.run_it("runs", "3", "up")[1])
+        self.assertIn("no agent is opened", self.run_it("runs", "3", "up")[1])
 
     def test_what_the_person_says_for_one_lane_changes_only_that_one(self):
         others = [self.runs("bar"), self.runs("tofu-out")]
@@ -2245,7 +2245,7 @@ class RunsOn(OnDisk):
         self.run_it("set", "lanes.3.steps.0.given", "true")
         status, said = self.run_it("runs", "3", "up")
         self.assertEqual(status, 1)
-        self.assertIn("lane 3 is under way, and a session that is open is not changed", said)
+        self.assertIn("lane 3 is under way, and an agent that is at it is not changed", said)
 
     def test_a_lane_from_before_has_what_the_rule_gives_once_it_starts(self):
         b = self.read()

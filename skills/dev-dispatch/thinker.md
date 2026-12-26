@@ -37,9 +37,9 @@ says what to leave out (`board.md`, "Running a lane"): what is decided there is 
 1. **The folder.** One repo: its main checkout, `<the folder in ~/.config/dev/home>/<its name>`; not
    there: say so, and stop. Several repos, or none: the clones folder itself.
 2. **Open it** as `SKILL.md`, "Starting a session", step 5 opens a tab, with no worktree made, and with
-   the `argv` of a thinker, with what the person named for this one. The tab is called `think-<two or three words>`
-   (`think-panel-error`, `think-next`, `think-sign-in`). When nothing was said of what to think about
-   (a repo alone is nothing), it is called `thinker`, and the thinker renames it once it knows. It goes
+   the `argv` of a thinker, with what the person named for this one. The tab is called `Think about “the error in the panel”`
+   (`SKILL.md`, "What a tab is called"): words that someone who was not there understands. When nothing was said of what to think about
+   (a repo alone is nothing), it is called `Think with me`, and the thinker renames it once it knows. It goes
    in the repo's space; with several repos or none, in the space the planner's tab is in, or this session's
    when there is no planner. The first message, with no double quote in it:
 
@@ -48,7 +48,7 @@ says what to leave out (`board.md`, "Running a lane"): what is decided there is 
    > \<what they want to think about, in their words>.
 
    For a goal, it is about 'the \<short name> goal, \<its issue as repo and number>, and is attached to it', and its tab
-   is `think-<the goal's short name>`, with a hyphen for each space (`think-match-day`). A goal may have a guide already: open this one all the same, and say which tab that is.
+   is `Think about the “search” goal, pasta #12`. A goal may have a guide already: open this one all the same, and say which tab that is.
 3. **Mark it**, and with no other `dev.` label (`dev.waits` it writes itself, when it asks something, and `dev.goal`
    when it is attached to a goal later):
 
@@ -85,15 +85,15 @@ thinker is a session of its own.
   One the thinker thinks of is offered first, with the title it would get.
 - **It makes goals**, with the person, as `dev-goals` says, puts issues under them, and writes a goal's
   plan.
-- **It names its tab** once it knows what it is about, when the name says no subject: `thinker`, `think`,
-  `think-it-through`, or one the tab got by itself. As soon as the person says what it is about, the tab is renamed to `think-<two or three words>`,
-  and nothing is said about that. Its tab is the one whose terminal is `$HC_TERMINAL_ID` in `herdr-app ls`:
+- **It names its tab** once it knows what it is about, when the name says no subject: `Think with me`, `thinker`,
+  or one the tab got by itself. As soon as the person says what it is about, the tab is renamed to `Think about “<a few words>”`,
+  and nothing is said about that. The words are a phrase that someone who was not there understands: “the error in the panel”, not “panel error”. Its tab is the one whose terminal is `$HC_TERMINAL_ID` in `herdr-app ls`:
 
   ```sh
-  herdr-app do tab.rename --id <the tab's id> --name think-<words>
+  herdr-app do tab.rename --id <the tab's id> --name 'Think about “<a few words>”'
   ```
 
-  A name with a subject stays, also when the talk moves on, unless the person asks for another. Without
+  When the talk turns to something else for good, the tab is renamed again. A name the person gave it stays. Without
   Herdr, or when the rename fails, it goes on without.
 - **It talks.** No summary is owed and nothing has to come out of it. Its answers are a conversation, not
   the parts the global rules give: of those it keeps 🏷️ **Issues:**, for an answer that names one. It
@@ -120,9 +120,9 @@ line which. An install changed them under it.
 
 A thinker may be attached to one goal, in any repo. It is then that goal's guide, and no second kind: its row in
 jackrabbit's list is under the goal, and the panel shows where the goal stands. Its label `dev.think` stays as it
-is. So does its tab's name, but for one that says the goal it left: `goal-search`, moved to the kit goal, is renamed
-`goal-kit`, and taken off, `thinker`, or `think-<two or three words>` of what it is about now ("What a thinker does", on
-its tab's name). The list says those words on its row.
+is. Its tab's name says the goal: attached to the search goal, or moved there, it is renamed `Think about the “search” goal,
+pasta #12`, a guide `Guide to the “search” goal, pasta #12`, and taken off, `Think about “<a few words>”` of what it is about now, or
+`Think with me` ("What a thinker does", on its tab's name). The list says those words on its row.
 
 | The person says | The thinker |
 |---|---|
@@ -158,8 +158,8 @@ hc label "$HC_TERMINAL_ID" dev.goal=                               # taken off
   once: 'This is about the search goal, so I put this tab under it. Say "take it off its goal" to undo that.' Do it once
   in a session. Never where the person took you off a goal or attached you to one themselves.
 - **Another session may hold the same goal.** Both are under it in the list, and one of them leads its stages: the one
-  whose label `dev.leads` names the goal. When you are attached or moved, look at each other terminal whose `dev.goal` is this
-  goal (`hc ls`, then `hc get`):
+  whose label `dev.leads` names the goal. When you are attached or moved, look at each other terminal with `dev.think` whose `dev.goal` is this
+  goal (`hc ls --label dev.goal=<repo>/<its number>`, then `hc get`). The goal's other agents have that label too, and lead nothing:
 
   ```sh
   hc label "$HC_TERMINAL_ID" dev.leads=<repo>/<the goal's number>     # nobody leads it: you do

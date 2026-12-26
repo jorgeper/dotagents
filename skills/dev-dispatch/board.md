@@ -163,15 +163,15 @@ What it holds, with one of each:
      "say": ["install it", "leave it out"], "lanes": [2]}
   ],
   "waits": [
-    {"terminal": "t7", "space": "street", "tab": "12-upload-page", "lane": 1,
+    {"terminal": "t7", "space": "street", "tab": "Build “the upload page”, street #12", "lane": 1,
      "issues": [{"repo": "street", "number": 12}],
      "story": "Reviewed, and 5 of its 6 findings are fixed. Not landed.",
      "ask": "The sixth finding is yours to decide."},
-    {"terminal": "t5", "space": "lagos", "tab": "6-covers", "lane": 4, "issues": [{"repo": "lagos", "number": 6}],
+    {"terminal": "t5", "space": "lagos", "tab": "Build “the covers”, lagos #6", "lane": 4, "issues": [{"repo": "lagos", "number": 6}],
      "story": "Built, and used by nobody yet. Not landed.", "ask": "Try it, or say it is done."}
   ],
   "notes": [
-    {"id": "count-port", "terminal": "t9", "space": "the-count", "tab": "1-first-round",
+    {"id": "count-port", "terminal": "t9", "space": "the-count", "tab": "Build “the first round”, the-count #1",
      "issues": [{"repo": "the-count", "number": 1}],
      "text": "The first round can be played while it is built, on a port of its own."}
   ],
@@ -506,7 +506,7 @@ turn. The first stands alone: with no goal now, none of the others is said. Of t
 - **That a goal is reached is the person's word** (`dev-goals`, "Reached"). The planner says what is done and
   no more.
 - **"Plan the away goal" opens the goal's guide** (`guide.md`, beside this file). It is a talk, and takes no place on
-  the dial. While its tab is there (`goal-away`, a terminal whose label `dev.goal` names the goal), the line under 💡 is out, and the first line of the plan
+  the dial. While it is there (a terminal with the label `dev.think` whose `dev.goal` names the goal: `dev.goal` alone is any agent that works for it), the line under 💡 is out, and the first line of the plan
   says "away, being worked out". What it filed is in the plan at the next answer.
 - **When no goal is next**, say so in the place of offering one, with "show me the later ones". A goal that is
   later is offered only where no goal is now.
@@ -805,19 +805,20 @@ that goal's checklist (`goals.<name>.ready`) and nothing else.
 | It sees | It does |
 |---|---|
 | a lane's worktree is gone, and GitHub says of each of its issues that it landed since the lane began: it is closed as done, has the label `built`, or has the comment that `dev-done` ends with its mark, for this item and not for another whose commit names the issue. A commit that names the issue is no proof. A worktree in the middle of a rebase is still there | the lane has `ended`, with every step `done`. The script lists its issues on the goal, in `landed`, for the walkthrough |
-| a session of a run waits for the person: the mark of the global rules | its lane is `stopped`, with `needs` "its session waits for you", and the planner is sent a line |
-| a session waits at a question of its harness | its lane is `stopped`, with "its session waits at a question of its harness", and the planner is sent a line |
-| a session stopped with no word, and stays so for five minutes | it is told to go on, once. The second time its lane is `stopped`: "its session stopped twice without a word" |
+| a session of a run waits for the person: the mark of the global rules | its lane is `stopped`, with `needs` "its agent waits for you", and the planner is sent a line |
+| a session waits at a question of its harness | its lane is `stopped`, with "its agent waits at a question of its harness", and the planner is sent a line |
+| a session stopped with no word, and stays so for five minutes | it is told to go on, once. The second time its lane is `stopped`: "its agent stopped twice without a word" |
 | the same, and its own status line says that the 5-hour limit is used up | the limit stopped it: it is told to go on every half hour, until it works again, and that is not counted |
 | a session stopped with no word, and a reviewer or a tester is at work on its item (a terminal with the label `dev.review` or `dev.try` for its worktree) | nothing: it waits to be told, as `reviewer.md` says, and is not silent until that session is through |
 | a lane's session ended or stopped, its worktree and its branch are gone, and GitHub does not say that it landed | nothing is started over: the item was given up, or landed in a way nobody can tell. Its lane is `stopped`: "its worktree and its branch are gone, and GitHub does not say that it landed", and the planner is sent a line |
 | the terminal app or GitHub does not answer, or git does not list the worktrees | nothing: the lane is left as it is, and that is said once in the program's tab |
-| a session ended: the terminal app says that its terminal is not there | a new one is opened in the same worktree, once (`again` is 1), with the steps that are left. The second time its lane is `stopped`: "its session ended twice without a word" |
-| a lane's tab is there and has a shell in front, with no session: a restart brought it back so. It stays so for five minutes | nothing is sent there, and no second session is opened. Its lane is `stopped`: "its session is not in its tab any more", and the planner opens it again in its own tab (`planner.md`, "After a restart") |
+| a session ended: the terminal app says that its terminal is not there | a new one is opened in the same worktree, once (`again` is 1), with the steps that are left. The second time its lane is `stopped`: "its agent ended twice without a word" |
+| a lane's tab is there and has a shell in front, with no session: a restart brought it back so. It stays so for five minutes | nothing is sent there, and no second session is opened. Its lane is `stopped`: "its agent is not in its tab any more", and the planner opens it again in its own tab (`planner.md`, "After a restart") |
 | the program's own tab has its label and the program was not heard of for five minutes, as after a restart. It says that it is there before each lane of a round | `start` takes the label off that tab and opens the program in a new one. A program whose label was taken off ends before its next lane |
 | a lane that a run started has no session, and one of its issues is closed or has the label `built` | it does not start: its lane is `stopped`, and the planner is sent a line |
-| the same, and a session is there: one whose `dev.item` or `dev.items` names the item, that stands in its worktree, or that took the issue on in the worktree of another one, where a commit names it. A reviewer and a tester are none | it does not start, and the worktree is not touched, nor put on another branch. Its lane is `stopped`: "a session is at work on it already", with which, and the planner is sent a line. Once that session has landed it, the lane has `ended` |
-| a lane that a run started has no session, and none of that holds | its worktree, named `<its issues' numbers>-<its id>`, an issue of another repo as `kiln-3`, and made from the branch of its goal (`branches.py`), which first takes `main` in. Where it cannot, the lane starts all the same, and the planner is sent a line. And its session, on what its row says, with all of its steps in the first message (`swarm.py message <lane>` prints it). The steps are then `given`, and the lane has its `terminal`. The session has the labels `dev.item`, `dev.planner` and `dev.swarm`, the goal's name |
+| the same, and a session is there: one whose `dev.item` or `dev.items` names the item, that stands in its worktree, or that took the issue on in the worktree of another one, where a commit names it. A reviewer and a tester are none | it does not start, and the worktree is not touched, nor put on another branch. Its lane is `stopped`: "an agent is at work on it already", with which, and the planner is sent a line. Once that session has landed it, the lane has `ended` |
+| a lane that a run started has no session, and none of that holds | its worktree, named `<its issues' numbers>-<its id>`, an issue of another repo as `kiln-3`, and made from the branch of its goal (`branches.py`), which first takes `main` in. Where it cannot, the lane starts all the same, and the planner is sent a line. And its session, on what its row says, with all of its steps in the first message (`swarm.py message <lane>` prints it). The steps are then `given`, and the lane has its `terminal`. The session has the labels `dev.item`, `dev.goal`, `dev.planner` and `dev.swarm`, the goal's name |
+| a label of these is missing on a session of the run, or its lane is under another goal now | the label is written. When that fails for three rounds in a row, the planner is sent a line, once |
 | a release or an install of a goal that runs, and that goal is on its branch and not on `main` | it has to wait: `needs_first` gets "the search goal is on main", which goes once no repo has the branch any more. The walkthrough does not wait for it. Where an item needs that release first, the run cannot get past it: the planner is sent a line, once |
 | a release or an install that the run includes is due | the planner is sent a line: a releaser is the planner's to open ("Running a lane") |
 | all of a goal's plan is done | the walkthrough's lane, `walk-<the goal>`, with a hyphen for each space (`walk-match-day`), which `fill` makes, and its session (`walkthrough.md`) |
@@ -912,7 +913,7 @@ A step failed or needs the person. That lane runs no later step; the others go o
 with what it needs, and that is said at once, in the part it belongs to (`planner.md`, "The parts of an
 answer"):
 
-- under 🟠 **Other sessions:**, and in `waits`, when its session asks, which is nearly always;
+- under 🟠 **Other agents:**, and in `waits`, when its session asks, which is nearly always;
 - under 👉 **You decide:**, and in `asks`, only when no session does: its session is gone, or a
   releaser or another runner could not be opened, or a restart cut sessions off, which is one question for all of
   them (`planner.md`, "After a restart").

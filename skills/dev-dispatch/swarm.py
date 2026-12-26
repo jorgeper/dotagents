@@ -42,7 +42,8 @@ A round does only what takes no judgment, by the rules of board.md ("A goal that
 - an item that is closed or built already is not started, and neither is one that a session is at work on;
 - a lane that is started over has one session: the one before it is told so, and holds the item no more;
 - a release or an install of a goal that is on its branch has to wait until the goal is on main;
-- a release or an install that a run includes is left to the planner, which is told that it is due.
+- a release or an install that a run includes is left to the planner, which is told that it is due;
+- a label that the agent of a lane should have, its item and its goal say, and that is missing is written.
 
 What a round could not read decides nothing: a session of which the terminal app says nothing, a repo
 whose worktrees git does not list, an issue of which GitHub says nothing. Its lane is left as it is, with nothing
@@ -98,21 +99,23 @@ LIMIT, LIMIT_EVERY = 97, 1800
 ROUND = 600
 # What a lane needs, in the words the program writes. Only a lane that says one of these is set going
 # again by the program: any other was stopped by the planner or the person.
-WAITS = "its session waits for you"
-ASKS = "its session waits at a question of its harness"
-TWICE = "its session stopped twice without a word"
-ENDED = "its session ended twice without a word"
+WAITS = "its agent waits for you"
+ASKS = "its agent waits at a question of its harness"
+TWICE = "its agent stopped twice without a word"
+ENDED = "its agent ended twice without a word"
 WALKED = "the walkthrough is written: is the goal reached?"
 # The same for a goal that is on a branch of its own: it cannot be reached before it is on main.
 WALKED_APART = "the walkthrough is written: does the goal go on main?"
 # A tab that came back after a restart with no session in it has a shell in front: nothing is sent there.
-SHELL = "its session is not in its tab any more"
+SHELL = "its agent is not in its tab any more"
 # What the planner writes of a lane after a restart (planner.md, "After a restart").
 RESTART = "a restart cut it off"
 # Not started, or not started over, and for the planner to settle: the program sets none of these going again.
 NOTHING_LEFT = "its worktree and its branch are gone, and GitHub does not say that it landed"
-HELD = "a session is at work on it already"
+HELD = "an agent is at work on it already"
 OURS = (WAITS, ASKS, WALKED, WALKED_APART, SHELL, RESTART)
+# As the program wrote them up to 1.8.0: a lane that was stopped then is still the program's.
+OURS += tuple(needs.replace("its agent", "its session") for needs in (WAITS, ASKS, SHELL))
 # The programs that are a shell, as restart.py of dev-restart has them: test_swarm.py holds the two equal.
 SHELLS = ("powershell", "pwsh", "cmd", "bash", "zsh", "sh", "dash", "fish", "nu")
 # A lane's steps, as its session is told them.
@@ -124,12 +127,16 @@ STOP = "stop for you"
 # first message it was sent, which session was told to go on, when it was last told so at its limit, why
 # nothing could be read of it, where its session stood when the program stopped the lane, a session that is
 # being opened for it, or that the planner's file does not name yet, the session it had last with the name of
-# its worktree, and the one that was told that another takes its place.
-OF_A_LANE = ("quiet", "sent", "nudged", "limit", "unknown", "stopped", "opened", "session", "leaving")
+# its worktree, the one that was told that another takes its place, and how many rounds in a row its labels
+# could not be written.
+OF_A_LANE = ("quiet", "sent", "nudged", "limit", "unknown", "stopped", "opened", "session", "leaving", "labels")
 # The labels of an item's second session: a reviewer's, and a tester's (reviewer.md).
 SECOND = ("dev.review", "dev.try")
 # The label of a session whose lane was started over: what it held. It holds that no more.
 WAS = "dev.was"
+# After how many rounds of labels that could not be written the planner is told, and how long the words in the
+# name of a tab may be.
+UNLABELLED, FEW = 3, 40
 MARK = re.compile(r"<!--\s*dev-interview\b([^>]*?)-->")
 
 
@@ -551,24 +558,23 @@ def stands_in(got, folder):
     return any(isinstance(at, str) and at and same(at).startswith(same(folder)) for at in (got.get("cwd"), (got.get("foreground") or {}).get("cwd")))
 
 
-def tabs_called(name, folder):
-    """The terminals in a tab of that name on this computer that stand in that folder, and are not gone. NotKnown when the
-    terminal app does not list its tabs."""
-    spaces, found = spaces_now(), []
-    if spaces is None:
-        raise NotKnown("the terminal app does not list its tabs")
-    for space in [space for space in spaces if not space.get("machine")]:
-        for tab in [tab for tab in space.get("tabs") or [] if tab.get("name") == name]:
-            for address in [str(term.get("terminal")) for term in tab.get("terminals") or [] if term.get("terminal")]:
-                got = session(address)
-                if how_it_is(got) != "gone" and stands_in(got, folder):
-                    found.append(address)
-    return found
+def standing_in(folder):
+    """The terminals of this computer that stand in a folder, as [(its address, what the terminal app says of it)]."""
+    return [(address, got) for address, got in every_session() if "/" not in address and stands_in(got, folder)]
+
+
+def was_given(got, task):
+    """Whether a session was opened with a first message, which may have arrived cut short. In the line of a shell that
+    opens it, each apostrophe stands twice."""
+    given = [str(part) for part in (got.get("argv") or []) + ((got.get("foreground") or {}).get("argv") or [])]
+    return any(part and task.startswith(part) for part in given) or any(task in part.replace("''", "'") for part in given)
 
 
 def tab_since(opened):
-    """The terminal in the tab that was about to be opened, as `opened` in swarm.json says, or "" when none came."""
-    return next((address for address in tabs_called(opened["slug"], opened["folder"]) if address not in opened["there"]), "")
+    """The terminal that was about to be opened, as `opened` in swarm.json says, or "" when none came. It is known by its
+    first message, and never by its tab's name."""
+    return next((address for address, got in standing_in(opened["folder"])
+                 if address not in opened["there"] and was_given(got, opened["task"])), "")
 
 
 def every_session():
@@ -578,7 +584,7 @@ def every_session():
     found = read_json(text) if status == 0 else None
     found = found.get("terminals") if isinstance(found, dict) else found
     if not isinstance(found, list):
-        raise NotKnown("the terminal app does not list the sessions")
+        raise NotKnown("the terminal app does not list its terminals")
     every = []
     for address in [str(x.get("address") or "") for x in found if isinstance(x, dict)]:
         got = session(address) if address else None
@@ -635,7 +641,7 @@ def let_go(address, got, lane, slug):
     mine = "%s/%s" % (lane["repo"], slug)
     others = [x for x in str((got.get("labels") or {}).get("dev.items") or "").split(",") if x.strip() and x.strip() != mine]
     status, text = run(["hc", "label", address, "dev.item=", "dev.items=" + ",".join(others), "dev.walk=", "dev.swarm=", "dev.planner=",
-                        "dev.waits=", "%s=%s" % (WAS, mine)])
+                        "dev.waits=", "%s=%s" % (WAS, mine)] + ([] if others else ["dev.goal="]))
     if status != 0:
         raise NotKnown("the labels of %s could not be taken off: %s" % (address, last_line(text)))
 
@@ -652,10 +658,79 @@ def open_tab(name, repo, folder, argv, task):
     status, text = run(cmd)
     got = read_json(text)
     if status == NO_END:
-        raise NotKnown("the terminal app did not say whether it opened a session")
+        raise NotKnown("the terminal app did not say whether it opened an agent")
     if status != 0 or not isinstance(got, dict) or not got.get("terminal"):
-        raise Refused(["the terminal app opened no session: %s" % last_line(text)])
+        raise Refused(["the terminal app opened no agent: %s" % last_line(text)])
     return str(got["terminal"])
+
+
+# ---- what a tab is called, and what its terminal says ----
+
+def goal_issue(b, lane):
+    """The issue of a lane's goal, or None when the planner's file does not have it."""
+    found = (board.goal_of(b, lane) or {}).get("issue")
+    # The walkthrough's own issue is its goal's.
+    return found or (lane["issues"][0] if lane["id"].startswith(board.WALK) and lane["issues"] else None)
+
+
+def few(words):
+    """A title as it stands in the name of a tab: in typographic quotes, since Windows PowerShell loses the plain
+    ones on their way to a program, and cut between two words where it is long."""
+    words = " ".join(re.sub("[\"\u201c\u201d]", "", words).split())
+    if len(words) > FEW:
+        words = (words[:FEW].rsplit(" ", 1)[0] if " " in words[:FEW] else words[:FEW]).rstrip(" ,;:.-") + "\u2026"
+    return "\u201c%s\u201d" % words
+
+
+def tab_name(b, lane):
+    """What the tab of a lane's agent is called (SKILL.md, "What a tab is called"). It is there to be read: no
+    agent is ever found by it."""
+    if lane["id"].startswith(board.WALK):
+        issue = goal_issue(b, lane)
+        return "Walk through the %s goal, %s" % (few(lane.get("goal", "")), "%s #%d" % (issue["repo"], issue["number"]) if issue else lane["repo"])
+    where, last = [], None
+    for issue in lane["issues"]:
+        where.append("#%d" % issue["number"] if issue["repo"] == last else "%s #%d" % (issue["repo"], issue["number"]))
+        last = issue["repo"]
+    return "Build %s, %s" % (few(lane["title"]), ", ".join(where) or lane["repo"])
+
+
+def labels_of(b, lane, slug):
+    """What the terminal of a lane's agent says: what it holds, the goal it works for, the run, its planner."""
+    walk, issue = lane["id"].startswith(board.WALK), goal_issue(b, lane)
+    want = {"dev.walk": "%s/%s" % (lane["repo"], lane.get("goal", ""))} if walk else {"dev.item": "%s/%s" % (lane["repo"], slug)}
+    if issue:
+        want["dev.goal"] = "%s/%d" % (issue["repo"], issue["number"])
+    want["dev.swarm"] = lane.get("goal", "")
+    if b.get("planner"):
+        want["dev.planner"] = b["planner"]
+    return want
+
+
+def write_labels(address, want):
+    """Whether they could be written."""
+    return run(["hc", "label", address] + ["%s=%s" % x for x in want.items()])[0] == 0
+
+
+def keep_labels(b, lane, got, state):
+    """Write the labels that the terminal of a lane's agent should have and does not: they were refused when it was
+    opened, say. The two that name the goal follow the lane when it moves to another. Any other that is there
+    stays as it is. Gives what to say."""
+    has, key = got.get("labels"), lane["id"]
+    has = has if isinstance(has, dict) else {}
+    main = main_of(lane["repo"]) if "dev.item" not in has and not key.startswith(board.WALK) else ""
+    held = worktree_of(main, lane) if main else None
+    want = {k: v for k, v in labels_of(b, lane, held[1] if held else slug_of(lane)).items()
+            if not has.get(k) or (k in ("dev.goal", "dev.swarm") and has[k] != v)}
+    if not want or write_labels(lane["terminal"], want):
+        state["labels"].pop(key, None)
+        return []
+    state["labels"][key] = state["labels"].get(key, 0) + 1
+    if state["labels"][key] != UNLABELLED:
+        return []
+    why = "the labels of its agent, in %s, could not be written for %d rounds (%s)" % (lane["terminal"], UNLABELLED, ", ".join(want))
+    tell(b, "%s: %s. The list may not show it under its item or its goal. It is tried again at each round." % (name_of(lane), why))
+    return ["%s: %s. It is tried again at each round." % (name_of(lane, True), why)]
 
 
 # ---- what a session is told ----
@@ -717,8 +792,7 @@ def first_message(b, lane, folder, slug, new=True, over=False, on=MAIN):
     """The first message of a lane's session. `new`: its worktree was just made. `over`: the session before
     this one ended without a word. `on`: what its item is built on."""
     if lane["id"].startswith(board.WALK):
-        goal = board.goal_of(b, lane)
-        issue = (goal or {}).get("issue") or (lane["issues"] or [{}])[0]
+        issue = goal_issue(b, lane) or {}
         return ("You are the walkthrough of the %s goal, issue #%s of %s: a session that holds no item and changes no file. "
                 "Read walkthrough.md in the dev-dispatch skill's folder, and do what it says. It is lane %d of the planner's board."
                 % (lane.get("goal", ""), issue.get("number", "?"), issue.get("repo", lane["repo"]), lane["number"]))
@@ -904,6 +978,7 @@ def look(b, lane, state, now):
         return it_landed(lane, state)
     got = session(address)
     how = how_it_is(got)
+    labelled = keep_labels(b, lane, got, state) if how not in ("gone", "shell") else []
     ours = lane["state"] == "stopped" and lane.get("needs") in OURS
     if not walk and main:
         held = worktree_of(main, lane)
@@ -922,8 +997,8 @@ def look(b, lane, state, now):
         # end, and no session that ended without a word. It is never started over.
         write(lane, "state", "ended")
         forget(state, key)
-        return ["%s ended: its session closed its tab. It is not started over." % name_of(lane, True)]
-    said = []
+        return ["%s ended: its agent closed its tab. It is not started over." % name_of(lane, True)]
+    said = labelled
     # Where its session stands: a lane that the program stopped runs again once this has moved.
     at = {"terminal": address, "turn": (got or {}).get("turn")}
     if ours and how in ("waits", "blocked", "silent") and state["stopped"].setdefault(key, at) != at:
@@ -931,7 +1006,7 @@ def look(b, lane, state, now):
         write(lane, "state", "running")
         state["stopped"].pop(key, None)
         lane = {k: v for k, v in dict(lane, state="running").items() if k != "needs"}
-        said.append("%s runs again: its session went on since the lane stopped." % name_of(lane, True))
+        said.append("%s runs again: its agent went on since the lane stopped." % name_of(lane, True))
     if how == "shell":
         # Its tab is there and its session is not: a restart brought the tab back as a shell. Nothing is
         # sent there, where a shell would take the words for a command, and no second session is opened,
@@ -943,8 +1018,8 @@ def look(b, lane, state, now):
             return said
         state["quiet"].pop(key, None)
         stop(lane, SHELL)
-        tell(b, "%s stopped: its session is not in its tab any more, and %s has a shell in front. Nothing was sent there. After a restart, after.py of dev-restart has the line that opens it again." % (name_of(lane), address))
-        return said + ["%s stopped: its session is not in its tab any more, and a shell is in front there." % name_of(lane, True)]
+        tell(b, "%s stopped: its agent is not in its tab any more, and %s has a shell in front. Nothing was sent there. After a restart, after.py of dev-restart has the line that opens it again." % (name_of(lane), address))
+        return said + ["%s stopped: its agent is not in its tab any more, and a shell is in front there." % name_of(lane, True)]
     if how != "silent":
         state["quiet"].pop(key, None)
         state["limit"].pop(key, None)
@@ -969,13 +1044,13 @@ def look(b, lane, state, now):
     if how == "waits":
         stop(lane, WAITS if not walk else WALKED_APART if apart(b, lane.get("goal")) else WALKED)
         state["stopped"][key] = at
-        tell(b, "%s stopped for the person: its session waits for them, in %s." % (name_of(lane), address))
-        return said + ["%s stopped for the person: its session waits for them." % name_of(lane, True)]
+        tell(b, "%s stopped for the person: its agent waits for them, in %s." % (name_of(lane), address))
+        return said + ["%s stopped for the person: its agent waits for them." % name_of(lane, True)]
     if how == "blocked":
         stop(lane, ASKS)
         state["stopped"][key] = at
-        tell(b, "%s stopped: its session waits at a question of its harness, in %s." % (name_of(lane), address))
-        return said + ["%s stopped: its session waits at a question of its harness." % name_of(lane, True)]
+        tell(b, "%s stopped: its agent waits at a question of its harness, in %s." % (name_of(lane), address))
+        return said + ["%s stopped: its agent waits at a question of its harness." % name_of(lane, True)]
     if how == "silent":
         if reviewed(lane):
             state["quiet"].pop(key, None)
@@ -996,23 +1071,23 @@ def look(b, lane, state, now):
         # Told once is said of the session, not of the lane: one that was started over has another.
         if state["nudged"].get(key) == address:
             stop(lane, TWICE)
-            tell(b, "%s stopped for the person: its session stopped twice without a word, in %s." % (name_of(lane), address))
-            return said + ["%s stopped for the person: its session stopped twice without a word." % name_of(lane, True)]
+            tell(b, "%s stopped for the person: its agent stopped twice without a word, in %s." % (name_of(lane), address))
+            return said + ["%s stopped for the person: its agent stopped twice without a word." % name_of(lane, True)]
         state["nudged"][key] = address
         run(["hc", "send", address, go_on(b, lane)])
         return said + ["%s was silent for %d minutes, and was told to go on." % (name_of(lane, True), QUIET // 60)]
     # Gone: its program ended, or its terminal is no more.
     if lane.get("again", 0):
         stop(lane, ENDED)
-        tell(b, "%s stopped for the person: its session ended twice without a word." % name_of(lane))
-        return said + ["%s stopped for the person: its session ended twice without a word." % name_of(lane, True)]
+        tell(b, "%s stopped for the person: its agent ended twice without a word." % name_of(lane))
+        return said + ["%s stopped for the person: its agent ended twice without a word." % name_of(lane, True)]
     # One change: counted and without its session, or neither.
     write(lane, "again", "1", away=("terminal",))
     kept = state["session"].get(key)
     forget(state, key)
     if kept:
         state["session"][key] = kept
-    return said + ["The session of %s ended without a word: it is started over, once." % name_of(lane)]
+    return said + ["The agent of %s ended without a word: it is started over, once." % name_of(lane)]
 
 
 def ended_elsewhere(b, lane, state):
@@ -1023,16 +1098,15 @@ def ended_elsewhere(b, lane, state):
         return []
     write(lane, "state", "ended")
     forget(state, lane["id"])
-    return ["%s ended: the session that was at work on it has landed it." % name_of(lane, True)]
+    return ["%s ended: the agent that was at work on it has landed it." % name_of(lane, True)]
 
 
 def took(b, lane, state, address, slug, task):
     """A session that was opened for a lane is written down as the lane's: its labels, and its address in the planner's
     file. Raises what the change of that file raises."""
     walk = lane["id"].startswith(board.WALK)
-    labels = ["dev.walk=%s/%s" % (lane["repo"], lane.get("goal", ""))] if walk else ["dev.item=%s/%s" % (lane["repo"], slug)]
-    labels += ["dev.swarm=%s" % lane.get("goal", "")] + (["dev.planner=%s" % b["planner"]] if b.get("planner") else [])
-    run(["hc", "label", address] + labels)
+    # Refused, they are written at a later round (keep_labels).
+    write_labels(address, labels_of(b, lane, slug))
     given = []
     for i, step in enumerate(lane["steps"]):
         given += [] if step.get("given") else ["steps.%d.given" % i, "true"]
@@ -1064,7 +1138,7 @@ def leave(b, lane, state, last):
             why = "it is at a question of its harness, and is told once that is answered" if how == "blocked" else \
                 "it is at work, and was told to stop" if kept["told"] else "it is at work, and could not be told to stop yet"
             tell(b, "%s is started over once %s has stopped: %s. Closing its tab does it too." % (name_of(lane), address, why))
-            said = ["%s is started over once %s has stopped: two sessions never work in one worktree." % (name_of(lane, True), address)]
+            said = ["%s is started over once %s has stopped: two agents never work in one worktree." % (name_of(lane, True), address)]
         return True, said
     let_go(address, got, lane, last["slug"])
     tell(b, "%s is started over: %s had it before, holds it no more%s, and its tab can be closed."
@@ -1091,7 +1165,7 @@ def open_lane(b, lane, state, settings):
         if address and how_it_is(session(address)) != "gone":
             state["opened"][key] = dict(before, terminal=address)
             took(b, lane, state, address, before.get("slug") or slug_of(lane), before["task"])
-            return ["%s has the session that was opened for it before, in %s." % (name_of(lane, True), address)]
+            return ["%s has the agent that was opened for it before, in %s." % (name_of(lane, True), address)]
         state["opened"].pop(key, None)
     walk = lane["id"].startswith(board.WALK)
     main = main_of(lane["repo"])
@@ -1119,7 +1193,7 @@ def open_lane(b, lane, state, settings):
         who, leftovers = at_work_on(b, main, lane, held[0] if held else "", last["terminal"] if last else "")
         if who:
             stop(lane, "%s, in %s (%s)" % ((HELD,) + who))
-            tell(b, "%s does not start: %s, in %s (%s). One item has one session, and its worktree was not touched." % ((name_of(lane), HELD) + who))
+            tell(b, "%s does not start: %s, in %s (%s). One item has one agent, and its worktree was not touched." % ((name_of(lane), HELD) + who))
             return ["%s does not start: %s, in %s (%s)." % ((name_of(lane, True), HELD) + who)]
     if "runs" not in lane:
         lane = dict(lane, runs=board.by_rule(settings, lane))
@@ -1156,11 +1230,11 @@ def open_lane(b, lane, state, settings):
             return ["%s stopped: its worktree could not be made." % name_of(lane, True)]
     task = first_message(b, lane, folder, slug, new, over, on)
     # Written down before it is opened: a round that is cut off in between leaves no session that nobody knows of.
-    about_to = {"slug": slug, "folder": folder, "task": task, "there": tabs_called(slug, folder)}
+    about_to = {"slug": slug, "folder": folder, "task": task, "there": [address for address, _ in standing_in(folder)]}
     state["opened"][key] = about_to
     remember(state)
     try:
-        address = open_tab(slug, lane["repo"], folder, argv, task)
+        address = open_tab(tab_name(b, lane), lane["repo"], folder, argv, task)
     except (Refused, NotKnown) as e:
         # It may have opened the tab all the same.
         address = tab_since(about_to)
@@ -1177,11 +1251,11 @@ def open_lane(b, lane, state, settings):
     except (Refused, Moved) as e:
         # The session is there, and the file does not say so: it is kept here, so that the next round
         # writes it and does not open a second one.
-        why = "a session was opened for %s, in %s, and the planner's file does not say so yet (%s)" % (name_of(lane), address, e.lines[0].strip())
-        tell(b, why + ". The next round writes it, if the lane still has no session then: else nobody holds that tab.")
+        why = "an agent was opened for %s, in %s, and the planner's file does not say so yet (%s)" % (name_of(lane), address, e.lines[0].strip())
+        tell(b, why + ". The next round writes it, if the lane still has no agent then: else nobody holds that tab.")
         if isinstance(e, Refused):
             raise Refused([why] + e.lines)
-        return ["%s got a session in %s, and was changed meanwhile: it is written at the next round, if the lane has no session then." % (name_of(lane, True), address)]
+        return ["%s got an agent in %s, and was changed meanwhile: it is written at the next round, if the lane has no agent then." % (name_of(lane, True), address)]
     return ["%s %s, in %s: %s." % (name_of(lane, True), "was started over" if over or last else "started by itself", address,
                                    " → ".join(step["name"] for step in lane["steps"]))] + ["%s." % line for line in also]
 
@@ -1400,7 +1474,7 @@ def lanes_round(b, theirs, state, now, between):
             said.append([line for line in text.splitlines() if "nothing new starts past" in line][0])
     elif week is None and state["told"].get("no week") is None and any(board.starts_by_itself(goal) for goal in b["goals"]):
         state["told"]["no week"] = "said"
-        said.append("No session shows how much of the week is used: the run goes by the count alone.")
+        said.append("No agent shows how much of the week is used: the run goes by the count alone.")
     b = read_board()
     settings, why_not = board.settings_now()
     waiting = [lane for lane in board.under_way(b) if board.by_run(lane) and "terminal" not in lane and lane["state"] == "running"]
@@ -1417,10 +1491,10 @@ def lanes_round(b, theirs, state, now, between):
         rounds = seen["rounds"] + 1 if isinstance(seen, dict) and seen.get("why") == why else 1
         state["told"]["no settings"] = {"why": why, "rounds": rounds}
         if rounds == 1:
-            said.append("No session is opened this round, and %s for one: the settings of what agents run on could not be read (%s)."
+            said.append("No agent is opened this round, and %s for one: the settings of what agents run on could not be read (%s)."
                         % (board._many(len(waiting), "lane waits", "lanes wait"), why))
         elif rounds == 2:
-            tell(b, "the settings of what agents run on cannot be read (%s): no session is opened for a lane of a run until they can." % why)
+            tell(b, "the settings of what agents run on cannot be read (%s): no agent is opened for a lane of a run until they can." % why)
     try:
         said += note_same_files(read_board(), state)
     except NotKnown:
@@ -2066,7 +2140,7 @@ def main(argv):
         elif cmd == "week":
             week = week_now(read_board())
             if week is None:
-                out("No session shows how much of the week is used.")
+                out("No agent shows how much of the week is used.")
                 return 1
             out(str(week))
         elif cmd == "message":

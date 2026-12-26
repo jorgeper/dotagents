@@ -27,9 +27,9 @@ runs it itself, by `dev-release`, `dev-install` or `spacemonkey-install`.
    install was checked.
 3. **Open it** in the main checkout, as `SKILL.md`, "Starting a session", step 5 opens a tab, with no
    worktree made, and with the `argv` of a releaser, or for a lane of the board that has no item what
-   `board.py argv <lane>` prints. The tab is called `release-<version>` (`release` when no version was named), or
-   `install-<version>`, `install-release` or `install-main` for an install alone, or `rollback`. The first
-   message:
+   `board.py argv <lane>` prints. The tab is called `Release pasta 0.34.0` (`Release pasta` when no version was named), or for an install alone
+   `Install pasta 0.34.0`, `Install the newest release of pasta` or `Install pasta from main`, or `Roll pasta back` (`SKILL.md`, "What a
+   tab is called"). The first message:
 
    > You are a releaser, as releaser.md of the dev-dispatch skill says: read it first. This session is in
    > the main checkout of \<repo>, \<folder>. From the person, who picked these steps: \<release 0.34.0,
@@ -41,8 +41,12 @@ runs it itself, by `dev-release`, `dev-install` or `spacemonkey-install`.
 4. **Mark it**, and never with `dev.item`, which says that a session holds a worktree:
 
    ```sh
-   hc label <terminal> dev.run=<repo>/<the tab's name> dev.planner=<the planner's address>
+   hc label <terminal> dev.run=<repo>/<the run> dev.planner=<the planner's address>
+   hc label <terminal> dev.goal=<the goal's repo>/<its number>     # only for a release or an install that is a goal's: its lane has the goal
    ```
+
+   `<the run>` is one word, here and in every report below: `release-<version>` (`release` when no version was named), `install-<version>`,
+   `install-release` or `install-main` for an install alone, or `rollback`. It is no tab's name.
 5. **Check that it started**, and that it got its first message whole (`SKILL.md`, "Starting a session",
    steps 7 and 8), and say so in a line.
 
@@ -81,18 +85,18 @@ says, with what was done and what was not.
   `dev-install` or `spacemonkey-install`. The steps in the first message are asked for, and no other is.
   They count as a bundle the person picked, also when there is one: when the version works out as the one
   named, say it and why, and go on without waiting for a yes.
-- **It says its version once that is settled**, when its name does not have it: it was opened as `release`,
-  with no version named, or the person said yes to another version than the one in the name. As soon as
+- **It says its version once that is settled**, when its label does not have it: it was opened as `release`,
+  with no version named, or the person said yes to another version than the one there. As soon as
   they said yes, and before a file is edited or the project's own command is run, it writes the version in
   both its label and its tab's name, without a `v`, and says nothing about it:
 
   ```sh
   hc label "$HC_TERMINAL_ID" dev.run=<repo>/release-<version>
-  herdr-app do tab.rename --id <the tab's id> --name release-<version>
+  herdr-app do tab.rename --id <the tab's id> --name 'Release <repo> <version>'
   ```
 
   The tab is the one whose terminal is `$HC_TERMINAL_ID` in `herdr-app ls`. Until then jackrabbit's list
-  says "no version yet" on its row. `<the tab's name>`, in the reports and in `dev.ran` below, is
+  says "no version yet" on its row. `<the run>`, in the reports and in `dev.ran` below, is
   `release-<version>` from then on, also when one of the two could not be changed: that holds up nothing.
   An install's name stays as it is.
 - **It changes nothing but the release.** Its one commit is the release commit. Bringing the main
@@ -123,7 +127,7 @@ says, with what was done and what was not.
 No later step is run. Say here, under 👉 **Next:**, what is needed and what to say to go on, and report:
 
 ```sh
-hc send <planner> "<repo> <the tab's name> stopped at <the step>: <what it needs, in a few words>. Done: <steps>. Left: <steps>."
+hc send <planner> "<repo> <the run> stopped at <the step>: <what it needs, in a few words>. Done: <steps>. Left: <steps>."
 ```
 
 The person's answer, here or passed on, sets it going again to the end of the steps, with no second
@@ -135,12 +139,12 @@ starts `dev-release` over. When they drop the steps that are left, go to "Ending
 1. **Report one line to the planner**, with the parts that apply:
 
    ```sh
-   hc send <planner> "<repo> <the tab's name> finished: released <version>, <the link>. Installed: <what is now>, before it <what was>. Noticed: <every line that was not a plain success, or nothing>."
+   hc send <planner> "<repo> <the run> finished: released <version>, <the link>. Installed: <what is now>, before it <what was>. Noticed: <every line that was not a plain success, or nothing>."
    ```
 2. **Move the mark**, in one call, with what `dev.run` said:
 
    ```sh
-   hc label "$HC_TERMINAL_ID" dev.run= dev.ran=<repo>/<the tab's name>
+   hc label "$HC_TERMINAL_ID" dev.run= dev.ran=<repo>/<the run>
    ```
 
    A tab that stays open is then not taken for one at work, and still says what it was: jackrabbit's list
@@ -162,4 +166,4 @@ starts `dev-release` over. When they drop the steps that are left, go to "Ending
 
 **Asked for more in a tab that has ended** ("install it too"): it is at work again. Look first for another
 one in this repo, and for an item landing ("Opening one", step 1), then move the mark back before anything
-is run: `hc label "$HC_TERMINAL_ID" dev.ran= dev.run=<repo>/<the tab's name>`.
+is run: `hc label "$HC_TERMINAL_ID" dev.ran= dev.run=<repo>/<the run>`.

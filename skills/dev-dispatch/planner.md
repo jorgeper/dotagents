@@ -71,6 +71,9 @@ The person said so ("you are the planner"), or its first message did. With Herdr
   thing that goes: a lane once the person says so. A setup is no lane, since it asks its own question: it is such
   a line and no more ("set street up").
 
+**What the person reads says "agent"**, and "session" only for a harness's own word. "Session" and "agent" in what they say mean the same
+("have an agent try it"). These rules say "session" for the one that an agent runs in.
+
 ## The sessions: where every answer starts
 
 ```sh
@@ -91,10 +94,11 @@ written, and what is done with a lane whose step is due.
 
 A session belongs to an item when its terminal's labels name it: `dev.item` (`<repo>/<slug>`), written by
 the dispatch, or `dev.items`, a list with commas that the session writes itself. With no label that names an
-open worktree, it belongs to the one its tab is called after, or the one its folder is in. A session in a
+open worktree, it belongs to the one its folder is in. A tab's name says nothing here: it is there for the person to read. A session in a
 main checkout may well hold an item: read its labels before saying that an item has no session.
+An item's session that works for a goal has `dev.goal` too (`pasta/12`), as every agent that does (`SKILL.md`, "The label of the goal").
 A session with the label `dev.run` (`<repo>/release-0.34.0`, or `<repo>/release` until its version is
-settled, when its tab's name changes too) is a releaser, or for `<repo>/cleanup` and
+settled) is a releaser, or for `<repo>/cleanup` and
 `<repo>/setup` another runner: it holds no item, and it is spoken of by its repo and what it runs. With
 `dev.ran` in its place it has ended, and only its tab is left: it is at work on nothing, holds no repo, and
 is never said to wait.
@@ -127,8 +131,8 @@ landed") is a thinker's, with one thing more: when that item has landed, send th
   started by itself>"`. Either way the planner's next answer says it under 📣, as news the person did not ask
   this session for.
 
-A session with the label `dev.review` (`<repo>/<slug>`), or in a tab called `review-<slug>`, is a
-reviewer (`reviewer.md`, beside this file), and one with `dev.try`, or in a tab called `try-<slug>`, a
+A session with the label `dev.review` (`<repo>/<slug>`) is a
+reviewer (`reviewer.md`, beside this file), and one with `dev.try` a
 tester: a session that uses the item and did not build it. Either sits in that item's worktree and is
 not the item's session, whatever its folder says. It is in no part of an answer and in no count, and it
 is never said to wait, with one exception: one that is `blocked` is told under 🟠 as any session is, by
@@ -137,8 +141,7 @@ its tab and the item it reviews or tries, since the item goes no further until i
 A session with the label `dev.swarm` (the short name of a goal) is the session of a lane that a run
 started: an item's session like any other, with `dev.item` too. One with `dev.walk` (`<repo>/<goal>`) is the
 walkthrough at the end of a run (`walkthrough.md`, beside this file): it holds no item, and is the session of
-the lane `walk-<goal>`, or of `walk-<goal>-2` when it is the second one. A terminal with the label
-`dev.program` is the program that fills a run's places
+the lane `walk-<goal>`, or of `walk-<goal>-2` when it is the second one. Each has `dev.goal`, and the program writes a label of theirs that is missing. A terminal with the label `dev.program` is the program that fills a run's places
 (`board.md`, "The program that fills the places"): it is no session, is in no part of an answer and in no
 count, and is never said to wait. With `ended` there it is over, and only its tab is left. A session with `dev.was`
 (`<repo>/<slug>`) had that item before its lane was started over: it holds it no more, is in no part of an answer, and its tab
@@ -159,7 +162,7 @@ can be closed, which is said once.
 
 | Its status | Said to the person |
 |---|---|
-| `blocked` | **under 🟠 Other sessions, and without being asked.** What it asks is in its status, or on its screen. |
+| `blocked` | **under 🟠 Other agents, and without being asked.** What it asks is in its status, or on its screen. |
 | `done` or `idle`, and it ended with 👉 | **under 🟠 too.** What it asks is under the 👉 of its last answer. |
 | `done` or `idle`, with no 👉 | what its last answer says it finished, in a few words |
 | `working` | that it is working. With the words "1 shell still running" it has stopped: one of the two rows above, as said below |
@@ -313,7 +316,7 @@ done" of an item, "go" and the word for a run are no yes for it.
 - **Reported finished:** check it (`git -C <main> log --oneline -3 origin/main` in each repo it names), say that the goal is on
   `main`, that its release can start now, and, with nothing open under it, what they say when it is reached.
 - **"Drop the search goal's branch"** is asked about and run by a session that reads `branch.md`, "Giving the goal up": a runner
-  too, named `drop-<goal>`. A goal that runs is taken back once the person said yes there and before the branch goes (`board.py back
+  too, whose label is `dev.run=<repo>/drop-<goal>`. A goal that runs is taken back once the person said yes there and before the branch goes (`board.py back
   "search"`, with what "take search back" says below): its next lane would make the branch again. The runner asks here for it, and waits.
 
 ## Which try is on the machine
@@ -474,12 +477,13 @@ collide, turning a dial, or saying that the goal is reached. Each of those is as
   | "a round failed, and the next one is tried: ..." | say it once, with the error. When the same line comes again, do a round yourself (`swarm.py tick`) and say what that printed |
   | "2 rounds in a row were refused, and what they would have started or stopped is not done: ..." | read the reason: it is the file's (`board.py check`). Put right what it names, and say so |
   | "left out, the match day goal: ... Nothing more of that goal starts until this is put right" | the other goals go on. Read the reason, as `board.py check` words it, put right what it names, and say so |
-  | "a session was opened for lane N (...), in tX, and the planner's file does not say so yet (...)" | nothing to open: the next round writes it. Never start that lane again meanwhile |
+  | "an agent was opened for lane N (...), in tX, and the planner's file does not say so yet (...)" | nothing to open: the next round writes it. Never start that lane again meanwhile |
   | "lane N (...) stopped: its worktree and its branch are gone, and GitHub does not say that it landed" | find out which: its tab, when it is there, its issue, and the commit the line names. Given up: the lane has `ended`, and what waited for it is asked about. Landed after all: the same, and its issue gets what `dev-done` writes. Neither shows: ask the person. "Start N over" builds it again from the start, on their word only |
   | "lane N (...) does not start: almanac #14 is built" (or "is closed") | nothing is left to do for it, or it was given up: read the issue. With all of it done, the lane has `ended`. One of several: take that issue out of the lane, then `board.py over N` |
-  | "lane N (...) does not start: a session is at work on it already, in tX (...)" | that session has the item, and nothing of it was touched. Say whose it is. The lane ends by itself once that session landed it. Given up there: `board.py over N`, on the person's word |
+  | "lane N (...) does not start: an agent is at work on it already, in tX (...)" | that session has the item, and nothing of it was touched. Say whose it is. The lane ends by itself once that session landed it. Given up there: `board.py over N`, on the person's word |
   | "lane N (...) is started over once tX has stopped" | tX was told to stop. Still at work a few minutes later: tell the person, who may close its tab |
   | "lane N (...) is started over: tX had it before ..." | say once that the tab of tX can be closed |
+  | "lane N (...): the labels of its agent, in tX, could not be written for 3 rounds (...)" | nothing to write by hand: it is tried at each round. When it comes for several lanes, look whether `hc` answers, and say so |
   | "the settings of what agents run on cannot be read (...)" | look at `models.json` (`models.py show`), and say what is wrong with it. Nothing new starts until it reads |
 - **It says little.** A turn nobody asked for is a line or two: what started by itself, what landed, what
   stopped.
@@ -554,8 +558,8 @@ When all of a goal's plan is done, the script makes one more lane, `walk-<the go
 its session: the walkthrough (`walkthrough.md`). It uses the thing for each line of the goal's "done when"
 list, and writes one comment on the goal's issue. When it waits, its line under 🟠 says so:
 
-> 🟠 **Other sessions:**
-> - **4** · tab **almanac › walk-search**, `almanac #12`: The walkthrough of the search goal is written: 3
+> 🟠 **Other agents:**
+> - **4** · tab **almanac › Walk through the “search” goal, almanac #12**, `almanac #12`: The walkthrough of the search goal is written: 3
 >   lines seen, 1 for your eyes. **It asks:** does the search goal go on `main`?
 
 | The person says | Done |
@@ -632,7 +636,7 @@ with nothing to say is left out, and a thing is said in one part only.
 | | 👉 **You decide:** | the questions only the planner has, a bullet each | `asks` |
 | | ℹ️ **Nothing needed from you.** | in the place of 👉, when the planner asks nothing and no session waits. With no lane running, the same line says so. With lanes on offer it is `ℹ️ **Nothing needed from you** until you say "go".` | |
 | | 💡 **You could:** | whatever else the planner could be told to do, a line each: an issue to file, a goal to make now, a thinker for a vague one | `could` |
-| Other sessions | 🟠 **Other sessions:** | every session that waits on the person and whose lane is not on hold, a bullet each, and after them what is only to know of a session, each with 👀 | `waits`, `notes` |
+| Other sessions | 🟠 **Other agents:** | every session that waits on the person and whose lane is not on hold, a bullet each, and after them what is only to know of a session, each with 👀 | `waits`, `notes` |
 | News | 📣 **News:** | what landed, what was filed on the way, what finished, what started, and what waits for "got it" | `told`, for the last |
 | | 🏷️ **Issues:** | every issue the answer names, each once: its number and a few words | `issues` |
 | Last | 🧭 **For you:** | one line that counts the two halves. In every answer | |
@@ -680,11 +684,11 @@ goal").
 sessions", above) is told here and nowhere else, also when its question is one the planner could have
 asked: try it, land it, a finding to decide, a folder to trust.
 
-> 🟠 **Other sessions:**
-> - **2** · tab **jackrabbit › 18-several-choices**, `jackrabbit #18`: Built and reviewed, and 4 of its 5
+> 🟠 **Other agents:**
+> - **2** · tab **jackrabbit › Build “several choices at once”, jackrabbit #18**, `jackrabbit #18`: Built and reviewed, and 4 of its 5
 >   findings are fixed. Not landed. **It asks:** the fifth finding is yours to decide.
 >   - 👀 Land it before lane 3: that one is then checked by a check that passes.
-> - 👀 **1** · tab **the-count › 1-first-round**, `the-count #1`: The first round can be played while it is
+> - 👀 **1** · tab **the-count › Build “the first round”, the-count #1**, `the-count #1`: The first round can be played while it is
 >   built, on a port of its own.
 >
 > Answer the one that waits in its tab.
@@ -737,9 +741,9 @@ question, and does not mark the planner's terminal as waiting.
 "Nothing about the plan" is said only when neither a question nor an offer is there.
 
 ```
-🧭 **For you:** 👉 1 question about the plan · 💡 lane 3 on offer · 🟠 2 sessions wait: lane 1, `pasta #19`
-🧭 **For you:** 💡 lane 1, lane 2 and lane 3 on offer · no session waits
-🧭 **For you:** nothing about the plan · no session waits
+🧭 **For you:** 👉 1 question about the plan · 💡 lane 3 on offer · 🟠 2 agents wait: lane 1, `pasta #19`
+🧭 **For you:** 💡 lane 1, lane 2 and lane 3 on offer · no agent waits
+🧭 **For you:** nothing about the plan · no agent waits
 ```
 
 A whole answer to the person:
@@ -760,8 +764,8 @@ A whole answer to the person:
 > - Street has never been installed on this machine, and a first install asks you things. **It asks:**
 >   install it in lane 2, or leave it out, and lane 2 ends after Pasta. Say "install it" or "leave it out".
 >
-> 🟠 **Other sessions:**
-> - **1** · tab **street › 12-upload-page**, `street #12`: Reviewed, and 5 of its 6 findings are fixed.
+> 🟠 **Other agents:**
+> - **1** · tab **street › Build “the upload page”, street #12**, `street #12`: Reviewed, and 5 of its 6 findings are fixed.
 >   Not landed. **It asks:** the sixth finding is yours to decide.
 >
 > Answer the one that waits in its tab.
@@ -770,7 +774,7 @@ A whole answer to the person:
 >
 > 🏷️ **Issues:** `street #12` the upload page · `tofu #8` the shell bug
 >
-> 🧭 **For you:** 👉 1 question about the plan · 💡 lane 3 on offer · 🟠 1 session waits: lane 1
+> 🧭 **For you:** 👉 1 question about the plan · 💡 lane 3 on offer · 🟠 1 agent waits: lane 1
 
 ## An answer to a session's message
 
@@ -810,15 +814,15 @@ and that it filed an issue on the way. Lane 2 went on. The planner still asks ab
 > - Street has never been installed on this machine, and a first install asks you things. **It asks:**
 >   install it in lane 2, or leave it out, and lane 2 ends after Pasta. Say "install it" or "leave it out".
 >
-> 🟠 **Other sessions:**
-> - **1** · tab **street › 12-upload-page**, `street #12`: Reviewed, and its findings are dealt with.
+> 🟠 **Other agents:**
+> - **1** · tab **street › Build “the upload page”, street #12**, `street #12`: Reviewed, and its findings are dealt with.
 >   Filed on the way: `street #15`. Not landed. **It asks:** try it, or say it is done.
 >
 > Answer the one that waits in its tab.
 >
 > 🏷️ **Issues:** `street #12` the upload page · `street #15` drag and drop on the phone
 >
-> 🧭 **For you:** 👉 1 question about the plan · 💡 lane 3 on offer · 🟠 1 session waits: lane 1
+> 🧭 **For you:** 👉 1 question about the plan · 💡 lane 3 on offer · 🟠 1 agent waits: lane 1
 
 **When the person speaks, the answer is whole again:** every part that has something to say, from the
 file and from what is true. A lane that ended is shown for the last time (`board.md`, "Picking",
@@ -892,10 +896,10 @@ anything else, also in an answer to a session's message:
 
    > 👉 **You decide:**
    > - The restart cut off lane 1, the upload page `street #12`, and lane 3, the release of Tofu 0.36.0. Lane 2, the shell bug
-   >   `tofu #8`, was cut off too, and its session is not back. **It asks:** are they to go on? Say "set them going
+   >   `tofu #8`, was cut off too, and its agent is not back. **It asks:** are they to go on? Say "set them going
    >   again", or "leave them".
    >
-   > 📣 **News:** This computer was restarted, and 6 sessions are back.
+   > 📣 **News:** This computer was restarted, and 6 agents are back.
 5. **Run the script's last line**, the label `dev.restart`, right before the answer: it is asked once, and the next answers say no
    more of it than the question that is still open.
 6. **A goal that a swarm runs** ("A goal that a swarm runs", above): the program that fills its places is not back, and its

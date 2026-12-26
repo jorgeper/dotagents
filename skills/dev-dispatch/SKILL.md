@@ -38,7 +38,8 @@ depend on the one that started it.
 
 **A new kind of session** gets its rows here, and a label from its start that says what the top line of
 its row in jackrabbit's list needs: what it does, and of which repo (`dev.run=jackrabbit/cleanup`). What is
-only known later, as a release's version may be, it writes there itself once it is known.
+only known later, as a release's version may be, it writes there itself once it is known. Its tab gets a name of
+its own in "What a tab is called", and one that works for a goal has the goal's label ("The label of the goal").
 
 ## Starting a session
 
@@ -114,17 +115,17 @@ be named ("with codex").
 
    `herdr-app ls` lists the spaces, their tabs, and each tab's terminals with their status. A session is
    "in" a worktree when its terminal's labels name it (`hc get <t> --json`: `dev.item`, or the list in
-   `dev.items`), when its tab is called after the worktree, or when its terminal's folder
-   (`foreground.cwd`) is under it. A terminal with the label `dev.review` or `dev.try`, or in a tab called
-   `review-<slug>` or `try-<slug>`, is a reviewer or a tester (`reviewer.md`, beside this file): it sits in an item's worktree and
+   `dev.items`), or when its terminal's folder
+   (`foreground.cwd`) is under it. A terminal with the label `dev.review` or `dev.try`
+   is a reviewer or a tester (`reviewer.md`, beside this file): it sits in an item's worktree and
    is not that item's session. The new tab goes in the repo's space: the one
-   called after the repo, on this computer. The tab is called `<slug>`, and `--focus false` keeps the
-   screen where it was:
+   called after the repo, on this computer. The tab is called `Build “the search box”, pasta #14`
+   ("What a tab is called", below), and `--focus false` keeps the screen where it was:
 
    ```sh
-   herdr-app do tab.new --name <slug> --space <the space's id> --folder <folder> --argv '<argv>' --task "<first message>" --focus false
+   herdr-app do tab.new --name '<its name>' --space <the space's id> --folder <folder> --argv '<argv>' --task "<first message>" --focus false
    # with no space called after the repo, one is made:
-   herdr-app do space.new --name <repo> --folder <folder> --tab <slug> --argv '<argv>' --task "<first message>" --machine "" --focus false
+   herdr-app do space.new --name <repo> --folder <folder> --tab '<its name>' --argv '<argv>' --task "<first message>" --machine "" --focus false
    ```
 
    The first message, for a new item:
@@ -154,12 +155,13 @@ be named ("with codex").
    and works from that. What would stand in double quotes, a name or the person's words, stands in single
    ones ('it is done'), and a double quote inside their words becomes a single one. Single quotes and
    apostrophes arrive whole. A message does not end in a backslash either: it arrives as a double quote.
-6. **Mark it as dispatched.** The command printed the new terminal's address. Put the item on it, and the
+6. **Mark it as dispatched.** The command printed the new terminal's address. Put the item on it, the goal it is
+   under when it is under one ("The label of the goal", below), and the
    planner's address when there is a planner: this session when it is the planner, else the session in a
    tab called `planner`.
 
    ```sh
-   hc label <terminal> dev.item=<repo>/<slug> dev.planner=<the planner's address>
+   hc label <terminal> dev.item=<repo>/<slug> dev.goal=<the goal's repo>/<its number> dev.planner=<the planner's address>
    ```
 7. **Check that it really started**, once, a few seconds later: `hc get <terminal> --json` for its status,
    and `hc read <terminal> --lines 0` for its screen. A reply from `herdr-app` means a terminal was made,
@@ -188,6 +190,47 @@ be named ("with codex").
 
 Several items asked for at once ("start jackrabbit 5 and 7") are a session each, unless the person says
 they go together: then one worktree, as `dev-start` has it, and one session.
+
+## What a tab is called
+
+The person reads a tab's name in the tab strip and in jackrabbit's list. So it says in plain words what is done
+there, and that comes first, since a tab with little room is cut at its end.
+
+| The agent | Its tab |
+|---|---|
+| of an item | `Build “the search box”, pasta #14` |
+| a reviewer, a tester | `Review “the search box”, pasta #14`, `Try “the search box”, pasta #14` |
+| the walkthrough | `Walk through the “search” goal, pasta #12` |
+| a goal's guide | `Guide to the “search” goal, pasta #12`. Not filed yet: `Guide to a new goal: “find an old paste”` |
+| a thinker | `Think about “the error in the panel”`. About a goal: `Think about the “search” goal, pasta #12`. With nothing said yet: `Think with me` |
+| a runner | `Put the “search” goal on main, pasta #12`, `Drop the branch of the “search” goal, pasta #12`, `Clean up pasta`, `Set up pasta` |
+| a releaser | `Release pasta 0.34.0`, or `Release pasta` until its version is known. `Install pasta 0.34.0`, `Install the newest release of pasta`, `Install pasta from main`, `Roll pasta back` |
+| the planner | `planner` |
+
+- **The words in quotes** are the item's title in a few words, 40 letters at most, or the goal's short name. Of several issues: `pasta #14,
+  #15`. An item with no issue has its repo there: `Build “the search box”, pasta`.
+- **The quotes are the typographic ones, “ and ”, and the whole name stands in single quotes** in a command, in every shell. Windows
+  PowerShell loses plain double quotes on the way to a program, and takes the typographic ones for plain ones where the name
+  stands in double quotes. An apostrophe in the words is left out, or written twice in PowerShell.
+- **No agent is ever found by its tab's name**, the planner excepted: the person may rename a tab, and the words may change. What a
+  terminal is, is in its labels. An answer names a tab by the name it has, to say where to go.
+
+## The label of the goal
+
+**Every agent that works for a goal says so in `dev.goal=<repo>/<the number of the goal's issue>`** (`dev.goal=pasta/12`), from the moment
+its tab is opened: an item's, a reviewer, a tester, a walkthrough, a guide, a thinker that is attached, and a runner or a releaser
+that was opened for a goal. Jackrabbit's list puts it under its goal by that.
+
+- **An item's goal** is the one its issue is under. One command says it as the label has it, or nothing for an item under none:
+
+  ```sh
+  python <this folder>/branches.py under <main> <n>     # pasta/12. Several issues: all of their numbers
+  ```
+
+  When it cannot be read, open the agent without the label, and try once more after step 8.
+- **It does not say what the agent is.** A guide, or a thinker that is attached, has `dev.think` *and* `dev.goal`. A terminal with
+  `dev.goal` alone, or beside another label, is none.
+- **When the item moves to another goal, the label moves with it**, on each agent of that item (`dev-goals`, "Putting an issue under a goal").
 
 ## Without Herdr
 

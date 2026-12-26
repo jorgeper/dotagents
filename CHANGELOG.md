@@ -12,6 +12,9 @@ What changed for the people who use dotagents, newest first.
 
 - An item that was still being built when you said "land the search goal" does not go on `main` by itself any more. It stops, and you say whether it goes on a new branch of the goal or on `main`. The planner holds a run while its goal lands.
 - An item that was started before its goal had a branch goes on that branch when it is done, and not on `main`. One whose issue you moved to another goal lands where that goal says, and you are asked before one goes on `main` that was not built for it.
+- Every agent that works for a goal now says which one, from the moment its tab is opened: the one that builds an item, its reviewer and its tester, the walkthrough, and the runner or releaser that was opened for the goal. The terminal app can so show each of them under its goal.
+- The names of the tabs say what is done there, in words: Build “the search box”, pasta #14, Review “the search box”, pasta #14, Put the “search” goal on main, pasta #12. A thinker renames its tab when your talk turns to something else.
+- What the planner, a goal's guide and a swarm's run say to you speaks of "agents" and no longer of "sessions". You can say either: "have an agent try it" is "have a session try it".
 
 ### Fixed
 
@@ -36,6 +39,7 @@ What changed for the people who use dotagents, newest first.
 - An item no longer goes on `main` without a word when its repo's address on GitHub is written in a way that was not understood.
 - Two goals whose names give the same branch, "C++" and "c#" say, no longer share it.
 - A goal that corrects a word under a released version in the changelog can take `main` in.
+- An agent of a swarm's run whose labels could not be written when it was opened gets them a round later. Before, it stood under no item and no goal for as long as it lived. When they cannot be written for three rounds, the planner is told.
 
 ## 1.8.0 - 2026-12-25
 

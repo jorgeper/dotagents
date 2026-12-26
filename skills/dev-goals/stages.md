@@ -14,8 +14,8 @@ other session that is asked to make a goal, to plan one, or to get one ready for
 | 1 | What you are after | to say what the person wants, and what "done" looks like | the goal is filed with its sentences, its "done when" list and what is not included | yes | yes |
 | 2 | Manual or a swarm | who builds it | its issue says `Run: manual` or `Run: swarm` | yes | yes |
 | 3 | The items and the plan | to cut it into pieces that can each be built and tried, and to say their order | it has items. With more than one left, or for a swarm, it also has a plan, and for a swarm each item says how hard it is | yes | yes |
-| 4 | An agent can use it | so that a session can use what was built without the person | each repo of its items says how a change is proven, and that way was tried once | no | yes |
-| 5 | The interview | to get ahead of time the decisions a session would otherwise stop and ask for | the goal was interviewed, and its "done when" list is as the interview saw it | no | yes |
+| 4 | An agent can use it | so that an agent can use what was built without the person | each repo of its items says how a change is proven, and that way was tried once | no | yes |
+| 5 | The interview | to get ahead of time the decisions an agent would otherwise stop and ask for | the goal was interviewed, and its "done when" list is as the interview saw it | no | yes |
 | 6 | Its place | when it is worked on | it is now or next | yes | yes |
 | 7 | Handed to the planner | to start it | the planner has it; for a swarm, the run is started | yes | yes |
 
@@ -172,7 +172,7 @@ in place of leading me.
      Nothing is cut smaller later: the swarm builds this plan as it is.'
    - **A goal meant for a swarm that came out as one piece of work:** say what that means for them, in
      these words or plainer: 'With one item a swarm cannot build several things at the same time, which is
-     where it saves the most. It still saves you the steps between: it builds the item, has another session
+     where it saves the most. It still saves you the steps between: it builds the item, has another agent
      try and review it, and puts it into pasta without you.' Then ask, in that same answer, with a line for
      each thing from "Not included" that could come back in:
 
@@ -206,7 +206,7 @@ in place of leading me.
      tried again only for a reason, which is said: the row, or how the project is started, changed since
      that day.
    - **The row is there and does not say that it was tried:** say what it does, and that nobody has run it
-     yet. Ask whether to have it tried, with what that is: a session runs it once in a copy of the project,
+     yet. Ask whether to have it tried, with what that is: an agent runs it once in a copy of the project,
      looks that nothing of theirs changed, their data folder and their port, and writes the day beside it
      in the project's `AGENTS.md`, the file that tells agents how the project is worked on. On a no the
      stage stays open: say that no swarm builds the goal until it was tried, and that "keep it manual" is
@@ -235,15 +235,15 @@ in place of leading me.
 
      | They say | Then |
      |---|---|
-     | "make it safe to try first" | File the item under the goal (`dev-issues`), with how hard it is, and write it first in the plan, with each other lane needing it first: a `Needs` line on each, and "blocked by" on each of their issues (`plan.md`, "Working a goal out", 6; their answer is their word for it). No swarm builds anything while this stage is open, so that one item is built by a session they steer: say so, and ask whether to have it started now. On their yes ask the planner for it ("What it asks of the planner"). Then say that this stage waits for that item, and that this tab can be closed until then, with the two things a guide says when it can be closed ("The hand-over"). The planner sends a line when the item has landed: read the project again then, and go on at this stage with the case that now fits |
+     | "make it safe to try first" | File the item under the goal (`dev-issues`), with how hard it is, and write it first in the plan, with each other lane needing it first: a `Needs` line on each, and "blocked by" on each of their issues (`plan.md`, "Working a goal out", 6; their answer is their word for it). No swarm builds anything while this stage is open, so that one item is built by an agent they steer: say so, and ask whether to have it started now. On their yes ask the planner for it ("What it asks of the planner"). Then say that this stage waits for that item, and that this tab can be closed until then, with the two things a guide says when it can be closed ("The hand-over"). The planner sends a line when the item has landed: read the project again then, and go on at this stage with the case that now fits |
      | "I look myself" | Ask for a setup whose row says so: what an agent can still run there (the checks, a build), what stands in the way, and the sentence "The rest is for the person's eyes.", exactly so. It is tried as any row. The interview then keeps each line of "done when" that takes using the app for their eyes, and the swarm stops at each item ("The hand-over") |
      | "keep it manual" | Write `Run: manual` on the goal (`SKILL.md`, "How a goal is run"). This stage and the interview fall away: say so, and that "turn search into a swarm" takes them up again |
 
    Writing a row and trying one change the repo, so neither is this session's: it asks the planner, on the
    person's yes ("What it asks of the planner"). In the same turn:
    - **Say that you asked, and what happens now.** For a try alone: that it takes a few minutes, and
-     that nothing is asked of them. For a setup: that its session shows what it would write into the
-     project's `AGENTS.md`, and waits for their yes in a tab of its own, called `setup`, and that you go on
+     that nothing is asked of them. For a setup: that its agent shows what it would write into the
+     project's `AGENTS.md`, and waits for their yes in a tab of its own, called `Set up pasta`, and that you go on
      here once it is done.
    - **Say that the interview comes next**, do its reading, and end the answer with no question.
 
@@ -382,8 +382,8 @@ waits, and the words that make it now.
 1. Run `python <the dev-dispatch skill's folder>/swarm.py stages ...` once more, unless it was run for
    this very answer. Any stage before this one open: that is where you are, and nothing is handed over.
 2. Ask what they want to see, with what each means and what you would take: **each item**, where every item
-   is tried by another session and stops for them before it lands, or **only the end**, where each item is
-   tried and reviewed by another session and lands, and they are walked through the finished goal. That
+   is tried by another agent and stops for them before it lands, or **only the end**, where each item is
+   tried and reviewed by another agent and lands, and they are walked through the finished goal. That
    is the one question. Releases and installs
    are not asked: before the question, say in a sentence that the run puts the work together on the goal's own
    branch and cuts no release, and that it goes into the project when they say "land the search goal".
@@ -420,6 +420,6 @@ When the goal is handed over, the guide's work is done. Say that this tab can be
 - **that the goal and everything settled stay** when the tab is gone: the goal, its plan and what was
   decided are on its issue, and the run is the planner's;
 - **the words that open a guide for it again**, with what they do: 'Say "open the search goal's guide" to
-  the planner, or to any session, and a guide opens that says where the goal then stands.'
+  the planner, or to any agent, and a guide opens that says where the goal then stands.'
 
 The same two are said wherever a guide's work ends before the hand-over, as with "later" at stage 6.

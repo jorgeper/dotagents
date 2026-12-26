@@ -146,6 +146,7 @@ class World(object):
 
 
 swarm_run, owner_of = swarm.run, swarm.branches.owner_of
+BOX, WALK = "Build \u201cthe search box\u201d, almanac #14", "Walk through the \u201csearch\u201d goal, almanac #12"
 
 
 def item(word, title, number, goal="search", **more):
@@ -403,6 +404,13 @@ class Rules(unittest.TestCase):
         for path in (HERE / "skills").rglob("*.md"):
             self.assertNotRegex(path.read_text(encoding="utf-8"), r"grep[^\n]*(Refs|#<n>)", str(path))
 
+    def test_the_names_of_the_tabs_are_those_of_the_rules(self):
+        rules = (HERE / "skills" / "dev-dispatch" / "SKILL.md").read_text(encoding="utf-8")
+        b = {"goals": [{"name": "search", "issue": {"repo": "pasta", "number": 12}}]}
+        lane = {"id": "box", "repo": "pasta", "title": "the search box", "goal": "search", "issues": [{"repo": "pasta", "number": 14}]}
+        for made in (swarm.tab_name(b, lane), swarm.tab_name(b, dict(lane, id="walk-search", issues=[]))):
+            self.assertIn("| `%s`" % made, rules)
+
     def read(self, *name):
         with io.open(os.path.join(str(HERE), "skills", *name), encoding="utf-8") as f:
             return f.read()
@@ -453,18 +461,18 @@ class Rounds(InAWorld):
         self.assertEqual([x for x in said if "started by itself" in x], [
             "Lane 1 (the search box) started by itself, in t41: start → review by another → fix → land.",
             "Lane 2 (search by date) started by itself, in t42: start → review by another → fix → land."])
-        self.assertIn("No session shows how much of the week is used: the run goes by the count alone.", said)
+        self.assertIn("No agent shows how much of the week is used: the run goes by the count alone.", said)
         b = self.board()
         self.assertEqual([(lane["id"], lane["terminal"], lane["picked"]["by"]) for lane in b["lanes"]], [("box", "t41", "run"), ("dates", "t42", "run")])
         self.assertTrue(all(step["given"] for lane in b["lanes"] for step in lane["steps"]))
         self.assertEqual(b["planner"], "t5")
         tab = self.world.opened[0]
-        self.assertEqual((tab["command"], tab["--name"], tab["--space"], tab["--focus"]), ("tab.new", "14-box", "sp1", "false"))
+        self.assertEqual((tab["command"], tab["--name"], tab["--space"], tab["--focus"]), ("tab.new", BOX, "sp1", "false"))
         self.assertEqual(tab["--folder"], swarm.slash(str(self.root / "src" / "almanac-work" / "14-box")))
         self.assertEqual(json.loads(tab["--argv"]), models.opened_on(models.START, b["lanes"][0]["runs"]))
         self.assertIn("who runs the search goal as a swarm", tab["--task"])
         self.assertNotIn('"', tab["--task"])
-        self.assertIn(("t41", ["dev.item=almanac/14-box", "dev.swarm=search", "dev.planner=t5"]), self.world.labels)
+        self.assertIn(("t41", ["dev.item=almanac/14-box", "dev.goal=almanac/12", "dev.swarm=search", "dev.planner=t5"]), self.world.labels)
         self.assertIn("work/14-box", self.git("branch", "--list", "work/*"))
         # Nothing more starts: the swarm's two places are taken, and "go" is the person's.
         self.assertEqual(swarm.tick()[0], [])
@@ -477,7 +485,7 @@ class Rounds(InAWorld):
         self.run_goal()
         swarm.tick()
         tab = self.world.opened[0]
-        self.assertEqual((tab["command"], tab["--name"], tab["--tab"]), ("space.new", "almanac", "14-box"))
+        self.assertEqual((tab["command"], tab["--name"], tab["--tab"]), ("space.new", "almanac", BOX))
 
     def test_an_item_that_landed_ends_its_lane_and_the_next_one_starts(self):
         self.run_goal()
@@ -495,9 +503,9 @@ class Rounds(InAWorld):
         swarm.tick()
         self.world.session("t41", state="done", waits=True)
         said = swarm.tick()[0]
-        self.assertEqual(said, ["Lane 1 (the search box) stopped for the person: its session waits for them."])
+        self.assertEqual(said, ["Lane 1 (the search box) stopped for the person: its agent waits for them."])
         self.assertEqual((self.lane("box")["state"], self.lane("box")["needs"]), ("stopped", swarm.WAITS))
-        self.assertEqual(self.world.sent, [("t5", "From the program that fills a run's places: lane 1 (the search box) stopped for the person: its session waits for them, in t41.")])
+        self.assertEqual(self.world.sent, [("t5", "From the program that fills a run's places: lane 1 (the search box) stopped for the person: its agent waits for them, in t41.")])
         self.assertEqual(swarm.tick()[0], [])
         self.assertEqual(len(self.world.sent), 1)
         self.world.session("t41", state="working")
@@ -512,7 +520,7 @@ class Rounds(InAWorld):
         self.run_goal()
         swarm.tick()
         self.world.session("t42", state="blocked")
-        self.assertEqual(swarm.tick()[0], ["Lane 2 (search by date) stopped: its session waits at a question of its harness."])
+        self.assertEqual(swarm.tick()[0], ["Lane 2 (search by date) stopped: its agent waits at a question of its harness."])
         self.assertEqual(self.lane("dates")["needs"], swarm.ASKS)
 
     def test_a_silent_session_is_told_to_go_on_once_and_then_its_lane_stops(self):
@@ -531,7 +539,7 @@ class Rounds(InAWorld):
         self.world.session("t41", state="done")
         swarm.tick(now=3010)
         said = swarm.tick(now=3010 + swarm.QUIET)[0]
-        self.assertEqual(said, ["Lane 1 (the search box) stopped for the person: its session stopped twice without a word."])
+        self.assertEqual(said, ["Lane 1 (the search box) stopped for the person: its agent stopped twice without a word."])
         self.assertEqual((self.lane("box")["state"], self.lane("box")["needs"]), ("stopped", swarm.TWICE))
         self.assertEqual(self.world.sent[-1][0], "t5")
 
@@ -570,7 +578,7 @@ class Rounds(InAWorld):
         self.assertEqual(swarm.how_it_is(self.world.sessions["t41"]), "shell")
         self.assertEqual(swarm.tick(now=1010)[0], [])
         said = swarm.tick(now=1010 + swarm.QUIET)[0]
-        self.assertEqual(said, ["Lane 1 (the search box) stopped: its session is not in its tab any more, and a shell is in front there."])
+        self.assertEqual(said, ["Lane 1 (the search box) stopped: its agent is not in its tab any more, and a shell is in front there."])
         self.assertEqual((self.lane("box")["state"], self.lane("box")["needs"], self.lane("box")["terminal"]), ("stopped", swarm.SHELL, "t41"))
         # Nothing was typed into the shell, and no second session was opened for the item.
         self.assertEqual([to for to, _ in self.world.sent], ["t5"])
@@ -626,7 +634,7 @@ class Rounds(InAWorld):
         swarm.tick(now=1010 + swarm.QUIET)
         self.world.session("t41", gone=True)
         said = swarm.tick(now=2000)[0]
-        self.assertEqual(said[0], "The session of lane 1 (the search box) ended without a word: it is started over, once.")
+        self.assertEqual(said[0], "The agent of lane 1 (the search box) ended without a word: it is started over, once.")
         self.assertEqual(self.lane("box")["state"], "running")
 
     def test_a_session_that_ended_is_started_over_once(self):
@@ -634,7 +642,7 @@ class Rounds(InAWorld):
         swarm.tick()
         self.world.session("t41", gone=True)
         said = swarm.tick()[0]
-        self.assertEqual(said, ["The session of lane 1 (the search box) ended without a word: it is started over, once.",
+        self.assertEqual(said, ["The agent of lane 1 (the search box) ended without a word: it is started over, once.",
                                 "Lane 1 (the search box) was started over, in t43: start → review by another → fix → land."])
         self.assertEqual((self.lane("box")["terminal"], self.lane("box")["again"]), ("t43", 1))
         task = self.world.opened[-1]["--task"]
@@ -643,7 +651,7 @@ class Rounds(InAWorld):
         self.assertEqual(self.world.opened[-1]["--folder"], self.world.opened[0]["--folder"])
         del self.world.sessions["t43"]
         said = swarm.tick()[0]
-        self.assertEqual(said, ["Lane 1 (the search box) stopped for the person: its session ended twice without a word."])
+        self.assertEqual(said, ["Lane 1 (the search box) stopped for the person: its agent ended twice without a word."])
         self.assertEqual((self.lane("box")["state"], self.lane("box")["needs"]), ("stopped", swarm.ENDED))
         self.assertEqual(len(self.world.opened), 3)
 
@@ -660,7 +668,7 @@ class Rounds(InAWorld):
         self.run_goal()
         self.world.refuse_tab = True
         said = swarm.tick()[0]
-        self.assertIn("Lane 1 (the search box) stopped: the terminal app opened no session: {\"error\": \"the window is not open\"}.", said)
+        self.assertIn("Lane 1 (the search box) stopped: the terminal app opened no agent: {\"error\": \"the window is not open\"}.", said)
         self.assertEqual(self.lane("box")["state"], "stopped")
         self.assertNotIn("terminal", self.lane("box"))
 
@@ -695,7 +703,7 @@ class Rounds(InAWorld):
         self.assertEqual(self.world.sent, [("t5", "From the program that fills a run's places: lane 1 (the release of Almanac) is due, and the run includes it: run its steps as board.md says.")])
         swarm.tick()
         self.assertEqual(len(self.world.sent), 1)
-        self.assertEqual([tab["--name"] for tab in self.world.opened], ["14-box"])
+        self.assertEqual([tab["--name"] for tab in self.world.opened], [BOX])
 
     def test_at_the_end_of_a_run_the_walkthrough_is_opened_in_the_main_checkout(self):
         b = almanac()
@@ -706,15 +714,15 @@ class Rounds(InAWorld):
         said = swarm.tick()[0]
         self.assertIn("Lane 2 (the walkthrough of the search goal) started by itself, in t42: walk through.", said)
         tab = self.world.opened[-1]
-        self.assertEqual((tab["--name"], tab["--folder"]), ("walk-search", swarm.slash(str(self.main))))
+        self.assertEqual((tab["--name"], tab["--folder"]), (WALK, swarm.slash(str(self.main))))
         self.assertEqual(json.loads(tab["--argv"]), models.opened_on(models.START, dict(models.START["kinds"]["reviewer"], by="always")))
         self.assertEqual(tab["--task"], "You are the walkthrough of the search goal, issue #12 of almanac: a session that holds no item and changes no file. "
                                         "Read walkthrough.md in the dev-dispatch skill's folder, and do what it says. It is lane 2 of the planner's board.")
-        self.assertIn(("t42", ["dev.walk=almanac/search", "dev.swarm=search", "dev.planner=t5"]), self.world.labels)
+        self.assertIn(("t42", ["dev.walk=almanac/search", "dev.goal=almanac/12", "dev.swarm=search", "dev.planner=t5"]), self.world.labels)
         # Its item's worktree is gone, and the one of the goal's branch stays.
         self.assertEqual([branch for _, branch in swarm.worktrees(str(self.main))], ["goal/search"])
         self.world.session("t42", state="done", waits=True)
-        self.assertEqual(swarm.tick()[0], ["Lane 2 (the walkthrough of the search goal) stopped for the person: its session waits for them."])
+        self.assertEqual(swarm.tick()[0], ["Lane 2 (the walkthrough of the search goal) stopped for the person: its agent waits for them."])
         self.assertEqual(self.lane("walk-search")["needs"], swarm.WALKED_APART)
 
     def two_goals(self):
@@ -1027,7 +1035,8 @@ class OnlyOnce(InAWorld):
         return self.root / "src" / "almanac-work" / name
 
     def tabs(self):
-        return [tab.get("--tab") or tab["--name"] for tab in self.world.opened]
+        """The folder of each tab that was opened, by its name: an item's worktree, or the main checkout."""
+        return [os.path.basename(tab["--folder"]) for tab in self.world.opened]
 
     def told(self):
         return [text for to, text in self.world.sent if to == "t5"]
@@ -1199,7 +1208,7 @@ class OnlyOnce(InAWorld):
         swarm.tick()
         self.assertEqual([tab for tab in self.world.opened if tab["--folder"].endswith("14-find")], [])
         self.assertEqual(self.git("rev-parse", "HEAD", cwd=self.work("14-find")), was)
-        self.assertEqual(self.lane("box")["needs"], "a session is at work on it already, in t33 (almanac/14-find)")
+        self.assertEqual(self.lane("box")["needs"], "an agent is at work on it already, in t33 (almanac/14-find)")
         self.assertIn("lane 1 (the search box) does not start", self.told()[0])
         # That session lands it: the lane ends, what waited for it starts, and the run does not say that it landed it.
         self.git("worktree", "remove", "--force", str(self.work("14-find")))
@@ -1252,7 +1261,7 @@ class OnlyOnce(InAWorld):
         self.git("commit", "-q", "--allow-empty", "-m", "mine\n\nRefs #22, #14", cwd=self.work("22-foo"))
         self.world.session("t33", state="done", labels={"dev.items": "almanac/22-foo"})
         swarm.tick()
-        self.assertEqual((self.tabs(), self.lane("box")["needs"]), (["15-dates"], "a session is at work on it already, in t33 (almanac/22-foo)"))
+        self.assertEqual((self.tabs(), self.lane("box")["needs"]), (["15-dates"], "an agent is at work on it already, in t33 (almanac/22-foo)"))
 
     def test_a_commit_of_another_lane_that_names_the_issue_holds_nothing(self):
         b = almanac()
@@ -1634,7 +1643,7 @@ class Asked(InAWorld):
         swarm.tick()
         with self.answering((1, "hc: something else went wrong"), only=("t41",)):
             said = swarm.tick()[0]
-        self.assertEqual(said[0], "The session of lane 1 (the search box) ended without a word: it is started over, once.")
+        self.assertEqual(said[0], "The agent of lane 1 (the search box) ended without a word: it is started over, once.")
         # One that the terminal app says is not there is gone at once.
         self.assertIsNone(swarm.session("t77"))
         with self.answering((124, "hc did not end within 30 seconds")):
@@ -1812,14 +1821,14 @@ class Kept(InAWorld):
         with patch.object(swarm, "change", change):
             with self.assertRaises(swarm.Refused) as e:
                 swarm.tick()
-        self.assertEqual(e.exception.lines[0], "a session was opened for lane 1 (the search box), in t41, and the planner's file does not say so yet "
+        self.assertEqual(e.exception.lines[0], "an agent was opened for lane 1 (the search box), in t41, and the planner's file does not say so yet "
                                                "(another change of the board has been under way for a while)")
         # No second lane is opened in a round that cannot write, and the planner knows of the first.
         self.assertEqual(([tab["terminal"] for tab in self.world.opened], [to for to, _ in self.world.sent]), (["t41"], ["t5"]))
         self.assertNotIn("terminal", self.lane("box"))
         self.assertEqual(swarm.remembered()["opened"]["box"]["terminal"], "t41")
         said = swarm.tick()[0]
-        self.assertEqual(said[0], "Lane 1 (the search box) has the session that was opened for it before, in t41.")
+        self.assertEqual(said[0], "Lane 1 (the search box) has the agent that was opened for it before, in t41.")
         self.assertEqual((self.lane("box")["terminal"], self.lane("dates")["terminal"], len(self.world.opened)), ("t41", "t42", 2))
         self.assertTrue(all(step["given"] for step in self.lane("box")["steps"]))
         self.assertEqual(swarm.remembered()["opened"], {})
@@ -1830,12 +1839,12 @@ class Kept(InAWorld):
 
         def open_tab(name, repo, folder, argv, task):
             address = real(name, repo, folder, argv, task)
-            if name == "14-box":
+            if name == BOX:
                 swarm.change("set", "lanes.1.state", "stopped", "lanes.1.needs", "=the person holds it back")
             return address
         with patch.object(swarm, "open_tab", open_tab):
             said = swarm.tick()[0]
-        self.assertIn("Lane 1 (the search box) got a session in t41, and was changed meanwhile: it is written at the next round, if the lane has no session then.", said)
+        self.assertIn("Lane 1 (the search box) got an agent in t41, and was changed meanwhile: it is written at the next round, if the lane has no agent then.", said)
         self.assertEqual((self.lane("box")["needs"], "terminal" in self.lane("box")), ("the person holds it back", False))
         self.assertIn("in t41", self.world.sent[0][1])
         # Set going again by the planner, it gets that session and no second one.
@@ -1867,21 +1876,21 @@ class Kept(InAWorld):
         self.run_goal("each item")
         swarm.tick(now=1000)
         self.world.session("t41", state="done", turn=5, waits=4)
-        self.assertEqual(swarm.tick(now=1060)[0], ["Lane 1 (the search box) stopped for the person: its session waits for them."])
+        self.assertEqual(swarm.tick(now=1060)[0], ["Lane 1 (the search box) stopped for the person: its agent waits for them."])
         self.assertEqual(swarm.tick(now=1120)[0], [])
         # The person answers in its tab. It works for less than a round, and stops with no word and no mark.
         self.world.session("t41", state="done", turn=7, waits=4)
-        self.assertEqual(swarm.tick(now=1180)[0], ["Lane 1 (the search box) runs again: its session went on since the lane stopped."])
+        self.assertEqual(swarm.tick(now=1180)[0], ["Lane 1 (the search box) runs again: its agent went on since the lane stopped."])
         self.assertEqual(self.lane("box")["state"], "running")
         self.assertNotIn("needs", self.lane("box"))
         # From then on it is looked at as any lane that runs.
         self.assertEqual(swarm.tick(now=1180 + swarm.QUIET)[0], ["Lane 1 (the search box) was silent for 5 minutes, and was told to go on."])
         # One that waits again at a later turn stops again, and the planner is told again.
         self.world.session("t41", state="done", turn=9, waits=8)
-        self.assertEqual(swarm.tick(now=3000)[0], ["Lane 1 (the search box) stopped for the person: its session waits for them."])
+        self.assertEqual(swarm.tick(now=3000)[0], ["Lane 1 (the search box) stopped for the person: its agent waits for them."])
         self.world.session("t41", state="done", turn=11, waits=10)
-        self.assertEqual(swarm.tick(now=3060)[0], ["Lane 1 (the search box) runs again: its session went on since the lane stopped.",
-                                                  "Lane 1 (the search box) stopped for the person: its session waits for them."])
+        self.assertEqual(swarm.tick(now=3060)[0], ["Lane 1 (the search box) runs again: its agent went on since the lane stopped.",
+                                                  "Lane 1 (the search box) stopped for the person: its agent waits for them."])
         self.assertEqual([to for to, _ in self.world.sent], ["t5", "t41", "t5", "t5"])
         # One that the planner stopped in its own words is the planner's, whatever its session does.
         swarm.change("set", "lanes.1.needs", "=the person decides the format")
@@ -1898,7 +1907,7 @@ class Kept(InAWorld):
         swarm.tick(now=3000)
         self.world.session("t41", state="done")
         swarm.tick(now=3010)
-        self.assertEqual(swarm.tick(now=3010 + swarm.QUIET)[0], ["Lane 1 (the search box) stopped for the person: its session stopped twice without a word."])
+        self.assertEqual(swarm.tick(now=3010 + swarm.QUIET)[0], ["Lane 1 (the search box) stopped for the person: its agent stopped twice without a word."])
         swarm.change("over", "1")
         swarm.tick(now=5000)
         new = self.lane("box")["terminal"]
@@ -1938,11 +1947,11 @@ class Kept(InAWorld):
         self.assertEqual(self.lane("walk-search")["terminal"], "t42")
         # It has its answer and closes its own tab, as walkthrough.md says.
         del self.world.sessions["t42"]
-        self.assertEqual(swarm.tick()[0], ["Lane 2 (the walkthrough of the search goal) ended: its session closed its tab. It is not started over."])
+        self.assertEqual(swarm.tick()[0], ["Lane 2 (the walkthrough of the search goal) ended: its agent closed its tab. It is not started over."])
         self.assertEqual(self.lane("walk-search")["state"], "ended")
         self.assertNotIn("again", self.lane("walk-search"))
         self.assertEqual(swarm.tick()[0], [])
-        self.assertEqual([tab["--name"] for tab in self.world.opened], ["14-box", "walk-search"])
+        self.assertEqual([tab["--name"] for tab in self.world.opened], [BOX, WALK])
 
     def test_a_walkthrough_that_waited_for_the_person_and_closed_its_tab_has_ended(self):
         b = almanac()
@@ -1964,7 +1973,7 @@ class Kept(InAWorld):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(b"{ not json")
         said = swarm.tick()[0]
-        self.assertEqual(len([x for x in said if x.startswith("No session is opened this round, and 2 lanes wait for one: the settings of what agents run on could not be read (")]), 1, said)
+        self.assertEqual(len([x for x in said if x.startswith("No agent is opened this round, and 2 lanes wait for one: the settings of what agents run on could not be read (")]), 1, said)
         self.assertEqual([(lane["state"], "terminal" in lane, "needs" in lane) for lane in self.board()["lanes"]], [("running", False, False)] * 2)
         self.assertEqual((self.world.opened, self.world.sent), ([], []))
         # Said once, and the planner is told when it lasts.
@@ -1980,11 +1989,11 @@ class Kept(InAWorld):
         self.run_goal()
 
         def opened_on(settings, setting):
-            raise models.Refused("a session on Codex cannot be opened from here yet")
+            raise models.Refused("an agent on Codex cannot be opened from here yet")
         with patch.object(models, "opened_on", opened_on):
             said = swarm.tick()[0]
-        self.assertIn("Lane 1 (the search box) stopped: a session on Codex cannot be opened from here yet.", said)
-        self.assertEqual([(lane["state"], lane.get("needs")) for lane in self.board()["lanes"]], [("stopped", "a session on Codex cannot be opened from here yet")] * 2)
+        self.assertIn("Lane 1 (the search box) stopped: an agent on Codex cannot be opened from here yet.", said)
+        self.assertEqual([(lane["state"], lane.get("needs")) for lane in self.board()["lanes"]], [("stopped", "an agent on Codex cannot be opened from here yet")] * 2)
         self.assertEqual(self.git("worktree", "list").count("\n"), 1)
 
 
@@ -2030,6 +2039,90 @@ class Limits(InAWorld):
         self.world.screens["t41"] = self.status_line(five_hour=(50, 600), seven_day=(30, 86400))
         self.world.screens["t42"] = self.status_line(five_hour=(50, 600))
         self.assertEqual(swarm.week_now(self.board()), 30)
+
+
+class LabelsAndNames(InAWorld):
+    """What an agent's terminal says of it, and what its tab is called."""
+
+    def refusing(self, rounds, first=1000):
+        """The first round, and `rounds` more, while hc refuses every label."""
+        real = self.world.run
+
+        def run(argv, cwd=None, wait=None):
+            return (124, "hc did not end within 30 seconds") if argv[:2] == ["hc", "label"] else real(argv, cwd, wait)
+        with patch.object(swarm, "run", run):
+            return [swarm.tick(now=first + 60 * n)[0] for n in range(rounds + 1)]
+
+    def test_labels_that_were_refused_are_written_at_the_first_round_that_can(self):
+        self.run_goal()
+        self.refusing(0)
+        self.assertEqual(self.world.sessions["t41"]["labels"], {})
+        self.assertEqual(swarm.tick(now=1060)[0], [])
+        self.assertEqual(self.world.sessions["t41"]["labels"], {"dev.item": "almanac/14-box", "dev.goal": "almanac/12", "dev.swarm": "search", "dev.planner": "t5"})
+        self.assertEqual(self.world.sessions["t42"]["labels"]["dev.item"], "almanac/15-dates")
+        self.assertEqual(self.world.sent, [])
+        # They are there: nothing is written again.
+        self.world.labels.clear()
+        swarm.tick(now=1120)
+        self.assertEqual(self.world.labels, [])
+
+    def test_labels_that_stay_refused_are_told_to_the_planner_once(self):
+        self.run_goal()
+        said = self.refusing(6)
+        why = "the labels of its agent, in t41, could not be written for 3 rounds (dev.item, dev.goal, dev.swarm, dev.planner)"
+        self.assertEqual([n for n, lines in enumerate(said) if any(why in line for line in lines)], [3])
+        self.assertEqual(len([text for address, text in self.world.sent if address == "t5" and why in text]), 1)
+        self.assertEqual(self.lane("box")["state"], "running")
+
+    def test_the_label_of_the_goal_moves_with_the_lane_and_the_others_stay(self):
+        self.run_goal()
+        swarm.tick()
+        self.world.sessions["t41"]["labels"].update({"dev.item": "almanac/14-by-hand", "dev.waits": "2"})
+        swarm.change("set", "lanes.1.goal", "fixes")
+        swarm.tick()
+        self.assertEqual(self.world.sessions["t41"]["labels"], {"dev.item": "almanac/14-by-hand", "dev.goal": "almanac/30", "dev.swarm": "fixes",
+                                                                "dev.planner": "t5", "dev.waits": "2"})
+
+    def test_a_lane_that_waits_gets_its_labels_too_and_a_shell_gets_none(self):
+        self.run_goal()
+        swarm.tick()
+        self.world.session("t41", state="done", waits=True)
+        self.world.session("t42")
+        self.world.sessions["t42"].update(status=None, foreground={"name": "pwsh", "argv": ["pwsh"]})
+        self.world.sessions["t42"]["labels"] = {}
+        swarm.tick()
+        self.assertEqual(self.world.sessions["t41"]["labels"]["dev.goal"], "almanac/12")
+        self.assertEqual(self.world.sessions["t42"]["labels"], {})
+
+    def test_a_goal_that_is_not_in_the_file_any_more_leaves_the_label_as_it_is(self):
+        self.write(almanac())
+        b = self.board()
+        lane = dict(b["left"][0], number=1, terminal="t9", goal="gone")
+        self.assertNotIn("dev.goal", swarm.labels_of(b, lane, "14-box"))
+        self.world.session("t9", labels={"dev.item": "almanac/14-box", "dev.goal": "almanac/12", "dev.swarm": "gone", "dev.planner": "t5"})
+        self.assertEqual(swarm.keep_labels(b, lane, self.world.sessions["t9"], {"labels": {}}), [])
+        self.assertEqual((self.world.labels, self.world.sessions["t9"]["labels"]["dev.goal"]), ([], "almanac/12"))
+
+    def test_what_a_tab_is_called(self):
+        b = almanac()
+
+        def name(title="the rows", issues=((18, "almanac"),), **more):
+            return swarm.tab_name(b, dict(item("rows", title, 18), issues=[{"repo": repo, "number": n} for n, repo in issues], **more))
+        self.assertEqual(name(), "Build \u201cthe rows\u201d, almanac #18")
+        self.assertEqual(name(issues=((18, "almanac"), (21, "almanac"), (3, "kiln"))), "Build \u201cthe rows\u201d, almanac #18, #21, kiln #3")
+        self.assertEqual(name(issues=()), "Build \u201cthe rows\u201d, almanac")
+        self.assertEqual(name('the "new"  \u201crows\u201d'), "Build \u201cthe new rows\u201d, almanac #18")
+        self.assertEqual(name("the rows of the list, in the order they were written in"), "Build \u201cthe rows of the list, in the order they\u2026\u201d, almanac #18")
+        self.assertEqual(name("x" * 60), "Build \u201c%s\u2026\u201d, almanac #18" % ("x" * 40))
+        self.assertEqual(name(id="walk-search", goal="search"), WALK)
+
+    def test_a_lane_that_was_stopped_in_the_words_of_before_runs_again(self):
+        self.run_goal()
+        swarm.tick()
+        swarm.change("set", "lanes.1.state", "stopped", "lanes.1.needs", "=its session waits for you")
+        self.world.session("t41", state="working")
+        swarm.tick()
+        self.assertEqual(self.lane("box")["state"], "running")
 
 
 class Program(InAWorld):
@@ -2120,7 +2213,7 @@ class Program(InAWorld):
         said = []
         with patch.object(swarm, "out", said.append), patch.object(swarm, "open_lane", open_lane):
             self.assertEqual(swarm.watch(every=1, rounds=3, sleep=lambda s: None), 0)
-        self.assertEqual([tab["--name"] for tab in self.world.opened], ["14-box"])
+        self.assertEqual([tab["--name"] for tab in self.world.opened], [BOX])
         self.assertTrue(said[-1].endswith("This tab does not have the program's label any more: the program ends here."))
         # What it did until then is written down, and its round is over.
         self.assertEqual((self.lane("box")["terminal"], sorted(swarm.remembered()["sent"])), ("t41", ["box"]))

@@ -385,6 +385,10 @@ a sentence, and a question costs the person more.
 gh issue create ... --parent <the goal's url>
 ```
 
+- **An issue that is worked on moves to another goal**, or comes under one, or is taken out: its agents' label moves with it, where there is an
+  `hc`. They are the terminals whose `dev.item`, `dev.items`, `dev.review` or `dev.try` names its worktree (`hc ls`, then `hc get <t> --json`):
+  `hc label <t> dev.goal=<the goal's repo>/<its number>`, or `dev.goal=` for none. For a lane of the planner's board its `goal` is
+  changed there too, by the planner.
 - **The goal is not now:** the line says so too ("Filed under the street fixes goal `street #30`, which is
   later.").
 - **The goal has a plan:** the issue joins it (`plan.md`, "An issue that comes later").

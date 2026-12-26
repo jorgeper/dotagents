@@ -41,7 +41,7 @@ The issue is the record. The person reads what was seen in the conversation, nev
 
 | Said | Done |
 |---|---|
-| "have a session try it", "have another session try it", "try it with a tester", "prove it", "show me it works" | a tester is opened: it uses the item, and does not review it |
+| "have a session try it", "have an agent try it", "have another session try it", "try it with a tester", "prove it", "show me it works" | a tester is opened: it uses the item, and does not review it |
 | "have a session try it with codex", "try it with a tester on opus" | the same, on that harness or with that model |
 | "have another session try it and review it", "try and review it with codex" | one second session is opened: it uses the item, then reviews its code (`dev-review`) |
 | "did anyone use it", "was it used" | nothing is opened: say what the tester's comment of this commit says. With one of an earlier commit: that, and that what changed since has not been used. With none: that nobody has used the item. Each with the offer, where one is due ("What the item's own session does", step 4) |
@@ -75,7 +75,7 @@ When it has built the item, and again when it has fixed what a review or a teste
    "Nobody has used the search yet: the checks pass, and no more is known." With a tester's comment of
    this commit, the sentence is what that comment says. With one of an earlier commit: that what changed
    since has not been used. When the person tried it themselves in this conversation, since it last
-   changed: "You tried the search, and no session has." Of a change nothing can use: "There is nothing
+   changed: "You tried the search, and no agent has." Of a change nothing can use: "There is nothing
    in it to use: the checks pass."
 4. **It offers the tester**, among the options that answer ends with (`dev-start`, "Starting", step 7):
    "have a session try it", with what that does. Two options are shown at most, the likelier first:

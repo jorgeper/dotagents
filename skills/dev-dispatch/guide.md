@@ -26,8 +26,9 @@ person never asks for "a guide": they say what they want of a goal.
 A goal the person only wants noted ("just note it", "for later") gets no guide: whoever was asked files it
 at once (`dev-goals`, "Making one").
 
-1. **Is there one already?** A terminal whose label `dev.goal` names this goal (`hc ls`, which prints JSON
-   when it is piped): say which tab it is, and that the person can go on there. Open no second one.
+1. **Is there one already?** A terminal with the label `dev.think` whose `dev.goal` names this goal
+   (`hc ls --label dev.goal=<repo>/<the goal's number>`, which prints JSON when it is piped, then `hc get <t> --json` for its
+   labels). One with `dev.goal` and no `dev.think` works for the goal, an item's agent or a tester say, and is no guide. A guide is there: say which tab it is, and that the person can go on there. Open no second one.
    One whose session has ended is closed first, and a new one opened: it goes on from where the goal stands.
    That is for the words of this table. "Brainstorm the search goal" opens a thinker that sits with the goal beside
    its guide, and leads nothing while that one is there (`thinker.md`, "Opening one").
@@ -36,8 +37,8 @@ at once (`dev-goals`, "Making one").
 2. **The folder:** the main checkout of the goal's repo, `<the folder in ~/.config/dev/home>/<its name>`.
    Not there: say so, and stop.
 3. **Open it** as `SKILL.md`, "Starting a session", step 5 opens a tab, with no worktree made, and with the
-   `argv` of a thinker, with what the person named for this one. The tab is called `goal-<its short name>`,
-   with a hyphen for each space (`goal-search`, `goal-match-day`), or `goal-<two or three words>` for a goal that has none yet. It goes in the repo's
+   `argv` of a thinker, with what the person named for this one. The tab is called `Guide to the “search” goal, pasta #12`,
+   or `Guide to a new goal: “find an old paste”` for one that is not filed yet (`SKILL.md`, "What a tab is called"). It goes in the repo's
    space. The first message, with no double quote in it:
 
    > You are a goal's guide, as guide.md of the dev-dispatch skill says: read it first, then stages.md of
@@ -51,9 +52,9 @@ at once (`dev-goals`, "Making one").
    ```
 
    `dev.think` keeps it a thinker for everything that knows thinkers. `dev.goal` is what puts it under its
-   goal in jackrabbit's list.
+   goal in jackrabbit's list, as every agent that works for the goal. The two together say that it is a guide.
 5. **Check that it started**, and that it got its first message whole (`SKILL.md`, "Starting a session",
-   steps 7 and 8). Say in a sentence that a guide for the goal is open, in which tab, and that it leads
+   steps 7 and 8). Say in a sentence that a guide for the goal is open, in which tab, that it is an agent that talks the goal through with them, and that it leads
    them through the rest. Then it is the person's.
 
 **Without Herdr**, print the two lines for the person, as `SKILL.md`, "Without Herdr" does, with the folder,
@@ -82,11 +83,14 @@ neither the planner nor holds an item, is one from then on. It marks itself wher
 - **It goes by the stages** of `stages.md` in the `dev-goals` skill: which there are, how the goal's place
   among them is worked out, how the guide speaks, and how the goal is handed to the planner. That file is
   the rest of these rules.
-- **When the goal is filed, it writes the goal on itself**, so that the list shows it under the goal:
+- **When the goal is filed, it writes the goal on itself**, so that the list shows it under the goal, and in its tab's name:
 
   ```sh
   hc label "$HC_TERMINAL_ID" dev.goal=<repo>/<the goal's number>
+  herdr-app do tab.rename --id <the tab's id> --name 'Guide to the “search” goal, pasta #12'
   ```
+
+  Its tab is the one whose terminal is `$HC_TERMINAL_ID` in `herdr-app ls`.
 - **Two things it may ask of the planner that a plain thinker may not**, each in one line and on the
   person's word: to set a repo up so that it says how a change is proven and have that tried once, and to
   run the goal

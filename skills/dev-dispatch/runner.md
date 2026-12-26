@@ -3,7 +3,7 @@
 A session the planner opened in a repo's **main checkout** to run one fixed chore the person picked. It
 reports to the planner, and then its tab goes. It holds no item and no worktree.
 
-| The chore | Its label and its tab | Read |
+| The chore | What its label calls it | Read |
 |---|---|---|
 | a release, an install, a roll back | `releaser.md` gives them | that kind of runner is a **releaser**: `releaser.md`, beside this file, and nothing here |
 | a cleanup: a worktree that landed and is still there, the empty folder of one, a branch nobody holds | `cleanup` | this file |
@@ -27,8 +27,13 @@ does a cleanup with nothing named: each is opened by itself, with no lane, when 
 Open it as `releaser.md`, "Opening one", says: one in a repo at a time and not while an item lands there,
 whatever the chore of the other one, then opened, marked and checked as a releaser is. What is different:
 
-- **The tab** is called `cleanup`, `setup`, `land-<goal>` or `drop-<goal>`, with a hyphen for each space of the goal's
-  name (`land-match-day`), and the label is `dev.run=<repo>/<the tab's name>`.
+- **The label** is `dev.run=<repo>/<the chore>`, with the chore as the table above calls it: `cleanup`, `setup`, `land-<goal>`, `drop-<goal>`, with a hyphen for each space
+  of the goal's name (`land-match-day`). That
+  word is what the reports begin with too, where `releaser.md` says `<the run>`.
+- **The tab** is called `Clean up pasta`, `Set up pasta`, `Put the “search” goal on main, pasta #12` or `Drop the branch of the “search”
+  goal, pasta #12` (`SKILL.md`, "What a tab is called").
+- **The goal:** one that lands a goal or gives its branch up has `dev.goal=<repo>/<the goal's number>` too, and so has a setup that a goal's
+  guide asked for, with the goal that guide has in its own `dev.goal`. A cleanup has none.
 - **What it runs on** is a releaser's setting (`argv releaser`): the runners have one together. For a lane of the board
   that has no item it is what `board.py argv <lane>` prints.
 - **One chore in one runner.** A cleanup of three things in one repo is one chore. Two repos are two

@@ -14,6 +14,9 @@
                                             with 1 when they do not all land in the same place
     python branches.py where <folder>       where the item in this worktree lands. Ends with 1, and says why, when it
                                             cannot land there as it is
+    python branches.py under <main> <issue> [<issue> ...]
+                                            the goal these issues are under, as the label dev.goal has it
+                                            (almanac/12), or nothing when they are under none
     python branches.py goal <main> <goal>   the goal's branch and its worktree, made when they are not there
     python branches.py take-in <main> [<goal>]
                                             put what main has into each goal's branch of this repo, or into
@@ -533,6 +536,15 @@ def refs(folder, span="", issue="", since=""):
     return ["%s#%d" % key for key in sorted(keys)]
 
 
+def under(main, numbers):
+    """The goal an item works for, "<its repo>/<its number>", or "": the first of its issues that is under one says it."""
+    for number in numbers:
+        goal = parent_of(main, number)
+        if goal and "goal" in _labels(goal):
+            return "%s/%d" % (goal["repository"]["name"], goal["number"])
+    return ""
+
+
 # ---- making them ----
 
 def forget(main, branch):
@@ -941,7 +953,7 @@ def checkout(folder):
     return slash(text.splitlines()[0][len("worktree "):].strip())
 
 
-COMMANDS = {"base": (0, 1), "item": (2, 3), "where": (1, 99), "goal": (2, 2), "take-in": (1, 2), "list": (1, 1), "refs": (0, 3), "land": (1, 2), "landed": (1, 1), "up": (1, 1)}
+COMMANDS = {"base": (0, 1), "item": (2, 3), "where": (1, 99), "under": (2, 99), "goal": (2, 2), "take-in": (1, 2), "list": (1, 1), "refs": (0, 3), "land": (1, 2), "landed": (1, 1), "up": (1, 1)}
 
 
 def main(argv):
@@ -997,9 +1009,14 @@ def main(argv):
         if cmd == "where" and len(args) == 1:
             out(lands(args[0]))
             return 0
-        if cmd == "where":
+        if cmd in ("where", "under"):
             if not all(n.lstrip("#").isdigit() for n in args[1:]):
                 raise Refused(["say the issues by their numbers"])
+            if cmd == "under":
+                goal = under(repo, [int(n.lstrip("#")) for n in args[1:]])
+                if goal:
+                    out(goal)
+                return 0
             goal = goal_of_all(repo, [int(n.lstrip("#")) for n in args[1:]])
             out(branch_name(goal) if goal else MAIN)
             return 0

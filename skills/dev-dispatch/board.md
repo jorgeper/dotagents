@@ -102,8 +102,7 @@ What it holds, with one of each:
 {
   "dial": {"lanes": 3, "swarm": 2, "week": 70},
   "goals": [
-    {"name": "tofu", "issue": {"repo": "tofu", "number": 31},
-     "night": {"lanes": ["typo"], "until": "2026-12-23 07:00", "since": "2026-12-22 21:50"}},
+    {"name": "tofu", "issue": {"repo": "tofu", "number": 31}},
     {"name": "search", "issue": {"repo": "pasta", "number": 12},
      "ready": [{"line": "after", "holds": true, "says": "it says what you are after"},
                {"line": "done-when", "holds": true, "says": "4 lines, 3 an agent can check, 1 for your eyes"},
@@ -112,7 +111,9 @@ What it holds, with one of each:
                {"line": "plan", "holds": true, "says": "1 lane left"},
                {"line": "proven", "holds": true, "says": "pasta says how a change is proven, tried on 2026-12-20"},
                {"line": "how", "holds": true, "says": "only the end, landing only"}],
-     "run": "swarm", "stops": "the end", "included": "landing only", "since": "2026-12-22 21:35"}
+     "run": "swarm", "stops": "the end", "included": "landing only", "since": "2026-12-22 21:35"},
+    {"name": "fixes", "issue": {"repo": "pasta", "number": 31},
+     "night": {"lanes": ["typo"], "until": "2026-12-23 07:00", "since": "2026-12-22 21:50"}}
   ],
   "lanes": [
     {"number": 1, "id": "upload", "goal": "street", "repo": "street", "title": "the upload page",
@@ -151,7 +152,10 @@ What it holds, with one of each:
     {"id": "dates", "goal": "search", "repo": "pasta", "title": "search by date", "issues": [{"repo": "pasta", "number": 18}],
      "how_hard": {"how": "usual", "why": "a new box and its list"}, "runs": {"model": "fable", "effort": "medium", "by": "named"},
      "steps": [{"name": "start"}, {"name": "review by another"}, {"name": "fix"}, {"name": "land"}],
-     "needs_first": [{"lane": "tofu-out", "why": "its date box is new in that release"}, {"what": "the list of day words you are to send"}]}
+     "needs_first": [{"lane": "tofu-out", "why": "its date box is new in that release"}, {"what": "the list of day words you are to send"}]},
+    {"id": "typo", "goal": "fixes", "repo": "pasta", "title": "a typo in the footer", "issues": [{"repo": "pasta", "number": 32}],
+     "how_hard": {"how": "light"}, "runs": {"model": "sonnet", "effort": "medium", "by": "picked"},
+     "steps": [{"name": "start"}, {"name": "review"}, {"name": "fix"}, {"name": "stop for you"}]}
   ],
   "asks": [
     {"id": "street-install", "story": "Street has never been installed on this machine, and a first install asks you things.",
@@ -179,7 +183,8 @@ What it holds, with one of each:
     {"id": "street-9", "title": "the phone page", "issue": {"repo": "street", "number": 9},
      "decided": 4, "left": 3, "at": "2026-12-23 14:20"}
   ],
-  "issues": [{"repo": "street", "number": 12, "title": "the upload page"}, {"repo": "tofu", "number": 8, "title": "the shell bug"},
+  "issues": [{"repo": "pasta", "number": 31, "title": "the pasta fixes"}, {"repo": "pasta", "number": 32, "title": "a typo in the footer"},
+             {"repo": "street", "number": 12, "title": "the upload page"}, {"repo": "tofu", "number": 8, "title": "the shell bug"},
              {"repo": "tofu", "number": 31, "title": "the tofu goal"}, {"repo": "pasta", "number": 12, "title": "the search goal"},
              {"repo": "tofu", "number": 9, "title": "the bar on a phone"}, {"repo": "pasta", "number": 18, "title": "search by date"},
              {"repo": "street", "number": 9, "title": "the phone page"}, {"repo": "the-count", "number": 1, "title": "play the first round"},

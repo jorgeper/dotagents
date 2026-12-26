@@ -535,6 +535,7 @@ that "run the search goal" with "each item" stops each for them too.
 2. **Show the list, and start nothing:** `python <this folder>/swarm.py tonight fixes <how many>`. Five when they said no number. Under
    💬, each issue in a few words with its number, in order, and after them, in one line, what is left out and why. Say with
    it that nothing starts after 7:00, or the hour they said, that each stops for them and nothing lands, and that the computer has to stay on and awake.
+   When a swarm runs another goal, say what the script says of its places: "three for the swarm" gives the night one.
    Nothing on the list: say why, and ask nothing. A repo that nobody tried yet needs its setup first, which is an offer ("set street up").
 3. **Ask for their word**, as a question of the planner's own (`asks`, id `night-fixes`, with no lanes): 'Say "start the night", or which to
    leave out.' One they strike is out, and nothing takes its place: what starts is what they saw. A list they want changed

@@ -1761,7 +1761,7 @@ class Night(unittest.TestCase):
         self.assertEqual(len(board.fill(b, self.AT)[0]), 1)
         self.assertEqual([step["name"] for step in b["lanes"][1]["steps"]], list(board.EACH_ITEM))
         self.assertEqual(board.work_out(b)["free"], free)
-        self.assertEqual(board.end_nights(b, self.AT), ["The night of fixes starts nothing more: all of its list has started."])
+        self.assertEqual(board.end_nights(b, self.AT), ["The night of fixes starts nothing more: nothing of its list is left to start."])
         self.assertNotIn("night", self.goal(b))
         self.assertEqual([lane["picked"]["by"] for lane in b["lanes"]], ["night", "night"])
         board.settle(b)
@@ -1769,12 +1769,14 @@ class Night(unittest.TestCase):
 
     def test_in_the_morning_nothing_more_starts(self):
         b = self.fixes()
+        b["left"][-2]["steps"] = self.steps_before = [{"name": "start"}, {"name": "land"}]
         board.start_night(b, "fixes", "typo, port", self.UNTIL, self.AT)
         board.fill(b, self.AT)
         self.assertEqual(board.end_nights(b, "2026-03-10 06:59"), [])
         self.assertEqual(board.end_nights(b, self.UNTIL), ["The night of fixes starts nothing more: its time is over. Not started, and ordinary again: port."])
         self.assertEqual(board.fill(b, self.UNTIL)[0], [])
         self.assertIn("port", [lane["id"] for lane in b["left"]])
+        self.assertEqual(self.steps_before, b["left"][[lane["id"] for lane in b["left"]].index("port")]["steps"])
         self.assertEqual(b["lanes"][0]["state"], "running")
 
     def test_past_the_line_on_the_week_a_night_starts_nothing(self):
@@ -1798,7 +1800,7 @@ class Night(unittest.TestCase):
         b = self.fixes()
         board.start_night(b, "fixes", "typo", self.UNTIL, self.AT)
         self.goal(b)["ready"] = ready()
-        for do in (lambda: board.start_run(b, "fixes", "the end", self.AT), lambda: board.hold(b, "fixes", True),
+        for do in (lambda: board.would(b, "fixes", "the end"), lambda: board.start_run(b, "fixes", "the end", self.AT), lambda: board.hold(b, "fixes", True),
                    lambda: board.start_night(b, "fixes", "port", self.UNTIL, self.AT)):
             with self.assertRaises(board.Refused) as e:
                 do()
@@ -1818,6 +1820,11 @@ class Night(unittest.TestCase):
         self.assertEqual(board.take_back(b, "fixes"), "The night of fixes is over: nothing more of it starts. What is under way goes on to where it stops for the person: lane %d." % number)
         self.assertNotIn("night", self.goal(b))
         self.assertTrue(board.by_night(b["lanes"][0]))
+        # Said again, or once the list was through: the same, for as long as one of its lanes is under way.
+        self.assertIn("goes on to where it stops for the person: lane %d." % number, board.take_back(b, "fixes"))
+        b["lanes"][0]["state"] = "ended"
+        with self.assertRaises(board.Refused):
+            board.take_back(b, "fixes")
 
     def test_what_a_night_in_the_file_may_say(self):
         for night, why in (({"lanes": [], "until": self.UNTIL, "since": self.AT}, "names no lane"), ({"lanes": ["typo"], "until": "7", "since": self.AT}, "must be a time"),

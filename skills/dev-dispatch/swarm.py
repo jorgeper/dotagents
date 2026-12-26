@@ -1223,8 +1223,7 @@ def for_a_night(b, goal, path=None):
     Refused for a goal that has an end: a swarm runs that one."""
     if board.is_run(goal):
         raise Refused(["a swarm runs the %s goal already" % goal["name"]])
-    if board.is_night(goal):
-        raise Refused(["the %s goal has a night already, until %s" % (goal["name"], goal["night"]["until"])])
+    board.no_night_yet(goal)
     if not is_bucket(text_of(goal, path)):
         raise Refused(["the %s goal is no goal without an end, as a fixes goal is: a night is for those. A swarm can run it: board.py would %s"
                        % (goal["name"], goal["name"])])
@@ -1258,6 +1257,10 @@ def tonight(name, *args):
     if takes[many:] or others:
         said.append("Not tonight:")
         said += ["  %s: %s" % (words(lane), why) for lane, why in [(lane, "it could, and is past the number") for lane in takes[many:]] + others]
+    runs = [other["name"] for other in b["goals"] if board.is_run(other)]
+    if takes and runs:
+        said.append("A swarm runs %s and has the same places: a night starts its lanes in what is free there, which may be none while lanes of that run wait for the person."
+                    % board._and(runs))
     if takes:
         said.append('On the person\'s yes, without the ones they struck: python swarm.py night %s "%s"' % (goal["name"], ", ".join(lane["id"] for lane in takes[:many])))
     return said

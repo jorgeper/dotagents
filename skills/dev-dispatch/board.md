@@ -102,7 +102,8 @@ What it holds, with one of each:
 {
   "dial": {"lanes": 3, "swarm": 2, "week": 70},
   "goals": [
-    {"name": "tofu", "issue": {"repo": "tofu", "number": 31}},
+    {"name": "tofu", "issue": {"repo": "tofu", "number": 31},
+     "night": {"lanes": ["typo"], "until": "2026-12-23 07:00", "since": "2026-12-22 21:50"}},
     {"name": "search", "issue": {"repo": "pasta", "number": 12},
      "ready": [{"line": "after", "holds": true, "says": "it says what you are after"},
                {"line": "done-when", "holds": true, "says": "4 lines, 3 an agent can check, 1 for your eyes"},
@@ -877,9 +878,11 @@ python <this folder>/board.py back fixes                      # the night is ove
 - **Its lanes take the swarm's places**, two at once when the person has not said, and none of the person's. **One that is
   `stopped` takes no place**, so the next one starts. It takes none in the morning either: five items that wait for
   the person hold up neither a run nor their own "go". `picked.by` is `night`.
-- **Its steps** are start → review → fix → stop for you, whatever they were before. No lane of a night lands, releases or installs.
+- **Its steps**, once it starts, are start → review → fix → stop for you, whatever they were before. One that is not started keeps its own. No lane of a night lands, releases or installs.
+- **Beside another goal's run** it shares the swarm's places, and the goals are filled in their order. A stopped lane of a run keeps
+  its place, so a run whose lanes all wait for the person leaves the night nothing: `tonight` says it.
 - **The line on the week and the 5-hour limit** hold as in a run ("The limits"), and the same program fills its places.
-- **It ends by itself** once its list has all started, or when its time is over: `fill` takes `night` off the goal, and what
+- **It ends by itself** once nothing of its list is left to start, or when its time is over: `fill` takes `night` off the goal, and what
   was not started is ordinary again. What is under way goes on to where it stops, and the program looks after it until then.
 - **An issue filed during the night** is an ordinary one, and so is every other lane of the goal: "go" starts them.
 

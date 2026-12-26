@@ -767,12 +767,19 @@ class Nights(InAWorld):
         self.assertTrue(said.endswith('python swarm.py night fixes "typo, port"'))
         self.assertIn('"typo, port, date"', swarm.tonight("fixes", self.body)[-1])
         self.assertEqual(self.board(), before)
+        self.assertNotIn("A swarm runs", said)
+        swarm.ready("search", str(self.goal_file()))
+        swarm.change("run", "search", "each item")
+        self.assertIn("A swarm runs search and has the same places", "\n".join(swarm.tonight("fixes", self.body)))
+
+    def goal_file(self):
+        (self.root / "goal.md").write_text(GOAL, encoding="utf-8")
+        return self.root / "goal.md"
 
     def test_a_goal_with_an_end_and_a_repo_nobody_tried_have_no_night(self):
         self.fixes()
-        (self.root / "goal.md").write_text(GOAL, encoding="utf-8")
         with self.assertRaises(swarm.Refused) as e:
-            swarm.tonight("search", str(self.root / "goal.md"))
+            swarm.tonight("search", str(self.goal_file()))
         self.assertIn("a night is for those", " ".join(e.exception.lines))
         text = (self.main / "AGENTS.md").read_text(encoding="utf-8")
         (self.main / "AGENTS.md").write_text(re.sub(r" ?Tried on [\d-]+\.", "", text), encoding="utf-8")

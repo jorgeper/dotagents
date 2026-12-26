@@ -182,7 +182,7 @@ goals     the goals that are now, in their order, as many as there are. Each:
   walked    true once the walkthrough of the run was started: all of its plan was done. Written by this
             script (fill), and taken off when a lane is taken in after it, so that another one follows.
   night     while a goal is run for one night, with no run beside it. Written by this script (night), and taken
-            off (fill) once every lane it names has started, or its time is over, or by back. It holds:
+            off (fill) once none of the lanes it names is left, or its time is over, or by back. It holds:
     lanes     the ids of the lanes it starts by itself, and of no other: the list the person said yes to.
     until     nothing of it starts from then on, in this machine's time: "2026-03-10 07:00".
     since     when it began.
@@ -1778,8 +1778,7 @@ def start_run(board, name, words, at):
     goal = _goal(board, name)
     stops, stops_at, included = read_run(board, goal, words)
     new = not is_run(goal)
-    if is_night(goal):
-        raise Refused(["the %s goal has a night, until %s: end that first (back)" % (goal["name"], goal["night"]["until"])])
+    no_night_yet(goal)
     if new:
         missing = open_lines(goal)
         if missing:
@@ -1831,14 +1830,19 @@ def not_tonight(board, lane):
     return why(board, lane)
 
 
+def no_night_yet(goal):
+    """Refuses a goal that has a night: that one is ended before another one or a run begins."""
+    if is_night(goal):
+        raise Refused(["the %s goal has a night already, until %s: end that first (back)" % (goal["name"], goal["night"]["until"])])
+
+
 def start_night(board, name, ids, until, at):
     """A goal is run for one night: the lanes named start by themselves until then, and each stops for the
     person. All of them, or nothing. Gives what to say of it."""
     goal = _goal(board, name)
     if is_run(goal):
         raise Refused(["a swarm runs the %s goal already: a night is for a goal that is manual" % goal["name"]])
-    if is_night(goal):
-        raise Refused(["the %s goal has a night already, until %s: end that first (back)" % (goal["name"], goal["night"]["until"])])
+    no_night_yet(goal)
     if not A_TIME.match(until) or until <= at:
         raise Refused(["%s is no time to come, like 2026-03-10 07:00" % until])
     words = [x for x in re.split(r"[\s,]+", ids.lower()) if x]
@@ -1850,16 +1854,14 @@ def start_night(board, name, ids, until, at):
     if wrong:
         raise Refused(["the night cannot take all of these:"] + ["  " + line for line in wrong])
     named = {lane["id"] for lane in lanes}
+    # Their steps are given when they start (fill): one that is not started stays as it was.
     goal["night"] = {"lanes": [lane["id"] for lane in board["left"] if lane["id"] in named], "until": until, "since": at}
-    for lane in lanes:
-        # Whatever its steps were, it stops before it lands.
-        lane["steps"] = [{"name": step} for step in EACH_ITEM]
     return "%s has a night, until %s: %s, each up to where it stops for the person." % (goal["name"], until, _and(goal["night"]["lanes"]))
 
 
 def end_nights(board, at):
-    """Each night that is over is taken off its goal, which is manual again: its time is over, or every lane it
-    names has started. Its lanes that are under way go on to where they stop. Gives what to say, a line each."""
+    """Each night that is over is taken off its goal, which is manual again: its time is over, or none of the lanes it
+    names is left. Its lanes that are under way go on to where they stop. Gives what to say, a line each."""
     said = []
     for goal in [goal for goal in board["goals"] if is_night(goal)]:
         rest = [lane["id"] for lane in board["left"] if lane["id"] in goal["night"]["lanes"]]
@@ -1867,7 +1869,7 @@ def end_nights(board, at):
             continue
         del goal["night"]
         said.append("The night of %s starts nothing more: %s." % (goal["name"], "its time is over. Not started, and ordinary again: %s" % _and(rest)
-                                                                   if rest else "all of its list has started"))
+                                                                   if rest else "nothing of its list is left to start"))
     return said
 
 
@@ -1915,9 +1917,10 @@ def came_in(board, lane):
 def take_back(board, name):
     """A goal that runs is manual again. Gives what to say of it: which lanes are to be told."""
     goal = _goal(board, name)
-    if is_night(goal):
-        del goal["night"]
-        there = [lane for lane in under_way(board) if lane.get("goal") == goal["name"] and by_night(lane)]
+    there = [lane for lane in under_way(board) if lane.get("goal") == goal["name"] and by_night(lane)]
+    # One whose list is through is off the goal already, and may have lanes at work: its end is said the same.
+    if is_night(goal) or (there and not is_run(goal)):
+        goal.pop("night", None)
         return "The night of %s is over: nothing more of it starts.%s" % (
             goal["name"], " What is under way goes on to where it stops for the person: %s." % _and("lane %d" % lane["number"] for lane in there) if there else "")
     if not is_run(goal):
@@ -1997,6 +2000,9 @@ def fill(board, at, week=None, settings=None):
     for lane in list(plan["auto"]):
         number = _lowest(taken)
         night = is_night(goal_of(board, lane))
+        if night:
+            # Whatever its steps were, it stops before it lands.
+            lane["steps"] = [{"name": step} for step in EACH_ITEM]
         _start(board, lane, number, ("a night on the %s goal" if night else "run the %s goal") % lane["goal"], at, by="night" if night else "run")
         new.append(number)
     for goal in walk_due(board)[:max(0, plan["free_swarm"] - len(new))]:
@@ -2031,6 +2037,7 @@ def would(board, name, words, week=None):
     """What a run of a goal would be, as lines: what is missing for one, its lanes in order, and the limits."""
     board = json.loads(json.dumps(board))
     goal = _goal(board, name)
+    no_night_yet(goal)
     stops, stops_at, included = read_run(board, goal, words) if words else (None, [], None)
     missing = open_lines(goal)
     lines = ["The %s goal, run by a swarm: %s, %s." % (
@@ -2039,7 +2046,6 @@ def would(board, name, words, week=None):
     lines.append("Ready: yes." if not missing else "Not ready. Open on its checklist:")
     lines += ["  " + line for line in missing]
     if not is_run(goal):
-        goal.pop("night", None)
         goal.update(run="swarm", stops=stops or STOPS[1], included=included or INCLUDED[0], since="now")
         if stops_at and goal["stops"] == STOPS[1]:
             goal["stops_at"] = stops_at

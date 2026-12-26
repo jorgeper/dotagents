@@ -25,11 +25,11 @@ runs it itself, by `dev-status`, `dev-setup` or `branch.md` of the `dev-goals` s
 does a cleanup with nothing named: each is opened by itself, with no lane, when the person asks for it.
 
 Open it as `releaser.md`, "Opening one", says: one in a repo at a time and not while an item lands there,
-whatever the chore of the other one, then opened, marked and checked as a releaser is. What is different:
+whatever the chore of the other one, then opened, marked and checked as a releaser is. What that part says first, that a goal on a branch
+of its own is not released, does not stop a landing: putting that branch on `main` is this runner's chore. What is different:
 
-- **The label** is `dev.run=<repo>/<the chore>`, with the chore as the table above calls it: `cleanup`, `setup`, `land-<goal>`, `drop-<goal>`, with a hyphen for each space
-  of the goal's name (`land-match-day`). That
-  word is what the reports begin with too, where `releaser.md` says `<the run>`.
+- **The label** is `dev.run=<repo>/<the chore>`, with the chore as the table above calls it: `cleanup`, `setup`, `land-<goal>`, `drop-<goal>`, with a
+  hyphen for each space of the goal's name (`land-match-day`). That word is what the reports begin with too, where `releaser.md` says `<the run>`.
 - **The tab** is called `Clean up pasta`, `Set up pasta`, `Put the “search” goal on main, pasta #12` or `Drop the branch of the “search”
   goal, pasta #12` (`SKILL.md`, "What a tab is called").
 - **The goal:** one that lands a goal or gives its branch up has `dev.goal=<repo>/<the goal's number>` too, and so has a setup that a goal's

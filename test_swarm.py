@@ -2083,6 +2083,18 @@ class LabelsAndNames(InAWorld):
         self.assertEqual(self.world.sessions["t41"]["labels"], {"dev.item": "almanac/14-by-hand", "dev.goal": "almanac/30", "dev.swarm": "fixes",
                                                                 "dev.planner": "t5", "dev.waits": "2"})
 
+    def test_a_lane_that_is_taken_out_of_every_goal_loses_the_labels_of_the_goal(self):
+        self.run_goal()
+        swarm.tick()
+        swarm.change("del", "lanes.1.goal")
+        with patch.object(swarm, "write_labels", wraps=swarm.write_labels) as wrote:
+            swarm.tick()
+            swarm.tick()
+        labels = self.world.sessions["t41"]["labels"]
+        self.assertEqual(("", ""), (labels.get("dev.goal", ""), labels.get("dev.swarm", "")))
+        self.assertEqual(labels["dev.item"], "almanac/14-box")
+        self.assertEqual([c for c in wrote.call_args_list if c[0][0] == "t41"][1:], [], "written once")
+
     def test_a_lane_that_waits_gets_its_labels_too_and_a_shell_gets_none(self):
         self.run_goal()
         swarm.tick()

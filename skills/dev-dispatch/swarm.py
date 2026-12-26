@@ -702,6 +702,8 @@ def labels_of(b, lane, slug):
     want = {"dev.walk": "%s/%s" % (lane["repo"], lane.get("goal", ""))} if walk else {"dev.item": "%s/%s" % (lane["repo"], slug)}
     if issue:
         want["dev.goal"] = "%s/%d" % (issue["repo"], issue["number"])
+    elif not lane.get("goal"):
+        want["dev.goal"] = ""        # taken out of every goal: an empty label is none
     want["dev.swarm"] = lane.get("goal", "")
     if b.get("planner"):
         want["dev.planner"] = b["planner"]
@@ -715,14 +717,14 @@ def write_labels(address, want):
 
 def keep_labels(b, lane, got, state):
     """Write the labels that the terminal of a lane's agent should have and does not: they were refused when it was
-    opened, say. The two that name the goal follow the lane when it moves to another. Any other that is there
+    opened, say. The two that name the goal follow the lane when it moves to another, or to none. Any other that is there
     stays as it is. Gives what to say."""
     has, key = got.get("labels"), lane["id"]
     has = has if isinstance(has, dict) else {}
     main = main_of(lane["repo"]) if "dev.item" not in has and not key.startswith(board.WALK) else ""
     held = worktree_of(main, lane) if main else None
     want = {k: v for k, v in labels_of(b, lane, held[1] if held else slug_of(lane)).items()
-            if not has.get(k) or (k in ("dev.goal", "dev.swarm") and has[k] != v)}
+            if (has.get(k) or "") != v and (k in ("dev.goal", "dev.swarm") or not has.get(k))}
     if not want or write_labels(lane["terminal"], want):
         state["labels"].pop(key, None)
         return []

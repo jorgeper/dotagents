@@ -1856,7 +1856,7 @@ class Commands(OnDisk):
         board.fill(b, "2026-12-25 09:01")
         lane = b["lanes"][0]
         lane.update(state="stopped", needs="its session stopped twice without a word", on_hold=True, terminal="t9")
-        self.assertIn("Lane 1 is off hold, and gets a new session", board.start_over(b, "1"))
+        self.assertIn("Lane 1 is off hold, and gets a new agent", board.start_over(b, "1"))
         self.assertNotIn("on_hold", lane)
         board.settle(b)
         self.assertEqual(board.check(b), [])

@@ -743,16 +743,16 @@ class Rounds(InAWorld):
         self.two_goals()
         swarm.tick()
         self.assertEqual(self.lane("box")["terminal"], "t41")
-        self.assertIn(("t41", ["dev.item=almanac/14-box", "dev.swarm=match day", "dev.planner=t5"]), self.world.labels)
+        self.assertIn(("t41", ["dev.item=almanac/14-box", "dev.goal=almanac/12", "dev.swarm=match day", "dev.planner=t5"]), self.world.labels)
         folder = self.root / "src" / "almanac-work" / "goal-match-day"
         self.assertEqual(swarm.branches.base(str(self.root / "src" / "almanac-work" / "14-box")), "goal/match-day")
         self.land("box", 14, folder)
         swarm.tick()
         walk = self.lane("walk-match-day")
         tab = [tab for tab in self.world.opened if tab["terminal"] == walk["terminal"]][0]
-        self.assertEqual(tab["--name"], "walk-match-day")
+        self.assertEqual(tab["--name"], "Walk through the \u201cmatch day\u201d goal, almanac #12")
         self.assertIn("You are the walkthrough of the match day goal, issue #12 of almanac", tab["--task"])
-        self.assertIn((walk["terminal"], ["dev.walk=almanac/match day", "dev.swarm=match day", "dev.planner=t5"]), self.world.labels)
+        self.assertIn((walk["terminal"], ["dev.walk=almanac/match day", "dev.goal=almanac/12", "dev.swarm=match day", "dev.planner=t5"]), self.world.labels)
         # Its session closes its tab once it is answered: the lane is known as a walkthrough's by its id.
         self.world.sessions.pop(walk["terminal"])
         swarm.tick()
@@ -1441,6 +1441,21 @@ class OnlyOnce(InAWorld):
         swarm.tick(now=1060)
         self.assertEqual((self.tabs().count("14-box"), self.live(), self.lane("box")["terminal"]), (1, ["t41"], "t41"))
         self.assertTrue(all(step["given"] for step in self.lane("box")["steps"]))
+
+    def test_a_session_whose_opening_was_cut_off_is_known_by_its_first_message(self):
+        said = "Work on the item 'box', as the dev-start skill says. More of it."
+        shell = {"argv": ["powershell.exe", "-Command", "& 'claude' '%s'" % said.replace("'", "''")], "foreground": {"argv": ["powershell.exe"]}}
+        for got, want in ((shell, True), ({"foreground": {"argv": ["claude", said]}}, True), ({"foreground": {"argv": ["claude", said[:30]]}}, True),
+                          ({"foreground": {"argv": ["claude", "You are a reviewer"]}}, False), ({"foreground": None}, False), ({"argv": [""]}, False)):
+            self.assertEqual(swarm.was_given(got, said), want, str(got))
+        # Another session in the same folder is not taken for it, whatever its tab is called.
+        folder = swarm.slash(str(self.main))
+        self.world.session("t33", cwd=folder, argv=["claude", "Something else"])
+        opened = {"folder": folder, "task": said, "there": ["t32"], "slug": "14-box"}
+        self.world.session("t32", cwd=folder, argv=["claude", said])
+        self.assertEqual(swarm.tab_since(opened), "")
+        self.world.session("t34", cwd=folder, argv=["claude", said])
+        self.assertEqual(swarm.tab_since(opened), "t34")
 
     def test_a_tab_that_opened_though_the_answer_came_late(self):
         self.run_goal()

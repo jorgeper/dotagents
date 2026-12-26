@@ -642,7 +642,7 @@ def let_go(address, got, lane, slug):
     mine = "%s/%s" % (lane["repo"], slug)
     others = [x for x in str((got.get("labels") or {}).get("dev.items") or "").split(",") if x.strip() and x.strip() != mine]
     status, text = run(["hc", "label", address, "dev.item=", "dev.items=" + ",".join(others), "dev.walk=", "dev.swarm=", "dev.planner=",
-                        "dev.waits=", "%s=%s" % (WAS, mine)] + ([] if others else ["dev.goal="]))
+                        "dev.waits=", "dev.goal=", "%s=%s" % (WAS, mine)])
     if status != 0:
         raise NotKnown("the labels of %s could not be taken off: %s" % (address, last_line(text)))
 

@@ -387,8 +387,10 @@ gh issue create ... --parent <the goal's url>
 
 - **An issue that is worked on moves to another goal**, or comes under one, or is taken out: its agents' label moves with it, where there is an
   `hc`. They are the terminals whose `dev.item`, `dev.items`, `dev.review` or `dev.try` names its worktree (`hc ls`, then `hc get <t> --json`):
-  `hc label <t> dev.goal=<the goal's repo>/<its number>`, or `dev.goal=` for none. For a lane of the planner's board its `goal` is
-  changed there too, by the planner.
+  `hc label <t> dev.goal=<the goal's repo>/<its number>`, or `dev.goal=` for none. **Where there is a planner, tell it first**, since the
+  program of a run writes the label by the board, and would put the old goal back: `hc send <planner> "<repo> <n> is under the <name>
+  goal now, <repo>/<the goal's number>: change the goal of its lane"`, or `"<repo> <n> is under no goal now: ..."`. The planner itself
+  changes the lane's `goal` in its file, then the labels.
 - **The goal is not now:** the line says so too ("Filed under the street fixes goal `street #30`, which is
   later.").
 - **The goal has a plan:** the issue joins it (`plan.md`, "An issue that comes later").

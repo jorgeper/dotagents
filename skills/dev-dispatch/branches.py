@@ -1012,12 +1012,13 @@ def main(argv):
         if cmd in ("where", "under"):
             if not all(n.lstrip("#").isdigit() for n in args[1:]):
                 raise Refused(["say the issues by their numbers"])
+            issues = [int(n.lstrip("#")) for n in args[1:]]
             if cmd == "under":
-                goal = under(repo, [int(n.lstrip("#")) for n in args[1:]])
+                goal = under(repo, issues)
                 if goal:
                     out(goal)
                 return 0
-            goal = goal_of_all(repo, [int(n.lstrip("#")) for n in args[1:]])
+            goal = goal_of_all(repo, issues)
             out(branch_name(goal) if goal else MAIN)
             return 0
         if cmd == "goal":

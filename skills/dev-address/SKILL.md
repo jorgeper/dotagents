@@ -136,7 +136,7 @@ the lane.
    (they never saw the numbers of a try), and what the checks showed. This session does
    not use the fixes to prove them (`dev-prove`): where one changed more than words, say in one plain
    sentence that nobody has used the item since. Then end in the form the global rules give,
-   with two of: "review it again", "have a session try it", "it is done". "Have a session try it" is the
+   with two of: "review it again", "have an agent try it", "it is done". "Have an agent try it" is the
    first, and the one recommended, when `dev-prove` has it so ("What the item's own session does").
    In a lane the person picked that names the next step, go on to that step in place of these
    options, unless a finding is `open` (`dispatched.md` in the `dev-dispatch` skill's folder, "A lane").

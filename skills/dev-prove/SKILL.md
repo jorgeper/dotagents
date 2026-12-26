@@ -1,6 +1,6 @@
 ---
 name: dev-prove
-description: Use in a repo set up for the dev skills when the person asks for an item to be used by a session that did not build it ("have a session try it", "have another session try it", "try it with a tester", "prove it", "show me it works") or asks whether it was used ("did anyone use it"), when a session has built an item and is about to give it back or to go on in a lane, and by a tester itself. Says who uses an item, which is never the session that built it, and when, what the item's own session does in its place, and how a tester uses it, the way the person would, without touching what the person uses, with what it saw written on the item's issue as one comment headed "Tried by another session". Not for the person's own try on this machine ("try it" is dev-install), and not for reading the code (dev-review).
+description: Use in a repo set up for the dev skills when the person asks for an item to be used by a session that did not build it ("have a session try it", "have an agent try it", "have another session try it", "try it with a tester", "prove it", "show me it works") or asks whether it was used ("did anyone use it"), when a session has built an item and is about to give it back or to go on in a lane, and by a tester itself. Says who uses an item, which is never the session that built it, and when, what the item's own session does in its place, and how a tester uses it, the way the person would, without touching what the person uses, with what it saw written on the item's issue as one comment headed "Tried by another session". Not for the person's own try on this machine ("try it" is dev-install), and not for reading the code (dev-review).
 ---
 
 # Showing that an item works
@@ -78,9 +78,9 @@ When it has built the item, and again when it has fixed what a review or a teste
    changed: "You tried the search, and no agent has." Of a change nothing can use: "There is nothing
    in it to use: the checks pass."
 4. **It offers the tester**, among the options that answer ends with (`dev-start`, "Starting", step 7):
-   "have a session try it", with what that does. Two options are shown at most, the likelier first:
+   "have an agent try it", with what that does. Two options are shown at most, the likelier first:
 
-   | The item | "Have a session try it" is |
+   | The item | "Have an agent try it" is |
    |---|---|
       | is a wording fix, a change only tests can see, or light work | not offered |
    | has a tester's comment of this commit | not offered |

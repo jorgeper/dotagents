@@ -17,8 +17,6 @@ An item's own session never uses what it built to prove it (`dev-prove`): it wou
 of the issue work. A session that has only the issue tries what was asked for. An item has one second
 session at a time, and never a third: no reviewer is opened beside a tester.
 
-"An agent" for "a session" in what the person says is the same ("have an agent try it").
-
 It is asked for by name. "Review it" and "review it again" alone are still the review in the session
 that was asked, and "try it" alone is the person's own try on this machine (`dev-start`, "While working on it").
 
@@ -31,7 +29,7 @@ The first part is for the session that opens one. The rest is for the reviewer o
 | "review it with codex", "review 22 with copilot" | a reviewer on that harness |
 | "review it with opus", "review it at high effort" | a reviewer in Claude Code, with that model or effort |
 | "have another session review it", "a review by another session" | a reviewer on the harness this session runs in |
-| "have a session try it", "have another session try it", "try it with a tester", "prove it", "show me it works" | a tester on the harness this session runs in |
+| "have a session try it", "have an agent try it", "have another session try it", "try it with a tester", "prove it", "show me it works" | a tester on the harness this session runs in |
 | "have a session try it with codex", "try it with a tester on opus" | a tester on that harness, or with that model |
 | a lane's step "try by another" | a tester, opened by the item's session when the step is due |
 | a lane's step "review by another", or "review with codex" | a reviewer that uses the item first, opened by the item's session when the step is due |

@@ -136,7 +136,8 @@ SECOND = ("dev.review", "dev.try")
 WAS = "dev.was"
 # After how many rounds of labels that could not be written the planner is told, and how long the words in the
 # name of a tab may be.
-UNLABELLED, FEW = 3, 40
+LABEL_ROUNDS = 3
+TITLE_LENGTH = 40
 MARK = re.compile(r"<!--\s*dev-interview\b([^>]*?)-->")
 
 
@@ -677,8 +678,8 @@ def few(words):
     """A title as it stands in the name of a tab: in typographic quotes, since Windows PowerShell loses the plain
     ones on their way to a program, and cut between two words where it is long."""
     words = " ".join(re.sub("[\"\u201c\u201d]", "", words).split())
-    if len(words) > FEW:
-        words = (words[:FEW].rsplit(" ", 1)[0] if " " in words[:FEW] else words[:FEW]).rstrip(" ,;:.-") + "\u2026"
+    if len(words) > TITLE_LENGTH:
+        words = (words[:TITLE_LENGTH].rsplit(" ", 1)[0] if " " in words[:TITLE_LENGTH] else words[:TITLE_LENGTH]).rstrip(" ,;:.-") + "\u2026"
     return "\u201c%s\u201d" % words
 
 
@@ -726,9 +727,9 @@ def keep_labels(b, lane, got, state):
         state["labels"].pop(key, None)
         return []
     state["labels"][key] = state["labels"].get(key, 0) + 1
-    if state["labels"][key] != UNLABELLED:
+    if state["labels"][key] != LABEL_ROUNDS:
         return []
-    why = "the labels of its agent, in %s, could not be written for %d rounds (%s)" % (lane["terminal"], UNLABELLED, ", ".join(want))
+    why = "the labels of its agent, in %s, could not be written for %d rounds (%s)" % (lane["terminal"], LABEL_ROUNDS, ", ".join(want))
     tell(b, "%s: %s. The list may not show it under its item or its goal. It is tried again at each round." % (name_of(lane), why))
     return ["%s: %s. It is tried again at each round." % (name_of(lane, True), why)]
 

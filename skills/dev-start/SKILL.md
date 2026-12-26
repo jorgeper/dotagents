@@ -125,8 +125,8 @@ item lands.
    When the item is built, run the checks. This session does not use the item to prove it (`dev-prove`,
    "What the item's own session does"): say in one plain sentence that the checks pass and that nobody
    has used the item yet. Then end in the form the global rules give. The
-   options: "have a session try it", "try it", "review it", "it is done", two of them at most, the likelier first.
-   "Have a session try it" opens a tester: a session that did not build the item uses it, with its issue
+   options: "have an agent try it", "try it", "review it", "it is done", two of them at most, the likelier first.
+   "Have an agent try it" opens a tester: a session that did not build the item uses it, with its issue
    alone to go by, in a copy of its own where nothing the person uses is touched, and writes what it saw
    on the issue. It is the first option, and the one recommended, when the item changes what the person
    sees or does and nobody has used it, the person neither. It is not offered for a wording fix, a change only tests can see

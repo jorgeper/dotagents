@@ -275,6 +275,8 @@ is set. Anywhere else, or when `hc` fails, go on without it. Either way say noth
 ```sh
 hc get "$HC_TERMINAL_ID" --json                       # labels: dev.items, what it holds
 hc label "$HC_TERMINAL_ID" dev.items=<the others>     # the ones that are left, apart by commas
+python <the dev-dispatch skill's folder>/branches.py under <main> <n>    # the goal of each that is left, in turn, until one has one
+hc label "$HC_TERMINAL_ID" dev.goal=<what it printed>                    # it may have been the goal of the item that landed. None has one: dev.goal=
 hc label "$HC_TERMINAL_ID" dev.items= dev.goal=       # when none is left: removes the labels. A dispatched session keeps dev.goal
 ```
 

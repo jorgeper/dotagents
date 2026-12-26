@@ -111,5 +111,14 @@ out="$(run)"
 case "$out" in *"Sessions that are open"*) fail "an install that changed nothing told sessions to read again" ;; esac
 is "$(cat "$STATE/reread")" "" "the record of what to read again, after an install that changed nothing"
 
+# A release that its own older script installs, one that knows nothing of that record, does not leave the
+# names of the install before it there. Its plan leaves the record as it is.
+printf 'the rules\nfrom-the-install-before\n' > "$STATE/reread"
+run --release 0.1.0 --plan >/dev/null
+has "$(cat "$STATE/reread")" "from-the-install-before" "the record of what to read again, after a plan"
+run --release 0.1.0 >/dev/null
+is "$(rules)" "rules 1" "a release by number, after a checkout"
+case "$(cat "$STATE/reread")" in *from-the-install-before*) fail "an older release left the record of what to read again as the install before wrote it" ;; esac
+
 is "$(status --main --release)" 64 "two sources at once"
 echo "install.sh: all passed"

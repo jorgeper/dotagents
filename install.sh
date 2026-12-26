@@ -228,6 +228,9 @@ if [ -n "$TREE" ]; then
     if [ "$S_SOURCE" = checkout ]; then label="$S_COMMIT"; fi
     words=yes   # a script from before DOTAGENTS_WHAT calls everything "the release <label>"
     grep -q DOTAGENTS_WHAT "$TMP/install.sh" || words=no
+    # What the install before this one changed under the open sessions says nothing of this one. The script
+    # that takes over writes that anew, and one from before that record would leave the old names there.
+    if [ "$MODE" != check ]; then mkdir -p "$STATE"; : > "$STATE/reread"; fi
     rc=0
     DOTAGENTS_ROOT="$ROOT" DOTAGENTS_RELEASE="$label" DOTAGENTS_WHAT="$what" DOTAGENTS_RECORD=caller \
       bash "$TMP/install.sh" $flag || rc=$?

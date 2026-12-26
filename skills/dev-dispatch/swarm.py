@@ -35,7 +35,12 @@ looked at again at the next round. A session is gone only when the terminal app 
 
 The planner's file says what was done: a lane's state, its terminal, how often it was started over. What the
 program has to remember besides, how long a session has been silent say, is in a file of its own beside
-it, swarm.json. The planner is sent one line when a lane stopped for the person, and for nothing else.
+it, swarm.json. The planner is sent one line when a lane stopped for the person, and when the program itself
+is in the way: a session is open that the file does not name, the settings cannot be read. For nothing else.
+
+A round decides from what it read, and the planner writes its file too. So each change of a lane is made
+only if the lane is as the round saw it (board.py set --if): one that was changed in between is left as it
+was written, and is looked at again at the next round.
 
 The files are $DEV_BOARD and $DEV_SWARM when those are set, for a try that must not touch the real ones.
 
@@ -56,6 +61,7 @@ import board  # noqa: E402
 
 models = board.models
 Refused = board.Refused
+Moved = board.Moved
 
 # How long a session may be silent before it is told to go on, and how long a round may take before
 # another one takes its place, in seconds.
@@ -86,9 +92,10 @@ IN_WORDS = {"start": "build it", "build": "build it", "review": "review it", "fi
             "try by another": "have another session try it", "land": "land it"}
 STOP = "stop for you"
 # What the program's own file keeps of each lane, by the lane's id: since when its session is silent, the
-# first message it was sent, that it was told to go on, when it was last told so at its limit, and why
-# nothing could be read of it.
-OF_A_LANE = ("quiet", "sent", "nudged", "limit", "unknown")
+# first message it was sent, which session was told to go on, when it was last told so at its limit, why
+# nothing could be read of it, where its session stood when the program stopped the lane, and a session
+# that was opened for it and that the planner's file does not name yet.
+OF_A_LANE = ("quiet", "sent", "nudged", "limit", "unknown", "stopped", "opened")
 # The labels of an item's second session: a reviewer's, and a tester's (reviewer.md).
 SECOND = ("dev.review", "dev.try")
 MARK = re.compile(r"<!--\s*dev-interview\b([^>]*?)-->")
@@ -599,7 +606,7 @@ def remembered():
     if not isinstance(got, dict):
         raise Refused(["%s is not what the program wrote: %s" % (path, got if isinstance(got, ValueError) else "it holds no object"),
                        "Take the file away, and the program starts from nothing: what it had told a session is forgotten"])
-    for key in ("told",) + OF_A_LANE:
+    for key in ("told", "noted") + OF_A_LANE:
         if not isinstance(got.get(key), dict):
             got[key] = {}
     return got
@@ -628,7 +635,8 @@ def read_board():
 
 def change(*argv):
     """One change of the planner's file, through its script, which checks it. The planner stays the one
-    the file names. Gives what the script said; refused, it raises."""
+    the file names. Gives what the script said. Refused, it raises Refused, and Moved when the change was to
+    depend on something that is not so any more (set --if): the file is as it was then too."""
     said = []
 
     class Sink(object):
@@ -648,13 +656,42 @@ def change(*argv):
         else:
             os.environ["DEV_BOARD_KEEPS_PLANNER"] = was
     text = "".join(said)
+    if status == 3:
+        raise Moved([line.strip() for line in text.strip().splitlines()[1:]] or ["the file is not as it was seen"])
     if status != 0:
         raise Refused(text.strip().splitlines())
     return text
 
 
+def as_seen(lane):
+    """What makes a change of a lane depend on what the round saw of it (set --if): it is the same lane, in
+    the same state, with the same session, and it needs the same. A round decides from what it read, and
+    the planner writes the file too: a lane that was changed in between is left as it was written."""
+    said = []
+    for field in ("id", "state", "terminal", "needs"):
+        said += ["--if", "lanes.%d.%s=%s" % (lane["number"], field, "=%s" % lane[field] if field in lane else "")]
+    return said
+
+
+def write(lane, *sets, **more):
+    """One change of a lane, made only if the lane is as the round saw it. `sets`: its fields, each
+    followed by its value. `away`: the fields that are taken away, in the same change."""
+    argv = as_seen(lane)
+    for field in more.get("away", ()):
+        argv += ["--del", "lanes.%d.%s" % (lane["number"], field)]
+    for field, value in zip(sets[0::2], sets[1::2]):
+        argv += ["lanes.%d.%s" % (lane["number"], field), value]
+    return change("set", *argv)
+
+
 def stop(lane, needs):
-    change("set", "lanes.%d.state" % lane["number"], "stopped", "lanes.%d.needs" % lane["number"], "=" + needs)
+    write(lane, "state", "stopped", "needs", "=" + needs)
+
+
+def forget(state, key):
+    """Nothing is kept of a lane any more: it ended, or it has another session."""
+    for part in OF_A_LANE:
+        state[part].pop(key, None)
 
 
 def name_of(lane, first=False):
@@ -665,37 +702,55 @@ def name_of(lane, first=False):
 # ---- a round ----
 
 def look(b, lane, state, now):
-    """One lane that a run started and that has a session: what became of it. Gives what to say, a line or none."""
+    """One lane that a run started and that has a session: what became of it. Gives what to say, a line or
+    none. NotKnown when what became of it could not be read, and Moved when the lane was changed since the
+    round read the file: nothing is written of it then."""
     key, address = lane["id"], lane["terminal"]
     walk = lane["id"].startswith(board.WALK)
     main = main_of(lane["repo"])
     if not walk and main and landed(main, lane):
-        steps = [dict(step, done=True) for step in lane["steps"]]
-        change("set", "lanes.%d.steps" % lane["number"], json.dumps(steps), "lanes.%d.state" % lane["number"], "ended")
-        for part in OF_A_LANE:
-            state[part].pop(key, None)
+        done = []
+        for i, step in enumerate(lane["steps"]):
+            done += [] if step.get("done") else ["steps.%d.done" % i, "true"]
+        write(lane, *(done + ["state", "ended"]))
+        forget(state, key)
         return ["%s landed." % name_of(lane, True)]
     got = session(address)
     how = how_it_is(got)
-    again = lane.get("again", 0)
+    ours = lane["state"] == "stopped" and lane.get("needs") in OURS
+    if walk and how == "gone" and (lane["state"] == "running" or ours):
+        # A walkthrough closes its own tab once it has the person's answer (walkthrough.md): that is its
+        # end, and no session that ended without a word. It is never started over.
+        write(lane, "state", "ended")
+        forget(state, key)
+        return ["%s ended: its session closed its tab. It is not started over." % name_of(lane, True)]
+    said = []
+    # Where its session stands: a lane that the program stopped runs again once this has moved.
+    at = {"terminal": address, "turn": (got or {}).get("turn")}
+    if ours and how in ("waits", "blocked", "silent") and state["stopped"].setdefault(key, at) != at:
+        # Its session went on and ended its turn again between two rounds, so no round saw it at work.
+        write(lane, "state", "running")
+        state["stopped"].pop(key, None)
+        lane = {k: v for k, v in dict(lane, state="running").items() if k != "needs"}
+        said.append("%s runs again: its session went on since the lane stopped." % name_of(lane, True))
     if how == "shell":
         # Its tab is there and its session is not: a restart brought the tab back as a shell. Nothing is
         # sent there, where a shell would take the words for a command, and no second session is opened,
         # since the first can be opened again in its own tab with its conversation: that is the planner's.
         state["limit"].pop(key, None)
         if lane["state"] != "running":
-            return []
+            return said
         if now - state["quiet"].setdefault(key, now) < QUIET:
-            return []
+            return said
         state["quiet"].pop(key, None)
         stop(lane, SHELL)
         tell(b, "%s stopped: its session is not in its tab any more, and %s has a shell in front. Nothing was sent there. After a restart, after.py of dev-restart has the line that opens it again." % (name_of(lane), address))
-        return ["%s stopped: its session is not in its tab any more, and a shell is in front there." % name_of(lane, True)]
+        return said + ["%s stopped: its session is not in its tab any more, and a shell is in front there." % name_of(lane, True)]
     if how != "silent":
         state["quiet"].pop(key, None)
         state["limit"].pop(key, None)
     if how == "working":
-        said = []
+        state["stopped"].pop(key, None)
         sent = state["sent"].pop(key, None)
         argv = ((got.get("foreground") or {}).get("argv") or []) if sent else []
         if sent and len(argv) > 1 and sent not in argv and any(str(part) and sent.startswith(str(part)) for part in argv[1:]):
@@ -704,54 +759,58 @@ def look(b, lane, state, now):
         first = lane["steps"][0]
         sets = []
         if first["name"] in ("start", "build") and not first.get("done"):
-            sets += ["lanes.%d.steps.0.done" % lane["number"], "true"]
-        if lane["state"] == "stopped" and lane.get("needs") in OURS:
-            sets += ["lanes.%d.state" % lane["number"], "running"]
+            sets += ["steps.0.done", "true"]
+        if ours:
+            sets += ["state", "running"]
         if sets:
-            change("set", *sets)
+            write(lane, *sets)
         return said
     if lane["state"] != "running":
-        return []
+        return said
     if how == "waits":
         stop(lane, WALKED if walk else WAITS)
+        state["stopped"][key] = at
         tell(b, "%s stopped for the person: its session waits for them, in %s." % (name_of(lane), address))
-        return ["%s stopped for the person: its session waits for them." % name_of(lane, True)]
+        return said + ["%s stopped for the person: its session waits for them." % name_of(lane, True)]
     if how == "blocked":
         stop(lane, ASKS)
+        state["stopped"][key] = at
         tell(b, "%s stopped: its session waits at a question of its harness, in %s." % (name_of(lane), address))
-        return ["%s stopped: its session waits at a question of its harness." % name_of(lane, True)]
+        return said + ["%s stopped: its session waits at a question of its harness." % name_of(lane, True)]
     if how == "silent":
         if reviewed(lane):
             state["quiet"].pop(key, None)
-            return []
+            return said
         since = state["quiet"].setdefault(key, now)
         if now - since < QUIET:
-            return []
+            return said
         if at_its_limit(address):
             # Nobody's fault, and it may strike several times in a long run: not counted.
             last = state["limit"].get(key)
             if last is not None and now - last < LIMIT_EVERY:
-                return []
+                return said
             state["limit"][key] = now
             run(["hc", "send", address, go_on(b, lane)])
-            return [] if last is not None else ["%s is at the 5-hour limit: it is told to go on every %d minutes, until it works again."
-                                                % (name_of(lane, True), LIMIT_EVERY // 60)]
+            return said if last is not None else said + ["%s is at the 5-hour limit: it is told to go on every %d minutes, until it works again."
+                                                         % (name_of(lane, True), LIMIT_EVERY // 60)]
         state["quiet"].pop(key, None)
-        if state["nudged"].get(key):
+        # Told once is said of the session, not of the lane: one that was started over has another.
+        if state["nudged"].get(key) == address:
             stop(lane, TWICE)
             tell(b, "%s stopped for the person: its session stopped twice without a word, in %s." % (name_of(lane), address))
-            return ["%s stopped for the person: its session stopped twice without a word." % name_of(lane, True)]
-        state["nudged"][key] = 1
+            return said + ["%s stopped for the person: its session stopped twice without a word." % name_of(lane, True)]
+        state["nudged"][key] = address
         run(["hc", "send", address, go_on(b, lane)])
-        return ["%s was silent for %d minutes, and was told to go on." % (name_of(lane, True), QUIET // 60)]
+        return said + ["%s was silent for %d minutes, and was told to go on." % (name_of(lane, True), QUIET // 60)]
     # Gone: its program ended, or its terminal is no more.
-    if again:
+    if lane.get("again", 0):
         stop(lane, ENDED)
         tell(b, "%s stopped for the person: its session ended twice without a word." % name_of(lane))
-        return ["%s stopped for the person: its session ended twice without a word." % name_of(lane, True)]
-    change("set", "lanes.%d.again" % lane["number"], "1")
-    change("del", "lanes.%d.terminal" % lane["number"])
-    return ["The session of %s ended without a word: it is started over, once." % name_of(lane)]
+        return said + ["%s stopped for the person: its session ended twice without a word." % name_of(lane, True)]
+    # One change: counted and without its session, or neither.
+    write(lane, "again", "1", away=("terminal",))
+    forget(state, key)
+    return said + ["The session of %s ended without a word: it is started over, once." % name_of(lane)]
 
 
 def open_lane(b, lane, state, settings):
@@ -764,6 +823,18 @@ def open_lane(b, lane, state, settings):
             tell(b, "%s is due, and the run includes it: run its steps as board.md says." % name_of(lane))
             return ["%s is due: the planner was told, since a release or an install is the planner's to open." % name_of(lane, True)]
         return []
+    given = []
+    for i, step in enumerate(lane["steps"]):
+        given += [] if step.get("given") else ["steps.%d.given" % i, "true"]
+    before = state["opened"].get(lane["id"])
+    if before:
+        # A session was opened for it in an earlier round, and the file could not be written then.
+        if how_it_is(session(before["terminal"])) != "gone":
+            write(lane, *(["terminal", "=" + before["terminal"]] + given))
+            state["opened"].pop(lane["id"], None)
+            state["sent"][lane["id"]] = before["task"]
+            return ["%s has the session that was opened for it before, in %s." % (name_of(lane, True), before["terminal"])]
+        state["opened"].pop(lane["id"], None)
     walk = lane["id"].startswith(board.WALK)
     main = main_of(lane["repo"])
     if not main:
@@ -772,6 +843,14 @@ def open_lane(b, lane, state, settings):
     if not set_up(main):
         stop(lane, "its repo, %s, is not set up for the dev skills" % lane["repo"])
         return ["%s stopped: its repo is not set up for the dev skills." % name_of(lane, True)]
+    if "runs" not in lane:
+        lane = dict(lane, runs=board.by_rule(settings, lane))
+    try:
+        argv = models.opened_on(settings, lane["runs"])
+    except models.Refused as e:
+        why = (str(e).strip().splitlines() or ["what it runs on cannot be opened"])[0][:200]
+        stop(lane, why)
+        return ["%s stopped: %s." % (name_of(lane, True), why)]
     new = False
     if walk:
         folder, slug = slash(main), lane["id"]
@@ -787,9 +866,6 @@ def open_lane(b, lane, state, settings):
                 stop(lane, "its worktree could not be made: %s" % (text.strip().splitlines() or ["git said nothing"])[-1][:200])
                 return ["%s stopped: its worktree could not be made." % name_of(lane, True)]
             new = True
-    if "runs" not in lane:
-        lane = dict(lane, runs=board.by_rule(settings, lane))
-    argv = models.opened_on(settings, lane["runs"])
     task = first_message(b, lane, folder, slug, new, over)
     try:
         address = open_tab(slug, lane["repo"], folder, argv, task)
@@ -799,8 +875,18 @@ def open_lane(b, lane, state, settings):
     labels = ["dev.walk=%s/%s" % (lane["repo"], lane.get("goal", ""))] if walk else ["dev.item=%s/%s" % (lane["repo"], slug)]
     labels += ["dev.swarm=%s" % lane.get("goal", "")] + (["dev.planner=%s" % b["planner"]] if b.get("planner") else [])
     run(["hc", "label", address] + labels)
-    steps = [dict(step, given=True) for step in lane["steps"]]
-    change("set", "lanes.%d.terminal" % lane["number"], "=" + address, "lanes.%d.steps" % lane["number"], json.dumps(steps))
+    try:
+        write(lane, *(["terminal", "=" + address] + given))
+    except (Refused, Moved) as e:
+        # The session is there, and the file does not say so: it is kept here, so that the next round
+        # writes it and does not open a second one.
+        state["opened"][lane["id"]] = {"terminal": address, "task": task}
+        why = "a session was opened for %s, in %s, and the planner's file does not say so yet (%s)" % (name_of(lane), address, e.lines[0].strip())
+        tell(b, why + ". The next round writes it, if the lane still has no session then: else nobody holds that tab.")
+        if isinstance(e, Refused):
+            raise Refused([why] + e.lines)
+        return ["%s got a session in %s, and was changed meanwhile: it is written at the next round, if the lane has no session then." % (name_of(lane, True), address)]
+    forget(state, lane["id"])
     state["sent"][lane["id"]] = task
     return ["%s %s, in %s: %s." % (name_of(lane, True), "was started over" if over else "started by itself", address,
                                    " → ".join(step["name"] for step in lane["steps"]))]
@@ -845,16 +931,19 @@ def about(lane):
     return dict({"lane": lane["number"]}, **({"issues": lane["issues"]} if lane["issues"] else {"holds": lane["title"]}))
 
 
-def note_same_files(b):
-    """Say once, on both lanes, that a lane of a run and work of the person's change the same file."""
+def note_same_files(b, state):
+    """Say once, on both lanes, that a lane of a run and work of the person's change the same file. That it
+    was said is kept in the program's own file: the planner takes a note out once it was told."""
     said = []
     for lane, other, theirs, files in same_files(b):
         key = "same-%s-%s" % (lane["id"], re.sub(r"[^a-z0-9-]+", "-", other.lower()).strip("-"))
-        if any(note.get("id") == key for note in b.get("notes", [])):
+        if state["noted"].get(key) or any(note.get("id") == key for note in b.get("notes", [])):
+            state["noted"][key] = lane["id"]
             continue
         what = "%s%s" % (files[0], " and %d more" % (len(files) - 1) if len(files) > 1 else "")
         text = "It changes %s, and so does %s, which no run started. Whichever lands second takes the other in, and the person's work wins." % (what, other)
         change("add", "notes", json.dumps(dict(about(lane), id=key, text=text)))
+        state["noted"][key] = lane["id"]
         if theirs:
             change("add", "notes", json.dumps(dict(about(theirs), id=key + "-too",
                                                    text="It changes %s, and so does %s, a lane of a run. The run's lane takes this one in." % (what, name_of(lane)))))
@@ -864,13 +953,22 @@ def note_same_files(b):
     return said
 
 
-def not_known(state, lane, why):
-    """A lane of which something could not be read this round: nothing is written and nothing is sent. Said
-    once, for as long as it lasts."""
-    if state["unknown"].get(lane["id"]):
-        return []
-    state["unknown"][lane["id"]] = str(why)
-    return ["%s is left as it is: %s. It is looked at again at each round." % (name_of(lane, True), why)]
+def one(do, b, lane, state, *more):
+    """One lane of a round: what there is to say of it. A lane of which something could not be read, or
+    that was changed since the round read the file, is left as it is: nothing is written and nothing is
+    sent. The first is said once, for as long as it lasts."""
+    try:
+        said = do(b, lane, state, *more)
+    except NotKnown as e:
+        if state["unknown"].get(lane["id"]):
+            return []
+        state["unknown"][lane["id"]] = str(e)
+        return ["%s is left as it is: %s. It is looked at again at each round." % (name_of(lane, True), e)]
+    except Moved as e:
+        return ["%s was changed while the round looked at it (%s): it is left as it was written, and looked at again at the next round."
+                % (name_of(lane, True), e.lines[0])]
+    state["unknown"].pop(lane["id"], None)
+    return said
 
 
 def round_lock():
@@ -889,8 +987,12 @@ def round_lock():
         return ""
 
 
-def tick(now=None):
-    """One round. Gives (what to say, whether a goal is run by a swarm or a lane of one is under way)."""
+def tick(now=None, beat=None):
+    """One round. Gives (what to say, whether a goal is run by a swarm or a lane of one is under way).
+
+    What the round saw is written down however it ends: one that is refused after it looked at the lanes
+    still knows at the next round since when a session is silent. `beat`: what the program does before
+    each lane, given what is remembered: it says there that it is still at work."""
     now = time.time() if now is None else now
     b = read_board()
     theirs = [lane for lane in board.under_way(b) if board.by_run(lane)]
@@ -899,52 +1001,77 @@ def tick(now=None):
     lock = round_lock()
     if not lock:
         return ["A round is under way already."], True
-    try:
-        state, said = remembered(), []
-        for lane in theirs:
-            if "terminal" in lane:
-                try:
-                    said += look(b, lane, state, now)
-                    state["unknown"].pop(lane["id"], None)
-                except NotKnown as e:
-                    said += not_known(state, lane, e)
-        b = read_board()
-        week = week_now(b)
-        text = change(*(["fill"] + (["--week", str(week)] if week is not None else [])))
-        if "nothing new starts past" in text:
-            day = time.strftime("%Y-%m-%d", time.localtime(now))
-            if state["told"].get("week") != day:
-                state["told"]["week"] = day
-                said.append(text.strip().splitlines()[0])
-        elif week is None and state["told"].get("no week") is None and any(board.is_run(goal) for goal in b["goals"]):
-            state["told"]["no week"] = "said"
-            said.append("No session shows how much of the week is used: the run goes by the count alone.")
-        b = read_board()
-        settings, why_not = board.settings_now()
-        for lane in [lane for lane in board.under_way(b) if board.by_run(lane) and "terminal" not in lane and lane["state"] == "running"]:
-            if not settings:
-                stop(lane, "the settings of what agents run on could not be read")
-                said.append("%s stopped: %s" % (name_of(lane, True), why_not.splitlines()[0] if why_not else "no settings"))
-                continue
-            try:
-                said += open_lane(b, lane, state, settings)
-                state["unknown"].pop(lane["id"], None)
-            except NotKnown as e:
-                said += not_known(state, lane, e)
+    state = None
+
+    def between():
+        # The lock is this round's for as long as it goes from lane to lane, however long that takes.
         try:
-            said += note_same_files(read_board())
-        except NotKnown:
-            pass
-        ids = set(lane["id"] for lane in board.under_way(read_board()))
-        for part in OF_A_LANE:
-            state[part] = {k: v for k, v in state[part].items() if k in ids}
-        remember(state)
-        return said, True
-    finally:
-        try:
-            os.remove(lock)
+            os.utime(lock, None)
         except OSError:
             pass
+        if beat:
+            beat(state)
+    try:
+        state = remembered()
+        return lanes_round(b, theirs, state, now, between), True
+    finally:
+        try:
+            if state is not None:
+                remember(state)
+        finally:
+            try:
+                os.remove(lock)
+            except OSError:
+                pass
+
+
+def lanes_round(b, theirs, state, now, between):
+    """What a round does, in its order. Gives what to say."""
+    said = []
+    for lane in theirs:
+        if "terminal" in lane:
+            between()
+            said += one(look, b, lane, state, now)
+    b = read_board()
+    week = week_now(b)
+    text = change(*(["fill"] + (["--week", str(week)] if week is not None else [])))
+    if "nothing new starts past" in text:
+        day = time.strftime("%Y-%m-%d", time.localtime(now))
+        if state["told"].get("week") != day:
+            state["told"]["week"] = day
+            said.append(text.strip().splitlines()[0])
+    elif week is None and state["told"].get("no week") is None and any(board.is_run(goal) for goal in b["goals"]):
+        state["told"]["no week"] = "said"
+        said.append("No session shows how much of the week is used: the run goes by the count alone.")
+    b = read_board()
+    settings, why_not = board.settings_now()
+    waiting = [lane for lane in board.under_way(b) if board.by_run(lane) and "terminal" not in lane and lane["state"] == "running"]
+    if settings:
+        state["told"].pop("no settings", None)
+        for lane in waiting:
+            between()
+            said += one(open_lane, b, lane, state, settings)
+    elif waiting:
+        # Nothing is opened this round, and no lane is stopped for it: the file may be read again at the
+        # next one. Said once, and the planner is told when it lasts.
+        why = (why_not.strip().splitlines() or ["they are not there"])[0]
+        seen = state["told"].get("no settings")
+        rounds = seen["rounds"] + 1 if isinstance(seen, dict) and seen.get("why") == why else 1
+        state["told"]["no settings"] = {"why": why, "rounds": rounds}
+        if rounds == 1:
+            said.append("No session is opened this round, and %s for one: the settings of what agents run on could not be read (%s)."
+                        % (board._many(len(waiting), "lane waits", "lanes wait"), why))
+        elif rounds == 2:
+            tell(b, "the settings of what agents run on cannot be read (%s): no session is opened for a lane of a run until they can." % why)
+    try:
+        said += note_same_files(read_board(), state)
+    except NotKnown:
+        pass
+    ids = set(lane["id"] for lane in board.under_way(read_board()))
+    for part in OF_A_LANE:
+        state[part] = {k: v for k, v in state[part].items() if k in ids}
+    state["noted"] = {k: v for k, v in state["noted"].items() if v in ids}
+    return said
 
 
 # ---- whether a goal is ready ----

@@ -307,7 +307,19 @@ Open again: plan
   On Windows in Git Bash, as for the goal's other lines (`SKILL.md`, "How a goal is run"). Nothing else of
   the text is changed in that edit.
 - **Then run the script, say what is there now at that stage, and ask what to change**, in that stage's own
-  way: its question where it has one, with what they said as the proposal.
+  way: its question where it has one, with what they said as the proposal. The list of what they could say
+  ends with "leave it as it is", which settles the stage as it was.
+- **Jackrabbit's panel has "Change this" under each step that is done.** A press sends one sentence, exactly
+  so, with the stage's name as the table of the stages has it:
+
+  ```
+  Go back to the step "The items and the plan": I want to change it.
+  ```
+
+  That is the person going back to that stage, and nothing else: write the line, run the script, say what is
+  there now, and ask what they want to change. They have not said what, so the question is open, with the
+  things that stage could change as its answers. The sentence is the panel's (`changeWords` in its
+  `guide.js`): a change of it changes both.
 - **Only the stage they went back to is named.** A later one that the change makes stale is named when the
   change is made, and the guide says so: an item that is taken into the plan after the interview opens the
   interview again (`interview.md`, "Again"), so `interview` joins the line.

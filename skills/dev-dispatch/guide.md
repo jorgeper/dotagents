@@ -29,6 +29,8 @@ at once (`dev-goals`, "Making one").
 1. **Is there one already?** A terminal whose label `dev.goal` names this goal (`hc ls`, which prints JSON
    when it is piped): say which tab it is, and that the person can go on there. Open no second one.
    One whose session has ended is closed first, and a new one opened: it goes on from where the goal stands.
+   That is for the words of this table. "Brainstorm the search goal" opens a thinker that sits with the goal beside
+   its guide, and leads nothing while that one is there (`thinker.md`, "Opening one").
    Asked to open a guide again when none is there, say with it that nothing was lost when the tab was
    closed: the goal, its plan and what was decided are on its issue.
 2. **The folder:** the main checkout of the goal's repo, `<the folder in ~/.config/dev/home>/<its name>`.
@@ -71,6 +73,12 @@ neither the planner nor holds an item, is one from then on. It marks itself wher
   Only asked about another goal, it says that this tab is for this one, and what to say to the planner for the other.
 - **A thinker that is attached to a goal is its guide** from then on. Where another session led the goal's stages
   before it, that one goes on leading them (`thinker.md`, "Its goal").
+- **It says that it leads**, once its goal is filed, in a label that a thinker attached to the same goal looks for: first
+  look whether another has it, as `thinker.md`, "Its goal" says.
+
+  ```sh
+  hc label "$HC_TERMINAL_ID" dev.leads=<repo>/<the goal's number>
+  ```
 - **It goes by the stages** of `stages.md` in the `dev-goals` skill: which there are, how the goal's place
   among them is worked out, how the guide speaks, and how the goal is handed to the planner. That file is
   the rest of these rules.

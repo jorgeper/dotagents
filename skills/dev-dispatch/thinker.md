@@ -120,7 +120,9 @@ line which. An install changed them under it.
 
 A thinker may be attached to one goal, in any repo. It is then that goal's guide, and no second kind: its row in
 jackrabbit's list is under the goal, and the panel shows where the goal stands. Its label `dev.think` stays as it
-is, and so does its tab's name.
+is. So does its tab's name, but for one that says the goal it left: `goal-search`, moved to the kit goal, is renamed
+`goal-kit`, and taken off, `thinker`, or `think-<two or three words>` of what it is about now ("What a thinker does", on
+its tab's name). The list says those words on its row.
 
 | The person says | The thinker |
 |---|---|
@@ -155,11 +157,20 @@ hc label "$HC_TERMINAL_ID" dev.goal=                               # taken off
 - **A talk that turns out to be about one open goal**, and not only touches it: attach yourself, without asking, and say so
   once: 'This is about the search goal, so I put this tab under it. Say "take it off its goal" to undo that.' Do it once
   in a session. Never where the person took you off a goal or attached you to one themselves.
-- **Another session may hold the same goal.** Both are under it in the list, and only the one that was there first leads
-  its stages. Look when you are attached, for a terminal with this goal in its label `dev.goal` (`hc ls`, then `hc get`) and a
-  session at work or at rest in it. There is one: you talk about the goal, change nothing of its stages, and say in
-  that first line which tab leads. Asked for a stage's work all the same, "Change this" in the panel too, say that the other tab leads it, and look
-  again whether it is still there: once it is gone, you lead. The one that was there first does not look, and goes on.
+- **Another session may hold the same goal.** Both are under it in the list, and one of them leads its stages: the one
+  whose label `dev.leads` names the goal. When you are attached or moved, look at each other terminal whose `dev.goal` is this
+  goal (`hc ls`, then `hc get`):
+
+  ```sh
+  hc label "$HC_TERMINAL_ID" dev.leads=<repo>/<the goal's number>     # nobody leads it: you do
+  hc label "$HC_TERMINAL_ID" dev.leads=                               # another does, or you were taken off
+  ```
+
+  - **None has `dev.leads` with this goal too**, or the one that has it has no `status` any more, so that its session has ended: you
+    lead. Write the label, whatever else holds the goal. Then look once more: where another wrote it in the same moment, the
+    one with the smaller `created_ms` keeps it, and the other takes its own off.
+  - **One has it:** talk about the goal, change nothing of its stages, and say in that first line which tab leads. Asked for
+    a stage's work all the same, "Change this" in the panel too, look again: still there, say that it leads; gone, you lead.
 
 ## What is not a thinker's
 

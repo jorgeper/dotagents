@@ -672,6 +672,53 @@ class Rounds(InAWorld):
         self.assertEqual(swarm.tick()[0], ["Lane 2 (the walkthrough of the search goal) stopped for the person: its session waits for them."])
         self.assertEqual(self.lane("walk-search")["needs"], swarm.WALKED_APART)
 
+    def two_goals(self):
+        """Two goals that a swarm runs, one with a name of two words, and a lane of the other that waits for its last one."""
+        b = almanac()
+        b["goals"] = [{"name": "match day", "issue": {"repo": "almanac", "number": 12}},
+                      {"name": "other", "issue": {"repo": "almanac", "number": 30}}]
+        b["left"] = [item("box", "the search box", 14, goal="match day"), item("typo", "a typo", 31, goal="other"),
+                     item("port", "the port", 16, goal="other", needs_first=[{"lane": "box"}])]
+        self.write(b)
+        (self.root / "goal.md").write_text(GOAL, encoding="utf-8")
+        for goal in ("match day", "other"):
+            swarm.ready(goal, str(self.root / "goal.md"))
+            swarm.change("run", goal, "the end")
+        swarm.change("go", "three for the swarm")
+
+    def test_a_goal_with_a_two_word_name_goes_from_its_first_lane_to_its_walkthrough(self):
+        self.two_goals()
+        swarm.tick()
+        self.assertEqual(self.lane("box")["terminal"], "t41")
+        self.assertIn(("t41", ["dev.item=almanac/14-box", "dev.swarm=match day", "dev.planner=t5"]), self.world.labels)
+        folder = self.root / "src" / "almanac-work" / "goal-match-day"
+        self.assertEqual(swarm.branches.base(str(self.root / "src" / "almanac-work" / "14-box")), "goal/match-day")
+        self.land("box", 14, folder)
+        swarm.tick()
+        walk = self.lane("walk-match-day")
+        tab = [tab for tab in self.world.opened if tab["terminal"] == walk["terminal"]][0]
+        self.assertEqual(tab["--name"], "walk-match-day")
+        self.assertIn("You are the walkthrough of the match day goal, issue #12 of almanac", tab["--task"])
+        self.assertIn((walk["terminal"], ["dev.walk=almanac/match day", "dev.swarm=match day", "dev.planner=t5"]), self.world.labels)
+        # Its session closes its tab once it is answered: the lane is known as a walkthrough's by its id.
+        self.world.sessions.pop(walk["terminal"])
+        swarm.tick()
+        self.assertEqual(self.lane("walk-match-day")["state"], "ended")
+
+    def test_a_goal_with_a_fault_does_not_stop_another_and_the_planner_is_told_once(self):
+        self.two_goals()
+        swarm.tick()
+        self.land("box", 14, self.root / "src" / "almanac-work" / "goal-match-day")
+        fault = "the match day goal: lanes.4.id: must be a word"
+        with patch.object(board, "walk_id", lambda b, goal: "walk-match day"):
+            said = swarm.tick()[0]
+            self.assertEqual(len([line for line in said if line.startswith("Left out, " + fault)]), 1, said)
+            self.assertIn("terminal", self.lane("port"))
+            self.assertFalse([line for line in swarm.tick()[0] if "Left out" in line])
+        self.assertEqual(len([text for to, text in self.world.sent if to == "t5" and "left out, the match day goal: " in text]), 1)
+        swarm.tick()
+        self.assertIn("terminal", self.lane("walk-match-day"))
+
     def test_a_lane_is_built_on_the_branch_of_its_goal_and_lands_there(self):
         self.run_goal()
         said = swarm.tick()[0]
@@ -846,7 +893,7 @@ class Nights(InAWorld):
         said = "\n".join(swarm.tonight("fixes", "2", self.body))
         self.assertIn("in this order:\n  typo (almanac #31): typo is wrong", said)
         self.assertIn("Not tonight:\n  date (almanac #34): date is wrong: it could, and is past the number\n  hard (almanac #33): hard is wrong: it is hard work", said)
-        self.assertTrue(said.endswith('python swarm.py night fixes "typo, port"'))
+        self.assertTrue(said.endswith('python swarm.py night "fixes" "typo, port"'))
         self.assertIn('"typo, port, date"', swarm.tonight("fixes", self.body)[-1])
         self.assertEqual(self.board(), before)
         self.assertNotIn("A swarm runs", said)

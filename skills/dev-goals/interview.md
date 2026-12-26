@@ -149,7 +149,7 @@ leaves, as the global rules say.
    that is kept for them, with the lane that stops there and what waits behind it. Then where the goal
    stands and its next stage, as `stages.md` says: its place, when that was not said, and the hand-over to
    the planner. Where the planner's file has the goal (`board.py get goals` names it),
-   `python <the dev-dispatch skill's folder>/swarm.py ready <its short name>` also works the checklist out
+   `python <the dev-dispatch skill's folder>/swarm.py ready "<its short name>"` also works the checklist out
    and writes it in the planner's file, for the page, and nothing else there. A goal that is now by its
    label and not in that file yet is left to the planner. The interview starts no run.
 

@@ -18,7 +18,7 @@ on it, one by one, and the whole goal goes on `main` at once, when the person sa
 python <the dev-dispatch skill's folder>/branches.py base [<folder>]          # <base>, for the item in this folder
 python <the dev-dispatch skill's folder>/branches.py item <main> <slug>       # an item's worktree, from what it is to be built on
 python <the dev-dispatch skill's folder>/branches.py where <main> <issue> ...    # where an issue lands, by its goal
-python <the dev-dispatch skill's folder>/branches.py take-in <main> [<goal>]  # main into each goal's branch, or into one
+python <the dev-dispatch skill's folder>/branches.py take-in <main> ["<goal>"]  # main into each goal's branch, or into one
 python <the dev-dispatch skill's folder>/branches.py list <main>              # each goal's branch, and what is built on it
 ```
 
@@ -132,7 +132,7 @@ planner.
      (`git status --short` in both). In the main checkout, what is in no file that the goal changes
      (`git diff --name-only main...goal/<name>`) is not in the way: it is another session's, and stays;
    - `git -C <main> fetch origin`, and `main` brought up to `origin/main` as `dev-done` says (step 3);
-   - `branches.py take-in <main> <goal>`, and what it could not take in settled as above;
+   - `branches.py take-in <main> "<goal>"`, and what it could not take in settled as above;
    - in the goal's worktree: the **After making a worktree** row, where `main` came in, then the **Check before
      landing** row, whole;
    - the changelog: a line for each thing a person would notice, and none that says a thing an earlier item built

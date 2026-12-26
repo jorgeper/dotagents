@@ -1007,6 +1007,13 @@ def lanes_round(b, theirs, state, now, between):
         said.append(line)
         if "Not started" in line:
             tell(b, line[0].lower() + line[1:])
+    # A goal that could not be filled: the others went on. Said once, for as long as it is the same.
+    left_out = [line for line in text.splitlines() if line.startswith(board.LEFT_OUT)]
+    for line in left_out:
+        if line not in state["told"].get("left out", []):
+            said.append(line)
+            tell(b, line[0].lower() + line[1:] + ". Nothing more of that goal starts until this is put right. The other goals go on.")
+    state["told"]["left out"] = left_out
     if "nothing new starts past" in text:
         day = time.strftime("%Y-%m-%d", time.localtime(now))
         if state["told"].get("week") != day:
@@ -1095,7 +1102,7 @@ def checklist(b, goal, body):
     if vague:
         line("done-when", False, "not worked out yet")
     elif bucket:
-        line("done-when", False, "a bucket has no end to walk through, so no swarm runs it. Its light issues can be run for a night: swarm.py tonight %s" % goal["name"])
+        line("done-when", False, "a bucket has no end to walk through, so no swarm runs it. Its light issues can be run for a night: swarm.py tonight \"%s\"" % goal["name"])
     elif mark is None:
         line("done-when", False, "%s, and nobody has asked whether an agent can check each: the interview does" % many(len(done), "line", "lines"))
     elif mark.get("done-when") != len(done):
@@ -1177,7 +1184,7 @@ def for_a_night(b, goal, path=None):
         raise Refused(["a swarm runs the %s goal already" % goal["name"]])
     board.no_night_yet(goal)
     if not is_bucket(text_of(goal, path)):
-        raise Refused(["the %s goal is no goal without an end, as a fixes goal is: a night is for those. A swarm can run it: board.py would %s"
+        raise Refused(["the %s goal is no goal without an end, as a fixes goal is: a night is for those. A swarm can run it: board.py would \"%s\""
                        % (goal["name"], goal["name"])])
     takes, others = [], []
     for lane in [lane for lane in b["left"] if lane.get("goal") == goal["name"]]:
@@ -1214,7 +1221,7 @@ def tonight(name, *args):
         said.append("A swarm runs %s and has the same places: a night starts its lanes in what is free there, which may be none while lanes of that run wait for the person."
                     % board._and(runs))
     if takes:
-        said.append('On the person\'s yes, without the ones they struck: python swarm.py night %s "%s"' % (goal["name"], ", ".join(lane["id"] for lane in takes[:many])))
+        said.append('On the person\'s yes, without the ones they struck: python swarm.py night "%s" "%s"' % (goal["name"], ", ".join(lane["id"] for lane in takes[:many])))
     return said
 
 

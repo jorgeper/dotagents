@@ -21,13 +21,15 @@ the rounds itself (`swarm.py tick`) gets the same.
 1. **The goal**, by its short name (`dev-goals`), and its repo's main checkout,
    `<the folder in ~/.config/dev/home>/<its name>`. Not there: say so, and stop.
 2. **Open it** as `SKILL.md`, "Starting a session", step 5 opens a tab, with no worktree made, with the
-   `argv` of a reviewer. The tab is called `walk-<the goal's short name>`, in the repo's space. The first
+   `argv` of a reviewer. The tab is called `walk-<the goal's short name>`, with a hyphen for each space
+   (`walk-match-day`), in the repo's space. The first
    message, with no double quote in it:
 
    > You are the walkthrough of the \<short name> goal, issue #\<n> of \<repo>: a session that holds no
    > item and changes no file. Read walkthrough.md in the dev-dispatch skill's folder, and do what it
    > says. Report to the session at \<this session's address>.
-3. **Mark it**, with no label of an item (`dev.item`, `dev.items`): `hc label <terminal> dev.walk=<repo>/<the goal's short name>`.
+3. **Mark it**, with no label of an item (`dev.item`, `dev.items`): `hc label <terminal> "dev.walk=<repo>/<the goal's short name>"`,
+   in quotes, with the name as it is written: `"dev.walk=almanac/match day"`.
 4. **Check that it started**, and that it got its first message whole (steps 7 and 8 there). Say its tab.
    It takes no place on the board.
 

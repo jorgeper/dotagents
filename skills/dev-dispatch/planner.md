@@ -137,7 +137,8 @@ its tab and the item it reviews or tries, since the item goes no further until i
 A session with the label `dev.swarm` (the short name of a goal) is the session of a lane that a run
 started: an item's session like any other, with `dev.item` too. One with `dev.walk` (`<repo>/<goal>`) is the
 walkthrough at the end of a run (`walkthrough.md`, beside this file): it holds no item, and is the session of
-the lane `walk-<goal>`. A terminal with the label `dev.program` is the program that fills a run's places
+the lane `walk-<goal>`, or of `walk-<goal>-2` when it is the second one. A terminal with the label
+`dev.program` is the program that fills a run's places
 (`board.md`, "The program that fills the places"): it is no session, is in no part of an answer and in no
 count, and is never said to wait. With `ended` there it is over, and only its tab is left.
 
@@ -290,7 +291,7 @@ done" of an item, "go" and the word for a run are no yes for it.
 
 - **Open a runner for it** (`runner.md`, "The landing of a goal"), whatever is not ready: the runner reads that, and asks. It
   takes no place on the dial. Say its tab, and that nothing is released by it.
-- **Offer it** as a line of `could`, id `land-<goal>`, once everything under the goal is built and none of it is on
+- **Offer it** as a line of `could`, id `land-<goal>` (`land-match-day`), once everything under the goal is built and none of it is on
   `main`: "Everything under the search goal is built, 5 of 5, and none of it is on main." The words are "land the
   search goal". Before a run's walkthrough is through, it is not offered: that asks it itself.
 - **Its release and its install wait for it.** A lane that is left and stands for one has the entry
@@ -363,7 +364,7 @@ it", or on "run the search goal" said with what they see.
 1. **It is one of the goals that are now.** When it is not, it is made now, as the last (`dev-goals`, "Now,
    next and later"), and that is said. Its lanes are then in `left`, each with how hard its issue says the
    work is (`board.md`, "Steering by the goals").
-2. **Is it ready?** `python <this folder>/swarm.py ready search` works the checklist out, writes it in the
+2. **Is it ready?** `python <this folder>/swarm.py ready "search"` works the checklist out, writes it in the
    file and prints it. With a line open, say under 💬 that the goal does not run yet, and each open line
    with what closes it, and start nothing:
 
@@ -384,7 +385,7 @@ it", or on "run the search goal" said with what they see.
    Lanes of that goal may still be on offer in the plan: say in the same answer that "go" now starts those
    by hand, each stopping for them, and is not the run.
 3. **Show what the run would be, once**, under 💬, from
-   `python <this folder>/board.py would search "<what they said of it, in the script's words>" --week <what swarm.py week printed>`.
+   `python <this folder>/board.py would "search" "<what they said of it, in the script's words>" --week <what swarm.py week printed>`.
    The script's words are few, and the planner puts theirs into them: `each item`, `the end`,
    `the end, and at <a lane>`, `releases included`, `releases and installs`, and nothing when they said none
    of it.
@@ -413,8 +414,8 @@ it", or on "run the search goal" said with what they see.
 5. **On their word**, in this order:
 
    ```sh
-   python <this folder>/swarm.py ready search   # again: a turn has passed. With a line open now, step 2
-   python <this folder>/board.py run search "<the end, and at match marks. Releases included>"
+   python <this folder>/swarm.py ready "search" # again: a turn has passed. With a line open now, step 2
+   python <this folder>/board.py run "search" "<the end, and at match marks. Releases included>"
    python <this folder>/board.py del asks.run-search
    # then Run: swarm, Branch: goal/search, Stops: and Included: on the goal's issue, as dev-goals says ("How a goal is run"): a line "Open again:" there stays
    python <this folder>/swarm.py start     # the program that fills the places, once
@@ -454,13 +455,14 @@ collide, turning a dial, or saying that the goal is reached. Each of those is as
 - **A line from the program** arrives tagged, as a session's does, and begins "From the program that fills a
   run's places:". It is a report: read the lane it names, as for any session, write what the file still
   misses (the entry of `waits`, with what that session asks), and answer as "An answer to a session's
-  message" says. A release or an install that it says is due is run as `board.md` says ("Running a lane"). Four of its
+  message" says. A release or an install that it says is due is run as `board.md` says ("Running a lane"). Five of its
   lines are about the program itself:
 
   | It says | Do |
   |---|---|
   | "a round failed, and the next one is tried: ..." | say it once, with the error. When the same line comes again, do a round yourself (`swarm.py tick`) and say what that printed |
   | "2 rounds in a row were refused, and what they would have started or stopped is not done: ..." | read the reason: it is the file's (`board.py check`). Put right what it names, and say so |
+  | "left out, the match day goal: ... Nothing more of that goal starts until this is put right" | the other goals go on. Read the reason, as `board.py check` words it, put right what it names, and say so |
   | "a session was opened for lane N (...), in tX, and the planner's file does not say so yet (...)" | nothing to open: the next round writes it. Never start that lane again meanwhile |
   | "the settings of what agents run on cannot be read (...)" | look at `models.json` (`models.py show`), and say what is wrong with it. Nothing new starts until it reads |
 - **It says little.** A turn nobody asked for is a line or two: what started by itself, what landed, what
@@ -476,7 +478,7 @@ collide, turning a dial, or saying that the goal is reached. Each of those is as
   minute, and only one of the two rounds finds something to do.
 - **A session of a run that asks** is told under 🟠, as any session is, and answered in its tab. The other
   lanes go on.
-- **A goal's checklist in the file is as old as the last look**: `swarm.py ready <goal>` again before it is
+- **A goal's checklist in the file is as old as the last look**: `swarm.py ready "<goal>"` again before it is
   said, and before a run is started.
 - **In a whole answer** the goal says "a swarm" after its name, and "held" when it is. The line with the dial
   says the swarm's count and the line on the week, and one line counts what the run starts next, or says
@@ -501,10 +503,10 @@ Everything they can say in manual work they can say now: start an item, "run the
 
 | Said | Done |
 |---|---|
-| "hold search" | `board.py hold search`: nothing new starts for it. What is under way goes on to its end, landing too. Nothing is written on the goal's issue: it still runs |
-| "go on with search" | `board.py on search` |
-| "take search back" | `board.py back search`: the goal is manual again, each free place waits for "go", and its lanes under way are the person's from now on: each takes one of their places, and the planner looks after it as after any lane. The script names the lanes that would have landed by themselves: send each one's session the line below, always. Then write `Run: manual` on the goal's issue, and take the other two lines out |
-| "show me each item from now on", "only the end from now on" | `board.py run search "each item"`: the lanes that start after this follow it, and the goal's issue says it. One under way keeps its steps |
+| "hold search" | `board.py hold "search"`: nothing new starts for it. What is under way goes on to its end, landing too. Nothing is written on the goal's issue: it still runs |
+| "go on with search" | `board.py on "search"` |
+| "take search back" | `board.py back "search"`: the goal is manual again, each free place waits for "go", and its lanes under way are the person's from now on: each takes one of their places, and the planner looks after it as after any lane. The script names the lanes that would have landed by themselves: send each one's session the line below, always. Then write `Run: manual` on the goal's issue, and take the other two lines out |
+| "show me each item from now on", "only the end from now on" | `board.py run "search" "each item"`: the lanes that start after this follow it, and the goal's issue says it. One under way keeps its steps |
 | "2, stop for me" | that lane, under way, ends in "stop for you" in the place of "land": write its `steps`, and tell its session |
 | "start 2 over", of a lane of a run whose session stopped or ended twice | `board.py over 2`: the program opens a new session in its worktree at its next round |
 | "take it in", of an issue that came later | `board.py in <its id>`. It was not in the interview: say so, and offer to have the goal interviewed again |
@@ -561,7 +563,7 @@ that "run the search goal" with "each item" stops each for them too.
 1. **Which goal:** the one they named. With more than one fixes goal that could be meant, ask. One that is not now is made now, as the
    last, and that is said. Its lanes are in `left`, with how hard each is and what would collide, as for any goal ("Steering by the
    goals" in `board.md`): the list is no better than that.
-2. **Show the list, and start nothing:** `python <this folder>/swarm.py tonight fixes <how many>`. Five when they said no number. Under
+2. **Show the list, and start nothing:** `python <this folder>/swarm.py tonight "fixes" <how many>`. Five when they said no number. Under
    💬, each issue in a few words with its number, in order, and after them, in one line, what is left out and why. Say with
    it that nothing starts after 7:00, or the hour they said, that each stops for them and nothing lands, and that the computer has to stay on and awake.
    When a swarm runs another goal, say what the script says of its places: one place more ("three for the swarm") goes to the goal that stands first, so it helps the night only when that run has nothing left it can start.
@@ -572,7 +574,7 @@ that "run the search goal" with "each item" stops each for them too.
 4. **On their word:**
 
    ```sh
-   python <this folder>/swarm.py night fixes "<the ids that are left, with commas>" 7     # their hour, as 9 or 8:30
+   python <this folder>/swarm.py night "fixes" "<the ids that are left, with commas>" 7     # their hour, as 9 or 8:30
    python <this folder>/board.py del asks.night-fixes
    python <this folder>/swarm.py start     # the program that fills the places, once
    python <this folder>/swarm.py tick      # one round, now
@@ -581,7 +583,7 @@ that "run the search goal" with "each item" stops each for them too.
    Nothing is written on the goal's issue. Answer under 💬 **Result:** which started, in which tab, and until when more start.
 
 - **While it runs**, all of "While a goal runs" holds but for the checklist. The planner answers no session's question, and lands nothing.
-- **"End the night", "stop the night", "take fixes back":** `board.py back fixes`. Nothing more starts, and what is under way goes on to where it stops.
+- **"End the night", "stop the night", "take fixes back":** `board.py back "fixes"`. Nothing more starts, and what is under way goes on to where it stops.
   A night cannot be held.
 - **In the morning**, the first answer to the person begins, under 📣, with what the night came to in one line: how many wait for them, how many are still at work, how many
   were not started and why. Each that waits is a line under 🟠, as any session, with what a tester saw of it in a few words: seen, not working, or

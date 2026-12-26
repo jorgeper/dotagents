@@ -30,7 +30,7 @@ skill, "Opening one"), at whatever stage the goal is, also once it is handed ove
 | How it is run | `Run: manual`, or `Run: swarm` for one meant for a swarm, a line at the top of its issue ("How a goal is run") |
 | Where it stands | which of its stages are done: worked out from its issue (`stages.md`) |
 | The order between two items | "blocked by" |
-| Its short name | one or two words ("search", "kit"): how it is spoken of ("the search goal") |
+| Its short name | one or two words ("search", "match day"): how it is spoken of ("the search goal"). It stands in quotes in every command: `swarm.py ready "match day"` |
 
 - **Every issue of the person's belongs to a goal**, and is put there when it is filed ("Putting an issue
   under a goal").
@@ -262,7 +262,7 @@ Included: landing only
 
 **A goal is ready for a swarm** when each line of its checklist holds. The planner's script works six of
 them out and says each with what is there or what is missing
-(`python <the dev-dispatch skill's folder>/swarm.py ready <its short name>`), for a goal that is now:
+(`python <the dev-dispatch skill's folder>/swarm.py ready "<its short name>"`), for a goal that is now:
 
 | | Line | It holds when |
 |---|---|---|

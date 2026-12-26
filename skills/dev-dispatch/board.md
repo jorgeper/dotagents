@@ -61,7 +61,7 @@ python <this folder>/board.py runs 2 "on Fable at high"          # what one lane
 python <this folder>/board.py runs                               # what every lane that is left runs on, put in line with the settings
 python <this folder>/board.py argv 2                             # what Claude Code is started with for a lane's session
 python <this folder>/board.py write < <a file with the whole board>   # all of it at once: for carrying over an older planner's files. A first board needs none: the first set or add makes it
-python <this folder>/board.py run search "the end"               # a swarm runs a goal from now on, and the other commands for one ("A goal that a swarm runs")
+python <this folder>/board.py run "search" "the end"             # a swarm runs a goal from now on, and the other commands for one ("A goal that a swarm runs")
 python <this folder>/board.py fields                             # every field, and what it holds
 ```
 
@@ -713,15 +713,16 @@ runs is what this file says. What the planner says and asks around a run is in
 `planner.md`, "A goal that a swarm runs". Here is what the file holds and who does what.
 
 ```sh
-python <this folder>/swarm.py ready search                       # the checklist: worked out, written in the file, and said line by line
-python <this folder>/board.py would search "the end"             # what a run would be. It changes nothing
-python <this folder>/board.py run search "the end, and at match marks"   # the run begins, in the person's words. Refused while a line of the checklist is open
+python <this folder>/swarm.py ready "search"                     # the checklist: worked out, written in the file, and said line by line
+python <this folder>/board.py would "search" "the end"           # what a run would be. It changes nothing
+python <this folder>/board.py run "search" "the end, and at match marks"   # the run begins, in the person's words. Refused while a line of the checklist is open
 python <this folder>/swarm.py start                              # the program that fills its places, in a tab of its own
 python <this folder>/swarm.py tick                               # one round of it, done by the planner while the program does not run
 python <this folder>/board.py fill --week 41                     # what a round starts, as picked lanes. A round does it: the planner never needs to
-python <this folder>/board.py hold search                        # nothing new starts for it
-python <this folder>/board.py on search                          # it is filled again
-python <this folder>/board.py back search                        # the goal is manual again
+python <this folder>/board.py hold "search"                      # nothing new starts for it
+python <this folder>/board.py on "search"                        # it is filled again
+python <this folder>/board.py back "search"                      # the goal is manual again
+python <this folder>/board.py hold "match day"                   # a goal's name stands in quotes, always: it may have two words
 python <this folder>/board.py in phone                           # a lane that came later is in the run from now on
 python <this folder>/board.py over 2                             # a lane of a run whose session is gone or stuck gets a new one, at the next round
 python <this folder>/board.py go "two for the swarm"             # how many lanes the swarms run at once
@@ -794,7 +795,7 @@ A round does only what takes no judgment, and writes it in the file through `boa
 Each change of a lane is made only if the lane is as the round saw it (`set --if` on its id, state, terminal
 and `needs`): a lane the planner changed in between is left as written, and looked at again at the next round.
 The file stays the planner's: the planner's name in it stays, whoever does a round. One more thing is written
-by a session that is not the planner: `swarm.py ready <goal>`, which a thinker runs after an interview, writes
+by a session that is not the planner: `swarm.py ready "<goal>"`, which a thinker runs after an interview, writes
 that goal's checklist (`goals.<name>.ready`) and nothing else.
 
 | It sees | It does |
@@ -812,7 +813,8 @@ that goal's checklist (`goals.<name>.ready`) and nothing else.
 | a lane that a run started has no session | its worktree, named `<its issues' numbers>-<its id>` and made from the branch of its goal (`branches.py`), which first takes `main` in. Where it cannot, the lane starts all the same, and the planner is sent a line. And its session, on what its row says, with all of its steps in the first message (`swarm.py message <lane>` prints it). The steps are then `given`, and the lane has its `terminal`. The session has the labels `dev.item`, `dev.planner` and `dev.swarm`, the goal's name |
 | a release or an install of a goal that runs, and that goal is on its branch and not on `main` | it has to wait: `needs_first` gets "the search goal is on main", which goes once no repo has the branch any more. The walkthrough does not wait for it. Where an item needs that release first, the run cannot get past it: the planner is sent a line, once |
 | a release or an install that the run includes is due | the planner is sent a line: a releaser is the planner's to open ("Running a lane") |
-| all of a goal's plan is done | the walkthrough's lane, `walk-<the goal>`, which `fill` makes, and its session (`walkthrough.md`) |
+| all of a goal's plan is done | the walkthrough's lane, `walk-<the goal>`, with a hyphen for each space (`walk-match-day`), which `fill` makes, and its session (`walkthrough.md`) |
+| a lane of one goal cannot start, since the file with it would not be in order | that goal is left out of the round, and the other goals go on. The planner is sent a line, "left out, the match day goal: ...", once for as long as the reason stays the same |
 | a walkthrough's session is gone: it closes its own tab once the person has answered | its lane has `ended`, and is never started over |
 | a lane of a run and other work change the same file | a note on each, once ("The person's own work beside a run"). The planner may take the note out: it is not written again |
 | the settings of what agents run on cannot be read | nothing is opened and no lane is stopped. The planner is sent a line when it lasts a second round |
@@ -871,13 +873,13 @@ themselves until the morning, and each stops for the person. What the planner sa
 "A night on a fixes goal".
 
 ```sh
-python <this folder>/swarm.py tonight fixes 5                 # what a night would take, in order, and why not the others. It changes nothing
-python <this folder>/swarm.py night fixes "typo, port" 7      # the night begins, with these lanes. Nothing starts after 7:00
-python <this folder>/board.py back fixes                      # the night is over now
+python <this folder>/swarm.py tonight "fixes" 5               # what a night would take, in order, and why not the others. It changes nothing
+python <this folder>/swarm.py night "fixes" "typo, port" 7    # the night begins, with these lanes. Nothing starts after 7:00
+python <this folder>/board.py back "fixes"                    # the night is over now
 ```
 
 - **The file says it with `night` on the goal**: the lanes of the list, and until when. The goal has no `run`, and
-  its issue still says `Run: manual`. The script writes `night` (`board.py night fixes "<ids>" "<the time>"`, which `swarm.py night`
+  its issue still says `Run: manual`. The script writes `night` (`board.py night "fixes" "<ids>" "<the time>"`, which `swarm.py night`
   calls), and it is never `set`.
 - **A night takes** a lane that is an issue's own work, is light, and can start now, in a repo that says how a change is
   proven and has tried it. Nothing lands during a night, so one that has to wait for another now would

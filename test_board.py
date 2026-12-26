@@ -1081,7 +1081,8 @@ class Swarm(unittest.TestCase):
         self.assertEqual(b["lanes"][-1]["id"], "phone")
         b["lanes"][-1]["state"] = "ended"
         self.assertEqual(board.fill(b, "x")[0], [4])
-        self.assertEqual([lane["id"] for lane in b["lanes"]].count("walk-search"), 1)
+        # The row of the first one stays until it is taken out, as any lane's that ended.
+        self.assertEqual([lane["id"] for lane in b["lanes"]], ["box", "walk-search", "phone", "walk-search-2"])
         board.settle(b)
         self.assertEqual(board.check(b), [])
 
@@ -1304,6 +1305,143 @@ class OnDisk(unittest.TestCase):
 
     def read(self):
         return json.loads(self.path.read_bytes().decode("utf-8"))
+
+
+class GoalNames(OnDisk):
+    """A goal is found and run whatever its short name looks like, and one goal's fault is its own."""
+
+    def ok(self, *argv, **more):
+        status, said = self.run_it(*argv, **more)
+        self.assertEqual(status, 0, said)
+        return said
+
+    def begin(self, change):
+        b = almanac()
+        b.pop("version")
+        change(b)
+        self.ok("write", stdin=json.dumps(b))
+
+    def ids(self):
+        return [lane["id"] for lane in self.read()["lanes"]]
+
+    def two_goals(self):
+        """Two goals with nothing left but an item each, both run by a swarm: "match day", then "other"."""
+        def change(b):
+            b["goals"] = [{"name": "match day", "issue": {"repo": "almanac", "number": 12}, "ready": ready()},
+                          {"name": "other", "issue": {"repo": "almanac", "number": 30}, "ready": ready()}]
+            b["left"] = [dict(b["left"][0], goal="match day"), dict(b["left"][-1], goal="other")]
+        self.begin(change)
+        self.ok("run", "match day", "the end")
+        self.ok("run", "other", "the end")
+
+    def test_a_goal_with_a_two_word_name_gets_its_walkthrough(self):
+        def two_words(b):
+            b["goals"][0]["name"] = "match day"
+            b["left"] = [dict(b["left"][0], goal="match day")]
+        self.begin(two_words)
+        self.ok("run", "match day", "the end")
+        self.ok("fill")
+        self.ok("set", "lanes.1.state", "ended")
+        self.ok("fill")
+        self.assertEqual(self.ids(), ["box", "walk-match-day"])
+        self.assertEqual(self.read()["lanes"][1]["goal"], "match day")
+        # Taken back and held by the same name, whatever its capitals and spaces.
+        self.ok("hold", "Match  Day")
+        self.ok("back", "match day")
+
+    def test_a_walkthroughs_id_is_the_word_of_the_goals_branch(self):
+        import branches
+        for name in ("search", "match day", "Match Day", "v2.0 & more", "all"):
+            word = board.walk_id(board.empty(), {"name": name, "issue": {"repo": "almanac", "number": 12}})
+            self.assertEqual(word, "walk-" + branches.branch_name(name)[len(branches.GOAL):])
+            self.assertRegex(word, board.LANE_ID)
+        # A name with no letter or digit of that kind has no word: the goal's issue stands in for it.
+        self.assertEqual(board.walk_id(board.empty(), {"name": "\u65e5\u672c", "issue": {"repo": "almanac", "number": 12}}), "walk-12")
+
+    def test_two_goals_whose_names_give_the_same_word_get_a_lane_each(self):
+        def same_word(b):
+            b["goals"] = [{"name": name, "issue": {"repo": "almanac", "number": n}, "ready": ready()} for name, n in (("match day", 12), ("match-day", 30))]
+            b["left"] = []
+        self.begin(same_word)
+        self.ok("run", "match day", "the end")
+        self.ok("run", "match-day", "the end")
+        self.ok("fill")
+        self.assertEqual([(lane["id"], lane["goal"]) for lane in self.read()["lanes"]], [("walk-match-day", "match day"), ("walk-match-day-2", "match-day")])
+
+    def test_a_goal_that_cannot_be_filled_is_left_out_and_said_and_the_others_start(self):
+        self.two_goals()
+        self.ok("set", "dial.swarm", "1")
+        self.ok("fill")
+        self.ok("set", "lanes.1.state", "ended")
+        # One place, and the goal that stands first takes it for a lane that the check refuses.
+        with patch.object(board, "walk_id", lambda b, goal: "walk-match day"):
+            self.ok("fill")
+            self.assertEqual(self.ids(), ["box", "typo"])
+            self.ok("set", "lanes.2.state", "ended", "dial.swarm", "2")
+            was = self.read()
+            said = self.ok("fill")
+            self.assertIn("Left out, the match day goal: lanes.3.id: must be a word", said)
+            self.assertIn("Left out, the other goal: ", said)
+            self.assertIn("Nothing started by itself", said)
+            self.assertEqual(self.read(), was)
+        said = self.ok("fill")
+        self.assertNotIn("Left out", said)
+        self.assertEqual(self.ids(), ["box", "typo", "walk-match-day", "walk-other"])
+
+    def test_a_lane_that_cannot_start_leaves_out_its_goal_alone(self):
+        self.two_goals()
+        start = board._start
+
+        def not_box(b, lane, *more, **named):
+            start(b, lane, *more, **named)
+            if lane["id"] == "box":
+                raise board.Refused(["box is of no use"])
+        with patch.object(board, "_start", not_box):
+            said = self.ok("fill")
+        self.assertIn("Left out, the match day goal: box is of no use\n", said)
+        b = self.read()
+        self.assertEqual(([lane["id"] for lane in b["lanes"]], [lane["id"] for lane in b["left"]]), (["typo"], ["box"]))
+
+    def test_a_second_walkthrough_while_something_names_the_first(self):
+        self.begin(lambda b: b.update(left=b["left"][:1]))
+        self.ok("run", "search", "the end")
+        self.ok("fill")
+        self.ok("set", "lanes.1.state", "ended")
+        self.ok("fill")                                     # lane 2 is the walkthrough
+        self.ok("set", "lanes.2.state", "stopped", "lanes.2.needs", "its answer")
+        self.ok("add", "waits", json.dumps({"terminal": "t8", "space": "almanac", "tab": "walk-search", "lane": 2,
+                                            "issues": [], "story": "the goal is built", "ask": "is it reached?"}))
+        self.ok("add", "issues", '{"repo": "almanac", "number": 40, "title": "x"}')
+        self.ok("add", "left", json.dumps(dict(almanac()["left"][0], id="phone", issues=[{"repo": "almanac", "number": 40}])))
+        self.ok("in", "phone")
+        self.ok("set", "lanes.2.state", "ended")
+        self.ok("fill")
+        self.ok("set", "lanes.3.state", "ended")
+        self.ok("fill")
+        self.assertEqual(self.ids(), ["box", "walk-search", "phone", "walk-search-2"])
+        self.assertEqual(self.read()["lanes"][1]["state"], "ended")
+
+    def test_a_goal_is_found_whatever_the_capitals(self):
+        def capital(b):
+            b["goals"][0]["name"] = "Search"
+            b["left"] = [dict(b["left"][0], goal="Search")]
+        self.begin(capital)
+        self.ok("would", "search")
+        self.ok("run", "search", "the end")
+        self.ok("hold", "Search")
+        self.ok("on", "SEARCH")
+        self.ok("fill")
+        self.assertEqual(self.ids(), ["box"])
+        status, said = self.run_it("hold", "searches")
+        self.assertEqual(status, 1)
+        self.assertIn("searches is no goal that is now: Search, fixes", said)
+
+    def test_two_goals_that_only_capitals_tell_apart_are_named_as_they_are_written(self):
+        b = almanac()
+        b["goals"][0]["name"], b["goals"][1]["name"] = "Search", "search"
+        self.assertEqual([board._goal(b, name)["issue"]["number"] for name in ("Search", "search")], [12, 30])
+        with self.assertRaises(board.Refused):
+            board._goal(b, "SEARCH")
 
 
 class Commands(OnDisk):
@@ -1919,7 +2057,7 @@ class SwarmCommands(OnDisk):
         status, said = self.run_it("run", "search", "the end")
         self.assertEqual(status, 1)
         self.assertIn("An agent can use it: what is there", said)
-        self.assertIn("look again: swarm.py ready search", said)
+        self.assertIn("look again: swarm.py ready \"search\"", said)
         self.assertEqual(self.path.read_bytes(), before)
 
     def test_a_lane_added_under_a_goal_that_runs_came_later(self):

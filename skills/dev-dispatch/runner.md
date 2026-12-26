@@ -27,7 +27,8 @@ does a cleanup with nothing named: each is opened by itself, with no lane, when 
 Open it as `releaser.md`, "Opening one", says: one in a repo at a time and not while an item lands there,
 whatever the chore of the other one, then opened, marked and checked as a releaser is. What is different:
 
-- **The tab** is called `cleanup`, `setup`, `land-<goal>` or `drop-<goal>`, and the label is `dev.run=<repo>/<the tab's name>`.
+- **The tab** is called `cleanup`, `setup`, `land-<goal>` or `drop-<goal>`, with a hyphen for each space of the goal's
+  name (`land-match-day`), and the label is `dev.run=<repo>/<the tab's name>`.
 - **What it runs on** is a releaser's setting (`argv releaser`): the runners have one together. For a lane of the board
   that has no item it is what `board.py argv <lane>` prints.
 - **One chore in one runner.** A cleanup of three things in one repo is one chore. Two repos are two
@@ -124,7 +125,7 @@ search goal", whole, with its question where something is not ready.
 
 - **One runner for the whole goal**, also when it touches several repos: they are made ready together, before any of
   them lands. It is opened in the main checkout of the goal's own repo. Its label names the repo it is at, since that is
-  how a landing there sees it: `hc label "$HC_TERMINAL_ID" dev.run=<repo>/land-<goal>` before it changes anything in
+  how a landing there sees it: `hc label "$HC_TERMINAL_ID" "dev.run=<repo>/land-<goal>"` before it changes anything in
   the next one. It looks in each repo for a releaser, another runner and an item landing before it begins there, and
   again right before it merges.
 - **The first message** says: "\<land the search goal>. Not included: a release, an install, and closing the goal."

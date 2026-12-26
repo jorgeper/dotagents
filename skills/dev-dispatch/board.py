@@ -31,6 +31,8 @@ change that fails the check leaves the file as it was.
     python board.py runs                          every lane that is left is put in line with what the
                                                   person set for each kind of agent (models.py)
     python board.py argv <lane>                   what Claude Code is started with for a lane's session
+                                                  <goal>, here and below, is its short name, in quotes
+                                                  when it has two words: board.py hold "match day"
     python board.py would <goal> [<words>]        what a run of a goal would be, and what is missing for
                                                   one. It changes nothing
     python board.py run <goal> <words>            a swarm runs the goal from now on, as the person said it:
@@ -50,7 +52,8 @@ change that fails the check leaves the file as it was.
                                                   one in its worktree, at the program's next round
     python board.py fill [--week <percent>]       every lane that a run starts by itself starts. --week: how
                                                   much of the week's limit is used, and past the line
-                                                  nothing starts. would takes it too
+                                                  nothing starts. would takes it too. A goal of which
+                                                  one cannot start is left out and said, with why
     python board.py write                         the whole file, read from the input
     python board.py fields                        what the file may hold
 
@@ -95,9 +98,10 @@ import sys
 import tempfile
 import time
 
-# models.py stands beside this script, in a folder that is installed as it is: nothing is written there.
+# branches.py and models.py stand beside this script, in a folder that is installed as it is: nothing is written there.
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import branches  # noqa: E402
 import models  # noqa: E402
 
 VERSION = 3
@@ -190,7 +194,9 @@ goals     the goals that are now, in their order, as many as there are. Each:
 
 lanes     the lanes the person picked. Each:
   number    2. Its own from its start to its end: this script gives it. The file has them in this order.
-  id        a word of its own, which it keeps ("rows"): small letters, digits and hyphens.
+  id        a word of its own, which it keeps ("rows"): small letters, digits and hyphens. A walkthrough's
+            is walk- and its goal's name, with a hyphen for each space ("walk-match-day"), and a number
+            after it when that one is taken ("walk-search-2"). Written by this script (fill).
   goal      the short name of the goal it serves. Left out when it serves none. One that is not in
             goals is outside what the person is on.
   repo      "street", or "all apps".
@@ -1135,7 +1141,7 @@ def came_later(board, lane):
     return lane.get("later") is True and is_run(goal_of(board, lane))
 
 
-def work_out(board):
+def work_out(board, but=()):
     """What follows from the plan, by the one rule there is. The terminal app's page has the same one.
 
     under_way   the lanes that take a place: every one that was picked and has not ended, also one that
@@ -1149,7 +1155,7 @@ def work_out(board):
     swarm       how many lanes the swarms run at once, or 0 when no goal runs or has a night
     free_swarm  how many of those places are free: that count less the lanes under way that a run started
     auto        the first of can that a run starts by itself, as many as there are free places of the
-                swarm. None of a goal that is held"""
+                swarm. None of a goal that is held, nor of one that `but` names, which fill could not go on with"""
     busy = [lane for lane in under_way(board) if takes_a_place(lane)]
     theirs = [lane for lane in busy if by_run(lane)]
     free = max(0, board["dial"]["lanes"] - (len(busy) - len(theirs)))
@@ -1161,7 +1167,7 @@ def work_out(board):
             "wait": [lane for lane in board["left"] if held(board, lane)[1]],
             "go": [lane for lane in can if lane not in own and not came_later(board, lane)][:free],
             "swarm": swarm, "free_swarm": free_swarm,
-            "auto": [lane for lane in own if goal_of(board, lane).get("held") is not True][:free_swarm]}
+            "auto": [lane for lane in own if goal_of(board, lane).get("held") is not True and lane["goal"] not in but][:free_swarm]}
 
 
 def _number(lane, number):
@@ -1726,10 +1732,16 @@ def go(board, words, at, was=None):
 # ---- a goal that a swarm runs ----
 
 def _goal(board, name):
-    """The goal with that short name, among those that are now."""
-    for goal in board["goals"]:
-        if goal["name"] == name.strip().lower():
-            return goal
+    """The goal with that short name, among those that are now. Capitals count only where two names differ in
+    nothing else."""
+    def low(text):
+        return " ".join(text.lower().split())
+
+    hits = [goal for goal in board["goals"] if goal["name"] == name] or [goal for goal in board["goals"] if low(goal["name"]) == low(name)]
+    if len(hits) == 1:
+        return hits[0]
+    if hits:
+        raise Refused(["%s is more than one goal: %s. Say it as it is written" % (name, ", ".join(goal["name"] for goal in hits))])
     raise Refused(["%s is no goal that is now: %s" % (name, ", ".join(goal["name"] for goal in board["goals"]) or "none is")])
 
 
@@ -1784,7 +1796,7 @@ def start_run(board, name, words, at):
         missing = open_lines(goal)
         if missing:
             raise Refused(["the %s goal is not ready for a swarm. Open on its checklist:" % goal["name"]] + ["  " + line for line in missing]
-                          + ["Once something changed there, look again: swarm.py ready %s" % goal["name"]])
+                          + ["Once something changed there, look again: swarm.py ready \"%s\"" % goal["name"]])
         if stops is None:
             raise Refused(["the person has not said what they see of the %s goal: each item, or only the end" % goal["name"]])
         goal.update(run="swarm", included=included or INCLUDED[0], since=at)
@@ -1978,6 +1990,8 @@ def past_the_line(board, week):
 
 
 WALK = "walk-"
+# What a line of fill begins with that says which goal was left out, and why (swarm.py).
+LEFT_OUT = "Left out, "
 # What a release or an install of a goal waits for while that goal is on a branch of its own (swarm.py).
 ON_MAIN = "the %s goal is on main"
 
@@ -1985,6 +1999,18 @@ ON_MAIN = "the %s goal is on main"
 def waits_for_main(lane):
     """Whether a lane that is left has to wait until its goal is on main: the walkthrough comes before that."""
     return any(tie.get("what") == ON_MAIN % lane.get("goal") for tie in _objects(lane, "needs_first"))
+
+
+def walk_id(board, goal):
+    """The id of the lane of a goal's walkthrough: walk- and the word its branch has, and a number after it when a
+    lane of the file has that id already, as the walkthrough before this one, or one of a goal whose name gives
+    the same word."""
+    word = new = WALK + (branches.word_of(goal["name"]) or str(goal["issue"]["number"]))
+    taken, n = [lane.get("id") for lane in _objects(board, "lanes") + _objects(board, "left")], 1
+    while new in taken:
+        n += 1
+        new = "%s-%d" % (word, n)
+    return new
 
 
 def walk_due(board):
@@ -1997,36 +2023,62 @@ def walk_due(board):
             and goal["name"] not in busy and "issue" in goal]
 
 
-def fill(board, at, week=None, settings=None):
+def fill(board, at, week=None, settings=None, faults=None):
     """Every lane that a run starts by itself starts, and a run that is at its end gets its walkthrough, a
-    lane this makes. Gives the lanes that started, or why none did."""
+    lane this makes. Gives the lanes that started, or why none did. A goal of which one cannot start is left
+    out from there on, and the others go on: `faults` gets a line for each such goal."""
     plan = work_out(board)
     why_not = past_the_line(board, week)
     if why_not:
         # Said only when it holds something back.
         return [], why_not if plan["auto"] or walk_due(board)[:max(0, plan["free_swarm"])] else _swarm_line(board, plan)
-    taken = set(_numbers(board))
-    new = []
-    for lane in list(plan["auto"]):
-        number = _lowest(taken)
-        night = is_night(goal_of(board, lane))
-        if night:
-            # Whatever its steps were, it stops before it lands.
-            lane["steps"] = [{"name": step} for step in EACH_ITEM]
-        _start(board, lane, number, ("a night on the %s goal" if night else "run the %s goal") % lane["goal"], at, by="night" if night else "run")
-        new.append(number)
-    for goal in walk_due(board)[:max(0, plan["free_swarm"] - len(new))]:
-        number = _lowest(taken)
-        lane = {"number": number, "id": WALK + goal["name"], "goal": goal["name"], "repo": goal["issue"]["repo"],
-                "title": "the walkthrough of the %s goal" % goal["name"], "issues": [dict(goal["issue"])],
-                "picked": {"at": at, "words": "run the %s goal" % goal["name"], "by": "run"},
-                "steps": [{"name": "walk through", "done": False, "by": "walker"}], "state": "running"}
-        if settings:
-            lane["runs"] = by_rule(settings, lane)
-        board["lanes"] = [x for x in board["lanes"] if x.get("id") != lane["id"]] + [lane]
-        goal["walked"] = True
+    new, but = [], []
+    while True:
+        # One at a time: what a goal's fault would have taken a place for is worked out again without it.
+        plan = work_out(board, but)
+        due = [goal for goal in walk_due(board) if goal["name"] not in but] if plan["free_swarm"] else []
+        if not plan["auto"] and not due:
+            break
+        name = plan["auto"][0]["goal"] if plan["auto"] else due[0]["name"]
+        kept, number = json.dumps(board), _lowest(set(_numbers(board)))
+        try:
+            if plan["auto"]:
+                _start_by_itself(board, plan["auto"][0], number, at)
+            else:
+                _start_walk(board, due[0], number, at, settings)
+            errs = check(board, numbered=False)
+            if errs:
+                raise Refused(errs)
+        except (Refused, models.Refused) as e:
+            board.clear()
+            board.update(json.loads(kept))
+            but.append(name)
+            if faults is not None:
+                faults.append("%sthe %s goal: %s" % (LEFT_OUT, name, "; ".join(line.strip() for line in str(e).splitlines())))
+            continue
         new.append(number)
     return new, "" if new else _swarm_line(board, plan)
+
+
+def _start_by_itself(board, lane, number, at):
+    """A lane that is left starts for its goal's run, or for the night on it."""
+    night = is_night(goal_of(board, lane))
+    if night:
+        # Whatever its steps were, it stops before it lands.
+        lane["steps"] = [{"name": step} for step in EACH_ITEM]
+    _start(board, lane, number, ("a night on the %s goal" if night else "run the %s goal") % lane["goal"], at, by="night" if night else "run")
+
+
+def _start_walk(board, goal, number, at, settings):
+    """The lane of a goal's walkthrough is made, and starts."""
+    lane = {"number": number, "id": walk_id(board, goal), "goal": goal["name"], "repo": goal["issue"]["repo"],
+            "title": "the walkthrough of the %s goal" % goal["name"], "issues": [dict(goal["issue"])],
+            "picked": {"at": at, "words": "run the %s goal" % goal["name"], "by": "run"},
+            "steps": [{"name": "walk through", "done": False, "by": "walker"}], "state": "running"}
+    if settings:
+        lane["runs"] = by_rule(settings, lane)
+    board["lanes"].append(lane)
+    goal["walked"] = True
 
 
 def gather(board):
@@ -2427,16 +2479,17 @@ def _main(argv, stdin=None):
         if cmd == "fill":
             now = time.strftime("%Y-%m-%d %H:%M")
             over = end_nights(board, now)
-            new, line = fill(board, now, week, settings)
+            faults = []
+            new, line = fill(board, now, week, settings, faults)
             over += end_nights(board, now)
             if over and not new:
                 save(board, path, settings, before)
             if not new:
-                if over:
-                    out("\n".join(over))
+                if over or faults:
+                    out("\n".join(over + faults))
                 out("Nothing started by itself: %s." % (line or "no goal is run by a swarm"))
                 return 0
-            line = "\n".join(over)
+            line = "\n".join(over + faults)
         elif cmd == "night":
             line = start_night(board, args[0], args[1], args[2], time.strftime("%Y-%m-%d %H:%M"))
         elif cmd == "run":

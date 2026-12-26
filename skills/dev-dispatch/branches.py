@@ -17,7 +17,7 @@
                                             the one named. Ends with 1 when one could not take it in
     python branches.py list <main>          each goal's branch: what it holds, what it misses, what is built on it
 
-<main> is a repo's main checkout, <goal> a goal's short name, <slug> an item's (dev-start).
+<main> is a repo's main checkout, <goal> a goal's short name, in quotes when it has two words, <slug> an item's (dev-start).
 
 A goal may have a branch that stands in for main for its items (branch.md of the dev-goals skill): goal/ and
 its short name, the same in every repo, in a worktree of its own that nobody works in. What an item is built
@@ -223,9 +223,15 @@ def base(folder):
     return base_of(folder, item_branch(ask(folder, "rev-parse", "--show-toplevel"), has))
 
 
+def word_of(goal):
+    """A goal's short name as one word, for a branch, a lane's id or a tab: small letters, and a hyphen for what is no
+    letter or digit. "" when nothing is left of it."""
+    return re.sub(r"[^a-z0-9]+", "-", goal.lower()).strip("-")
+
+
 def branch_name(goal):
     """The branch of a goal, by its short name: the same in every repo."""
-    word = re.sub(r"[^a-z0-9]+", "-", goal.lower()).strip("-")
+    word = word_of(goal)
     if not word:
         raise Refused(["a goal's branch is named by its short name, and '%s' gives none" % goal])
     return GOAL + word

@@ -4,6 +4,13 @@ What changed for the people who use dotagents, newest first.
 
 ## Unreleased
 
+### Fixed
+
+- A swarm can run a goal whose short name has two words ("match day") to its end. Before, every run stood still once such a goal was built.
+- When something of one goal cannot start, only that goal is left out of the run. The others go on, and the planner says which goal it is and why.
+- A second walkthrough of a goal starts also while the planner still has something written down about the first one.
+- A goal is found whether its name is written with capitals or not.
+
 ## 1.8.0 - 2026-12-25
 
 ### Added

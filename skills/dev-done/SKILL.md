@@ -219,7 +219,7 @@ in the steps above. What is different:
 
 | Step | Then |
 |---|---|
-| 3 | `git -C <main> fetch origin`, `main` brought up as above, then `branches.py take-in <main> search`. **What it could not take in is settled here**, before the item lands: `branch.md`, "`main` comes in". Then `git rebase goal/search` in the item's worktree |
+| 3 | `git -C <main> fetch origin`, `main` brought up as above, then `branches.py take-in <main> "search"`. **What it could not take in is settled here**, before the item lands: `branch.md`, "`main` comes in". Then `git rebase goal/search` in the item's worktree |
 | 4, 5 | the same. The checks run on the item together with all that the branch has |
 | 6 | when the branch is on GitHub (`git -C <main> rev-parse -q --verify origin/goal/search`), what will leave is `origin/goal/search..HEAD`. When it is not, nothing of the code leaves: only the comment is read before it is sent. `ran.py` is run the same way |
 | 7 | `git -C <goal folder> merge --ff-only work/<slug>`. Pushed (`git -C <goal folder> push origin goal/search`) only when the branch is on GitHub already. Refused because another item landed meanwhile: back to step 3 |

@@ -218,7 +218,7 @@ lanes     the lanes the person picked. Each:
             otherwise.
   note      a few words more, when there are any ("landed on the person's word").
   terminal  its session's address, when it has one.
-  again     how often its session was started over, or told to go on, after it ended without a word. Left
+  again     how often its session was started over, after it ended without a word. Left
             out before. After one such time the lane stops for the person.
 
 left      all that is left to do in the goals that are now, and not picked, in order: goal after goal,

@@ -93,7 +93,8 @@ class World(object):
             if argv[1] == "ls":
                 # As the terminal app lists them: those with the label asked for, the status as its one word.
                 name, value = argv[argv.index("--label") + 1].split("=", 1)
-                return 0, json.dumps({"terminals": [dict(s, status=s["status"]["state"]) for s in self.sessions.values() if s["labels"].get(name) == value]})
+                return 0, json.dumps({"terminals": [dict({k: v for k, v in s.items() if k != "foreground"}, status=(s["status"] or {}).get("state"), agent=(s.get("foreground") or {}).get("name"))
+                                                     for s in self.sessions.values() if s["labels"].get(name) == value]})
         if argv[0] == "herdr-app":
             if argv[1] == "ls":
                 return 0, json.dumps({"spaces": self.spaces})
@@ -505,6 +506,37 @@ class Rounds(InAWorld):
         self.assertEqual([swarm.how_it_is(dict(live, status=s)) for s in ({"state": "working"}, "working", "blocked", "done", {"state": "done"})],
                          ["working", "working", "blocked", "silent", "silent"])
 
+    def test_a_lane_whose_tab_came_back_as_a_shell_is_sent_nothing_and_waits_for_the_planner(self):
+        self.run_goal()
+        swarm.tick(now=1000)
+        # After a restart: the tab is there, at its address and with its labels, and a shell is in front.
+        self.world.sessions["t41"].update(status=None, foreground={"name": "pwsh", "argv": ["pwsh", "-NoExit"]})
+        self.assertEqual(swarm.how_it_is(self.world.sessions["t41"]), "shell")
+        self.assertEqual(swarm.tick(now=1010)[0], [])
+        said = swarm.tick(now=1010 + swarm.QUIET)[0]
+        self.assertEqual(said, ["Lane 1 (the search box) stopped: its session is not in its tab any more, and a shell is in front there."])
+        self.assertEqual((self.lane("box")["state"], self.lane("box")["needs"], self.lane("box")["terminal"]), ("stopped", swarm.SHELL, "t41"))
+        # Nothing was typed into the shell, and no second session was opened for the item.
+        self.assertEqual([to for to, _ in self.world.sent], ["t5"])
+        self.assertNotIn("again", self.lane("box"))
+        # Opened again in its own tab, it works, and the lane runs.
+        self.world.session("t41", state="working")
+        swarm.tick(now=3000)
+        self.assertEqual(self.lane("box")["state"], "running")
+
+    def test_a_lane_the_planner_stopped_after_a_restart_is_left_alone_until_its_session_works(self):
+        self.run_goal()
+        swarm.tick(now=1000)
+        self.world.session("t41", state="done")
+        board_change = swarm.change
+        board_change("set", "lanes.%d.state" % self.lane("box")["number"], "stopped", "lanes.%d.needs" % self.lane("box")["number"], "=" + swarm.RESTART)
+        for now in (1010, 1010 + swarm.QUIET, 1010 + 3 * swarm.QUIET):
+            swarm.tick(now=now)
+        self.assertNotIn("t41", [to for to, _ in self.world.sent])
+        self.world.session("t41", state="working")
+        swarm.tick(now=5000)
+        self.assertEqual(self.lane("box")["state"], "running")
+
     def test_a_session_at_the_five_hour_limit_is_told_to_go_on_until_it_works(self):
         self.run_goal()
         swarm.tick(now=1000)
@@ -704,8 +736,6 @@ class Program(InAWorld):
         self.assertEqual(swarm.start(), "The program runs already, in t41. It has done no round yet.")
         swarm.remember(dict(swarm.remembered(), round=swarm.time.time() - 40))
         self.assertRegex(swarm.start(), r"^The program runs already, in t41: its last round was 4\d seconds ago\.$")
-        swarm.remember(dict(swarm.remembered(), round=swarm.time.time() - 900))
-        self.assertEqual(swarm.start(), "The program is in t41, and its last round was 15 minutes ago: it may be stuck. Close its tab, and start it again.")
         said = []
         with patch.object(swarm, "out", said.append):
             self.assertEqual(swarm.watch(), 0)
@@ -716,6 +746,46 @@ class Program(InAWorld):
         with self.assertRaises(swarm.Refused) as e:
             swarm.start()
         self.assertIn("python swarm.py tick", e.exception.lines[1])
+
+    def test_a_tab_that_a_restart_brought_back_as_a_shell_is_not_the_program(self):
+        self.write(almanac())
+        swarm.start()
+        # On Windows a shell is in front of the program while it runs too: only its rounds say that it is there.
+        self.world.sessions["t41"].update(status=None, foreground={"name": "powershell.exe", "argv": ["powershell.exe", "-NoExit"]})
+        swarm.remember(dict(swarm.remembered(), round=swarm.time.time() - 30))
+        self.assertRegex(swarm.start(), r"^The program runs already, in t41: its last round was 3\d seconds ago\.$")
+        # After a restart nothing does a round any more, and the tab still has the label.
+        swarm.remember(dict(swarm.remembered(), started=swarm.time.time() - 900, round=swarm.time.time() - 900))
+        self.assertEqual(swarm.running(), "")
+        self.assertEqual(swarm.start(), "The tab t41 had the program's label, and the program was not heard of for over 5 minutes, as after a restart: "
+                         "its label is taken off, and that tab can be closed. The program runs in t42, in the tab 'swarm': a round every minute, until no goal is run by a swarm.")
+        self.assertEqual((self.world.sessions["t41"]["labels"]["dev.program"], self.world.sessions["t42"]["labels"]["dev.program"]), ("ended", "swarm"))
+        self.assertEqual(swarm.start(), "The program runs already, in t42. It has done no round yet.")
+
+    def test_the_program_typed_in_another_tab_takes_over_from_one_that_is_not_there_and_the_old_one_ends(self):
+        self.run_goal()
+        self.world.session("t5")
+        self.world.session("t30", labels={"dev.program": "swarm"})
+        swarm.remember(dict(swarm.remembered(), started=swarm.time.time() - 900, round=swarm.time.time() - 900))
+        said = []
+        with patch.object(swarm, "out", said.append):
+            self.assertEqual(swarm.watch(every=1, rounds=1, sleep=lambda s: None), 0)
+        self.assertEqual((self.world.sessions["t30"]["labels"]["dev.program"], self.world.sessions["t5"]["labels"]["dev.program"]), ("ended", "swarm"))
+        # The one whose label was taken off does no further round.
+        self.world.sessions["t5"]["labels"]["dev.program"] = "ended"
+        said, slept = [], []
+
+        def sleep(s):
+            slept.append(s)
+        with patch.object(swarm, "out", said.append), patch.object(swarm, "running", lambda: ""), patch.object(swarm, "program_tab", lambda: ""), \
+                patch.object(swarm, "run", lambda argv, cwd=None, wait=120: (0, "") if argv[:2] == ["hc", "label"] else self.world.run(argv, cwd, wait)):
+            self.assertEqual(swarm.watch(every=1, rounds=5, sleep=sleep), 0)
+        self.assertEqual(len(slept), 1)
+        self.assertTrue(said[-1].endswith("This tab does not have the program's label any more: the program ends here."))
+
+    def test_the_shells_are_the_ones_the_restart_script_has(self):
+        text = (HERE / "skills" / "dev-restart" / "restart.py").read_text(encoding="utf-8")
+        self.assertEqual(swarm.SHELLS, tuple(re.findall(r'"([a-z]+)"', re.search(r"^SHELLS = \((.*?)\)$", text, re.M).group(1))))
 
     def test_the_program_opens_in_the_space_the_planners_tab_is_in(self):
         self.world.spaces = [{"id": "sp1", "name": "almanac", "tabs": []},

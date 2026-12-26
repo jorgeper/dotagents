@@ -26,7 +26,7 @@ What changed for the people who use dotagents, newest first.
 - "Hold search" stops a run from starting anything new, "go on with search" takes that back, and "take search back" makes the goal manual again, with nothing lost.
 - A run ends with a walkthrough: a session that built none of it uses the whole thing on `main`, line by line of the goal's "done when" list, gathers what the lanes decided without you, and asks whether the goal is reached. "Walk me through the search goal" gives you one for any goal.
 - A session that did not build an item can use it before it reviews it, with the issue alone to go by: "have another session try it and review it", "try and review it with codex". What it could not make work comes back as a finding. A lane's step "review by another" now does this.
-- A run goes on while the planner is at its limit or closed: a small program in a tab of its own fills the places, tells a session that stopped without a word to go on, and opens a new one for a session that ended. A session that waits for its reviewer is left alone.
+- A run goes on while the planner is at its limit or closed: a small program in a tab of its own fills the places, tells a session that stopped without a word to go on, and opens a new one for a session that ended. A session that waits for its reviewer is left alone. After a restart the planner starts that program again, and a session that is not back is opened again in its own tab: nothing is typed into the shell that is there in its place.
 - When a lane of a run and your own work change the same file, the planner is told once, before either lands.
 
 ### Changed

@@ -797,6 +797,11 @@ anything else, also in an answer to a session's message:
    > 📣 **News:** This computer was restarted, and 6 sessions are back.
 5. **Run the script's last line**, the label `dev.restart`, right before the answer: it is asked once, and the next answers say no
    more of it than the question that is still open.
+6. **A goal that a swarm runs** ("A goal that a swarm runs", above): the program that fills its places is not back, and its
+   tab is a shell that still has its label. The lanes the run had started are written `stopped` in step 3 as any others, and are
+   in the one question: the program leaves a stopped lane alone, so no session is told twice. Once the file is written,
+   and never before, start the program again (`python swarm.py start`). It takes the label off the old tab, which is then one
+   of the tabs that can be closed, and says so. When a session of the run works again, the program writes its lane `running`.
 
 **On their yes**, run `after.py --all`, and take only those the question named and that it still lists, less any
 the person left out:

@@ -68,7 +68,13 @@ ASKS = "its session waits at a question of its harness"
 TWICE = "its session stopped twice without a word"
 ENDED = "its session ended twice without a word"
 WALKED = "the walkthrough is written: is the goal reached?"
-OURS = (WAITS, ASKS, WALKED)
+# A tab that came back after a restart with no session in it has a shell in front: nothing is sent there.
+SHELL = "its session is not in its tab any more"
+# What the planner writes of a lane after a restart (planner.md, "After a restart").
+RESTART = "a restart cut it off"
+OURS = (WAITS, ASKS, WALKED, SHELL, RESTART)
+# The programs that are a shell, as restart.py of dev-restart has them: test_swarm.py holds the two equal.
+SHELLS = ("powershell", "pwsh", "cmd", "bash", "zsh", "sh", "dash", "fish", "nu")
 # A lane's steps, as its session is told them.
 IN_WORDS = {"start": "build it", "build": "build it", "review": "review it", "fix": "fix the clear findings",
             "review by another": "have another session use it and review it", "land": "land it"}
@@ -237,15 +243,26 @@ def session(address):
     return got if isinstance(got, dict) else None
 
 
+def in_front(got):
+    """The name of the program in front in a terminal, without its folder and its .exe, or "". `hc get` has
+    it in `foreground`, and `hc ls` in `agent`."""
+    name = str((got.get("foreground") or {}).get("name") or got.get("agent") or "").replace("\\", "/").split("/")[-1].lower()
+    return (name[:-4] if name.endswith(".exe") else name).lstrip("-")
+
+
 def how_it_is(got):
-    """A session, in one word: gone, working, blocked, waits (for the person) or silent. It waits when it
-    stopped one turn past the turn it wrote in its label dev.waits, or at that turn itself."""
+    """A session, in one word: gone, shell, working, blocked, waits (for the person) or silent. It waits when
+    it stopped one turn past the turn it wrote in its label dev.waits, or at that turn itself. shell: no
+    agent says anything of the terminal and a shell is in front, as in a tab that a restart brought back
+    without its session."""
     if not got or got.get("state") != "live" or got.get("exit_code") is not None or got.get("finished_ms"):
         return "gone"
     # `hc get` gives the status as an object, and `hc ls` as its one word.
     status = got.get("status") or {}
     status = {"state": status} if isinstance(status, str) else status
     state = status.get("state")
+    if not state and in_front(got) in SHELLS:
+        return "shell"
     # Claude Code says "working" for as long as a shell it left in the background runs: it has stopped,
     # and that stop moved no turn (planner.md, "The sessions").
     shell = state == "working" and re.search(r"\b\d+ shells? still running\b", str(status.get("msg", "")))
@@ -503,6 +520,19 @@ def look(b, lane, state, now):
     got = session(address)
     how = how_it_is(got)
     again = lane.get("again", 0)
+    if how == "shell":
+        # Its tab is there and its session is not: a restart brought the tab back as a shell. Nothing is
+        # sent there, where a shell would take the words for a command, and no second session is opened,
+        # since the first can be opened again in its own tab with its conversation: that is the planner's.
+        state["limit"].pop(key, None)
+        if lane["state"] != "running":
+            return []
+        if now - state["quiet"].setdefault(key, now) < QUIET:
+            return []
+        state["quiet"].pop(key, None)
+        stop(lane, SHELL)
+        tell(b, "%s stopped: its session is not in its tab any more, and %s has a shell in front. Nothing was sent there. After a restart, after.py of dev-restart has the line that opens it again." % (name_of(lane), address))
+        return ["%s stopped: its session is not in its tab any more, and a shell is in front there." % name_of(lane, True)]
     if how != "silent":
         state["quiet"].pop(key, None)
         state["limit"].pop(key, None)
@@ -1068,8 +1098,24 @@ def stages(repo, number, form=None):
 
 # ---- the program ----
 
+def alive(now=None):
+    """Whether the program did a round, or was started, less than STUCK seconds ago. Its tab says nothing
+    of that: on Windows a shell is in front of it while it runs, and after a restart too."""
+    state, now = remembered(), time.time() if now is None else now
+    seen = [x for x in (state.get("round"), state.get("started")) if isinstance(x, (int, float))]
+    return bool(seen) and now - max(seen) <= STUCK
+
+
 def running():
-    """The terminal the program runs in, or "" when it does not run."""
+    """The terminal the program runs in, or "" when it does not run: the one with its label, when the
+    program was heard of lately."""
+    there = program_tab()
+    return there if there and alive() else ""
+
+
+def program_tab():
+    """The terminal that has the program's label, other than this one, or "". It may be one that a restart
+    brought back as a shell: `running` says whether the program is there."""
     status, text = run(["hc", "ls", "--label", "dev.program=swarm", "--json"])
     try:
         found = json.loads(text) if status == 0 else []
@@ -1099,17 +1145,20 @@ def space_with(address):
 
 
 def start():
-    """Open the program's tab, when it does not run yet."""
-    there = running()
+    """Open the program's tab, when it does not run yet. A tab that has the program's label and was not
+    heard of for a while is not the program any more, as after a restart: its label is taken off."""
+    there, was = running(), ""
     if there:
         last = remembered().get("round")
-        ago = int(time.time() - last) if isinstance(last, (int, float)) else None
-        if ago is None:
+        if not isinstance(last, (int, float)):
             return "The program runs already, in %s. It has done no round yet." % there
-        if ago > STUCK:
-            return ("The program is in %s, and its last round was %d minutes ago: it may be stuck. Close its tab, and start it again."
-                    % (there, ago // 60))
-        return "The program runs already, in %s: its last round was %d seconds ago." % (there, ago)
+        return "The program runs already, in %s: its last round was %d seconds ago." % (there, int(time.time() - last))
+    old = program_tab()
+    if old:
+        run(["hc", "label", old, "dev.program=ended"])
+        was = "The tab %s had the program's label, and the program was not heard of for over %d minutes, as after a restart: its label is taken off, and that tab can be closed. " % (old, STUCK // 60)
+    # A round that an earlier program did says nothing of this one.
+    remember(dict(remembered(), started=time.time(), round=None))
     cmd = ["herdr-app", "do", "tab.new", "--name", "swarm", "--folder", slash(home()), "--focus", "false",
            "--argv", json.dumps([sys.executable or "python", slash(os.path.abspath(__file__)), "watch"])]
     space = space_with(read_board().get("planner") or os.environ.get("HC_TERMINAL_ID"))
@@ -1124,7 +1173,7 @@ def start():
         raise Refused(["the terminal app opened no tab for the program: %s" % (text.strip().splitlines() or ["it said nothing"])[-1],
                        "Until it runs, the planner does a round itself before each answer: python swarm.py tick"])
     run(["hc", "label", str(got["terminal"]), "dev.program=swarm"])
-    return "The program runs in %s, in the tab 'swarm': a round every minute, until no goal is run by a swarm." % got["terminal"]
+    return was + "The program runs in %s, in the tab 'swarm': a round every minute, until no goal is run by a swarm." % got["terminal"]
 
 
 def watch(every=60, rounds=None, sleep=time.sleep):
@@ -1135,10 +1184,18 @@ def watch(every=60, rounds=None, sleep=time.sleep):
         if there:
             out("The program runs already, in %s." % there)
             return 0
+        old = program_tab()
+        if old:
+            run(["hc", "label", old, "dev.program=ended"])
         run(["hc", "label", me, "dev.program=swarm"])
     out("%s  The program that fills a run's places. A round every %d seconds." % (time.strftime("%H:%M"), every))
     idle = done = 0
     while rounds is None or done < rounds:
+        # Another tab took the program over, or `start` took this one's label off: one program is enough.
+        mine = ((session(me) or {}).get("labels") or {}).get("dev.program") if me and done else None
+        if mine not in (None, "swarm"):
+            out("%s  This tab does not have the program's label any more: the program ends here." % time.strftime("%H:%M"))
+            return 0
         done += 1
         try:
             said, runs = tick()

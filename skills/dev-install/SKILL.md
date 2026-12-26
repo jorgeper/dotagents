@@ -36,6 +36,7 @@ its table.
 | "install 1.4.0" | that release | `<main>` |
 | "install main", "put main back" | what is on `main` | `<main>` |
 | "try it", "install this worktree", "install 22" | the item's worktree, as it is now | that worktree (`git worktree list`) |
+| "try the search goal", "install the search goal's branch" | the branch of that goal, as it is now: all of it that is built (`branch.md` of the `dev-goals` skill) | the worktree of `goal/search` (`git worktree list`), as for an item |
 | "roll back" | what was installed before: "Roll back", below | `<main>` |
 | "what is installed" | none: "What is installed", below | anywhere |
 

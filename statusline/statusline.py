@@ -216,8 +216,9 @@ rows.append(cur)
 
 # Where the work stands, under the first line. `statusline.py --toggle-issues` hides or shows all of it.
 # In an item's worktree: its issues (branch work/<numbers>-<words>), one line each, with the titles from
-# GitHub once a day and cached, then how many commits it holds. In the main checkout of a project set up
-# for the dev skills: what main holds since the newest release, and what is not pushed.
+# GitHub once a day and cached, then how many commits it holds. An item of a goal with a branch of its own is
+# built on that branch and lands there: git has its name (dev-dispatch, branches.py). In the main checkout of
+# a project set up for the dev skills: what main holds since the newest release, and what is not pushed.
 def issue_numbers(b):
     m_ = re.match(r"^work/((?:\d+-)+)", b)
     return re.findall(r"\d+", m_.group(1)) if m_ else []
@@ -290,8 +291,12 @@ def others():
 def item_rows():
     # An item's worktree: its issues, then how far it is.
     nums = issue_numbers(branch_name)
-    n = count("main..HEAD")
-    state = f"{YELLOW}not landed{R}" if n else f"{DIM}no commits yet{R}"
+    told = git(cwd, "config", "--get", f"branch.{branch_name}.dev-base")
+    base = told.stdout.strip() if told and told.returncode == 0 else ""
+    n = count(f"refs/heads/{base}..HEAD") if base else None
+    if n is None:
+        base, n = "main", count("main..HEAD")
+    state = f"{YELLOW}not landed{'' if base == 'main' else ' on ' + base}{R}" if n else f"{DIM}no commits yet{R}"
     if n:
         state = plural(n, "commit") + DOT + state
     if not nums:

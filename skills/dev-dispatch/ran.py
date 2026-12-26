@@ -8,7 +8,8 @@
 <level>   light, usual or hard, as an issue of the item says, or "unsaid" for one that does not say. One
           for each of its issues.
 
-Run it before the item is on main: the item's commits are the ones that main does not have yet.
+Run it before the item lands: the item's commits are the ones that main does not have yet, or the branch of its
+goal, for an item that is built on one (branches.py).
 
 Nobody is asked, since a session may not know: the person can type /model in it. It is read from what Claude
 Code keeps of each session on this machine, where every answer has the model and the effort it was given
@@ -35,6 +36,7 @@ import sys
 import time
 
 sys.dont_write_bytecode = True  # no __pycache__ in the installed skill's folder
+import branches
 import models
 
 UNSAID = "unsaid"
@@ -77,9 +79,10 @@ def git(folder, *args):
 def item(folder):
     """(its branch, the worktree's name, when each of its commits was made)"""
     slug = os.path.basename(git(folder, "rev-parse", "--show-toplevel"))
-    made = [int(at) for at in git(folder, "log", "--format=%at", "main..HEAD").split()]
+    on = branches.base(folder)
+    made = [int(at) for at in git(folder, "log", "--format=%at", on + "..HEAD").split()]
     if not made:
-        raise Unknown("%s has no commits that main does not have" % slug)
+        raise Unknown("%s has no commits that %s does not have" % (slug, on))
     return git(folder, "rev-parse", "--abbrev-ref", "HEAD"), slug, made
 
 
@@ -237,7 +240,7 @@ def main(args):
             raise Unknown("no session of Claude Code on this machine made its commits")
         models.say(line(settings, got, args[1:], len(made), unplaced))
         return 0
-    except (Unknown, models.Refused, OSError) as e:
+    except (Unknown, branches.NotKnown, models.Refused, OSError) as e:
         models.say("Not known what it ran on: %s" % e, sys.stderr)
         return 1
 

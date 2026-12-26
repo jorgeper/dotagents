@@ -247,7 +247,8 @@ left      all that is left to do in the goals that are now, and not picked, in o
             has one of these two:
     lane      a lane's id. One that needs all above it in the plan has an entry for each.
     what      a few words, for what is no lane here ("the release of Tofu 0.35.0"). Taken out once it
-              happened.
+              happened. "the search goal is on main" holds a release or an install of a goal that is
+              on a branch of its own: swarm.py writes and takes it out for a goal that runs.
     why       a few words on why, when they help ("its date box is new in that release").
   collides_with
             the lanes it would collide with, which the person may overrule. Left out when none. Each:
@@ -1977,12 +1978,21 @@ def past_the_line(board, week):
 
 
 WALK = "walk-"
+# What a release or an install of a goal waits for while that goal is on a branch of its own (swarm.py).
+ON_MAIN = "the %s goal is on main"
+
+
+def waits_for_main(lane):
+    """Whether a lane that is left has to wait until its goal is on main: the walkthrough comes before that."""
+    return any(tie.get("what") == ON_MAIN % lane.get("goal") for tie in _objects(lane, "needs_first"))
 
 
 def walk_due(board):
     """The goals whose run is at its end: a swarm runs them, nothing of their plan is left or under way,
-    and no walkthrough was started for that. A lane that came later and was not taken in is outside the plan."""
-    busy = [lane.get("goal") for lane in under_way(board)] + [lane.get("goal") for lane in board["left"] if not came_later(board, lane)]
+    and no walkthrough was started for that. A lane that came later and was not taken in is outside the plan,
+    and one that waits until the goal is on main comes after the walkthrough."""
+    busy = [lane.get("goal") for lane in under_way(board)] + [lane.get("goal") for lane in board["left"]
+                                                              if not came_later(board, lane) and not waits_for_main(lane)]
     return [goal for goal in board["goals"] if is_run(goal) and goal.get("held") is not True and goal.get("walked") is not True
             and goal["name"] not in busy and "issue" in goal]
 

@@ -21,14 +21,15 @@ git -C <main> fetch --prune origin            # so "pushed" is true as of now
 | | How | Said when |
 |---|---|---|
 | **The clone** | `~/.config/dev/home` holds the folder the person's clones live in on this machine. Is `<main>` directly under it, and is the same repo also there? | `<main>` is somewhere else: first, before everything |
-| **In progress** | each `work/*` branch with a worktree: `git log --oneline main..<branch>`, its issues (`grep -oE "Refs #[0-9]+"` over `git log --format=%B`), `git -C <its folder> status --short` | always |
+| **Goals' branches** | `python <the dev-dispatch skill's folder>/branches.py list <main>`: each goal that is kept apart from `main`, what it holds, what of `main` it misses, whether GitHub has it, and what is being built on it (`branch.md` of the `dev-goals` skill) | there is any |
+| **In progress** | each `work/*` branch with a worktree: `git log --oneline <base>..<branch>`, with `<base>` from `branches.py base <its folder>` (`main`, or the branch of its goal), its issues (`grep -oE "Refs #[0-9]+"` over `git log --format=%B`), `git -C <its folder> status --short` | always |
 | **Not committed** | `git -C <folder> status --short` in `<main>` and each worktree | there is any |
 | **Not pushed** | `git rev-list --count origin/main..main`; and each local branch with commits that no remote branch has: `git log --oneline <branch> --not --remotes` | there is any |
 | **Behind** | `git rev-list --count main..origin/main` | not 0 |
-| **Landed, not removed** | worktrees and local branches with nothing past `main` (`git branch --merged main`) | there is any |
+| **Landed, not removed** | worktrees and local `work/*` branches with nothing past their `<base>` (`git branch --merged <base>`). A `goal/*` branch is never one, also with nothing past `main` | there is any |
 | **Worktree folders with no worktree** | folders under the **Worktrees** row's folder that `git worktree list` does not name | there is any |
 | **Goals** | the open goals and how far each is (`dev-goals`, "The goals, and how far each is": one call). Of those, the ones that live in this repo or have an item in it. One that is later is only counted | there is any |
-| **Issues left open** | open issues that commits on `main` name: `gh issue list --state open --json number,title`, then `git log --oneline -E --grep "#<n>\b" main` | there is any |
+| **Issues left open** | open issues, but those labelled `built`, that commits on `main` name: `gh issue list --state open --json number,title`, then `git log --oneline -E --grep "#<n>\b" main` | there is any |
 | **Released** | the newest version tag and its date, and how many commits and lines under `## Unreleased` `main` has since | always |
 | **Installed** | what the **Install** row's command says is installed. For a Space Monkey app (its `package.json` depends on `spacemonkey`), what `spacemonkey-install` says is running (`<app> about --json`, or `build` in `~/.<app>/install.json`) | the section has an **Install** row, or the repo is a Space Monkey app |
 
@@ -45,6 +46,8 @@ Short, in this order, leaving out every part with nothing in it:
    ones are one line that counts them ("2 more are later").
    A goal under which everything is done (`dev-goals` says when that is) says in that same line what to say:
    "say 'the search goal is reached' when it is". It is not said again under "Left lying".
+   A goal with a branch says so in its line: "9 of 12 built, none on `main`", then what its branch misses of `main` and
+   whether GitHub has it. Everything built: "say 'land the search goal'".
 3. **In progress**: one line per item: its name, what its issues are in a few words, how many commits, and
    whether it has changes not committed. An item under a goal names it, by its short name.
 4. **Left lying**: one line each, saying what it is and what would settle it ("`work/19-themes` is on
@@ -78,7 +81,7 @@ else
 fi
 ```
 
-For each open worktree, also `git -C <its folder> log --oneline main..HEAD` and `status --short`, and the
+For each open worktree, also `git -C <its folder> log --oneline <base>..HEAD` (one of a `goal/*` branch: `main..HEAD`, said as the goal's) and `status --short`, and the
 state of its review when its commits name an issue (`dev-done`, step 2).
 
 Say one line per repo that has something, and nothing for the others: the repo, each open item with what
@@ -103,5 +106,6 @@ Each thing by name, on a yes for that thing, after showing what goes:
 things its first message names as the yes, asks about more than this table does, and ends as `runner.md` in
 the `dev-dispatch` skill's folder says.
 
-A worktree or branch with commits that are on no remote and not on `main` is unfinished work: it is
+A goal's branch and its worktree are never cleaned up: they go when the goal lands or is given up (`branch.md` of the
+`dev-goals` skill). A worktree or branch with commits that are on no remote and not on its `<base>` is unfinished work: it is
 finished with `dev-done` or given up there, never removed here. Force nothing.

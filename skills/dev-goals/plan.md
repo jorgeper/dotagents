@@ -63,8 +63,8 @@ For a script, line by line, where `<issue>` is `[\w.-]+/[\w.-]+#\d+` and `<what>
 `plan` in the call of `SKILL.md` ("The goals, and how far each is") has the text, and `open` the items that
 are left. What is under the goal is said by its sub-issues, and never by the plan:
 
-- **An issue of the plan that is not among `open`** is closed, or no longer under the goal. Either way
-  nothing is left to do for it.
+- **An issue of the plan that is not among `open`** is closed, built and on the goal's branch, or no longer under the
+  goal. Either way nothing is left to do for it.
 - **An open item that no lane has** is a lane of its own at the end, with its title. So nothing filed under
   the goal is ever lost, and a goal with no plan is one lane for each item.
 - **A lane is done** when none of its issues is left and its box, if it has one, is ticked. A done lane
@@ -75,7 +75,8 @@ are left. What is under the goal is said by its sub-issues, and never by the pla
 
   ```sh
   git -C <clone> for-each-ref --format='%(refname:short)' refs/heads/work        # 18-search-box, 18-21-search-box
-  git -C <clone> log --format=%B main..<branch> | grep -oE "Refs #[0-9]+" | sort -u
+  python <the dev-dispatch skill's folder>/branches.py base <its worktree>      # <base>: main, or the branch of its goal
+  git -C <clone> log --format=%B <base>..<branch> | grep -oE "Refs #[0-9]+" | sort -u
   ```
 
 Any other lane that is not done **has to wait** for the first of these that holds, and otherwise it **can
@@ -89,6 +90,8 @@ start**:
      is what holds the lane back.
    - It needs all above, and a lane that stands above it in the plan is not done. An item that the plan
      does not have stands at the end, so it holds no release up: a fixes goal gets new ones all the time.
+   - It is a release or an install, and the goal has a branch that is not on `main` yet: a release is a tag on
+     `main`, and the goal is not there. It waits for "land the search goal" (`branch.md`), also where all above is built.
 2. **It would collide with another one**, since both change the same thing. The person may say "run it
    anyway". The line stands once, on the later of the two in the plan. That lane waits until the one it
    names is done. The one it names waits only while the later one is under way, because it was started
@@ -97,7 +100,8 @@ start**:
 **A lane is started whole:** all of its open issues in one worktree ("work on 18, 21 and 22"). One that joined
 it and was left out keeps it from being done.
 
-An issue named in the place of a lane is done when it is closed.
+An issue named in the place of a lane is done when it is closed. One of another goal that is only built is not: it is
+on that goal's branch, and not on `main`.
 
 A line that is in none of the forms, or that names a lane that is not there, holds nothing back. Say so to
 the person where the plan is shown, with what it seems to mean, and offer to put it right.
@@ -153,6 +157,11 @@ stages (`stages.md`, beside this file): say what comes after it, and never only 
    - **A release and its install** are proposed where the goal is reached only once its work is released.
      They are a lane right after the work they belong to, and say `Needs all above
      first.` Where only some of what is above belongs to it, the line names those lanes.
+   - **A part that is useful by itself** is said, for a goal with a branch: nothing of the goal is on `main`, or in a release,
+     before all of it is. Where some lanes would already give the person something they can use without the rest,
+     suggest those as a goal of their own that lands first, with the name it would get. They decide, once.
+   - **No item needs a release of the same goal first**, in a goal with a branch: that release is only made once the whole
+     goal is on `main`, so the item would wait for good. What comes before the release is then a goal of its own.
    - **No circle:** a lane never waits, through others, for itself.
    - **The order** is the one the person would want when only one could run at a time: first what others
      need, then what they feel most.

@@ -268,15 +268,42 @@ Checked, not taken. Read the repo before saying what is next:
 git -C <main> fetch origin
 git -C <main> worktree list                              # is its worktree still there
 git -C <main> log --oneline origin/main | head           # are its commits on main, and pushed
-gh issue view <n> -R <owner>/<repo> --json state         # is its issue closed
+gh issue view <n> -R <owner>/<repo> --json state,labels  # is its issue closed, or labelled built
+python <this folder>/branches.py list <main>             # each goal's branch, and what is still being built on it
 ```
+
+- **Built: on the branch of its goal**, for a goal that has one. Its commits are on `goal/<name>` and not on `main`,
+  its worktree is gone, and its issue is open with the label `built`. That is as it should be: say that it is built and
+  on the goal's branch, with how far the goal is ("3 of 5 built, none on `main`"). Nothing of it is released or installed.
 
 - **Landed:** say so in a line. Where the project says what is installed (`dev-status`, "Installed"),
   and that is not what `main` now holds, say so and offer to install `main` (a releaser does it).
-- **Not on `main` yet:** say so plainly, with where its session stopped. Offer to pass "it is done" on to
+- **On neither yet:** say so plainly, with where its session stopped. Offer to pass "it is done" on to
   that session. With no session in the worktree, offer to start one there (the "go back" message).
 
 The planner lands nothing itself, also when the item's session is gone.
+
+## "Land the search goal"
+
+For a goal that has a branch of its own (`branch.md` of the `dev-goals` skill). It is asked for by itself, and "it is
+done" of an item, "go" and the word for a run are no yes for it.
+
+- **Open a runner for it** (`runner.md`, "The landing of a goal"), whatever is not ready: the runner reads that, and asks. It
+  takes no place on the dial. Say its tab, and that nothing is released by it.
+- **Offer it** as a line of `could`, id `land-<goal>`, once everything under the goal is built and none of it is on
+  `main`: "Everything under the search goal is built, 5 of 5, and none of it is on main." The words are "land the
+  search goal". Before a run's walkthrough is through, it is not offered: that asks it itself.
+- **Its release and its install wait for it.** A lane that is left and stands for one has the entry
+  `{"what": "the search goal is on main"}` in `needs_first`, in exactly these words. For a goal that runs the program
+  writes it and takes it out. For a manual goal the planner does.
+- **An item that needs such a release first** stands still with it, and the walkthrough after both. Where the plan has
+  one, say so before the run is started: that what comes before the release would be a goal of its own, which lands
+  first. Found in a run, by a line from the program, it is a question under 👉: "land the search goal" as far as it is
+  built, or the plan changed so that nothing needs the release.
+- **Reported finished:** check it (`git -C <main> log --oneline -3 origin/main` in each repo it names), say that the goal is on
+  `main`, that its release can start now, and, with nothing open under it, what they say when it is reached.
+- **"Drop the search goal's branch"** is asked about and run by a session that reads `branch.md`, "Giving the goal up": a runner
+  too, named `drop-<goal>`.
 
 ## Which try is on the machine
 
@@ -365,7 +392,8 @@ it", or on "run the search goal" said with what they see.
      only once what they see is known. That the swarm's count is two does not mean two run: say when the
      plan lets only one run at a time;
    - what they will see: each item before it lands, or only the end;
-   - what is included: landing only, unless they said more;
+   - what is included: landing on the goal's own branch, and nothing on `main`: that is "land the search goal", which they
+     say when the run is through. Releases and installs, when they said so, come only after that;
    - the limits: how many lanes the swarm runs at once, and the line on the week, with where the week stands;
    - what the run cannot do alone and is known now: each line under `## Decided ahead` on the goal that says
      "ask me", with the lane it names and what waits behind that lane, a release or an install that is not
@@ -388,7 +416,7 @@ it", or on "run the search goal" said with what they see.
    python <this folder>/swarm.py ready search   # again: a turn has passed. With a line open now, step 2
    python <this folder>/board.py run search "<the end, and at match marks. Releases included>"
    python <this folder>/board.py del asks.run-search
-   # then Run: swarm, Stops: and Included: on the goal's issue, as dev-goals says ("How a goal is run"): a line "Open again:" there stays
+   # then Run: swarm, Branch: goal/search, Stops: and Included: on the goal's issue, as dev-goals says ("How a goal is run"): a line "Open again:" there stays
    python <this folder>/swarm.py start     # the program that fills the places, once
    python <this folder>/swarm.py tick      # one round, now: it prints what started by itself
    ```
@@ -404,10 +432,10 @@ it", or on "run the search goal" said with what they see.
    lines at the next turn.
 
 **Their word for a run is their word for the whole plan:** for starting each lane as a place is free, for
-landing each item when the stops are `the end`, and for each release the plan names when releases are
+landing each item on the goal's branch when the stops are `the end`, and for each release the plan names when releases are
 included.
 
-**It is never their word for** anything that was not in the plan at that moment, a first install, an install
+**It is never their word for** putting the goal on `main`, anything that was not in the plan at that moment, a first install, an install
 that changes the data's tables, an install that would end another item's try ("Which try is on the
 machine"), a roll back, giving an item up, running two lanes side by side that would
 collide, turning a dial, or saying that the goal is reached. Each of those is asked, as ever.
@@ -510,11 +538,12 @@ list, and writes one comment on the goal's issue. When it waits, its line under 
 
 > 🟠 **Other sessions:**
 > - **4** · tab **almanac › walk-search**, `almanac #12`: The walkthrough of the search goal is written: 3
->   lines seen, 1 for your eyes. **It asks:** is the search goal reached?
+>   lines seen, 1 for your eyes. **It asks:** does the search goal go on `main`?
 
 | The person says | Done |
 |---|---|
-| "the search goal is reached" | `dev-goals`, "Reached". The goal is out of the file with the others that are no longer now, and the walkthrough's lane is written `ended`: the program does it once the walkthrough's tab is gone, and the planner does where no program runs. No second walkthrough is opened |
+| "land the search goal" | a runner puts the goal's branch on `main` ("'Land the search goal'", above). The walkthrough's lane is written `ended`, as below. The goal stays in the file until it is reached: its release can start now |
+| "the search goal is reached" | `dev-goals`, "Reached", which asks first where the goal is not on `main` yet. The goal is out of the file with the others that are no longer now, and the walkthrough's lane is written `ended`: the program does it once the walkthrough's tab is gone, and the planner does where no program runs. No second walkthrough is opened |
 | "not yet", and what is missing | each thing is filed under the goal (`dev-issues`), comes into `left` as a lane that came later, and is taken in on their word. The walkthrough's lane is written `ended`, as above. Once the new lanes are done, a new walkthrough follows |
 
 The planner never says that a goal is reached, and a walkthrough that saw every line is no reason to.

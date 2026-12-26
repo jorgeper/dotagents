@@ -1,9 +1,9 @@
 # The walkthrough of a goal
 
-A session that looks at a whole goal, once every item of it has landed: it uses the thing on `main`, for
-each line of the goal's "done when" list, gathers what the lanes decided without the person, and writes
-one comment on the goal's issue. Then it asks the person the one question that is theirs: is the goal
-reached?
+A session that looks at a whole goal, once every item of it has landed: it uses the thing on the goal's branch,
+or on `main` for a goal that has none, for each line of the goal's "done when" list, gathers what the lanes decided without the person, and writes
+one comment on the goal's issue. Then it asks the person the one question that is theirs: does the goal go on
+`main`, or, where it is there already, is it reached?
 
 It is the last lane of a goal that a swarm runs (`board.md`, beside this file, "A goal that a swarm
 runs"), and the person can ask for one of any goal ("walk me through the search goal").
@@ -44,8 +44,11 @@ the rounds itself (`swarm.py tick`) gets the same.
 
 1. **Read the goal**: `gh issue view <n> --comments`, whole. Its two sentences, the "done when" list,
    what is not included, and `## Decided ahead`. Then its items, in the one call of `dev-goals` ("The
-   goals, and how far each is"): which are closed.
-2. **`main` as it is**, per repo the goal's items are in, read and not moved: nothing is fetched or pulled.
+   goals, and how far each is"): which are closed, and which are built.
+2. **`main` as it is, or the goal's branch where the repo has one** (`python <this folder>/branches.py list
+   <main>`; `branch.md` of the `dev-goals` skill), per repo the goal's items are in, read and not moved: nothing is
+   fetched, pulled or taken in. For a branch, everything below that says `main` is that branch, `<main>` is its
+   worktree, and the last line of the three is what the script says of it. The comment names the branch.
 
    ```sh
    git -C <main> log --oneline -1                    # the commit that is used
@@ -64,7 +67,7 @@ the rounds itself (`swarm.py tick`) gets the same.
    words stand out: in capitals") is checked. A line that works in part does not work: say what does. Remove
    the copy and the throwaway folders when the try is over.
 4. **Gather what was decided without the person.** For each item that landed (the goal's closed
-   sub-issues, and for a run the issues the planner's file lists: `board.py get goals`, `landed`):
+   sub-issues and those with the label `built`, and for a run the issues the planner's file lists: `board.py get goals`, `landed`):
 
    ```sh
    gh issue view <n> -R <owner>/<repo> --json comments --jq '.comments[].body'
@@ -125,7 +128,7 @@ the rounds itself (`swarm.py tick`) gets the same.
    the turn:
 
    ```sh
-   hc send <address> "The walkthrough of the <short name> goal is on <repo> <n>: <how many> of <how many> lines seen, <how many> not working, <how many> for the person's eyes. It asks: is the goal reached?"
+   hc send <address> "The walkthrough of the <short name> goal is on <repo> <n>: <how many> of <how many> lines seen, <how many> not working, <how many> for the person's eyes. It asks: <does the goal go on main? or, for one with no branch: is the goal reached?>"
    ```
 7. **Ask the person**, here, in the form the global rules give, under 💬 **Result:**: what does not work
    first, then what nobody tried, where the run showed only the end, then what was seen in a few lines, how
@@ -134,6 +137,9 @@ the rounds itself (`swarm.py tick`) gets the same.
    1. "the search goal is reached", which closes the goal, as `dev-goals` says ("Reached");
    2. "not yet: \<what is missing, in a few words>", which files it under the goal.
 
+   **For a goal on a branch of its own** the first is "land the search goal", which puts all of it on `main`, in each
+   repo, closes its issues, and releases nothing. Say so: until then none of it is in the project.
+
    Recommend by what was seen: with something under "Does not work", the second, with that line as what
    is missing.
 
@@ -141,6 +147,9 @@ the rounds itself (`swarm.py tick`) gets the same.
 
 - **"The search goal is reached":** it is their word, and `dev-goals`, "Reached", is followed here: the
   goal's issue is closed with a line that names this comment. Tell the planner in one line.
+- **"Land the search goal":** it is their word for that, and this session lands nothing. Pass it on, and say that the planner
+  has it: `hc send <planner> "From the person, in the walkthrough: land the search goal"`. With no planner, say that
+  it is said to a session in the project's main checkout.
 - **"Not yet", and what is missing:** each thing is filed under the goal (`dev-issues`), straight under
   it, with what the walkthrough saw. Tell the planner which were filed: they come into its plan as lanes
   that came later, and are taken in on the person's word there.

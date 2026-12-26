@@ -358,7 +358,7 @@ is not on hold, by their numbers, then one for each lane that "go" would start.
 > One place stays free. Only lane 3 can start: the bar would collide with the shell bug, and the other two need both first.
 
 - **The first line** has the goals in their order, each with how far it is (`done` of `of`, in the call of
-  `dev-goals`), and then the dial in words. A vague one is "away, not worked out yet". With none: "No goal is now."
+  `dev-goals`; for one with a branch of its own `done` and `built` together, and what is on `main`: "search 3 of 5 built, none on main"), and then the dial in words. A vague one is "away, not worked out yet". With none: "No goal is now."
 - **The rows:**
 
   | In the file | In the table |
@@ -495,6 +495,7 @@ turn. The first stands alone: with no goal now, none of the others is said. Of t
 | every place is taken, and some of those lanes work | under the table: "No place is free: two work and one waits for you." With more under way than the dial says: "Four run, one of them beside lane 1 on your word, and the dial is at three." | |
 | places are free, and fewer can start than there are | under the table: how many can, and what the others wait for: "Nothing more can start now: the bar would collide with lane 3, and the release needs both first." What can be run anyway is named first, with "run the bar anyway". With nothing left at all: "Nothing is left to start in your goals." | |
 | a place is free and no lane that is left can start, so "go" would start nothing; or a goal was just reached. This holds however many goals are now | under 💡: the first goal that is next, and how many of its lanes can start, those under way not counted, or that it is not worked out yet | `could`, id `next-goal`: "count now" |
+| everything under a goal that is now is built, and it is on a branch of its own (`dev-goals` says when that is) | under 💡: "Everything under the search goal is built, 5 of 5, and none of it is on main." | `could`, id `land-search`: "land the search goal" |
 | everything under a goal that is now is done (`dev-goals` says when that is), a fixes goal too | under 💡: "Everything under the search goal is done, 5 of 5." | `could`, id `reached-search`: "the search goal is reached" |
 | a goal that is now is vague: no items and no plan | under 💡: "Away has nothing to start: it is not worked out yet." | `could`, id `plan-away`: "plan the away goal" |
 
@@ -773,7 +774,7 @@ steps it has.
 | The goal's stops | Its lanes' steps |
 |---|---|
 | `each item` | start → review → fix → stop for you. The usual lane: only its start needs no "go". Its session has a tester use the item before it stops, with no step naming it (`dispatched.md`, "A lane of a run") |
-| `the end` | start → review by another → fix → land |
+| `the end` | start → review by another → fix → land, which is on the goal's branch and not on `main` |
 | `the end`, and a lane named after it | that lane as with `each item`, the others as with `the end` |
 
 "Review by another" is a session that did not write the item: it uses the item before it reads the code, and
@@ -798,7 +799,7 @@ that goal's checklist (`goals.<name>.ready`) and nothing else.
 
 | It sees | It does |
 |---|---|
-| a lane's item is on `main`, and its worktree is gone. One in the middle of a rebase is still there | the lane has `ended`, with every step `done`. The script lists its issues on the goal, in `landed`, for the walkthrough |
+| a lane's item is on the branch of its goal, or on `main`, and its worktree is gone. One in the middle of a rebase is still there | the lane has `ended`, with every step `done`. The script lists its issues on the goal, in `landed`, for the walkthrough |
 | a session of a run waits for the person: the mark of the global rules | its lane is `stopped`, with `needs` "its session waits for you", and the planner is sent a line |
 | a session waits at a question of its harness | its lane is `stopped`, with "its session waits at a question of its harness", and the planner is sent a line |
 | a session stopped with no word, and stays so for five minutes | it is told to go on, once. The second time its lane is `stopped`: "its session stopped twice without a word" |
@@ -808,7 +809,8 @@ that goal's checklist (`goals.<name>.ready`) and nothing else.
 | a session ended: the terminal app says that its terminal is not there | a new one is opened in the same worktree, once (`again` is 1), with the steps that are left. The second time its lane is `stopped`: "its session ended twice without a word" |
 | a lane's tab is there and has a shell in front, with no session: a restart brought it back so. It stays so for five minutes | nothing is sent there, and no second session is opened. Its lane is `stopped`: "its session is not in its tab any more", and the planner opens it again in its own tab (`planner.md`, "After a restart") |
 | the program's own tab has its label and the program was not heard of for five minutes, as after a restart. It says that it is there before each lane of a round | `start` takes the label off that tab and opens the program in a new one. A program whose label was taken off ends before its next lane |
-| a lane that a run started has no session | its worktree, named `<its issues' numbers>-<its id>`, and its session, on what its row says, with all of its steps in the first message (`swarm.py message <lane>` prints it). The steps are then `given`, and the lane has its `terminal`. The session has the labels `dev.item`, `dev.planner` and `dev.swarm`, the goal's name |
+| a lane that a run started has no session | its worktree, named `<its issues' numbers>-<its id>` and made from the branch of its goal (`branches.py`), which first takes `main` in. Where it cannot, the lane starts all the same, and the planner is sent a line. And its session, on what its row says, with all of its steps in the first message (`swarm.py message <lane>` prints it). The steps are then `given`, and the lane has its `terminal`. The session has the labels `dev.item`, `dev.planner` and `dev.swarm`, the goal's name |
+| a release or an install of a goal that runs, and that goal is on its branch and not on `main` | it has to wait: `needs_first` gets "the search goal is on main", which goes once no repo has the branch any more. The walkthrough does not wait for it. Where an item needs that release first, the run cannot get past it: the planner is sent a line, once |
 | a release or an install that the run includes is due | the planner is sent a line: a releaser is the planner's to open ("Running a lane") |
 | all of a goal's plan is done | the walkthrough's lane, `walk-<the goal>`, which `fill` makes, and its session (`walkthrough.md`) |
 | a walkthrough's session is gone: it closes its own tab once the person has answered | its lane has `ended`, and is never started over |

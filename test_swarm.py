@@ -184,11 +184,11 @@ class InAWorld(unittest.TestCase):
         swarm.ready("search", str(self.root / "goal.md"))
         swarm.change("run", "search", words)
 
-    def land(self, word, number):
-        """What dev-done leaves: the item's commit on main, and no worktree."""
+    def land(self, word, number, there=None):
+        """What dev-done leaves: the item's commit on the branch of its goal, or on main, and no worktree."""
         folder = self.root / "src" / "almanac-work" / ("%d-%s" % (number, word))
         self.git("commit", "-q", "--allow-empty", "-m", "the item\n\nRefs #%d" % number, cwd=folder)
-        self.git("merge", "-q", "--ff-only", "work/%d-%s" % (number, word))
+        self.git("merge", "-q", "--ff-only", "work/%d-%s" % (number, word), cwd=there or self.root / "src" / "almanac-work" / "goal-search")
         self.git("worktree", "remove", "--force", str(folder))
         self.git("branch", "-q", "-D", "work/%d-%s" % (number, word))
 
@@ -609,7 +609,7 @@ class Rounds(InAWorld):
         self.assertEqual(swarm.tick()[0], [])
         self.assertEqual((self.board()["lanes"], self.world.opened), ([], []))
         self.world.screens["t5"] = "⏳ week ██████░░ 69% ↻Mon"
-        self.assertEqual(len(swarm.tick()[0]), 2)
+        self.assertEqual(len([line for line in swarm.tick()[0] if "started by itself" in line]), 2)
 
     def test_a_session_that_cannot_be_opened_stops_its_lane(self):
         self.run_goal()
@@ -666,10 +666,92 @@ class Rounds(InAWorld):
         self.assertEqual(tab["--task"], "You are the walkthrough of the search goal, issue #12 of almanac: a session that holds no item and changes no file. "
                                         "Read walkthrough.md in the dev-dispatch skill's folder, and do what it says. It is lane 2 of the planner's board.")
         self.assertIn(("t42", ["dev.walk=almanac/search", "dev.swarm=search", "dev.planner=t5"]), self.world.labels)
-        self.assertEqual(self.git("worktree", "list").count("\n"), 1)
+        # Its item's worktree is gone, and the one of the goal's branch stays.
+        self.assertEqual([branch for _, branch in swarm.worktrees(str(self.main))], ["goal/search"])
         self.world.session("t42", state="done", waits=True)
         self.assertEqual(swarm.tick()[0], ["Lane 2 (the walkthrough of the search goal) stopped for the person: its session waits for them."])
-        self.assertEqual(self.lane("walk-search")["needs"], swarm.WALKED)
+        self.assertEqual(self.lane("walk-search")["needs"], swarm.WALKED_APART)
+
+    def test_a_lane_is_built_on_the_branch_of_its_goal_and_lands_there(self):
+        self.run_goal()
+        said = swarm.tick()[0]
+        self.assertTrue([line for line in said if line.startswith("goal/search was made, from main at ")], said)
+        box = self.root / "src" / "almanac-work" / "14-box"
+        self.assertEqual(swarm.branches.base(str(box)), "goal/search")
+        self.assertIn("on the branch work/14-box. It is new: run this repo's 'After making a worktree' step if it has one. It is built on "
+                      "goal/search, the branch of its goal, and not on main: ", self.world.opened[0]["--task"])
+        was = self.git("rev-parse", "main")
+        self.land("box", 14)
+        self.assertIn("Lane 1 (the search box) landed.", swarm.tick()[0])
+        self.assertEqual(self.git("rev-parse", "main"), was)
+        # The next one has what the first one built, and what main got meanwhile.
+        self.assertIn("Refs #14", self.git("log", "--format=%B", "work/16-marks"))
+        self.assertNotIn("Refs #14", self.git("log", "--format=%B", "main"))
+
+    def test_a_goal_whose_branch_cannot_take_main_in_goes_on_and_the_planner_is_told(self):
+        self.run_goal()
+        swarm.tick()
+        self.land("box", 14)
+        goal = self.root / "src" / "almanac-work" / "goal-search"
+        for folder, text in ((goal, "the goal's"), (self.main, "main's")):
+            (folder / "list.js").write_text(text, encoding="utf-8")
+            self.git("commit", "-q", "-am", text, cwd=folder)
+        said = swarm.tick()[0]
+        self.assertTrue([line for line in said if "did not take main in, and is as it was: both changed list.js" in line], said)
+        self.assertTrue([line for line in said if "(match marks) started by itself" in line], said)
+        self.assertEqual(len([x for x in self.world.sent if "did not take main in" in x[1]]), 1)
+
+    def test_a_worktree_the_person_made_from_main_is_moved_or_stops_its_lane(self):
+        self.run_goal()
+        for name in ("14-find", "15-dates"):
+            self.git("worktree", "add", "-q", "-b", "work/" + name, str(self.root / "src" / "almanac-work" / name), "main")
+        (self.root / "src" / "almanac-work" / "15-dates" / "list.js").write_text("half\n", encoding="utf-8")
+        swarm.tick()
+        self.assertEqual(swarm.branches.base(str(self.root / "src" / "almanac-work" / "14-find")), "goal/search")
+        self.assertEqual(self.lane("box")["state"], "running")
+        self.assertEqual(self.lane("dates")["state"], "stopped")
+        self.assertIn("not committed", self.lane("dates")["needs"])
+
+    def test_a_release_waits_until_the_goal_is_on_main_and_the_walkthrough_does_not(self):
+        b = almanac()
+        b["left"] = [item("box", "the search box", 14),
+                     {"id": "release", "repo": "almanac", "goal": "search", "title": "the release of Almanac", "issues": [],
+                      "steps": [{"name": "release 0.9.0", "by": "releaser"}], "needs_first": [{"lane": "box"}]}]
+        self.run_goal("the end, releases included", b)
+        swarm.tick()
+        self.land("box", 14)
+        said = swarm.tick()[0]
+        self.assertIn("the release of Almanac waits until the search goal is on main.", said)
+        self.assertTrue([line for line in said if "(the walkthrough of the search goal) started by itself" in line], said)
+        self.assertIn({"what": "the search goal is on main"}, self.board()["left"][0]["needs_first"])
+        self.assertFalse([line for line in swarm.tick()[0] if "release" in line])
+        # What dev-done leaves once the person said "land the search goal".
+        self.git("merge", "-q", "--no-ff", "-m", "The search goal", "goal/search")
+        self.git("worktree", "remove", str(self.root / "src" / "almanac-work" / "goal-search"))
+        self.git("branch", "-q", "-d", "goal/search")
+        said = swarm.tick()[0]
+        self.assertTrue([line for line in said if "(the release of Almanac) is due" in line], said)
+
+    def test_an_item_that_needs_a_release_of_its_own_goal_is_told_once(self):
+        b = almanac()
+        b["left"] = [item("box", "the search box", 14),
+                     {"id": "release", "repo": "almanac", "goal": "search", "title": "the release of Almanac", "issues": [],
+                      "steps": [{"name": "release 0.9.0", "by": "releaser"}], "needs_first": [{"lane": "box"}]},
+                     item("dates", "search by date", 15, needs_first=[{"lane": "release"}])]
+        self.run_goal("the end, releases included", b)
+        swarm.tick()
+        said = swarm.tick()[0]
+        want = "The search goal's run cannot get past the release of Almanac: it is made from main, the goal is on a branch of its own, and search by date needs it first."
+        self.assertIn(want, said)
+        self.assertEqual(len([x for x in self.world.sent if "cannot get past" in x[1]]), 1)
+        self.assertNotIn(want, swarm.tick()[0])
+
+    def test_a_goal_is_on_a_branch_also_when_only_another_repo_has_it(self):
+        b = {"goals": [{"name": "search", "issue": {"repo": "kiln", "number": 1}, "landed": [{"repo": "almanac", "number": 14}]}], "lanes": [], "left": []}
+        self.assertFalse(swarm.apart(b, "search"))
+        self.git("branch", "goal/search")
+        self.assertTrue(swarm.apart(b, "search"))
+        self.assertFalse(swarm.apart(b, "fixes"))
 
     def test_work_of_the_persons_that_changes_the_same_file_is_noted_once(self):
         self.run_goal()
@@ -814,6 +896,8 @@ class Nights(InAWorld):
                       "fix the clear findings, and then stop for them", task)
         self.assertIn("Not included: landing, a release, an install.", task)
         self.assertTrue(task.endswith("under 'A lane', 'A lane of a run' and 'A lane of a night'."))
+        # A goal with no end has no branch: what a night builds is made from main.
+        self.assertEqual((swarm.branches.goals_here(str(self.main)), "goal/fixes" in task), ([], False))
         # It waits for the person: the next one starts, with one place for the swarm.
         self.world.session(typo["terminal"], state="done", waits=True)
         swarm.tick(now=1060)
@@ -832,7 +916,7 @@ class Nights(InAWorld):
         said, _ = swarm.tick(now=1180)
         self.assertNotIn(line, said)
         # The person says of one that it is done.
-        self.land("typo", 31)
+        self.land("typo", 31, self.main)
         swarm.tick(now=1240)
         self.assertEqual(self.lane("typo")["state"], "ended")
 
@@ -907,7 +991,7 @@ class Asked(InAWorld):
         swarm.tick()
         self.git("checkout", "-q", "--detach")
         self.assertEqual([(os.path.basename(folder), branch) for folder, branch in swarm.worktrees(str(self.main))],
-                         [("14-box", "work/14-box"), ("15-dates", "work/15-dates")])
+                         [("14-box", "work/14-box"), ("15-dates", "work/15-dates"), ("goal-search", "goal/search")])
 
     def test_when_git_does_not_list_the_worktrees_nothing_is_decided(self):
         self.run_goal()
@@ -922,7 +1006,7 @@ class Asked(InAWorld):
             if argv[0] == "git" and "worktree" in argv and "list" in argv:
                 return 128, "fatal: unable to read the index"
             return real(argv, cwd, wait)
-        with patch.object(swarm, "run", run):
+        with patch.object(swarm, "run", run), patch.object(swarm.branches, "run", run):
             with self.assertRaises(swarm.NotKnown):
                 swarm.worktrees(str(self.main))
             swarm.tick()
@@ -1200,7 +1284,7 @@ class Kept(InAWorld):
         swarm.tick()
         self.world.session("t42", state="done", waits=True)
         swarm.tick()
-        self.assertEqual(self.lane("walk-search")["needs"], swarm.WALKED)
+        self.assertEqual(self.lane("walk-search")["needs"], swarm.WALKED_APART)
         del self.world.sessions["t42"]
         swarm.tick()
         self.assertEqual((self.lane("walk-search")["state"], len(self.world.opened)), ("ended", 2))

@@ -26,8 +26,10 @@ it is" line comes from it, not from the title alone.
 What is in progress is read from the worktrees. For each `work/*` branch in `git worktree list`:
 
 ```sh
-git log --format=%B main..<branch> | grep -oE "Refs #[0-9]+" | sort -u
+git log --format=%B <base>..<branch> | grep -oE "Refs #[0-9]+" | sort -u
 ```
+
+`<base>` is what `python <the dev-dispatch skill's folder>/branches.py base <the worktree>` prints: `main`, or the branch of its goal.
 
 ## The table
 
@@ -47,6 +49,7 @@ Newest first. One row per issue, nothing wrapped onto a second line where it can
   | Status | When |
   |---|---|
   | `in progress` and the worktree's name | a `work/*` branch's commits name it |
+  | `built`, and where ("built, on goal/search") | open, with the label `built`: it is on the branch of its goal, and not on `main` (`branch.md` of the `dev-goals` skill) |
   | `built in part` | open, and commits on `main` name it: `git log --oneline -E --grep "#<n>\b" main` |
   | `goal`, its place and how far it is ("goal, now: 2 of 5") | the label `goal`: its `place`, `done` and `of` in the one call of `dev-goals` |
   | `bug` | the label |

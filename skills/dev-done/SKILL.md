@@ -1,6 +1,6 @@
 ---
 name: dev-done
-description: Use when the person says an item worked on in a worktree is finished or is to be given up ("foo is done", "we're done with issue 22", "land this", "finish this item", "drop foo", "throw that worktree away"), or says that landed work does not work after all ("issue 21 is still broken", "reopen 21"). Done lands the item, pushes `main`, closes its issues and removes the worktree. Not for starting an item (dev-start), and not for releasing or installing (dev-release, dev-install).
+description: Use when the person says an item worked on in a worktree is finished or is to be given up ("foo is done", "we're done with issue 22", "land this", "drop foo", "throw that worktree away"), says that a whole goal goes on `main` or that its branch is given up ("land the search goal", "drop the search goal's branch"), or says that landed work does not work after all ("issue 21 is still broken", "reopen 21"). Done lands the item, pushes `main`, closes its issues and removes the worktree; an item of a goal with a branch lands on that branch. Not for starting an item (dev-start), and not for releasing or installing (dev-release, dev-install).
 ---
 
 # Finishing an item
@@ -9,6 +9,10 @@ An item started with `dev-start` lives in a worktree on the branch `work/<slug>`
 done", "land 22", "complete 22") runs the whole chain: its commits go on `main`, `main` is pushed, its
 issues are closed, and the worktree and branch are removed. The person forgets the later steps when they
 are separate, so none of them is left for a second ask.
+
+**An item of a goal that has a branch of its own** lands on that branch, and not on `main`. The chain is the
+same, and "On the branch of its goal", below, says what each step does then. **"Land the search goal"** and
+giving such a branch up are `branch.md` of the `dev-goals` skill, and nothing below.
 
 ## First
 
@@ -21,6 +25,7 @@ are separate, so none of them is left for a second ask.
    ```sh
    git rev-parse --show-toplevel                 # the checkout this session is in
    git worktree list --porcelain | head -1       # <main>, the main checkout: always the first entry
+   python <the dev-dispatch skill's folder>/branches.py base <the item's folder>    # <base>: main, or the branch of its goal
    ```
 
 ## Rules
@@ -46,7 +51,7 @@ Done is said of the worktree: everything in it lands together. Which issues it h
 commits, not its name:
 
 ```sh
-git log --format=%B main..work/<slug> | grep -oE "Refs #[0-9]+" | sort -u
+git log --format=%B <base>..work/<slug> | grep -oE "Refs #[0-9]+" | sort -u
 ```
 
 When the person names one issue of several, say which others would land with it and ask whether all of it
@@ -124,6 +129,10 @@ is done. Landing one alone means splitting its commits out, and only when they a
    committed: stop, say which files, and leave both as they are. A refused push stops the chain with the
    item on the local `main` only: say so, and what refused it. A `main` with no upstream is landed and
    not pushed: say so and go on.
+
+   **Then each goal's branch of this repo takes `main` in**: `python <the dev-dispatch skill's
+   folder>/branches.py take-in <main>`. One that could not is left as it was: put its line in the report and go on.
+   It is settled by the next item that lands there (`branch.md` of the `dev-goals` skill, "`main` comes in").
 8. **Close each issue the commits name**, with a comment: what was built for it, how it was checked,
    whether a tester used it (the try line from step 2), what was left out on purpose, and its own
    commits. The line on what it ran on, from step 6, is a paragraph of its own in it, word for word, on each of
@@ -202,6 +211,22 @@ is done. Landing one alone means splitting its commits out, and only when they a
     - one bundle in place of the least likely of these, when the person tried the item or it was reviewed, in a
       project with an **Install** row or a Space Monkey app: "cut <version> and install it".
 
+## On the branch of its goal
+
+`<base>` is `goal/search`, say. Nothing goes on `main`, and no issue is closed: "it is done" is no yes for either.
+The branch's own worktree (`<goal folder>`: `git worktree list` names it) stands where the main checkout stands
+in the steps above. What is different:
+
+| Step | Then |
+|---|---|
+| 3 | `git -C <main> fetch origin`, `main` brought up as above, then `branches.py take-in <main> search`. **What it could not take in is settled here**, before the item lands: `branch.md`, "`main` comes in". Then `git rebase goal/search` in the item's worktree |
+| 4, 5 | the same. The checks run on the item together with all that the branch has |
+| 6 | when the branch is on GitHub (`git -C <main> rev-parse -q --verify origin/goal/search`), what will leave is `origin/goal/search..HEAD`. When it is not, nothing of the code leaves: only the comment is read before it is sent. `ran.py` is run the same way |
+| 7 | `git -C <goal folder> merge --ff-only work/<slug>`. Pushed (`git -C <goal folder> push origin goal/search`) only when the branch is on GitHub already. Refused because another item landed meanwhile: back to step 3 |
+| 8 | each issue that this item finishes gets the comment, whose first words are "Built, and on `goal/search` in `<commit, short>`: not on `main` yet.", and the label `built` (`branch.md`, "An item of such a goal", has the commands). **It stays open.** One that is not finished gets the comment and no label. The goal is said as one with a branch: "**search** `pasta #12`: 3 of 5 built, none on `main`." With everything built: "land the search goal" is what they could say, and not that it is reached |
+| 10 | the branch is removed from the goal's folder, since git compares it with what is checked out there: `git -C <goal folder> branch -d work/<slug>` |
+| 11 | the report says "on `goal/search`, not on `main`", pushed or on this computer only. No option releases, installs or bundles either: the item is on no `main`. In their place: the goal's next item, "land the search goal" once everything is built |
+
 ## Taking the mark off
 
 `dev-start` wrote what this session holds in the label `dev.items` on its terminal. Once the worktree is
@@ -256,9 +281,12 @@ first point of "Offering one". In a lane, a review that comes before the release
 The person says so of an issue that was closed ("#21 is still broken"): `gh issue reopen <n>` with a comment
 saying what is wrong. The fix is a new item (`dev-start`); nothing is taken off `main`.
 
+Of an issue that is open with the label `built`: take the label off (`gh issue edit <n> --remove-label built`), with the
+same comment. The fix starts from the branch of its goal, and nothing is taken off that.
+
 ## Giving an item up ("drop foo")
 
-1. Show what would be lost: `git log --oneline main..work/<slug>` and `git -C <its folder> status --short`.
+1. Show what would be lost: `git log --oneline <base>..work/<slug>` and `git -C <its folder> status --short`.
 2. Ask once, naming the item and how many commits and changed files go. Only on a yes:
 
    ```sh

@@ -52,7 +52,8 @@ be named ("with codex").
    stop. Every command below is given that folder (`git -C <main> ...`): this session stays where it is.
 2. **Read the issue's title and how hard it is, and no more**, with the command in `dev-issues`, "How hard it
    is": a lane of the board has that already. The new session reads the rest. A closed issue: say so, and ask before going on.
-3. **Is it started already?** `git -C <main> worktree list`, and for an issue in no worktree's name the
+3. **Is it started already?** An issue with the label `built` is built, and waits on the branch of its goal: say so, and
+   start nothing. Otherwise `git -C <main> worktree list`, and for an issue in no worktree's name the
    check in `dev-start` ("Starting", step 2).
    - A worktree holds it and a session is in it (step 5 says how sessions are read): start nothing. Say
      which tab has it and what its status is.
@@ -61,11 +62,15 @@ be named ("with codex").
      as `planner.md`, "After a restart", says.
    - A worktree holds it and no session is in it: go to step 5 with the "go back" message.
 4. **Make the worktree**, as `dev-start` names it (`<slug>` is the issue's number and two or three words),
-   from the local `main`:
+   from the local `main`, or from the branch of its goal when that has one (`branch.md` of the `dev-goals` skill).
+   The script reads which, from the issues the slug begins with, and says it:
 
    ```sh
-   git -C <main> worktree add -b work/<slug> <worktrees folder>/<slug> main
+   python <this folder>/branches.py item <main> <slug>
    ```
+
+   Refused: say its words, and open nothing. A line that begins "Also:" and says that something could not be done is
+   said to the person.
 
    The project's **After making a worktree** row is left to the new session.
 5. **Open the session in the worktree's folder**, with Herdr when its window is open (`herdr-app ls`
@@ -128,7 +133,12 @@ be named ("with codex").
    > it: \<folder>, on the branch work/\<slug>. It is new: run this repo's 'After making a worktree' step if
    > it has one.
 
-   For a worktree that had no session ("go back"):
+   With the item on the branch of its goal, one sentence more, right after that:
+
+   > It is built on goal/search, the branch of its goal, and not on main: read, review and land it
+   > against that branch, as branch.md of the dev-goals skill says.
+
+   For a worktree that had no session ("go back"), with the same sentence where it holds:
 
    > Go back to \<slug>, as the dev-start skill says: this session is in its worktree, \<folder>. Its issue
    > is #\<n>. Read where it stands and say so. Change nothing yet.

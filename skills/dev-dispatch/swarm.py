@@ -29,13 +29,16 @@
 
 A round does only what takes no judgment, by the rules of board.md ("A goal that a swarm runs"):
 
-- a lane a run started whose item is on main, with its worktree gone, has ended;
+- a lane a run started whose item landed, on the branch of its goal or on main, with its worktree gone, has
+  ended;
 - a session that ended, or stopped without a word, is started over or told to go on, once. The second time
   its lane stops for the person;
 - a session that waits for the person, or at a question of its harness, has its lane stopped;
 - every lane that a run or a night starts by itself starts (board.py fill), unless the week is past the line;
 - a night whose time is over, or whose list has all started, is taken off its goal (board.py fill too);
-- a lane with no session gets its worktree and its session, with all of its steps in the first message;
+- a lane with no session gets its worktree, made from the branch of its goal (branches.py), and its session,
+  with all of its steps in the first message. One of a night is made from main: a goal with no end has no branch;
+- a release or an install of a goal that is on its branch has to wait until the goal is on main;
 - a release or an install that a run includes is left to the planner, which is told that it is due.
 
 What a round could not read decides nothing: a session of which the terminal app says nothing, a repo
@@ -59,8 +62,6 @@ Python 3.7, the standard library only. Read and written as UTF-8 bytes, whatever
 import json
 import os
 import re
-import signal
-import subprocess
 import sys
 import time
 
@@ -68,10 +69,15 @@ import time
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import board  # noqa: E402
+import branches  # noqa: E402
 
 models = board.models
 Refused = board.Refused
 Moved = board.Moved
+NotKnown = branches.NotKnown
+run, MAIN, NO_END, NOT_THERE = branches.run, branches.MAIN, branches.NO_END, branches.NOT_THERE
+row, slash, top_line, worktrees, worktrees_folder = branches.row, branches.slash, branches.top_line, branches.worktrees, branches.worktrees_folder
+issues_named = branches.numbers_in
 
 # How long a session may be silent before it is told to go on, and how long a round may take before
 # another one takes its place, in seconds.
@@ -90,11 +96,13 @@ ASKS = "its session waits at a question of its harness"
 TWICE = "its session stopped twice without a word"
 ENDED = "its session ended twice without a word"
 WALKED = "the walkthrough is written: is the goal reached?"
+# The same for a goal that is on a branch of its own: it cannot be reached before it is on main.
+WALKED_APART = "the walkthrough is written: does the goal go on main?"
 # A tab that came back after a restart with no session in it has a shell in front: nothing is sent there.
 SHELL = "its session is not in its tab any more"
 # What the planner writes of a lane after a restart (planner.md, "After a restart").
 RESTART = "a restart cut it off"
-OURS = (WAITS, ASKS, WALKED, SHELL, RESTART)
+OURS = (WAITS, ASKS, WALKED, WALKED_APART, SHELL, RESTART)
 # The programs that are a shell, as restart.py of dev-restart has them: test_swarm.py holds the two equal.
 SHELLS = ("powershell", "pwsh", "cmd", "bash", "zsh", "sh", "dash", "fish", "nu")
 # A lane's steps, as its session is told them.
@@ -110,59 +118,6 @@ OF_A_LANE = ("quiet", "sent", "nudged", "limit", "unknown", "stopped", "opened")
 # The labels of an item's second session: a reviewer's, and a tester's (reviewer.md).
 SECOND = ("dev.review", "dev.try")
 MARK = re.compile(r"<!--\s*dev-interview\b([^>]*?)-->")
-
-
-# How long a command may take, in seconds: one of the terminal app, and any other.
-WAIT_HC, WAIT = 30, 120
-# What run gives as the status of a command that did not end in time, and of one that is not there.
-NO_END, NOT_THERE = 124, 127
-
-
-class NotKnown(Exception):
-    """Something could not be read this round: nothing is decided from it, and the lane is left as it is."""
-
-
-def end(proc):
-    """End a command and whatever it started: a child it left behind may hold its output open."""
-    try:
-        if os.name == "nt":
-            subprocess.run(["taskkill", "/T", "/F", "/PID", str(proc.pid)], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                           stderr=subprocess.DEVNULL, timeout=15)
-        else:
-            os.killpg(proc.pid, signal.SIGKILL)
-    except (OSError, subprocess.SubprocessError):
-        pass
-    try:
-        proc.kill()
-    except OSError:
-        pass
-
-
-def run(argv, cwd=None, wait=None):
-    """A command, as (its status, what it printed). Of one that ended well that is its output alone: a
-    warning it wrote beside it is not part of what is read. Of one that failed, what it wrote beside it
-    comes after, since that says why. A program that is not there gives 127, and one that did not end in
-    time 124: it is ended, with whatever it started, and given up."""
-    wait = wait or (WAIT_HC if argv[0] == "hc" else WAIT)
-    try:
-        # Elsewhere than on Windows it gets a group of its own, which is ended whole.
-        proc = subprocess.Popen(argv, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, stdin=subprocess.DEVNULL,
-                                start_new_session=os.name != "nt")
-    except (OSError, ValueError, subprocess.SubprocessError) as e:
-        return NOT_THERE, str(e)
-    try:
-        said, beside = proc.communicate(timeout=wait)
-    except subprocess.TimeoutExpired:
-        end(proc)
-        try:
-            proc.communicate(timeout=5)
-        except (OSError, ValueError, subprocess.SubprocessError):
-            pass
-        return NO_END, "%s did not end within %d seconds" % (argv[0], wait)
-    text = said.decode("utf-8", "replace")
-    if proc.returncode != 0:
-        text += beside.decode("utf-8", "replace")
-    return proc.returncode, text
 
 
 def read_json(text):
@@ -205,22 +160,6 @@ def main_of(repo):
     return folder if os.path.exists(os.path.join(folder, ".git")) else ""
 
 
-def row(main, name):
-    """What the project's table says in the row of that name ("How work is done here"), or ""."""
-    try:
-        with open(os.path.join(main, "AGENTS.md"), "rb") as f:
-            text = f.read().decode("utf-8-sig")
-    except OSError:
-        return ""
-    if "## How work is done here" not in text:
-        return ""
-    for line in text.split("## How work is done here", 1)[1].split("\n## ", 1)[0].splitlines():
-        m = re.match(r"^\|\s*%s\s*\|(.*)\|\s*$" % re.escape(name), line.strip())
-        if m:
-            return m.group(1).strip()
-    return ""
-
-
 # What the row "Prove a change" ends with once its way was run and nothing of the person's had changed
 # (dev-setup, "Try the Prove a change row once"). The panel reads the same words.
 TRIED = re.compile(r"(?:^|\s)Tried on (\d{4}-\d{2}-\d{2})\.?$")
@@ -260,19 +199,6 @@ def set_up(main):
         return False
 
 
-def slash(path):
-    """A folder as it is written in a message: no backslash, which a first message must not end in."""
-    return os.path.abspath(path).replace("\\", "/")
-
-
-def worktrees_folder(main):
-    """Where a repo's worktrees are made: what its Worktrees row says, or beside it, as dev-start has it."""
-    m = re.search(r"`([^`]*)/<slug>`", row(main, "Worktrees"))
-    if m:
-        return slash(os.path.normpath(os.path.join(main, m.group(1))))
-    return slash(main) + "-work"
-
-
 def numbers(lane):
     """The numbers of a lane's issues in its own repo."""
     return [issue["number"] for issue in lane.get("issues", []) if issue.get("repo", "").lower() == lane["repo"].lower()]
@@ -281,40 +207,6 @@ def numbers(lane):
 def slug_of(lane):
     """What a lane's worktree is called: its issues' numbers, then its id."""
     return "-".join([str(n) for n in numbers(lane)] + [lane["id"]])
-
-
-def worktrees(main):
-    """A repo's worktrees but the main checkout, as [(folder, branch)]. The branch is "" for one that is on
-    none, as in the middle of a rebase: it is a worktree all the same. The main checkout is the first one
-    git lists, whatever it is on. One whose folder is gone, and that git only still knows of, is left out.
-    NotKnown when git does not say."""
-    status, text = run(["git", "-C", main, "worktree", "list", "--porcelain"])
-    if status != 0:
-        raise NotKnown("git did not list the worktrees of %s" % os.path.basename(main))
-    found = []
-    for line in text.splitlines():
-        if line.startswith("worktree "):
-            found.append([slash(line[len("worktree "):].strip()), "", True])
-        elif line.startswith("branch refs/heads/") and found:
-            found[-1][1] = line[len("branch refs/heads/"):].strip()
-        elif line.split(" ")[0] == "prunable" and found:
-            found[-1][2] = False
-    return [(folder, branch) for folder, branch, there in found[1:] if there]
-
-
-# A day at the start of a folder's name ("2026-12-25-notes"): its numbers are no issues'.
-A_DAY = re.compile(r"^(?:19|20)\d\d-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$")
-
-
-def issues_named(name):
-    """The numbers of the issues a worktree is named for: the numbers its name starts with, as dev-start
-    names one ("21-22-video-fixes": 21 and 22). A day at its start is not that, nor a number that starts
-    with 0."""
-    m = re.match(r"^((?:\d+-)+)", name)
-    parts = m.group(1).rstrip("-").split("-") if m else []
-    if A_DAY.match("-".join(parts[:3])):
-        parts = parts[3:]
-    return [int(part) for part in parts if not part.startswith("0")]
 
 
 def worktree_of(main, lane):
@@ -329,14 +221,29 @@ def worktree_of(main, lane):
     return None
 
 
+def goal_branch(main, name):
+    """The branch of a goal in a repo, or "" when it has none there: its items are then on main."""
+    want = branches.branch_name(name) if main and name else ""
+    return want if want and branches.is_there(main, want) else ""
+
+
+def apart(b, name):
+    """Whether a goal is on a branch of its own in any repo that the planner's file knows it to be in."""
+    goal = next((goal for goal in b["goals"] if goal["name"] == name), {})
+    lanes = [lane for lane in b["lanes"] + b["left"] if lane.get("goal") == name]
+    repos = set(x["repo"] for x in lanes + goal.get("landed", []) + [goal.get("issue") or {}] if x.get("repo"))
+    return any(goal_branch(main_of(repo), name) for repo in repos)
+
+
 def landed(main, lane):
-    """Whether a lane's item is on main: its worktree is gone, and a commit on main names each of its
-    issues. A lane with no issue is never taken as landed by the program, nor one whose worktree git still
-    lists. NotKnown when git does not list them."""
+    """Whether a lane's item landed, on main or on the branch of its goal: its worktree is gone, and a commit
+    there names each of its issues. A lane with no issue is never taken as landed by the program, nor one
+    whose worktree git still lists. NotKnown when git does not list them."""
     if not numbers(lane) or worktree_of(main, lane):
         return False
+    there = [MAIN] + [x for x in [goal_branch(main, lane.get("goal"))] if x]
     for n in numbers(lane):
-        status, text = run(["git", "-C", main, "log", "--oneline", "-1", "-E", "--grep", r"Refs #%d\b" % n, "main"])
+        status, text = run(["git", "-C", main, "log", "--oneline", "-1", "-E", "--grep", r"Refs #%d\b" % n] + there)
         if status != 0 or not text.strip():
             return False
     return True
@@ -558,9 +465,15 @@ def lane_words(b, lane, steps=None):
     return text
 
 
-def first_message(b, lane, folder, slug, new=True, over=False):
+def on_words(on):
+    """What a session is told of the branch its item lands on, when that is not main."""
+    return "" if on == MAIN else ("It is built on %s, the branch of its goal, and not on main: read, review and land it "
+                                    "against that branch, as branch.md of the dev-goals skill says. " % on)
+
+
+def first_message(b, lane, folder, slug, new=True, over=False, on=MAIN):
     """The first message of a lane's session. `new`: its worktree was just made. `over`: the session before
-    this one ended without a word."""
+    this one ended without a word. `on`: what its item is built on."""
     if lane["id"].startswith(board.WALK):
         goal = board.goal_of(b, lane)
         issue = (goal or {}).get("issue") or (lane["issues"] or [{}])[0]
@@ -571,13 +484,13 @@ def first_message(b, lane, folder, slug, new=True, over=False):
         text = ("Work on %s, as the dev-start skill says. Its worktree is already made and this session is in it: %s, on the "
                 "branch work/%s. It is new: run this repo's 'After making a worktree' step if it has one. "
                 % (issues_in_words(lane), folder, slug))
-        return text + lane_words(b, lane)
+        return text + on_words(on) + lane_words(b, lane)
     ns = ["#%d" % n for n in numbers(lane)]
     its = "It has no issue" if not ns else "Its issue is " + ns[0] if len(ns) == 1 else "Its issues are " + board._and(ns)
     text = "Go back to %s, as the dev-start skill says: this session is in its worktree, %s. %s. Read where it stands and say so. " % (slug, folder, its)
     if over:
         text += "The session before this one ended without a word: read on its issue what is done already, and go on from there. "
-    return text + lane_words(b, lane, [step for step in lane["steps"] if not step.get("done")] or lane["steps"])
+    return text + on_words(on) + lane_words(b, lane, [step for step in lane["steps"] if not step.get("done")] or lane["steps"])
 
 
 def go_on(b, lane):
@@ -783,7 +696,7 @@ def look(b, lane, state, now):
     if lane["state"] != "running":
         return said
     if how == "waits":
-        stop(lane, WALKED if walk else WAITS)
+        stop(lane, WAITS if not walk else WALKED_APART if apart(b, lane.get("goal")) else WALKED)
         state["stopped"][key] = at
         tell(b, "%s stopped for the person: its session waits for them, in %s." % (name_of(lane), address))
         return said + ["%s stopped for the person: its session waits for them." % name_of(lane, True)]
@@ -866,22 +779,26 @@ def open_lane(b, lane, state, settings):
         why = (str(e).strip().splitlines() or ["what it runs on cannot be opened"])[0][:200]
         stop(lane, why)
         return ["%s stopped: %s." % (name_of(lane, True), why)]
-    new = False
+    new, on, also = False, MAIN, []
     if walk:
         folder, slug = slash(main), lane["id"]
     else:
         held = worktree_of(main, lane)
-        if held:
-            folder, slug = held
-        else:
-            slug = slug_of(lane)
-            folder = worktrees_folder(main) + "/" + slug
-            status, text = run(["git", "-C", main, "worktree", "add", "-b", "work/" + slug, folder, "main"])
-            if status != 0:
-                stop(lane, "its worktree could not be made: %s" % (text.strip().splitlines() or ["git said nothing"])[-1][:200])
-                return ["%s stopped: its worktree could not be made." % name_of(lane, True)]
-            new = True
-    task = first_message(b, lane, folder, slug, new, over)
+        slug = held[1] if held else slug_of(lane)
+        try:
+            if held and branches.folder_of(main, "work/" + slug) != held[0]:
+                # Someone made it by hand, on a branch of another name: it is left as it is.
+                folder, on = held[0], branches.base(held[0])
+            else:
+                # A goal that a swarm runs always has a branch, and one with a night, which has no end, never.
+                made = branches.make_item(main, slug, "" if board.by_night(lane) else lane.get("goal", ""))
+                folder, on, new, also = made.folder, made.on, made.made, made.said
+                if not made.all_in:
+                    tell(b, "%s: %s. The next item that lands there settles it." % (name_of(lane, True), also[-1]))
+        except branches.Refused as e:
+            stop(lane, "its worktree could not be made: %s" % e.lines[0][:200])
+            return ["%s stopped: its worktree could not be made." % name_of(lane, True)]
+    task = first_message(b, lane, folder, slug, new, over, on)
     try:
         address = open_tab(slug, lane["repo"], folder, argv, task)
     except Refused as e:
@@ -904,13 +821,14 @@ def open_lane(b, lane, state, settings):
     forget(state, lane["id"])
     state["sent"][lane["id"]] = task
     return ["%s %s, in %s: %s." % (name_of(lane, True), "was started over" if over else "started by itself", address,
-                                   " → ".join(step["name"] for step in lane["steps"]))]
+                                   " → ".join(step["name"] for step in lane["steps"]))] + ["%s." % line for line in also]
 
 
 def changed(folder):
-    """The files a worktree changes: what its branch has that main has not, and what is not committed."""
+    """The files a worktree changes: what its branch has that main has not, or the branch of its goal, and
+    what is not committed."""
     files = set()
-    status, text = run(["git", "-C", folder, "diff", "--name-only", "main...HEAD"])
+    status, text = run(["git", "-C", folder, "diff", "--name-only", branches.base(folder) + "...HEAD"])
     if status == 0:
         files.update(line.strip() for line in text.splitlines() if line.strip())
     status, text = run(["git", "-C", folder, "status", "--porcelain"])
@@ -921,7 +839,8 @@ def changed(folder):
 
 def same_files(b):
     """Where a lane of a run and other work change the same file, as [(the run's lane, the other worktree's
-    name, the other's lane or None, the files)]. Other work is every worktree of the repo that no run started."""
+    name, the other's lane or None, the files)]. Other work is every worktree of the repo that no run started,
+    but for the ones of the goals' branches: nobody works there."""
     theirs, others, found = {}, {}, []
     lanes = board.under_way(b)
     for lane in lanes:
@@ -931,8 +850,8 @@ def same_files(b):
             (theirs if board.by_run(lane) else others)[held[0]] = lane
     for folder, lane in sorted(theirs.items()):
         mine = None
-        for other, _branch in worktrees(main_of(lane["repo"])):
-            if other in theirs:
+        for other, branch in worktrees(main_of(lane["repo"])):
+            if other in theirs or branch.startswith(branches.GOAL):
                 continue
             mine = changed(folder) if mine is None else mine
             both = sorted(mine & changed(other)) if mine else []
@@ -965,6 +884,36 @@ def note_same_files(b, state):
         line = "%s and %s both change %s." % (name_of(lane, True), "lane %d" % theirs["number"] if theirs else "the worktree " + other, what)
         tell(b, line + " Nobody is stopped: it is a note on the board.")
         said.append(line)
+    return said
+
+
+def releases_wait(b, state):
+    """A release and an install are made from main. So one of a goal that runs has to wait for as long as that
+    goal is on a branch of its own, in any repo: an entry of needs_first says it, and goes once the goal is on
+    main. An item that needs such a release cannot be built before that either: the planner is told, once, since
+    the run stands still there. Gives what to say."""
+    said = []
+    for goal in [goal for goal in b["goals"] if board.is_run(goal)]:
+        waits = apart(b, goal["name"])
+        what = board.ON_MAIN % goal["name"]
+        for lane in b["left"]:
+            # A cleanup does not wait, and neither does an item.
+            if lane.get("goal") != goal["name"] or board.kind_of(lane) != "releaser" or not any(step.get("by") == "releaser" for step in lane["steps"]):
+                continue
+            ties = lane.get("needs_first", [])
+            rest = [tie for tie in ties if tie.get("what") != what]
+            if waits and rest == ties:
+                change("set", "left.%s.needs_first" % lane["id"], json.dumps(ties + [{"what": what}]))
+                said.append("%s waits until the %s goal is on main." % (lane["title"], goal["name"]))
+            elif not waits and rest != ties:
+                change(*(["set", "left.%s.needs_first" % lane["id"], json.dumps(rest)] if rest else ["del", "left.%s.needs_first" % lane["id"]]))
+            behind = [x["title"] for x in b["left"] if board.kind_of(x) == "worker" and any(tie.get("lane") == lane["id"] for tie in x.get("needs_first", []))]
+            if waits and behind and state["told"].get("behind-" + lane["id"]) is None:
+                state["told"]["behind-" + lane["id"]] = "said"
+                text = "the %s goal's run cannot get past %s: it is made from main, the goal is on a branch of its own, and %s %s it first" % (
+                    goal["name"], lane["title"], board._and(behind), "needs" if len(behind) == 1 else "need")
+                tell(b, text + ". The person decides: land the goal as far as it is built, or change the plan.")
+                said.append(text[0].upper() + text[1:] + ".")
     return said
 
 
@@ -1047,6 +996,10 @@ def lanes_round(b, theirs, state, now, between):
         if "terminal" in lane:
             between()
             said += one(look, b, lane, state, now)
+    try:
+        said += releases_wait(read_board(), state)
+    except NotKnown:
+        pass
     b = read_board()
     week = week_now(b)
     text = change(*(["fill"] + (["--week", str(week)] if week is not None else [])))
@@ -1191,11 +1144,10 @@ def goal_body(goal):
     """The text of a goal's issue, read with gh from the repo its clone names."""
     issue = goal.get("issue") or {}
     main = main_of(issue.get("repo", ""))
-    status, url = run(["git", "-C", main, "remote", "get-url", "origin"]) if main else (1, "")
-    m = re.search(r"github\.com[:/]([^/\s]+)/([^/\s]+?)(?:\.git)?\s*$", url) if status == 0 else None
-    if not m:
+    whose = branches.owner_of(main)
+    if not whose:
         raise Refused(["the repo of the %s goal, %s, has no clone here with a GitHub remote: give the issue's text as a file" % (goal["name"], issue.get("repo", "?"))])
-    status, text = run(["gh", "issue", "view", str(issue["number"]), "-R", "%s/%s" % (m.group(1), m.group(2)), "--json", "body", "--jq", ".body"])
+    status, text = run(["gh", "issue", "view", str(issue["number"]), "-R", "%s/%s" % whose, "--json", "body", "--jq", ".body"])
     if status != 0:
         raise Refused(["gh could not read the goal's issue: %s" % (text.strip().splitlines() or ["it said nothing"])[-1]])
     return text
@@ -1332,16 +1284,6 @@ OPEN_AGAIN = "Open again:"
 WENT_BACK = "you went back to it"
 
 
-def top_line(body, name):
-    """What a line at the top of a goal's issue says ("Short name:", "Run:"), or ""."""
-    for line in body.replace("\r", "").split("\n"):
-        if line.startswith("## "):
-            break
-        if line.startswith(name):
-            return line[len(name):].strip()
-    return ""
-
-
 def open_again(body):
     """The stages a goal's issue says are open again, in their order: the keys of its line "Open again:",
     with a comma between them. A word that is no stage's key is left out."""
@@ -1363,7 +1305,8 @@ def stages_of(goal, b=None, proven=None):
     that its issue names in the line "Open again:" is open whatever else the issue shows, and says so. One
     the goal does not go through is not opened by it.
 
-    goal: repo, number, state, body, labels, and items, each with repo, number, state and body.
+    goal: repo, number, state, body, labels, and items, each with repo, number, state and body, and built when it
+    is on the branch of its goal: it is open, and nothing is left to do for it.
     b: the planner's file, or None where there is none. proven: says of a repo's name how far it says how a
     change is proven: True when its row says so and that it was tried, "untried" when the row is there and
     nobody has tried it, False with no row, None when it has no clone here."""
@@ -1397,7 +1340,8 @@ def stages_of(goal, b=None, proven=None):
         stage("run", "done", "manual: you start each item and say when it is done")
 
     items = goal.get("items") or []
-    left = [i for i in items if i.get("state", "OPEN").upper() == "OPEN"]
+    still_open = [i for i in items if i.get("state", "OPEN").upper() == "OPEN"]
+    left = [i for i in still_open if not i.get("built")]
     unsaid = ["%s #%s" % (i["repo"], i["number"]) for i in left if not HOW_HARD.search((i.get("body") or "").replace("\r", ""))]
     planned = bool("".join(parts.get("plan", [])).strip())
     if not items:
@@ -1410,12 +1354,12 @@ def stages_of(goal, b=None, proven=None):
         stage("plan", "done", "%s, %d of them left%s" % (many(len(items), "item", "items"), len(left), "" if planned else ", and no plan is needed for one"))
 
     repos = []
-    for i in left:
+    for i in still_open:
         if i["repo"] not in repos:
             repos.append(i["repo"])
     if not swarm:
         stage("proven", "none", "only a swarm needs it")
-    elif not left:
+    elif not still_open:
         stage("proven", "open", "no item is left to say which repos it is about")
     else:
         known = {r: (proven(r) if proven else None) for r in repos}
@@ -1474,17 +1418,15 @@ def stages_of(goal, b=None, proven=None):
 
 def owner_of(repo):
     """The GitHub owner of a repo, from its clone here."""
-    main = main_of(repo)
-    status, url = run(["git", "-C", main, "remote", "get-url", "origin"]) if main else (1, "")
-    m = re.search(r"github\.com[:/]([^/\s]+)/([^/\s]+?)(?:\.git)?\s*$", url) if status == 0 else None
-    if not m:
+    whose = branches.owner_of(main_of(repo))
+    if not whose:
         raise Refused(["%s has no clone here with a GitHub remote" % repo])
-    return m.group(1), m.group(2)
+    return whose
 
 
 GOAL_QUERY = """query($o:String!,$r:String!,$n:Int!){repository(owner:$o,name:$r){issue(number:$n){
   state body labels(first:50){nodes{name}}
-  subIssues(first:100){nodes{number state body repository{name}}}}}}"""
+  subIssues(first:100){nodes{number state body repository{name} labels(first:20){nodes{name}}}}}}}"""
 
 
 def read_goal(repo, number):
@@ -1500,7 +1442,8 @@ def read_goal(repo, number):
         raise Refused(["gh could not read %s #%d: %s" % (repo, number, (text.strip().splitlines() or ["it said nothing"])[-1][:200])])
     return {"repo": repo, "number": number, "state": issue["state"], "body": issue.get("body") or "",
             "labels": [x["name"] for x in issue["labels"]["nodes"]],
-            "items": [{"repo": i["repository"]["name"], "number": i["number"], "state": i["state"], "body": i.get("body") or ""}
+            "items": [{"repo": i["repository"]["name"], "number": i["number"], "state": i["state"], "body": i.get("body") or "",
+                       "built": branches.BUILT in [x["name"].lower() for x in i["labels"]["nodes"]]}
                       for i in issue["subIssues"]["nodes"]]}
 
 
@@ -1751,7 +1694,10 @@ def main(argv):
             main_folder = main_of(lane["repo"])
             held = worktree_of(main_folder, lane) if main_folder else None
             folder, slug = held or ((worktrees_folder(main_folder) if main_folder else "<the worktrees folder>") + "/" + slug_of(lane), slug_of(lane))
-            out(first_message(b, lane, folder, slug, new=not held))
+            on = branches.base(folder) if held else goal_branch(main_folder, lane.get("goal"))
+            if not on:
+                on = branches.branch_name(lane["goal"]) if board.is_run(board.goal_of(b, lane)) else MAIN
+            out(first_message(b, lane, folder, slug, new=not held, on=on))
         elif cmd == "tick":
             out("\n".join(tick()[0]) or "Nothing to say.")
         elif cmd == "watch":
@@ -1768,9 +1714,9 @@ def main(argv):
     except NotKnown as e:
         out("Not known: %s." % e)
         return 1
-    except (Refused, models.Refused) as e:
+    except (Refused, branches.Refused, models.Refused) as e:
         out("Refused:")
-        for line in e.lines if isinstance(e, Refused) else str(e).splitlines():
+        for line in e.lines if isinstance(e, (Refused, branches.Refused)) else str(e).splitlines():
             out("  " + line)
         return 1
 

@@ -9,6 +9,9 @@ The first part is for the session that opens one. The rest is for the releaser i
 
 ## Opening one
 
+**Not for a goal that is on a branch of its own**: a release is a tag on `main`, and the goal is not there. Its release
+waits for "land the search goal" (`branch.md` of the `dev-goals` skill).
+
 Only the planner opens one: for a lane's step (`board.md`, "Running a lane"), or when the person asks the
 planner for a release, an install or a roll back with no board. Asked of any other session, that session
 runs it itself, by `dev-release`, `dev-install` or `spacemonkey-install`.

@@ -27,6 +27,10 @@ The issue is the record. The person reads the review in the conversation, never 
 
    The item is the worktree the session is in, or the one named. In the main checkout with none named, ask
    which item; with no worktree at all, say there is nothing to review.
+
+   `<base>` below is what the item is built on, `main` or the branch of its goal:
+   `python <the dev-dispatch skill's folder>/branches.py base`, run in the worktree. Against anything else the review
+   would take in what other items did.
 4. **Matt Pocock's skill must be there.** Look in your list of skills for `code-review` from his skills
    (`mattpocock-skills:code-review` in Claude Code). Another skill that is also called `code-review` is not
    it. When it is not there, **stop: review nothing in its place.** Say that the review needs his skills,
@@ -68,13 +72,13 @@ one (its first message said so, or its terminal has the label `dev.review`) foll
    in the review: show them and ask whether to commit them first or review without them.
 
    ```sh
-   git log --oneline main..HEAD                  # none: say there is nothing to review, and stop
+   git log --oneline <base>..HEAD                # none: say there is nothing to review, and stop
    git rev-parse HEAD                            # <commit>: the commit this review is of
    ```
 2. **The issues**, from the commits, never from the worktree's name:
 
    ```sh
-   git log --format=%B main..HEAD | grep -oE "Refs #[0-9]+" | sort -u
+   git log --format=%B <base>..HEAD | grep -oE "Refs #[0-9]+" | sort -u
    ```
 
    Read each one whole: `gh issue view <n> --comments`. The decisions are in the comments.
@@ -83,7 +87,7 @@ one (its first message said so, or its terminal has the label `dev.review`) foll
    every finding that was answered "left alone", and why. A marker written before the skills were renamed
    says `spacemonkey-` where these say `dev-`: it counts the same.
 4. **Have his skill review it.** Call his `code-review` skill with:
-   - the fixed point: `main`;
+   - the fixed point: `<base>`;
    - the spec: the text of each issue, with its comments, as you just read it. Hand it over; do not leave
      his skill to look for it;
    - nothing else. It finds the project's written rules itself.
@@ -106,7 +110,7 @@ one (its first message said so, or its terminal has the label `dev.review`) foll
    <!-- dev-review commit=<commit, whole> findings=<how many> -->
    ## Code review of `<commit, short>`
 
-   `main..<commit, short>`, <n> commits, against #<n> and the project's written rules. Reviewed by Matt Pocock's `code-review` skill.
+   `<base>..<commit, short>`, <n> commits, against #<n> and the project's written rules. Reviewed by Matt Pocock's `code-review` skill.
 
    1. **Spec** · `web/main.ts:120` · The banner stays up after Save As. The issue asks for it to go once the file is saved.
    2. **Standards** · `mac/Sources/AppDelegate.swift:310` · Possible duplicated code: the file is read in three places. (judgement call)
@@ -123,5 +127,5 @@ one (its first message said so, or its terminal has the label `dev.review`) foll
 
 ## A later round
 
-"Review it again" is the same from the top: the whole change since `main`, not only what was fixed, since a
+"Review it again" is the same from the top: the whole change since `<base>`, not only what was fixed, since a
 fix can break something elsewhere. It is a new comment with its own commit and its own numbers from 1.

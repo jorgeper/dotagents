@@ -2,7 +2,7 @@
 
 This session was opened for one item. It works on that item as `dev-start` and the other `dev-*` skills
 say, with three differences: it starts nothing else, it reports to the planner, and it ends when its item
-lands.
+lands. Where it lands is `<base>`: `main`, or the branch of its goal (`python <this folder>/branches.py base`).
 
 A session the person started by hand is not one, and none of this applies to it but "A lane", when it was
 given one.
@@ -80,11 +80,11 @@ nothing else. "Land it" there is their "it is done".
   one has landed. Look when the planner says so, and always before landing:
 
   ```sh
-  git log --oneline -E --grep 'Refs #<n>([^0-9]|$)' HEAD..main     # <n>: the other item's issue. A line: it has landed, and is not in here yet
+  git log --oneline -E --grep 'Refs #<n>([^0-9]|$)' HEAD..<base>   # <n>: the other item's issue. A line: it has landed, and is not in here yet
   ```
 
   Nothing there: go on, there is nothing to take in. Otherwise build what you are at to a commit, read what the
-  other issue asked for, and `git rebase main`: before the review when there was none yet.
+  other issue asked for, and `git rebase <base>`: before the review when there was none yet.
   - **A conflict is resolved for what both sides meant**, as `dev-done` says of its rebase. Where it is not plain what
     a side meant, or the two cannot both be had, stop and ask. Where it is plain, and more than one result gives both
     sides what they meant, choose one and count it as decided on the way.
@@ -183,7 +183,9 @@ different is who decides.
 4. **Asking is a stop**, as "A lane" has it: the question under 👉 here, with what you would choose first,
    and the one line to the planner. The other lanes go on. The person's answer sets this one going again.
 
-**A lane that ends in "land" lands without the person, when all of this holds:**
+**A lane that ends in "land" lands without the person**, on the branch of its goal and never on `main`: a goal that a
+swarm runs has one (`dev-done`, "On the branch of its goal"). That the whole goal goes on `main` is the person's word,
+and no lane's. It lands when all of this holds:
 
 1. It is built, and the project's checks pass at the commit that lands.
 2. A session that did not write it used it, with the issue alone to go by, and then reviewed it: the step
@@ -200,8 +202,9 @@ the report says `at an earlier commit`. With one of the four missing, the lane s
 which.
 
 - **The person's own work wins.** They go on working beside a run, in this repo too. Before landing, take
-  in what `main` got meanwhile, as `dev-done` does and in its order (it notes the review and the try
-  before the rebase gives the commits new names, so a try of the same work still counts): a conflict is resolved for what both sides meant. This
+  in what `main` got meanwhile, as `dev-done` does, by way of the branch of its goal, and in its order (it notes the
+  review and the try before the rebase gives the commits new names, so a try of the same work still counts): a
+  conflict is resolved for what both sides meant. This
   lane never changes back what the person landed. Where both cannot be had, stop and ask: it is the last
   line of the test. After taking something in, run the checks again.
 - **"Decided on the way" is on the issue before the reviewer is opened**, and again, whole, before the
@@ -249,6 +252,8 @@ After `dev-done` has landed the item, in place of that skill's closing options:
    ```sh
    hc send <planner> "<repo> <slug> landed: <the issues, a few words each>, on main and pushed. Filed on the way: <issues, or nothing>. Decided on the way: <how many, or nothing>."
    ```
+
+   On the branch of its goal, "on goal/search, not on main" stands in the place of "on main and pushed".
 
    A lane's landing adds the "Review:" and "Tried:" parts at the end, as "A lane" gives them.
 

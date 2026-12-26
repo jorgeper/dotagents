@@ -1,6 +1,6 @@
 ---
 name: dev-goals
-description: 'Use when the person asks to make a goal ("make a goal: I can find an old paste in Pasta in a few seconds"), to see their goals ("show me my goals", "how far is the search goal", "what is under the kit goal"), asks to get one ready for a swarm ("interview me on the search goal", "turn search into a swarm") or for its guide again ("open the guide for search"), says which goals they are on ("count now", "icon first", "fixes later", "search next"), asks for the plan of one ("plan the away goal", "show me the plan of the kit goal"), puts an issue under one or takes it out ("put pasta 18 under the search goal"), or says one is reached ("the search goal is reached"). Also for a session that files an issue, starts work that may be outside the goals that are now, lists what could be worked on next, or says where things stand, when another dev skill sends it here. Not for filing an issue that is no goal (dev-issues), and not for starting work on one (dev-start).'
+description: 'Use when the person asks to make a goal ("make a goal: I can find an old paste in Pasta in a few seconds"), to see their goals ("show me my goals", "how far is the search goal", "what is under the kit goal"), asks to get one ready for a swarm ("interview me on the search goal", "turn search into a swarm") or for its guide again ("open the guide for search"), says which goals they are on ("count now", "icon first", "fixes later", "search next"), asks for the plan of one ("plan the away goal", "show me the plan of the kit goal"), puts an issue under one or takes it out ("put pasta 18 under the search goal"), asks whether a goal has a branch of its own, or says one is reached ("the search goal is reached"). Also for a session that files an issue, starts work that may be outside the goals that are now, lists what could be worked on next, or says where things stand, when another dev skill sends it here. Not for filing an issue that is no goal (dev-issues), and not for starting work on one (dev-start).'
 ---
 
 # Goals
@@ -23,7 +23,8 @@ skill, "Opening one"), at whatever stage the goal is, also once it is handed ove
 |---|---|
 | A goal | a GitHub issue with the label `goal`, in the repo most of its work is in |
 | Its items | its own sub-issues, in whatever repo each belongs to. An issue under one of those is not an item |
-| How far it is | how many of its sub-issues are closed |
+| Its branch | a goal can have a branch of its own, which its items land on in the place of `main`, until the person says "land the search goal" (`branch.md`, beside this file) |
+| How far it is | how many of its sub-issues are closed. With a branch: how many are built, and how many of those are on `main` |
 | Its place | **now**, **next** or **later**: a label on its issue ("Now, next and later") |
 | Its plan | its lanes in order, and why one has to wait: the section `## Plan` of its issue (`plan.md`, beside this file) |
 | How it is run | `Run: manual`, or `Run: swarm` for one meant for a swarm, a line at the top of its issue ("How a goal is run") |
@@ -38,7 +39,7 @@ skill, "Opening one"), at whatever stage the goal is, also once it is handed ove
 - **A goal may be vague**: what they are after, and no items yet. Nothing in it can start until it is
   worked out (`plan.md`, "Working a goal out").
 - **Goals are one flat list.** A goal is not put under a goal.
-- **A goal is never worked on itself:** it gets no worktree, no commit names it, and landing an item never
+- **A goal is never worked on itself:** it gets no worktree that anyone works in, no commit names it, and landing an item never
   closes it. It is closed on the person's word alone ("Reached").
 - **`Run:` says who works a goal, and its place says when.** The two have nothing to do with each other.
 
@@ -51,25 +52,29 @@ gh api graphql -f q="owner:<owner> label:goal is:issue is:open" -f query='
 query($q:String!){search(query:$q,type:ISSUE,first:50){issueCount nodes{... on Issue{
   number title url body createdAt repository{nameWithOwner} labels(first:50){nodes{name}}
   subIssuesSummary{total completed}
-  subIssues(first:100){nodes{number title url state body repository{name nameWithOwner}
+  subIssues(first:100){nodes{number title url state body repository{name nameWithOwner} labels(first:20){nodes{name}}
     subIssuesSummary{total completed}
     blockedBy(first:50){nodes{number state repository{nameWithOwner}}}}}}}}}' --jq '
 def how_hard: [.body | gsub("\r";"") | split("\n")[] | capture("^How hard: (?<how>light|usual|hard)(?:, (?<why>.+?))?\\.?$")][0]
   | if . and .why == null then del(.why) else . end;
 def line($l): [.body | split("\n")[] | select(startswith($l)) | ltrimstr($l) | gsub("^\\s+|\\s+$";"")][0];
+def built: .state=="OPEN" and any(.labels.nodes[].name; ascii_downcase == "built");
+def id: "\(.repository.nameWithOwner)#\(.number)";
 .data.search as $s | ($s.nodes | length) as $read
 | [$s.nodes[] | [.labels.nodes[].name] as $l
     | .nth = ([$l[] | ascii_downcase | capture("^now (?<n>[1-9][0-9]{0,3})$").n | tonumber] | min)
     | .at = (if .nth then "now \(.nth)" elif any($l[]; ascii_downcase == "next") then "next" else "later" end)]
 | sort_by(.nth // {"next":10000,"later":10001}[.at], .createdAt) | to_entries[] | .key as $k | .value
+| [.subIssues.nodes[] | select(built) | id] as $built
 | {goal: "\(.repository.nameWithOwner)#\(.number)", title, url, name: line("Short name:"),
   run: (line("Run:") | if . == "by hand" then "manual" else . end), stops: line("Stops:"), included: line("Included:"),
+  branch: (if line("Run:") == "swarm" then "goal/" + (line("Short name:") // "" | ascii_downcase | gsub("[^a-z0-9]+";"-") | gsub("^-|-$";"")) else line("Branch:") end),
   place: (if .nth then "now, \($k + 1)" else .at end), label: .at,
-  done: .subIssuesSummary.completed, of: .subIssuesSummary.total,
+  done: .subIssuesSummary.completed, built: ($built | length), of: .subIssuesSummary.total,
   below: [.subIssues.nodes[] | {item: "\(.repository.nameWithOwner)#\(.number)", url,
     open: (.subIssuesSummary.total - .subIssuesSummary.completed)} | select(.open > 0)],
-  open: [.subIssues.nodes[] | select(.state=="OPEN") | {item: "\(.repository.nameWithOwner)#\(.number)", title, how_hard: how_hard,
-    waits_for: [.blockedBy.nodes[] | select(.state=="OPEN") | "\(.repository.nameWithOwner)#\(.number)"]}],
+  open: [.subIssues.nodes[] | select(.state=="OPEN" and (built | not)) | {item: "\(.repository.nameWithOwner)#\(.number)", title, how_hard: how_hard,
+    waits_for: [.blockedBy.nodes[] | select(.state=="OPEN") | id | select(IN($built[]) | not)]}],
   plan: ([.body | gsub("\r";"") | split("\n## ")[] | select(startswith("Plan\n")) | ltrimstr("Plan\n")][0])}
 | .boxes = [.plan // "" | split("\n")[] | select(startswith("- [ ] ")) | ltrimstr("- [ ] ")]
 | if .place == "later" then del(.open, .plan) else . end
@@ -84,7 +89,11 @@ def line($l): [.body | split("\n")[] | select(startswith($l)) | ltrimstr($l) | g
 - **`place`** is what counts, and `label` what its issue has ("Now, next and later").
 - **`run`** is `manual` or `swarm`, and `stops` and `included` what a swarm goal says besides, or null
   ("How a goal is run").
-- **`open`** is what is left under it, and `waits_for` what an item is blocked by. `how_hard` is what its issue
+- **`branch`** is the goal's own branch, `none` when the person was asked and said no, or null (`branch.md`).
+  `built` counts the open items that have the label `built`: they are on that branch, and not on `main`.
+- **`open`** is what is left to build under it: a built item is not in it. `waits_for` is what an item is blocked by. A
+  built item of the same goal holds nothing back, and is left out there.
+  `how_hard` is what its issue
   says of the work, light, usual or hard, and why, or null (`dev-issues`, "How hard it is").
 - **`plan`** is the text of its plan, or null. `plan.md` says how it is read, and what can start.
 - **`boxes`** names each lane of its plan that has something left to do which no issue says, a release or an
@@ -96,6 +105,8 @@ def line($l): [.body | split("\n")[] | select(startswith($l)) | ltrimstr($l) | g
   where the rule was kept ("Putting an issue under a goal"). Where it is not: "An issue found under a
   goal's item".
 - **Everything under a goal is done** when `done` is `of`, `of` is not 0, and `below` and `boxes` are empty.
+- **Everything under a goal is built** when `done` and `built` together are `of`, and `built` is not 0. It is not done,
+  and not reached: "land the search goal" is what comes next (`branch.md`).
 - **Nothing is cut short unseen.** The call reads 50 goals, and all the items of each: GitHub takes no more
   than 100 under one issue. With more than 50 goals open, each line has `goals_not_read`. Say then how many
   were not read, and that goals which are reached or were given up could be closed. Say no order and no
@@ -110,7 +121,10 @@ A goal is said in one line: its short name in bold, its issue, then how far it i
 - **search** `pasta #12`: 2 of 5 done.
 - **kit** `spacemonkey #40`: nothing under it yet.
 - **sync** `tofu #31`: 6 of 6 done, 1 open below `tofu #28`.
+- **swarm** `dotagents #67`: 9 of 12 built, none on `main`.
 ```
+
+The last form is for a goal that has a branch: `done` and `built` together, then how many are on `main` (`done`), or "none".
 
 **"Show me my goals"**: the ones that are now, numbered in their order, then the ones that are next, then
 one line that counts the rest. An empty group is said in a word ("Now: none").
@@ -188,12 +202,13 @@ an issue among the `open` of no goal that is now. With no goal now, nothing is o
 
 ## How a goal is run
 
-A goal says it in up to three lines at the top of its issue, after its short name. They are written exactly
+A goal says it in up to four lines at the top of its issue, after its short name. They are written exactly
 so: jackrabbit and the planner's script read them.
 
 ```markdown
 Short name: search
 Run: swarm
+Branch: goal/search
 Stops: the end
 Included: landing only
 ```
@@ -201,13 +216,14 @@ Included: landing only
 | Line | It says | Values |
 |---|---|---|
 | `Run:` | who the goal is meant for | `manual`: the person starts each item with "go" and says when it is done. `swarm`: it is meant for a swarm, which builds it once the person starts a run. The line starts nothing. A goal that says `by hand`, as every goal did before, is read as `manual`, and is not changed for that |
+| `Branch:` | whether the goal has a branch of its own | `goal/<its short name>`, or `none`. A goal for a swarm always has one: the line is written together with `Run: swarm`. A manual one is asked about once (`branch.md`) |
 | `Stops:` | what the person sees before an item lands | `each item`, or `the end`. A lane may be named after it: `the end, and at match marks` |
 | `Included:` | what a run does besides landing | `landing only`, `releases`, or `releases and installs` |
 
 - **`Run: swarm` says what the goal is meant for, and no more.** It is written on the person's word, by the
   session they said it to: when the goal is made (`stages.md`, stage 2), or later ("turn search into a
   swarm", "make search a swarm goal"). Nothing starts by it, and no session writes it without their word.
-  "Take search back", and "make search manual", write `Run: manual`.
+  "Take search back", and "make search manual", write `Run: manual`, and leave the line `Branch:` as it is.
 - **A goal that is meant for a swarm is in one of three states**, which are worked out and never written:
 
   | | It is | Where that is read |
@@ -308,6 +324,7 @@ it, or the yes to "Shall I start a goal for it?", is the yes for filing it.
    - <what it does not cover>
    ```
 
+   - `Branch:` is written with the answer at stage 2. A bucket has no such line, and nobody asks: it never has a branch.
    - `Run:` is `manual` for a goal that was only noted, or filed by a session that does not lead them
      through the stages. One that does leaves the line out, and writes it with their answer at stage 2. A
      goal with no such line is read as manual everywhere. `Run: swarm` says what the goal is meant for and
@@ -454,11 +471,16 @@ line, and what to say when it is reached.
 
 **A goal that a swarm ran is walked through first.** When all of its plan is done, a session of its own goes
 down the "done when" list, uses the thing for each line, and writes one comment on the goal's issue, headed
-"Walkthrough", which begins with `<!-- dev-walk commit=<the commit of main> seen=<n> not=<n> broken=<n> -->`
-(`walkthrough.md` of the `dev-dispatch` skill). It then asks "Is the search goal reached?", and the answer
-is the person's, as ever. "Not yet", with what is missing: that is filed under the goal (`dev-issues`), and
+"Walkthrough", which begins with `<!-- dev-walk commit=<the commit it used> seen=<n> not=<n> broken=<n> -->`
+(`walkthrough.md` of the `dev-dispatch` skill). It then asks whether the goal goes on `main` ("land the search
+goal"), since a goal that a swarm runs is on a branch of its own, or, for one that has none, "Is the search goal reached?".
+The answer is the person's, as ever. "Not yet", with what is missing: that is filed under the goal (`dev-issues`), and
 the planner is told, so that it joins the run on their word. Any goal is walked through when the person
 asks: "walk me through the search goal", said to the planner.
+
+**A goal whose items are on its branch is not reached yet:** the person cannot have it, since it is on no `main`. Said of
+one, name what is built and not on `main`, and ask whether to land it first: "land the search goal"
+(`branch.md`). Close nothing until they answer.
 
 1. **Find it** among the open goals, by its short name. Two that could be meant: ask which. None: it may be
    closed as reached already, from the list. Then say that it is, and since when, and change nothing:

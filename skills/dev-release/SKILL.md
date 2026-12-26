@@ -5,7 +5,8 @@ description: Use when the person asks to cut or publish a version of a project (
 
 # Cutting a release
 
-A release is a version: one commit on `main`, tagged `vX.Y.Z`, pushed, with a GitHub release whose notes
+A release is a version, and holds what is on `main`: nothing of a goal that is on a branch of its own
+(`branch.md` of the `dev-goals` skill), which is said when one is asked for. It is one commit on `main`, tagged `vX.Y.Z`, pushed, with a GitHub release whose notes
 are that version's section of `CHANGELOG.md`. There is one kind of release: no alpha, beta or candidate.
 
 ## First
@@ -100,9 +101,11 @@ run it in the main checkout.
 
    When the **Release** row says a workflow makes the release, leave `gh release create` to it: watch its
    run (`gh run watch --exit-status <id>`) and check that every file the row lists is on the release.
-5. **Check it is there:** `gh release view vX.Y.Z --json url,tagName`. Only then say it is released, with
+5. **Each goal's branch takes the release in:** `python <the dev-dispatch skill's folder>/branches.py take-in <main>`. A
+   line of it that says it could not goes in the report, and stops nothing (`branch.md` of the `dev-goals` skill).
+6. **Check it is there:** `gh release view vX.Y.Z --json url,tagName`. Only then say it is released, with
    the link. Then `plan.md` of the `dev-goals` skill, "Ticking a box".
-6. **When a step after the tag fails**, say what failed and the choices: fix it on `main` and cut the next
+7. **When a step after the tag fails**, say what failed and the choices: fix it on `main` and cut the next
    version, or delete the tag and the release. Do neither unasked.
 
 **A releaser** (its first message said so, or its terminal has the label `dev.run`) ends as `releaser.md` in

@@ -144,6 +144,24 @@ in place of leading me.
    steer is manual; one whose "done when" can be checked by using the thing, and whose choices can be seen
    coming, suits a swarm. Say that it can be changed later, in either direction. The answer is written as
    the goal's `Run:` line (`SKILL.md`, "How a goal is run"). **Writing `Run: swarm` starts nothing.**
+   - **A swarm:** write `Branch: goal/<name>` with it, and say in a sentence what that is: 'Its items are put together
+     on a branch of their own, so nothing half finished gets into a release. It goes into pasta when you say "land the
+     search goal".' That is no question.
+   - **Manual, with an end:** ask once, right after, whether it gets one (`branch.md`). **Write nothing before that answer**, and
+     then both lines at once, `Run: manual` with `Branch: goal/<name>` or `Branch: none`: a goal with `Run: manual`
+     alone reads as one from before, and nobody would ask again. Until then this stage is open. A tab that was closed in between
+     asks both again. A bucket is not asked, and has `Run: manual` at once.
+
+     ```markdown
+     **Do you want the search goal kept apart until all of it is ready?**
+
+     I would take: as it goes. Each of its items is useful to you by itself.
+
+     - "keep it apart": its items are put together on a branch of their own, and go into pasta all at once when you say so
+     - "as it goes": each item goes into pasta when you say it is done, and a release can have half of the goal
+     ```
+
+     What you would take is "keep it apart" for a goal whose items are of no use one by one.
 3. **The items and the plan.** `plan.md`, "Working a goal out": the whole breakdown is shown once, and one
    yes files the items and writes the plan. For a swarm, each item says how hard it is. What `dev-issues`
    has a session say after filing ("work on 14") is left out here: the next stage is said in its place.
@@ -367,8 +385,8 @@ waits, and the words that make it now.
    is tried by another session and stops for them before it lands, or **only the end**, where each item is
    tried and reviewed by another session and lands, and they are walked through the finished goal. That
    is the one question. Releases and installs
-   are not asked: before the question, say in a sentence that the run lands the work and cuts no
-   release, and that they can say so with their answer when they want releases in it.
+   are not asked: before the question, say in a sentence that the run puts the work together on the goal's own
+   branch and cuts no release, and that it goes into the project when they say "land the search goal".
    **Where a repo's row says that the rest is for the person's eyes**, "only the end" is not offered: no
    agent uses the app there, so every item stops for them. Say that, and ask only whether to start it
    ('"run it": the planner starts the first item, and each one stops for you before it lands').

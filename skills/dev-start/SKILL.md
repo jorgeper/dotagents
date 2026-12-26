@@ -37,6 +37,7 @@ by another until it is finished with `dev-done`.
 | The main checkout | `<main>`, on `main`. Items are started from it and finished into it. |
 | An item's worktree | the **Worktrees** row, read from `<main>` when it starts with `../`. Without one: `<main>-work/<slug>`. Beside the repo and not inside it, so no test or search in one finds the other. |
 | An item's branch | `work/<slug>` |
+| `<base>` | what the item is built on and lands on: `main`, or the branch of its goal (`goal/search`), when that goal has one (`branch.md` of the `dev-goals` skill). `python <the dev-dispatch skill's folder>/branches.py base` prints it, in the item's worktree |
 | `<slug>` | the issue's number and two or three words: `22-reverse-video`. Several issues: their numbers, then the words (`21-22-video-fixes`). A name the person gives is used as it is. With no issue and no name, the words alone. |
 
 A worktree's name always says what it holds, never a random one: it is what `dev-status` shows.
@@ -51,7 +52,7 @@ An "item" is what one worktree holds: one issue, or several the person wants wor
 | the main checkout | "work on #21 and #22" | **one** worktree for all of them |
 | the main checkout | "create a worktree called signin-cleanup" | a worktree with that name and no issue yet |
 | the main checkout | a change with no issue named ("make the title bigger") | the question in "Starting", step 1, then a worktree |
-| a worktree made for #22, with no commits yet | "work on #22", or a first message saying the worktree is already made | it is that item: read its issue ("Starting", step 1), then steps 4, 6 and 7. Nothing to make or move into |
+| a worktree made for #22, with no commits yet | "work on #22", or a first message saying the worktree is already made | it is that item: read its issue ("Starting", step 1), then the command of step 3, which says what it is built on, and steps 4, 6 and 7. Nothing to make or move into |
 | a worktree | "let's work on #5", "#5 too" | **here** ("Another issue, in this worktree"). No new worktree |
 | a worktree | "work on #5 in its own worktree" | a new worktree for #5 |
 | anywhere | "go back to foo" | into the worktree that holds it ("Starting", steps 5 and 6) |
@@ -81,13 +82,23 @@ item lands.
    get, and ask once whether to file it (`dev-issues` files it). Filed, the worktree and its commits name
    it. On a no, the worktree is named for the change and has no issue: do not ask again for this item.
 2. **Is it started already?** `git worktree list`, and for an issue whose number is in no worktree's name,
-   `git log --oneline --grep "Refs #<n>" main..work/<slug>` for each `work/*` branch. When a worktree holds
+   `git log --oneline --grep "Refs #<n>" <base>..work/<slug>` for each `work/*` branch, with its own `<base>`
+   (`branches.py base <its folder>`). When a worktree holds
    it, go into that one (steps 5 and 6) and say where it stands. Never make a second one for the same issue.
-3. **Make it, from the local `main`** (it may have commits that are not pushed, and the item must have them):
+   An issue with the label `built` is built already, and waits on the branch of its goal: say so, and ask what is
+   still to be done.
+3. **Make it, from `<base>`**, the local one (it may have commits that are not pushed, and the item must have them):
 
    ```sh
-   git -C <main> worktree add -b work/<slug> <worktrees folder>/<slug> main
+   python <the dev-dispatch skill's folder>/branches.py item <main> <slug>
    ```
+
+   It reads from the issues the slug begins with whether their goal has a branch, makes the worktree from that
+   or from `main`, and says which, and where the item lands. A line that begins "Also:" is said to the
+   person when it says that something could not be done. **Refused:** say its words, and make nothing by hand
+   around it. Where it only could not read GitHub, `--main` at its end makes the item from `main`, once the person
+   said that its goal has no branch. For a worktree that is there it says what it is built on, and one that was
+   made from `main` for a goal with a branch is moved there.
 
    Changes in the main checkout that are not committed are not carried over. When there are some
    (`git -C <main> status --short`), say so: they are probably another session's, and they stay there.
@@ -105,7 +116,7 @@ item lands.
      `python <the dev-dispatch skill's folder>/models.py argv worker <light, usual or hard>` gives, by what the
      issue says of how hard it is.
 6. **Mark the session** with the item, as "The session's mark" says.
-7. **Say** the folder, the branch, the commit of `main` it starts from, and what each issue says is to be
+7. **Say** the folder, the branch, the commit of `<base>` it starts from, and where it lands when that is not `main`, and what each issue says is to be
    built. When the person has goals that are now and the item is under none of them, say so in a few words
    and go on (`dev-goals`, "Now, next and later"); not in a dispatched session, whose dispatcher said it.
    When the item is built, run the checks. This session does not use the item to prove it (`dev-prove`,
@@ -164,10 +175,13 @@ item, with its own issue, and nothing here ties the two together but the link be
 1. **Read it:** `gh issue view <n> --comments`, all of it.
 2. **Is it started somewhere else?** As in "Starting", step 2. When another worktree holds it, say so and ask
    which one is meant.
-3. **Say** that it is taken on here, beside which issues, and what it says is to be built.
-4. **Its commits name it** (`Refs #<n>`): that is how `dev-done` and `dev-status` know the worktree
+3. **Does it land in the same place?** `python <the dev-dispatch skill's folder>/branches.py where <main> <n>` says
+   where, by its goal, and `<base>` is where this worktree lands. When the two differ, it is not taken on here:
+   say why, and that it gets a worktree of its own.
+4. **Say** that it is taken on here, beside which issues, and what it says is to be built.
+5. **Its commits name it** (`Refs #<n>`): that is how `dev-done` and `dev-status` know the worktree
    holds it.
-5. **Mark the session** ("The session's mark") when it does not have this worktree yet. The mark names
+6. **Mark the session** ("The session's mark") when it does not have this worktree yet. The mark names
    the worktree, so a second issue in it changes nothing.
 
 ## While working on it
@@ -177,7 +191,7 @@ item, with its own issue, and nothing here ties the two together but the link be
 - **Commit on the branch as the work goes**, without asking each time: a commit there reaches nobody until
   `dev-done`. Name the issue (`Refs #22`, never `Fixes` or `Closes`: those close the issue on GitHub by
   themselves). With several issues in the worktree, keep each commit to one of them where the work allows.
-- **The branch is not pushed and nothing is tagged**, unless the person asks: `dev-done` pushes `main`.
+- **The branch is not pushed and nothing is tagged**, unless the person asks: `dev-done` pushes what it lands on `main`.
 - **The changelog line goes in the same commit as the change**, under `## Unreleased` in `CHANGELOG.md`, in
   its group (`### Added`, `### Changed`, `### Fixed`): one or two plain sentences for the people who use the
   project, saying what they can now do or what no longer goes wrong. No file or function names. A change
@@ -195,7 +209,7 @@ item, with its own issue, and nothing here ties the two together but the link be
 - **A mock the person is to look at** is made and shown as `dev-mock` says.
 - **A review before it lands** is `dev-review`, and `dev-address` for what it finds, each
   when the person asks.
-- **`main` moved?** Leave it until `dev-done`, unless the item needs what landed: then `git rebase main`.
+- **`<base>` moved?** Leave it until `dev-done`, unless the item needs what landed: then `git rebase <base>`.
 
 ## A bug the person mentions in passing
 

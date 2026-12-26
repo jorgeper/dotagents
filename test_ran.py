@@ -172,6 +172,14 @@ class Item(unittest.TestCase):
         self.git("rebase", "-q", "main")
         self.says("Ran on Sonnet 5.6 at medium. Light work.", "light")
 
+    def test_what_landed_on_its_goals_branch_before_it_is_not_its_own(self):
+        self.commit(T + 5)
+        self.git("branch", "goal/search")
+        self.git("config", "branch.%s.dev-base" % BRANCH, "goal/search")
+        self.commit(T + 105)
+        self.keep("a", (T + 100, SONNET, "medium", "git commit", BRANCH))
+        self.says("Ran on Sonnet 5.6 at medium. Light work.", "light")
+
     def test_commits_of_something_else_are_not_spoken_for(self):
         for at in (105, 505, 905):
             self.commit(T + at)

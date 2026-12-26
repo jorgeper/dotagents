@@ -45,7 +45,7 @@ item. The planner never does (`planner.md`, "The sessions").
 2. **The item** is the worktree this session is in. Run steps 1 to 3 of `dev-review`'s "First", and not
    its step 4: Matt Pocock's skill has to be in the reviewer's harness, not in this one. Then steps 1
    and 2 of its "The review":
-   - nothing committed since `main`: there is nothing to review or to use;
+   - nothing committed since `<base>`, as `dev-review` has it: there is nothing to review or to use;
    - changes not committed: asked about here, before the second session is opened;
    - the commits name no issue: open none. It would have nowhere to write, and nothing could be
      checked here. Say so, and that "review it" reviews in this session.
@@ -171,7 +171,8 @@ change is read: no diff, no file of the change, no commit message beyond its `Re
 the item's session. A tester reads none of them afterwards either.
 
 1. **Read the issue, and only that**: the text of each issue the commits name
-   (`git log --format=%B main..HEAD | grep -oE "Refs #[0-9]+" | sort -u`), with the decisions in its
+   (`git log --format=%B <base>..HEAD | grep -oE "Refs #[0-9]+" | sort -u`, with `<base>` from
+   `python <this folder>/branches.py base`: main, or the branch of its goal), with the decisions in its
    comments. What the item's session wrote there is left for the review: a comment that starts with a
    marker, and one headed "Decided on the way".
 

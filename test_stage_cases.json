@@ -1,5 +1,5 @@
 {
- "about": "Where a goal stands on the way from an idea to the planner. swarm.py (stages_of) and the terminal app's list and panel go by the same cases. goal: the issue, with its items. board: the planner's file, or null. proven: for each repo, how far it says how a change is proven: true when the Prove a change row of its table is there and ends with the day it was tried (Tried on 2026-03-09.), \"untried\" when the row is there and does not, false when there is no row, null when it has no clone. at: the first stage that is open, or null. states: each stage as done, open, or none for one this goal does not go through. A stage that the goal's issue names in the line Open again: at its top (its keys, with a comma and a space between several) is open whatever else shows, and says so. again: those stages, in the stages' order, for a case that has the line. says: what some of its stages say, word for word.",
+ "about": "Where a goal stands on the way from an idea to the planner. swarm.py (stages_of) and the terminal app's list and panel go by the same cases. goal: the issue, with its items. built: true on an open item that has the label built. board: the planner's file, or null. proven: for each repo, how far it says how a change is proven: true when the Prove a change row of its table is there and ends with the day it was tried (Tried on 2026-03-09.), \"untried\" when the row is there and does not, false when there is no row, null when it has no clone. at: the first stage that is open, or null. states: each stage as done, open, or none for one this goal does not go through. A stage that the goal's issue names in the line Open again: at its top (its keys, with a comma and a space between several) is open whatever else shows, and says so. again: those stages, in the stages' order, for a case that has the line. says: what some of its stages say, word for word.",
  "stages": [
   "after",
   "run",
@@ -751,6 +751,49 @@
     "plan": "done",
     "proven": "none",
     "interview": "none",
+    "place": "done",
+    "handed": "open"
+   }
+  },
+  {
+   "name": "An item that is built is not left to do",
+   "why": "It is open until its goal is on main, and has the label built: it needs no word on how hard it is any more, and its repo still counts.",
+   "goal": {
+    "repo": "pasta",
+    "number": 12,
+    "state": "OPEN",
+    "body": "Short name: search\nRun: swarm\n\n## What I am after\n\nI can find an old paste again.\n\n## Done when\n\n- I type three letters and see the paste.\n- I can search by a day.\n\n## Not included\n\n- Searching pictures.\n\n## Plan\n\n1. **box**: a box above the list `#18`. It can start now.\n2. **dates**: search by a day `#15`. It waits for box.\n",
+    "labels": [
+     "goal",
+     "next"
+    ],
+    "items": [
+     {
+      "repo": "pasta",
+      "number": 18,
+      "state": "OPEN",
+      "body": "What it is.",
+      "built": true
+     },
+     {
+      "repo": "pasta",
+      "number": 15,
+      "state": "OPEN",
+      "body": "How hard: usual, a new box.\n\nWhat it is."
+     }
+    ]
+   },
+   "board": null,
+   "proven": {
+    "pasta": false
+   },
+   "at": "proven",
+   "states": {
+    "after": "done",
+    "run": "done",
+    "plan": "done",
+    "proven": "open",
+    "interview": "open",
     "place": "done",
     "handed": "open"
    }

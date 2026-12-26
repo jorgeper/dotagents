@@ -8,6 +8,7 @@ reports to the planner, and then its tab goes. It holds no item and no worktree.
 | a release, an install, a roll back | `releaser.md` gives them | that kind of runner is a **releaser**: `releaser.md`, beside this file, and nothing here |
 | a cleanup: a worktree that landed and is still there, the empty folder of one, a branch nobody holds | `cleanup` | this file |
 | `dev-setup`, new or run again, or its try alone | `setup` | this file |
+| the landing of a goal that has a branch of its own, or giving that branch up | `land-<the goal's short name>`, `drop-<it>` | this file |
 
 A runner is opened and ends as a releaser does. So this file says what is different, and names the part of
 `releaser.md` that holds the rest.
@@ -16,9 +17,9 @@ The first part is for the session that opens one. The rest is for the runner its
 
 ## Opening one
 
-Only the planner opens one: when the person asks it for a cleanup or a setup ("clean up jackrabbit", "set
-street up"), or for a lane's step (`board.md`, "Running a lane"). Asked of any other session, that session
-runs it itself, by `dev-status` or `dev-setup`.
+Only the planner opens one: when the person asks it for a cleanup, a setup or a goal's landing ("clean up jackrabbit", "set
+street up", "land the search goal"), or for a lane's step (`board.md`, "Running a lane"). Asked of any other session, that session
+runs it itself, by `dev-status`, `dev-setup` or `branch.md` of the `dev-goals` skill.
 
 **In a lane, only a cleanup that names each thing that goes.** A setup always asks its own question, and so
 does a cleanup with nothing named: each is opened by itself, with no lane, when the person asks for it.
@@ -26,8 +27,7 @@ does a cleanup with nothing named: each is opened by itself, with no lane, when 
 Open it as `releaser.md`, "Opening one", says: one in a repo at a time and not while an item lands there,
 whatever the chore of the other one, then opened, marked and checked as a releaser is. What is different:
 
-- **The tab** is called `cleanup` or `setup`, and the label is `dev.run=<repo>/cleanup` or
-  `dev.run=<repo>/setup`.
+- **The tab** is called `cleanup`, `setup`, `land-<goal>` or `drop-<goal>`, and the label is `dev.run=<repo>/<the tab's name>`.
 - **What it runs on** is a releaser's setting (`argv releaser`): the runners have one together. For a lane of the board
   that has no item it is what `board.py argv <lane>` prints.
 - **One chore in one runner.** A cleanup of three things in one repo is one chore. Two repos are two
@@ -56,12 +56,14 @@ no landing is started there, and what waited is told when it can go on. One that
 | a cleanup that stopped | free: each thing it does is whole by itself |
 | a setup that stopped, with its files written in the main checkout and not committed | held: a landing could meet those files half way |
 | a setup that stopped anywhere else, also with its commit made and not pushed | free. That commit is whole, and the next landing pushes it |
+| a goal's landing that stopped before any merge | free |
+| a goal's landing that stopped with a merge on the local `main` that is not pushed | held: the next landing would push it |
 | any that ended | free, as `dev.ran` says. Where a setup left files that are not committed, because the person wanted it so, git refuses a landing that would write over them (`dev-done`) |
 
 ## What every runner does
 
 - **The chore is run by its own skill**, with every check it makes: `dev-status`, "A cleanup, when asked
-  for", or `dev-setup`. What the first message names is asked for, and nothing else is.
+  for", `dev-setup`, or `branch.md` of the `dev-goals` skill. What the first message names is asked for, and nothing else is.
 - **It changes nothing but its chore.** Anything else that needs a change is an item for a session of its
   own: say what it would be, and that the planner can start it. It starts no item and opens no session.
 - **A message from the planner** that passes the person's words on is taken as theirs (`dispatched.md`,
@@ -77,8 +79,8 @@ no landing is started there, and what waited is told when it can go on. One that
 
    | Of | It is asked about when |
    |---|---|
-   | a worktree | it has commits that are not on `main` (`git -C <main> log --oneline main..<branch>`), or changes not committed; its issue is still open, since an item that was only just started has no commits either; or it holds an ignored file that no command makes again, such as an `.env` (`git -C <its folder> status --short --ignored`) |
-   | a branch | it has commits that are not on `main`, pushed or not; a worktree holds it; or its issue is still open |
+   | a worktree | it is the one of a goal's branch (`goal/...`), which is never cleaned up while it is not on `main`, nor when it has nothing yet; it has commits that are not on `<base>` (`git -C <main> log --oneline <base>..<branch>`, `python <this folder>/branches.py base <its folder>`), or changes not committed; its issue is still open, since an item that was only just started has no commits either; or it holds an ignored file that no command makes again, such as an `.env` (`git -C <its folder> status --short --ignored`) |
+   | a branch | it is a goal's (`goal/...`); it has commits that are not on `main`, pushed or not; a worktree holds it; or its issue is still open |
    | a folder with no worktree | it is not empty: say what is in it. On a yes the files that were shown go, one by one, and then the folder with `rmdir`, which refuses when anything else is there |
 
 3. **What was not named is never removed** without that question, however clear it looks: it is in the list.
@@ -115,6 +117,21 @@ It is `dev-setup`, whole, with its questions. It works in the main checkout, on 
   it changed something of the person's, it writes `Not safe: ...` as the row's last words, as that
   step says, and its report begins with what was touched.
 
+## The landing of a goal
+
+"Land the search goal", said to the planner, is the yes for it. It is `branch.md` of the `dev-goals` skill, "Land the
+search goal", whole, with its question where something is not ready.
+
+- **One runner for the whole goal**, also when it touches several repos: they are made ready together, before any of
+  them lands. It is opened in the main checkout of the goal's own repo. Its label names the repo it is at, since that is
+  how a landing there sees it: `hc label "$HC_TERMINAL_ID" dev.run=<repo>/land-<goal>` before it changes anything in
+  the next one. It looks in each repo for a releaser, another runner and an item landing before it begins there, and
+  again right before it merges.
+- **The first message** says: "\<land the search goal>. Not included: a release, an install, and closing the goal."
+- **Giving the branch up** is the part "Giving the goal up" of the same file, with its question, opened the same way.
+- **It fixes nothing of the goal's.** A check that fails stops it: what is wrong is an item of its own, or the word
+  back to the session that built it. A merge of `main` that has to be decided is its work, as `branch.md` says.
+
 ## What stops it
 
 - a question of its skill, or anything above that is asked about;
@@ -123,7 +140,7 @@ It is `dev-setup`, whole, with its questions. It works in the main checkout, on 
 Say here, under 👉 **Next:**, what is needed and what to say to go on, and report:
 
 ```sh
-hc send <planner> "<repo> <cleanup or setup> stopped: <what it needs, in a few words>. Done: <what is done>. Left: <what is left>."
+hc send <planner> "<repo> <cleanup, setup or land-the goal> stopped: <what it needs, in a few words>. Done: <what is done>. Left: <what is left>."
 ```
 
 It keeps its label `dev.run` while it is stopped. The person's answer, here or passed on, sets it going
@@ -147,6 +164,8 @@ hc send <planner> "<repo> setup finished: the section is in AGENTS.md, commit <s
 hc send <planner> "<repo> setup ended with nothing committed: <taken back, or never written, or left in the main checkout: which files>."
 hc send <planner> "<repo> setup finished: the way a change is proven was tried and held, the row says Tried on <the day>, commit <short>, on the local main and not pushed."
 hc send <planner> "<repo> setup ended with nothing committed: the way a change is proven was tried and did not hold: <what happened, and first what of the person's changed, if anything did>."
+hc send <planner> "<repo> land-<goal> finished: on main and pushed in <each repo, with its merge commit>. Closed: <how many> issues. Still open under it: <issues, or nothing>. Noticed: <...>."
+hc send <planner> "<repo> drop-<goal> finished: the branch is gone in <each repo>. Not built any more, and open: <issues>. Noticed: <...>."
 hc send <planner> "<repo> setup finished: the way a change is proven was tried and is not safe: <what of the person's it touched>. The row says Not safe, commit <short>, on the local main and not pushed."
 ```
 

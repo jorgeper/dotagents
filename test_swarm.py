@@ -1250,16 +1250,111 @@ class Program(InAWorld):
             self.assertEqual(swarm.watch(every=1, rounds=1, sleep=lambda s: None), 0)
         self.assertEqual((self.world.sessions["t30"]["labels"]["dev.program"], self.world.sessions["t5"]["labels"]["dev.program"]), ("ended", "swarm"))
         # The one whose label was taken off does no further round.
-        self.world.sessions["t5"]["labels"]["dev.program"] = "ended"
         said, slept = [], []
 
         def sleep(s):
             slept.append(s)
-        with patch.object(swarm, "out", said.append), patch.object(swarm, "running", lambda: ""), patch.object(swarm, "program_tab", lambda: ""), \
-                patch.object(swarm, "run", lambda argv, cwd=None, wait=120: (0, "") if argv[:2] == ["hc", "label"] else self.world.run(argv, cwd, wait)):
+            self.world.sessions["t5"]["labels"]["dev.program"] = "ended"
+        with patch.object(swarm, "out", said.append), patch.object(swarm, "running", lambda: ""), patch.object(swarm, "program_tab", lambda: ""):
             self.assertEqual(swarm.watch(every=1, rounds=5, sleep=sleep), 0)
         self.assertEqual(len(slept), 1)
         self.assertTrue(said[-1].endswith("This tab does not have the program's label any more: the program ends here."))
+
+    def test_a_program_whose_label_was_taken_stops_before_its_next_lane(self):
+        self.run_goal()
+        real = swarm.open_lane
+
+        def open_lane(b, lane, state, settings):
+            said = real(b, lane, state, settings)
+            # A round that takes long looks dead: `start` takes the label off this tab, for another program.
+            self.world.sessions["t5"]["labels"]["dev.program"] = "ended"
+            return said
+        said = []
+        with patch.object(swarm, "out", said.append), patch.object(swarm, "open_lane", open_lane):
+            self.assertEqual(swarm.watch(every=1, rounds=3, sleep=lambda s: None), 0)
+        self.assertEqual([tab["--name"] for tab in self.world.opened], ["14-box"])
+        self.assertTrue(said[-1].endswith("This tab does not have the program's label any more: the program ends here."))
+        # What it did until then is written down, and its round is over.
+        self.assertEqual((self.lane("box")["terminal"], sorted(swarm.remembered()["sent"])), ("t41", ["box"]))
+        self.assertFalse(Path(os.environ["DEV_SWARM"] + ".lock").exists())
+
+    def test_the_program_says_between_two_lanes_that_it_is_there(self):
+        self.run_goal()
+        swarm.remember(dict(swarm.remembered(), started=time.time() - 900, round=time.time() - 900))
+        seen, real_open, real_look = [], swarm.open_lane, swarm.look
+
+        def open_lane(b, lane, state, settings):
+            seen.append(swarm.alive())
+            return real_open(b, lane, state, settings)
+
+        def look(b, lane, state, now):
+            seen.append(swarm.alive())
+            return real_look(b, lane, state, now)
+        with patch.object(swarm, "out", lambda text: None), patch.object(swarm, "open_lane", open_lane), patch.object(swarm, "look", look):
+            self.assertEqual(swarm.watch(every=1, rounds=2, sleep=lambda s: None), 0)
+        self.assertEqual(seen, [True] * 4)
+        # A round that the planner does says nothing of the program.
+        swarm.remember(dict(swarm.remembered(), started=time.time() - 900, round=time.time() - 900))
+        swarm.tick()
+        self.assertFalse(swarm.alive())
+
+    def test_a_round_that_fails_does_not_end_the_program(self):
+        self.run_goal()
+        real, rounds = swarm.tick, []
+
+        def tick(*args, **more):
+            rounds.append(1)
+            if len(rounds) <= 3:
+                # What nobody foresaw: an answer of the terminal app in another form, twice, and then another.
+                raise KeyError("status") if len(rounds) < 3 else TypeError("'NoneType' object is not subscriptable")
+            return real(*args, **more)
+        said = []
+        with patch.object(swarm, "out", said.append), patch.object(swarm, "tick", tick):
+            self.assertEqual(swarm.watch(every=1, rounds=5, sleep=lambda s: None), 0)
+        self.assertEqual(len([x for x in said if x.endswith("The round failed, and the next one is tried: KeyError: 'status'")]), 2, said)
+        self.assertEqual(len([x for x in said if "TypeError" in x]), 1)
+        # The planner is told once of each, not every minute, and the program went on.
+        told = [text for to, text in self.world.sent if to == "t5"]
+        self.assertEqual(len(told), 2, told)
+        self.assertIn("places: a round failed, and the next one is tried: KeyError: 'status'. ", told[0])
+        self.assertIn("places: a round failed, and the next one is tried: TypeError: 'NoneType' object is not subscriptable. ", told[1])
+        self.assertEqual(len(self.world.opened), 2)
+        self.assertTrue(swarm.alive())
+
+    def test_a_program_that_cannot_write_down_its_round_goes_on(self):
+        self.run_goal()
+        real, calls = swarm.remember, []
+
+        def remember(state):
+            calls.append(1)
+            if len(calls) > 3:
+                raise OSError(28, "No space left on device")
+            return real(state)
+        said = []
+        with patch.object(swarm, "out", said.append), patch.object(swarm, "remember", remember):
+            self.assertEqual(swarm.watch(every=1, rounds=3, sleep=lambda s: None), 0)
+        self.assertTrue([x for x in said if "The round failed, and the next one is tried: OSError" in x], said)
+        self.assertEqual(len([to for to, text in self.world.sent if "OSError" in text]), 1)
+
+    def test_the_planner_is_told_when_two_rounds_in_a_row_were_refused(self):
+        self.run_goal()
+        real = swarm.change
+
+        def change(*argv):
+            if argv[0] == "fill":
+                raise swarm.Refused(["another change of the board has been under way for a while"])
+            return real(*argv)
+        said = []
+        with patch.object(swarm, "out", said.append), patch.object(swarm, "change", change):
+            self.assertEqual(swarm.watch(every=1, rounds=4, sleep=lambda s: None), 0)
+            self.assertEqual(len([x for x in said if x.endswith("Refused: another change of the board has been under way for a while")]), 4)
+            self.assertEqual([text for to, text in self.world.sent],
+                             ["From the program that fills a run's places: 2 rounds in a row were refused, and what they would have started "
+                              "or stopped is not done: another change of the board has been under way for a while"])
+        # One that is not refused, and the count starts anew.
+        with patch.object(swarm, "out", said.append):
+            swarm.watch(every=1, rounds=1, sleep=lambda s: None)
+        self.assertEqual(len(self.world.opened), 2)
 
     def test_the_shells_are_the_ones_the_restart_script_has(self):
         text = (HERE / "skills" / "dev-restart" / "restart.py").read_text(encoding="utf-8")

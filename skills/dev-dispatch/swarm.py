@@ -36,7 +36,8 @@ looked at again at the next round. A session is gone only when the terminal app 
 The planner's file says what was done: a lane's state, its terminal, how often it was started over. What the
 program has to remember besides, how long a session has been silent say, is in a file of its own beside
 it, swarm.json. The planner is sent one line when a lane stopped for the person, and when the program itself
-is in the way: a session is open that the file does not name, the settings cannot be read. For nothing else.
+is in the way: a round failed, two in a row were refused, a session is open that the file does not name,
+the settings cannot be read. For nothing else.
 
 A round decides from what it read, and the planner writes its file too. So each change of a lane is made
 only if the lane is as the round saw it (board.py set --if): one that was changed in between is left as it
@@ -66,7 +67,8 @@ Moved = board.Moved
 # How long a session may be silent before it is told to go on, and how long a round may take before
 # another one takes its place, in seconds.
 QUIET = 300
-# A program whose last round is older than this may be stuck.
+# A program that was not heard of for longer than this may be stuck. It says that it is there before each
+# lane of a round, since a whole round may take longer.
 STUCK = 300
 # A session whose own status line says that this share of the 5-hour limit is used was stopped by the limit:
 # its silence is not counted, and it is told to go on this often, until it works again.
@@ -1425,8 +1427,9 @@ def stages(repo, number, form=None):
 # ---- the program ----
 
 def alive(now=None):
-    """Whether the program did a round, or was started, less than STUCK seconds ago. Its tab says nothing
-    of that: on Windows a shell is in front of it while it runs, and after a restart too."""
+    """Whether the program was heard of less than STUCK seconds ago: it was started, it did a round, or it
+    went on to the next lane of one. Its tab says nothing of that: on Windows a shell is in front of it
+    while it runs, and after a restart too."""
     state, now = remembered(), time.time() if now is None else now
     seen = [x for x in (state.get("round"), state.get("started")) if isinstance(x, (int, float))]
     return bool(seen) and now - max(seen) <= STUCK
@@ -1497,8 +1500,23 @@ def start():
     return was + "The program runs in %s, in the tab 'swarm': a round every minute, until no goal is run by a swarm." % got["terminal"]
 
 
+class Taken(Exception):
+    """This tab does not have the program's label any more: another one has taken the program over."""
+
+
+def planner_now():
+    """The planner's terminal, as the planner's file names it, also when that file is not in order."""
+    try:
+        return str(board.load(board.board_path()).get("planner") or "")
+    except Exception:
+        return ""
+
+
 def watch(every=60, rounds=None, sleep=time.sleep):
-    """A round every so often, until no goal is run by a swarm three rounds in a row."""
+    """A round every so often, until no goal is run by a swarm three rounds in a row.
+
+    A round that fails does not end the program: it is said here in one line, and the next one is tried.
+    The planner is told once of each way a round failed, and when two rounds in a row were refused."""
     me = os.environ.get("HC_TERMINAL_ID")
     if me:
         there = running()
@@ -1510,23 +1528,64 @@ def watch(every=60, rounds=None, sleep=time.sleep):
             run(["hc", "label", old, "dev.program=ended"])
         run(["hc", "label", me, "dev.program=swarm"])
     out("%s  The program that fills a run's places. A round every %d seconds." % (time.strftime("%H:%M"), every))
-    idle = done = 0
-    while rounds is None or done < rounds:
-        # Another tab took the program over, or `start` took this one's label off: one program is enough.
+
+    def mine():
+        """Whether this tab still has the program's label. Another tab may have taken the program over, or
+        `start` took the label off this one."""
+        if not me:
+            return True
         try:
-            mine = ((session(me) or {}).get("labels") or {}).get("dev.program") if me and done else None
+            got = session(me)
         except NotKnown:
-            mine = None
-        if mine not in (None, "swarm"):
-            out("%s  This tab does not have the program's label any more: the program ends here." % time.strftime("%H:%M"))
+            return True
+        return ((got or {}).get("labels") or {}).get("dev.program") in (None, "swarm")
+
+    def beat(state):
+        # Before each lane, since a round may take longer than a program may be silent (STUCK): this tab is
+        # still the program, and the program is still there.
+        if not mine():
+            raise Taken()
+        state["round"] = time.time()
+        remember(state)
+
+    def to_planner(text):
+        tell({"planner": planner_now()}, text)
+
+    known = set()
+
+    def failed(e):
+        line = ("%s: %s" % (type(e).__name__, " ".join(str(e).split())))[:300]
+        if line not in known:
+            known.add(line)
+            to_planner("a round failed, and the next one is tried: %s. It is said in the program's tab at each round, and here once." % line)
+        return "The round failed, and the next one is tried: " + line
+
+    idle = done = refused = 0
+    over = "%s  This tab does not have the program's label any more: the program ends here."
+    while rounds is None or done < rounds:
+        if done and not mine():
+            out(over % time.strftime("%H:%M"))
             return 0
         done += 1
         try:
-            said, runs = tick()
+            said, runs = tick(beat=beat)
+            refused = 0
+        except Taken:
+            out(over % time.strftime("%H:%M"))
+            return 0
         except Refused as e:
-            said, runs = ["Refused: " + " ".join(line.strip() for line in e.lines)], True
+            why = " ".join(line.strip() for line in e.lines)
+            said, runs, refused = ["Refused: " + why], True, refused + 1
+            if refused == 2:
+                to_planner("2 rounds in a row were refused, and what they would have started or stopped is not done: %s" % why)
+        except Exception as e:
+            # Whatever it is, an answer in a form nobody foresaw say: the program is of no use once it ended.
+            said, runs = [failed(e)], True
         # Only the program's own rounds are written down: one that the planner does says nothing of the program.
-        remember(dict(remembered(), round=time.time()))
+        try:
+            remember(dict(remembered(), round=time.time()))
+        except Exception as e:
+            said, runs = said + [failed(e)], True
         idle = 0 if runs else idle + 1
         for line in said if runs else []:
             out("%s  %s" % (time.strftime("%H:%M"), line))

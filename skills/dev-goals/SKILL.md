@@ -438,7 +438,7 @@ under a goal, moved to another one or taken out: its worktree (`git -C <main> wo
 
 | It is | Then |
 |---|---|
-| started, and not built | moved on their word. Then its worktree goes where the issue lands now: `python <the dev-dispatch skill's folder>/branches.py item <main> <slug> <goal>`, or `--main` for a goal with no branch or for none. With a session at work in it, that session is told to run it. Say where the item lands from now on |
+| started, and not built | moved on their word. Then its worktree goes where the issue lands now: `python <the dev-dispatch skill's folder>/branches.py item <main> <slug> "<goal>"`, or `--main` for a goal with no branch or for none. With a session at work in it, that session is told to run it. Say where the item lands from now on |
 | built, on the branch of its goal | its code goes on `main` with **that** goal, whatever goal the issue is under. Say so, and suggest moving it once that goal is on `main`. Where they want it now all the same, move it, leave the label, and say in a comment on it which goal's landing puts it on `main`: that landing closes it (`branch.md`) |
 
 **An issue found under a goal's item** (`below`, in the call above) is said in a line, wherever that goal

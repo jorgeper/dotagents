@@ -105,7 +105,7 @@ is done. Landing one alone means splitting its commits out, and only when they a
    | by its goal it lands on `goal/search`, and it is built on something else | the item was started before its goal had a branch, or its issue was moved. Run the command it gives, which moves the item there, say so, and go on from here with that as `<base>` |
    | by its goal it lands on `main`, and it is built on the branch of a goal | ask once whether it goes on `main`: the person may not know that it would. On a yes, the command it gives |
    | what it was built on is not there any more | its goal is on `main` already, or was given up. Show the commits it names, and ask once: on a new branch of the goal, or on `main` by itself. It gives the command for each. With `--main`, step 7 is `land <folder> --main`. A commit there that is not this item's is taken out first: `main` must not get what was given up. **A lane of a run stops here** (`dispatched.md`, "A lane of a run") |
-   | gh could not read its goal | where it lands is said by the person, or known from this conversation: `land <folder> <goal>`, or `--main`, in step 7 |
+   | gh could not read its goal | where it lands is said by the person, or known from this conversation: `land <folder> "<goal>"`, or `--main`, in step 7 |
 
    **Then take in what GitHub and `main` have.** `python <the dev-dispatch skill's folder>/branches.py up <main>`
    brings the local `main` up. When it says that the two have parted: stop and say. Then `git rebase main` in
@@ -155,7 +155,7 @@ is done. Landing one alone means splitting its commits out, and only when they a
    | anything that step 3 has in its table | it changed since: what that table says |
    | a file is in the way | it has changes in the main checkout that are not committed: stop, say which files, and leave both as they are |
    | Busy | nothing was changed: the same command again |
-   | gh could not read its goal | `land <folder> <goal>`, or `--main`, only where it is known from this conversation or the person says it |
+   | gh could not read its goal | `land <folder> "<goal>"`, or `--main`, only where it is known from this conversation or the person says it |
 
    A refused push stops the chain with the item on the local `main` only: say so, and what refused it. A `main`
    with no upstream is landed and not pushed: say so and go on.

@@ -291,9 +291,9 @@ The planner lands nothing itself, also when the item's session is gone.
 For a goal that has a branch of its own (`branch.md` of the `dev-goals` skill). It is asked for by itself, and "it is
 done" of an item, "go" and the word for a run are no yes for it.
 
-- **A goal that runs is held first**, unless everything of its plan is built: `board.py hold search`, before the runner is
+- **A goal that runs is held first**, unless everything of its plan is built: `board.py hold "search"`, before the runner is
   opened. Otherwise its next lane starts from a branch that is about to go. Say that it is held for the landing. Once the
-  goal is on `main`, take back a hold of your own (`board.py on search`), and leave one that the person asked for: what is left then
+  goal is on `main`, take back a hold of your own (`board.py on "search"`), and leave one that the person asked for: what is left then
   starts from a new branch. **The landing was called off:** keep the hold and say so, since they may give the branch up next, with
   "go on with search" as what starts the run again.
 - **Open a runner for it** (`runner.md`, "The landing of a goal"), whatever is not ready: the runner reads that, and asks. It
@@ -314,7 +314,7 @@ done" of an item, "go" and the word for a run are no yes for it.
   `main`, that its release can start now, and, with nothing open under it, what they say when it is reached.
 - **"Drop the search goal's branch"** is asked about and run by a session that reads `branch.md`, "Giving the goal up": a runner
   too, named `drop-<goal>`. A goal that runs is taken back once the person said yes there and before the branch goes (`board.py back
-  search`, with what "take search back" says below): its next lane would make the branch again. The runner asks here for it, and waits.
+  "search"`, with what "take search back" says below): its next lane would make the branch again. The runner asks here for it, and waits.
 
 ## Which try is on the machine
 

@@ -133,7 +133,7 @@ bundle of steps").
 (`runner.md` of the `dev-dispatch` skill, "The landing of a goal"). A dispatched session passes it on to its
 planner.
 
-**While a swarm runs the goal, the run is held first** (`board.py hold search`, which the planner does before it opens
+**While a swarm runs the goal, the run is held first** (`board.py hold "search"`, which the planner does before it opens
 the runner), unless everything of its plan is built: otherwise its next lane starts from a branch that is about to go.
 Any other session that is asked passes the word on to the planner, where one runs the goal.
 
@@ -220,7 +220,7 @@ Any other session that is asked passes the word on to the planner, where one run
 
    **An item that was being built on it does not land by itself after this.** Its base is gone: `base` says `main` for
    it, and `land` refuses it until one of the two is said:
-   - its goal goes on, on a new branch: `branches.py item <main> <slug> search` makes that and moves the item there;
+   - its goal goes on, on a new branch: `branches.py item <main> <slug> "search"` makes that and moves the item there;
    - it goes on `main` by itself: `land <its folder> --main`.
 
    Both are the person's to say, for that item. Going back to it, or opening its lane anew, moves nothing. A lane of a run stops
@@ -240,7 +240,7 @@ Any other session that is asked passes the word on to the planner, where one run
 "Drop the search goal's branch", "give the search goal up". `main` never had any of it.
 
 **A run is ended first**, once the person said yes in step 2 and before anything goes: the planner takes the goal back
-(`board.py back search`). Otherwise its next lane makes the branch again. Any other session asks the planner for that, and
+(`board.py back "search"`). Otherwise its next lane makes the branch again. Any other session asks the planner for that, and
 waits for its answer.
 
 1. **Show what is lost**, in each repo: `git log --oneline main..goal/search`, the items that are built, by name,

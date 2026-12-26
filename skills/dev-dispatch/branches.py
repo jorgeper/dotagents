@@ -459,8 +459,8 @@ def goal_of(main, number):
 
 def built_there(main, number):
     """Whether the branch of some goal, here or on GitHub, has a commit for an issue that main has not."""
-    refs = ask(main, "for-each-ref", "--format=%(refname)", "refs/heads/" + GOAL, "refs/remotes/origin/" + GOAL).splitlines()
-    return bool(refs and ask(main, "log", "--format=%h", "-1", "-E", "--grep", "Refs #%d([^0-9]|$)" % number, *(refs + ["^" + MAIN])))
+    goals = ask(main, "for-each-ref", "--format=%(refname)", "refs/heads/" + GOAL, "refs/remotes/origin/" + GOAL).splitlines()
+    return any(refs(main, MAIN + ".." + goal, str(number)) for goal in goals)
 
 
 # A day at the start of a folder's name ("2026-12-25-notes"): its numbers are no issues'.
@@ -774,7 +774,7 @@ def here(folder):
 def issues_of(folder, branch, on):
     """The issues an item is for: the numbers its name starts with, or the ones its commits name."""
     return (numbers_in(branch[len("work/"):] if branch.startswith("work/") else os.path.basename(folder))
-            or sorted(set(int(n) for n in re.findall(r"\bRefs #(\d+)", ask(folder, "log", "--format=%B", on + "..HEAD")))))
+            or [int(one[1:]) for one in refs(folder, on + "..HEAD") if one.startswith("#")])
 
 
 def name_of(folder, branch):

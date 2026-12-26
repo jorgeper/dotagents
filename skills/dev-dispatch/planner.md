@@ -555,7 +555,7 @@ its session: the walkthrough (`walkthrough.md`). It uses the thing for each line
 list, and writes one comment on the goal's issue. When it waits, its line under 🟠 says so:
 
 > 🟠 **Other sessions:**
-> - **4**   tab **almanac › walk-search**, `almanac #12`: The walkthrough of the search goal is written: 3
+> - **4** · tab **almanac › walk-search**, `almanac #12`: The walkthrough of the search goal is written: 3
 >   lines seen, 1 for your eyes. **It asks:** does the search goal go on `main`?
 
 | The person says | Done |
@@ -681,10 +681,10 @@ sessions", above) is told here and nowhere else, also when its question is one t
 asked: try it, land it, a finding to decide, a folder to trust.
 
 > 🟠 **Other sessions:**
-> - **2**   tab **jackrabbit › 18-several-choices**, `jackrabbit #18`: Built and reviewed, and 4 of its 5
+> - **2** · tab **jackrabbit › 18-several-choices**, `jackrabbit #18`: Built and reviewed, and 4 of its 5
 >   findings are fixed. Not landed. **It asks:** the fifth finding is yours to decide.
 >   - 👀 Land it before lane 3: that one is then checked by a check that passes.
-> - 👀 **1**   tab **the-count › 1-first-round**, `the-count #1`: The first round can be played while it is
+> - 👀 **1** · tab **the-count › 1-first-round**, `the-count #1`: The first round can be played while it is
 >   built, on a port of its own.
 >
 > Answer the one that waits in its tab.
@@ -737,9 +737,9 @@ question, and does not mark the planner's terminal as waiting.
 "Nothing about the plan" is said only when neither a question nor an offer is there.
 
 ```
-🧭 **For you:** 👉 1 question about the plan   💡 lane 3 on offer   🟠 2 sessions wait: lane 1, `pasta #19`
-🧭 **For you:** 💡 lane 1, lane 2 and lane 3 on offer   no session waits
-🧭 **For you:** nothing about the plan   no session waits
+🧭 **For you:** 👉 1 question about the plan · 💡 lane 3 on offer · 🟠 2 sessions wait: lane 1, `pasta #19`
+🧭 **For you:** 💡 lane 1, lane 2 and lane 3 on offer · no session waits
+🧭 **For you:** nothing about the plan · no session waits
 ```
 
 A whole answer to the person:
@@ -761,16 +761,16 @@ A whole answer to the person:
 >   install it in lane 2, or leave it out, and lane 2 ends after Pasta. Say "install it" or "leave it out".
 >
 > 🟠 **Other sessions:**
-> - **1**   tab **street › 12-upload-page**, `street #12`: Reviewed, and 5 of its 6 findings are fixed.
+> - **1** · tab **street › 12-upload-page**, `street #12`: Reviewed, and 5 of its 6 findings are fixed.
 >   Not landed. **It asks:** the sixth finding is yours to decide.
 >
 > Answer the one that waits in its tab.
 >
 > 📣 **News:** Gargoyle's install from main finished (lane 2).
 >
-> 🏷️ **Issues:** `street #12` the upload page   `tofu #8` the shell bug
+> 🏷️ **Issues:** `street #12` the upload page · `tofu #8` the shell bug
 >
-> 🧭 **For you:** 👉 1 question about the plan   💡 lane 3 on offer   🟠 1 session waits: lane 1
+> 🧭 **For you:** 👉 1 question about the plan · 💡 lane 3 on offer · 🟠 1 session waits: lane 1
 
 ## An answer to a session's message
 
@@ -811,14 +811,14 @@ and that it filed an issue on the way. Lane 2 went on. The planner still asks ab
 >   install it in lane 2, or leave it out, and lane 2 ends after Pasta. Say "install it" or "leave it out".
 >
 > 🟠 **Other sessions:**
-> - **1**   tab **street › 12-upload-page**, `street #12`: Reviewed, and its findings are dealt with.
+> - **1** · tab **street › 12-upload-page**, `street #12`: Reviewed, and its findings are dealt with.
 >   Filed on the way: `street #15`. Not landed. **It asks:** try it, or say it is done.
 >
 > Answer the one that waits in its tab.
 >
-> 🏷️ **Issues:** `street #12` the upload page   `street #15` drag and drop on the phone
+> 🏷️ **Issues:** `street #12` the upload page · `street #15` drag and drop on the phone
 >
-> 🧭 **For you:** 👉 1 question about the plan   💡 lane 3 on offer   🟠 1 session waits: lane 1
+> 🧭 **For you:** 👉 1 question about the plan · 💡 lane 3 on offer · 🟠 1 session waits: lane 1
 
 **When the person speaks, the answer is whole again:** every part that has something to say, from the
 file and from what is true. A lane that ended is shown for the last time (`board.md`, "Picking",

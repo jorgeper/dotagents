@@ -198,12 +198,15 @@ Any other session that is asked passes the word on to the planner, where one run
    goes on with the repo that is left.
 6. **Close the issues, repo by repo, once that repo's `main` is pushed:** each open issue **in that repo** that has the
    label `built` **and whose code was on this branch**, and no other. The label does not say on which branch it is
-   built, since an issue can be moved to another goal: the comment from its landing does.
+   built, since an issue can be moved to another goal: the mark in the comment from its landing does (`dev-done`, step 8).
 
    ```sh
-   gh issue view <n> -R <owner>/<repo> --json comments --jq '[.comments[].body | capture("on `(?<on>goal/[^`]+)` in `(?<commit>[0-9a-f]+)`")] | last'
-   git -C <main> merge-base --is-ancestor <that commit> goal/search      # 0: it was on this branch
+   gh issue view <n> -R <owner>/<repo> --json comments --jq '.comments[].body | capture("<!-- dev-done item=(?<item>[^ ]+) on=(?<on>[^ ]+) commit=(?<commit>[^ ]+) -->")'
+   git -C <main> merge-base --is-ancestor <its commit> goal/search      # 0: it was on this branch
    ```
+
+   The last one whose `item` is named for this issue counts (`14-search-box`, `14-15-box`): another item may only have named it. A
+   comment from before there was a mark says it in its first words: "Built, and on `goal/search` in `<commit>`".
 
    Look at each item of the goal, and at each issue that the branch's commits name. One of another goal by now is closed too when
    its code was on this branch. One of this goal that was built on another branch stays open, with its label: name both in the report.

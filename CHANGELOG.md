@@ -4,6 +4,8 @@ What changed for the people who use dotagents, newest first.
 
 ## Unreleased
 
+## 1.8.0 - 2026-12-25
+
 ### Added
 
 - A goal can have a branch of its own, so that half a goal never gets into a release. Its items are started from that branch, several at once, and "it is done" puts an item there and not on `main`: its issue stays open, with the label `built`. A goal that a swarm runs always has one, a goal you work yourself is asked about once, and a fixes goal never has one.

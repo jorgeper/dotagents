@@ -1492,6 +1492,53 @@ class Commands(OnDisk):
         self.assertEqual(self.run_it("set", "lanes.1.state")[0], 2)
         self.assertEqual(self.run_it("set", "a", "1", "b")[0], 2)
 
+    def test_a_set_that_depends_on_what_was_seen(self):
+        self.run_it("write", stdin=json.dumps(whole()))
+        before = self.path.read_bytes()
+        # Lane 1 is stopped: what was to be done to a lane that runs is not done, and that has a status of its own.
+        status, said = self.run_it("set", "--if", "lanes.1.state=running", "lanes.1.state", "ended")
+        self.assertEqual(status, 3, said)
+        self.assertEqual(said, "Not changed, and the file is as it was:\n  lanes.1.state is stopped, not running\n")
+        # Each of them has to hold. After its = a value is read as any other: =t8 is the text t8.
+        status, said = self.run_it("set", "--if", "lanes.1.state=stopped", "--if", "lanes.1.terminal==t8", "lanes.1.note", "x")
+        self.assertEqual(status, 3, said)
+        self.assertIn("lanes.1.terminal is t7, not t8", said)
+        # With nothing after the =, nothing is to be at the path.
+        status, said = self.run_it("set", "--if", "lanes.1.terminal=", "lanes.1.note", "x")
+        self.assertEqual(status, 3, said)
+        self.assertIn("lanes.1.terminal is t7, and nothing was to be there", said)
+        status, said = self.run_it("set", "--if", "lanes.2.terminal==t9", "lanes.2.note", "x")
+        self.assertEqual(status, 3, said)
+        self.assertIn("there is nothing at lanes.2.terminal, not t9", said)
+        # A lane that is not there any more is not as it was seen either.
+        self.assertEqual(self.run_it("set", "--if", "lanes.9.state=running", "lanes.1.note", "x")[0], 3)
+        self.assertEqual(self.path.read_bytes(), before)
+        status, said = self.run_it("set", "--if", "lanes.1.state=stopped", "--if", "lanes.1.terminal==t7", "--if", "lanes.1.steps.0.done=true",
+                                   "--if", "lanes.2.terminal=", "lanes.1.note", "x")
+        self.assertEqual(status, 0, said)
+        self.assertEqual(self.read()["lanes"][0]["note"], "x")
+        # One that names no value is a mistake, not a change that was not made.
+        status, said = self.run_it("set", "--if", "lanes.1.state", "lanes.1.note", "y")
+        self.assertEqual(status, 1, said)
+        self.assertIn("--if lanes.1.state: say it as <path>=<value>", said)
+
+    def test_a_set_takes_a_field_away_in_the_same_change(self):
+        self.run_it("write", stdin=json.dumps(whole()))
+        status, said = self.run_it("set", "--del", "lanes.1.terminal", "lanes.1.again", "1")
+        self.assertEqual(status, 0, said)
+        lane = self.read()["lanes"][0]
+        self.assertEqual((lane["again"], "terminal" in lane), (1, False))
+        # All of it, or nothing: there is no terminal to take away any more.
+        before = self.path.read_bytes()
+        status, said = self.run_it("set", "--del", "lanes.1.terminal", "lanes.1.again", "2")
+        self.assertEqual(status, 1, said)
+        self.assertEqual(self.path.read_bytes(), before)
+        self.assertEqual(self.run_it("set", "--if", "lanes.1.again=2", "--del", "lanes.1.again")[0], 3)
+        self.assertEqual(self.run_it("set", "--if", "lanes.1.again=1", "--del", "lanes.1.again")[0], 0)
+        self.assertNotIn("again", self.read()["lanes"][0])
+        self.assertEqual(self.run_it("set", "--del")[0], 2)
+        self.assertEqual(self.run_it("del", "--if", "lanes.1.state=stopped")[0], 2)
+
     def test_del_and_get(self):
         self.run_it("write", stdin=json.dumps(whole()))
         self.assertEqual(self.run_it("del", "could.pasta-port")[0], 0)

@@ -10,6 +10,12 @@ change that fails the check leaves the file as it was.
     python board.py set <path> <value> [<path> <value> ...]
                                                   put a value at a path. Several are one change:
                                                   all of them are written, or none
+    python board.py set --if <path>=<value> ... --del <path> ... [<path> <value> ...]
+                                                  before the paths of a set: --if makes the change only
+                                                  when that value is at the path now (<path>= when nothing
+                                                  is to be there). Else nothing is changed, and the status
+                                                  is 3. --del takes away what is at a path, in the same
+                                                  change
     python board.py add <path> <value>            add a value to the list at a path
     python board.py del <path>                    take away what is at a path
     python board.py left                          all that is left, in order: what "go" starts, what
@@ -68,7 +74,9 @@ each lane runs on (by_rule), from the settings that models.py keeps, which stand
 A goal that a swarm runs has places of its own (dial.swarm), beside the ones that wait for the person's
 "go" (dial.lanes). What a run starts by itself is worked out in work_out too (auto), and fill starts it.
 The program that fills a run's places (swarm.py, beside this script) writes the file as well, so a change
-is made under a lock: the file beside it that ends in .lock.
+is made under a lock: the file beside it that ends in .lock. What the program decides, it decides from what
+it read before, so each of its changes is a set with --if: a lane that someone changed in between is left
+as they wrote it.
 
 A file of version 1 or 2 is read as version 3. The first change writes it so.
 
@@ -525,6 +533,14 @@ def renumbered(was, board):
 
 
 class Refused(Exception):
+    def __init__(self, lines):
+        Exception.__init__(self, "\n".join(lines))
+        self.lines = lines
+
+
+class Moved(Exception):
+    """What a change was to depend on (set --if) is not so any more: nothing is changed."""
+
     def __init__(self, lines):
         Exception.__init__(self, "\n".join(lines))
         self.lines = lines
@@ -1409,6 +1425,30 @@ def put(board, path, value):
         raise Refused(["%s: %s is inside a plain value" % (path, last)])
 
 
+def as_it_was(board, said, stdin):
+    """What a set depends on (--if <path>=<value>): Moved when that value is not at the path now. With
+    nothing after the =, nothing is to be at the path."""
+    path, sign, value = said.partition("=")
+    if not sign or not path:
+        raise Refused(["--if %s: say it as <path>=<value>, or <path>= when nothing is to be at the path" % said])
+    try:
+        there, found = get(board, path), True
+    except Refused:
+        there, found = None, False
+
+    def shown(v):
+        return v if isinstance(v, str) else json.dumps(v, ensure_ascii=False)
+    if not value:
+        if found:
+            raise Moved(["%s is %s, and nothing was to be there" % (path, shown(there))])
+        return
+    want = value_of(value, stdin)
+    if not found:
+        raise Moved(["there is nothing at %s, not %s" % (path, shown(want))])
+    if there != want:
+        raise Moved(["%s is %s, not %s" % (path, shown(there), shown(want))])
+
+
 def add(board, path, value):
     at = _walk(board, _split(path), path)
     if not isinstance(at, list):
@@ -2171,7 +2211,13 @@ def _main(argv, stdin=None):
     if cmd in ("-h", "--help", "help", ""):
         out(__doc__.strip())
         return 0 if cmd else 2
+    # What a set depends on, and what it takes away, stand before its paths.
+    depends, away = [], []
+    while cmd == "set" and len(args) >= 2 and args[0] in ("--if", "--del"):
+        (depends if args[0] == "--if" else away).append(args[1])
+        args = args[2:]
     least, most = takes.get(cmd, (0, 0))
+    least = 0 if away else least
     if cmd not in takes or len(args) < least or (most is not None and len(args) > most) or (cmd == "set" and len(args) % 2) \
             or (cmd == "runs" and len(args) == 1):
         out("Not a command of board.py: %s\n\n%s" % (" ".join(argv), __doc__.strip()))
@@ -2274,8 +2320,12 @@ def _main(argv, stdin=None):
                 out(line)
                 return 0
         else:
+            for one in depends:
+                as_it_was(board, one, stdin)
             for where, arg in zip(args[0::2], args[1::2]):
                 put(board, where, value_of(arg, stdin))
+            for where in away:
+                take(board, where)
         save(board, path, settings, before)
         if line:
             out(line)
@@ -2284,6 +2334,11 @@ def _main(argv, stdin=None):
                 out(started(lane, settings, lane["id"] in unread))
         said("Written", board, was, settings, why_not)
         return 0
+    except Moved as e:
+        out("Not changed, and the file is as it was:")
+        for line in e.lines:
+            out("  " + line)
+        return 3
     except (Refused, models.Refused) as e:
         # What argv prints on the output is given on as it is, so why there is nothing goes beside it.
         to = sys.stderr if cmd == "argv" else sys.stdout

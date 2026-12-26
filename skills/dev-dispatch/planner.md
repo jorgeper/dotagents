@@ -384,7 +384,7 @@ it", or on "run the search goal" said with what they see.
    python <this folder>/swarm.py ready search   # again: a turn has passed. With a line open now, step 2
    python <this folder>/board.py run search "<the end, and at match marks. Releases included>"
    python <this folder>/board.py del asks.run-search
-   # then Run: swarm, Stops: and Included: on the goal's issue, as dev-goals says ("How a goal is run")
+   # then Run: swarm, Stops: and Included: on the goal's issue, as dev-goals says ("How a goal is run"): a line "Open again:" there stays
    python <this folder>/swarm.py start     # the program that fills the places, once
    python <this folder>/swarm.py tick      # one round, now: it prints what started by itself
    ```

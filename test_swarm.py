@@ -834,6 +834,26 @@ class Stages(unittest.TestCase):
                 self.assertEqual({s["stage"]: s["state"] for s in got["stages"]}, case["states"])
                 self.assertEqual([s["stage"] for s in got["stages"]], list(swarm.STAGES))
                 self.assertTrue(all(s["says"] for s in got["stages"]))
+                # The stages the person went back to, and what a stage says, where the case says it.
+                self.assertEqual(got["again"], case.get("again", []))
+                says = {s["stage"]: s["says"] for s in got["stages"]}
+                self.assertEqual({stage: says[stage] for stage in case.get("says", {})}, case.get("says", {}))
+
+    def test_a_stage_the_person_went_back_to_is_open_again(self):
+        # The line is read as the other lines at the top of a goal's issue, and only there.
+        self.assertTrue([c for c in self.CASES["cases"] if c.get("again")])
+        self.assertEqual(swarm.open_again("Short name: search\r\nRun: swarm\r\nOpen again: Interview ,plan\r\n\r\n## Plan\r\n"), ["plan", "interview"])
+        self.assertEqual(swarm.open_again("Short name: search\n\n## Not included\n\nOpen again: plan\n"), [])
+        self.assertEqual(swarm.open_again("Short name: search\nOpen again:\n"), [])
+        self.assertEqual(swarm.open_again(""), [])
+        case = [c for c in self.CASES["cases"] if c["name"] == "The person went back to the plan"][0]
+        with patch.object(swarm, "read_goal", lambda repo, number: case["goal"]), \
+                patch.object(swarm, "read_board", lambda: None), patch.object(swarm, "proven_here", lambda repo: True):
+            said = swarm.stages("pasta", "12")
+            self.assertIn("  HERE  The items and the plan: you went back to it: 2 items, 2 of them left", said)
+            self.assertIn("  done  The interview: 3 decided, 2 left to the agents, 0 kept for you", said)
+            self.assertEqual(said[-1], "It is at: The items and the plan.")
+            self.assertEqual(json.loads(swarm.stages("pasta", "12", "json")[0])["again"], ["plan"])
 
     def test_a_row_that_nobody_tried_leaves_the_stage_open(self):
         case = [c for c in self.CASES["cases"] if c["name"] == "Planned and usable, not interviewed"][0]

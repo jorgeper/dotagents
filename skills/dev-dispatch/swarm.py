@@ -911,6 +911,11 @@ STAGE_SAYS = {"after": "What you are after", "run": "Manual or a swarm", "plan":
 # The stages that only a goal meant for a swarm goes through.
 FOR_A_SWARM = ("proven", "interview")
 HOW_HARD = re.compile(r"^How hard: (light|usual|hard)\b", re.M)
+# The line at the top of a goal's issue that names the stages the person went back to, by their keys
+# ("Open again: plan, interview"), and what such a stage says before what is there. The goal's guide writes
+# the line and takes a stage off it once that is settled anew (stages.md, "Going back to a stage").
+OPEN_AGAIN = "Open again:"
+WENT_BACK = "you went back to it"
 
 
 def top_line(body, name):
@@ -923,6 +928,13 @@ def top_line(body, name):
     return ""
 
 
+def open_again(body):
+    """The stages a goal's issue says are open again, in their order: the keys of its line "Open again:",
+    with a comma between them. A word that is no stage's key is left out."""
+    said = [x.strip().lower() for x in top_line(body, OPEN_AGAIN).split(",")]
+    return [stage for stage in STAGES if stage in said]
+
+
 def place_of(labels):
     """A goal's place, by its labels: now, next or later."""
     low = [x.lower() for x in labels]
@@ -933,7 +945,9 @@ def place_of(labels):
 
 def stages_of(goal, b=None, proven=None):
     """Where a goal stands: each stage with its state (done, open, or none for one it does not go through)
-    and what there is to say of it, and the first that is open.
+    and what there is to say of it, the first that is open, and those the person went back to (again): one
+    that its issue names in the line "Open again:" is open whatever else the issue shows, and says so. One
+    the goal does not go through is not opened by it.
 
     goal: repo, number, state, body, labels, and items, each with repo, number, state and body.
     b: the planner's file, or None where there is none. proven: says of a repo's name how far it says how a
@@ -1030,12 +1044,18 @@ def stages_of(goal, b=None, proven=None):
     else:
         stage("handed", "open", "the planner has it, and no run is started")
 
+    said = open_again(body)
+    again = [s["stage"] for s in found if s["stage"] in said and s["state"] != "none"]
+    for s in found:
+        if s["stage"] in again:
+            s["state"], s["says"] = "open", "%s: %s" % (WENT_BACK, s["says"])
+
     if (goal.get("state") or "OPEN").upper() != "OPEN":
         at = None
     else:
         at = next((s["stage"] for s in found if s["state"] == "open"), None)
     return {"goal": {"repo": goal["repo"], "number": goal["number"]}, "name": name, "run": "swarm" if swarm else "manual",
-            "closed": (goal.get("state") or "OPEN").upper() != "OPEN", "at": at, "stages": found}
+            "closed": (goal.get("state") or "OPEN").upper() != "OPEN", "at": at, "again": again, "stages": found}
 
 
 def owner_of(repo):

@@ -29,6 +29,8 @@ other session that is asked to make a goal, to plan one, or to get one ready for
   the run. Its questions come from the items, so it cannot come before stage 3.
 - **A vague goal** ("just note it") is filed at once and stays at stage 1. Say so, and that "work out the
   away goal" takes it up again.
+- **A stage that is done is opened again when the person changes their mind**, and counts as open until it
+  is settled anew: "Going back to a stage".
 
 ## Where the goal stands
 
@@ -55,6 +57,9 @@ It is at: An agent can use it.
   stage.** A goal that is not filed yet is at stage 1, and needs no call.
 - **`HERE` is the first stage that is open**, and the one the session works on. A stage it does not go
   through is left out.
+- **A stage whose line begins with "you went back to it:"** is one the person opened again, with what is
+  there now after those words. It is open until its guide takes it off the goal's `Open again:` line
+  ("Going back to a stage"), also in a tab that was opened anew.
 - Where the script refuses (the repo has no clone here, `gh` is not signed in), say its words, and go by the
   goal's issue as it reads (`gh issue view`).
 
@@ -166,7 +171,8 @@ in place of leading me.
      The answer with this question has no list of stages: the list stands in the answer to "it is fine as
      it is", which begins the next stage. With nothing under "Not included" that could come back in, say
      so, and the question has its first and its last line. Each answer:
-     - **"It is fine as it is":** the question is not asked again.
+     - **"It is fine as it is":** the question is not asked again. When they say later that they want it
+       wider after all, that is going back to this stage ("Going back to a stage").
      - **Something comes back in:** the goal's text is changed with them, the breakdown is shown again,
        and on their yes what is new is filed and the plan written anew. Say again how it came out. Still
        one piece of work: the question is not asked a second time.
@@ -267,6 +273,51 @@ search goal stand":
    lets what is under way finish and starts nothing new; "go on with search" takes that back; "take search
    back" makes the goal manual again, with nothing lost. A manual goal: that the planner offers its items,
    and "go" there starts the next. Nothing is asked, and this tab can be closed again ("The hand-over").
+
+## Going back to a stage
+
+The person may change their mind about what is settled, at any time: "I want it wider after all", "ask me
+that again". The stage that belongs to is open again from that moment, and it holds for every stage. Where
+a goal stands is worked out from its issue, and the old plan, the old line or the old answers are still
+there: so the guide notes on the issue that the stage is open, in one line among the lines at its top.
+Where their words are the new answer already ("make it manual", "keep it for next"), the stage is settled
+anew in that same turn: write what they said, as that stage says, and no line is needed.
+
+```markdown
+Short name: search
+Run: swarm
+Open again: plan
+```
+
+- **It is written exactly so:** `Open again:`, then the stage's key, and several with a comma and a space
+  between them (`Open again: plan, interview`). The keys are `after`, `run`, `plan`, `proven`, `interview`,
+  `place` and `handed`, for the stages 1 to 7. The script and jackrabbit's panel read the line: a stage it
+  names is open, whatever else the issue shows, and its line says "you went back to it:" before what is
+  there. The first open stage is the one in front, as ever. A stage the goal does not go through is not
+  opened by it.
+- **Write it first**, in the turn in which they say it, before the answer and before anything of the goal
+  is changed:
+
+  ```sh
+  gh issue view <n> -R <owner>/<repo> --json body --jq .body > <scratch folder>/goal.md
+  # add the stage's key to the line "Open again:", or write that line after the other lines at the top, before the first heading
+  gh issue edit <n> -R <owner>/<repo> --body-file <scratch folder>/goal.md
+  ```
+
+  On Windows in Git Bash, as for the goal's other lines (`SKILL.md`, "How a goal is run"). Nothing else of
+  the text is changed in that edit.
+- **Then run the script, say what is there now at that stage, and ask what to change**, in that stage's own
+  way: its question where it has one, with what they said as the proposal.
+- **Only the stage they went back to is named.** A later one that the change makes stale is named when the
+  change is made, and the guide says so: an item that is taken into the plan after the interview opens the
+  interview again (`interview.md`, "Again"), so `interview` joins the line.
+- **Take the stage off the line once it is settled anew:** they said yes to what is there now, or that it
+  stays as it was. With the last key the line goes too. Then run the script again, and go on at the stage
+  that is in front: the answer has the list of stages, as one that ends a stage has.
+- **Nobody else writes the line or takes it away.** Whoever changes the other lines at the top of a goal
+  leaves it as it is.
+- **A goal that a swarm runs keeps running** while a stage of it is open again. Say so, and that "hold
+  search", said to the planner, lets what is under way finish and starts nothing new until they are done.
 
 ## What it asks of the planner
 

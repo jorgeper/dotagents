@@ -220,6 +220,10 @@ Included: landing only
   beside it, and the glow only for a goal that a swarm runs.
 - **`Stops:` and `Included:` are written when a run starts**, by the planner, and changed on the person's
   word ("show me each item from now on"). A goal that does not run has neither.
+- **A fourth line may stand with them: `Open again:`**, with the keys of the stages the person went back to
+  (`Open again: plan, interview`). It is the goal's guide's alone, to write and to take away (`stages.md`,
+  "Going back to a stage"), and says nothing of how the goal is run. Whoever changes the other lines
+  leaves it as it is.
 - **A run is asked of the planner**: "run the search goal" (`planner.md` of the `dev-dispatch` skill, "A goal
   that a swarm runs"), said of a goal meant for a swarm or of a manual one: for a manual one it is also
   their word that the goal is meant for a swarm now. A goal's guide passes their word for a run on to the
@@ -229,7 +233,7 @@ Included: landing only
 
   ```sh
   gh issue view <n> -R <owner>/<repo> --json body --jq .body > <scratch folder>/goal.md
-  # put the lines right after "Short name:", in the place of the ones that are there
+  # put the lines right after "Short name:", in the place of the ones that are there; a line "Open again:" stays as it is
   gh issue edit <n> -R <owner>/<repo> --body-file <scratch folder>/goal.md
   ```
 

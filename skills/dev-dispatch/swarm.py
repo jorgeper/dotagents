@@ -1538,7 +1538,10 @@ def watch(every=60, rounds=None, sleep=time.sleep):
             got = session(me)
         except NotKnown:
             return True
-        return ((got or {}).get("labels") or {}).get("dev.program") in (None, "swarm")
+        labels = (got or {}).get("labels")
+        # Taken off is taken off, whether the label says another word or is not there any more. Only an
+        # answer that names no labels at all says nothing.
+        return not isinstance(labels, dict) or labels.get("dev.program") == "swarm"
 
     def beat(state):
         # Before each lane, since a round may take longer than a program may be silent (STUCK): this tab is

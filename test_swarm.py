@@ -1278,6 +1278,20 @@ class Program(InAWorld):
         self.assertEqual((self.lane("box")["terminal"], sorted(swarm.remembered()["sent"])), ("t41", ["box"]))
         self.assertFalse(Path(os.environ["DEV_SWARM"] + ".lock").exists())
 
+    def test_a_program_whose_label_is_not_there_any_more_ends_as_one_whose_label_says_ended(self):
+        # By hand, `hc label <tab> dev.program=` leaves no label at all.
+        self.run_goal()
+        slept = []
+
+        def sleep(s):
+            slept.append(s)
+            self.world.sessions["t5"]["labels"].pop("dev.program", None)
+        said = []
+        with patch.object(swarm, "out", said.append):
+            self.assertEqual(swarm.watch(every=1, rounds=5, sleep=sleep), 0)
+        self.assertEqual(len(slept), 1)
+        self.assertTrue(said[-1].endswith("This tab does not have the program's label any more: the program ends here."))
+
     def test_the_program_says_between_two_lanes_that_it_is_there(self):
         self.run_goal()
         swarm.remember(dict(swarm.remembered(), started=time.time() - 900, round=time.time() - 900))

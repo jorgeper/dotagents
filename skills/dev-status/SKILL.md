@@ -97,7 +97,7 @@ Each thing by name, on a yes for that thing, after showing what goes:
 
 | Asked | Run |
 |---|---|
-| "remove it" of a landed worktree | `git -C <main> worktree remove <folder>`, then `git -C <main> branch -d <branch>` |
+| "remove it" of a landed worktree | `git -C <main> worktree remove <folder>`, then `git -C <main> push origin --delete <branch>` where GitHub has it, said with what goes, then `git -C <main> branch -d <branch>`: in the other order git refuses a branch that was rebased |
 | "push it" of `main` | read what leaves for secrets and size, as the global rules say, then `git -C <main> push origin main` |
 | "push the branch" | the same reading, then `git push origin <branch>` |
 | "close it" of an issue | `gh issue close <n>` with a comment naming the commits on `main` |

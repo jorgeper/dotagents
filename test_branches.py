@@ -179,7 +179,7 @@ class Item(InARepo):
     def test_what_cannot_be_right_is_refused_and_makes_nothing(self):
         self.goals = {1: "refused", 2: self.goal("Short name: search\nBranch: goal/find"), 3: self.goal("Branch: goal/find"),
                       4: self.goal("Short name: search\nBranch: goal/search", items=[issue(5, labels=["built"]), issue(6, "CLOSED", ["built"]), issue(7, labels=["built"], repo="kiln")])}
-        for n, words in ((1, "not signed in"), (2, "put one of the two right"), (3, "no short name"), (4, "#5 is labelled built under this goal, and goal/search is neither here nor on GitHub")):
+        for n, words in ((1, "not signed in"), (2, "put one of the two right"), (3, "no short name"), (4, "#5 is built on goal/search, and that branch is neither here nor on GitHub")):
             status, said = self.say("item", self.main, "%d-x" % n)
             self.assertEqual((status, words in said), (1, True), said)
         self.assertEqual((branches.worktrees(str(self.main)), branches.goals_here(str(self.main))), ([], []))
@@ -477,14 +477,57 @@ class Landing(InARepo):
             status, said = self.say("land", box, *argv)
             self.assertEqual((status, "goal/search, which is not there any more" in said, "only on the person's word" in said), (1, True, True), said)
         self.assertEqual(self.git("rev-parse", "main"), was)
+        # Nobody moves it unasked: not the look before it lands, nor going back to it, nor the program that opens its lane anew.
+        self.assertEqual(self.say("where", box)[0], 1)
+        self.assertIn("goal/search, which is not there any more", self.say("item", self.main, "14-box")[1])
+        self.assertIn("not there any more", branches.make_item(str(self.main), "14-box", "search").said[0])
+        self.assertEqual((branches.base(box), branches.goals_here(str(self.main))), ("main", []))
         # The goal gets a new branch, or the person says that it goes on main.
-        self.assertEqual(self.say("item", self.main, "14-box")[0], 0)
+        self.assertEqual(self.say("item", self.main, "14-box", "search")[0], 0)
         self.assertEqual((branches.base(box), self.git("log", "--format=%s", "goal/search..HEAD", cwd=box)), ("goal/search", "work"))
         self.git("worktree", "remove", branches.folder_of(str(self.main), "goal/search"))
         self.git("branch", "-D", "goal/search")
         self.git("rebase", "-q", "main", cwd=box)
         self.assertEqual(self.say("land", box, "--main")[0], 0)
         self.assertEqual(self.git("rev-parse", "main"), self.git("rev-parse", "work/14-box"))
+
+    def test_what_was_given_up_with_the_goal_is_named_before_the_item_lands(self):
+        goal = branches.make_goal(str(self.main), "search")[1]
+        self.write("dropped.js", "x\n", goal)
+        self.commit("given up", goal)
+        box = self.item("14-box", "search")
+        self.git("worktree", "remove", goal)
+        self.git("branch", "-D", "goal/search")
+        status, said = self.say("where", box)
+        self.assertEqual((status, " given up; " in said, " work\n" in said, "take it out first" in said), (1, True, True, True), said)
+
+    def test_one_that_is_put_on_main_stays_there(self):
+        box = self.item("14-box", "search")
+        self.git("worktree", "remove", branches.folder_of(str(self.main), "goal/search"))
+        self.git("branch", "-D", "goal/search")
+        self.assertEqual(self.say("item", self.main, "14-box", "--main")[0], 0)
+        branches.make_goal(str(self.main), "search")
+        self.assertEqual((branches.base(box), self.say("where", box)), ("main", (0, "main\n")))
+
+    def test_the_program_that_opens_a_lane_anew_moves_no_item_to_another_goal(self):
+        box = self.item("14-box", "kit")
+        for goal, want in (("", "main"), ("search", "goal/search")):
+            folder, on, made, _, said = branches.make_item(str(self.main), "14-box", goal)
+            self.assertEqual((folder, on, made, "lands on %s, and it is built on goal/kit" % want in said[0]), (box, "goal/kit", False, True), said)
+        self.assertEqual(branches.base(box), "goal/kit")
+
+    def test_main_is_brought_up_to_github(self):
+        self.assertEqual(self.say("up", self.main), (0, "main is on this computer only.\n"))
+        self.github()
+        self.commit("from another computer")
+        self.git("push", "-q", "origin", "main")
+        self.git("reset", "-q", "--hard", "HEAD~1")
+        self.assertEqual(self.say("up", self.main), (0, "main took in 1 commit from GitHub.\n"))
+        self.assertEqual(self.say("up", self.main), (0, "main has all that GitHub has.\n"))
+        self.git("commit", "-q", "--amend", "--allow-empty", "-m", "parted")
+        self.assertEqual((self.say("up", self.main)[0], "have parted" in self.say("up", self.main)[1]), (1, True))
+        self.git("checkout", "-q", "--detach")
+        self.assertIn("is on no branch", self.say("up", self.main)[1])
 
     def test_one_that_was_started_before_its_goal_had_a_branch(self):
         box = self.item("14-box")
@@ -609,6 +652,21 @@ class InABadState(InARepo):
         self.git("checkout", "-q", "--detach", cwd=folder)
         status, said = self.say("take-in", self.main)
         self.assertEqual((status, "goal/alpha's worktree, %s, is on no branch" % folder in said), (1, True), said)
+
+    def test_an_item_on_no_branch_is_named_with_what_to_do(self):
+        folder = branches.make_item(str(self.main), "14-box", "").folder
+        self.git("checkout", "-q", "--detach", cwd=folder)
+        self.assertIn("work/14-box's worktree, %s, is on no branch" % folder, self.say("item", self.main, "14-box", "--main")[1])
+
+    def test_an_issue_that_was_built_under_another_goal_keeps_no_item_of_this_one_back(self):
+        box = branches.make_item(str(self.main), "14-box", "search").folder
+        self.commit("the box\n\nRefs #14", box)
+        branches.land(box, "search")
+        self.goals = {15: self.goal("Short name: kit\nBranch: goal/kit", 40, items=[issue(14, labels=["built"])]),
+                      16: self.goal("Short name: maps\nBranch: goal/maps", 41, items=[issue(1, labels=["built"])])}
+        self.assertEqual(self.say("where", self.main, "15"), (0, "goal/kit\n"))
+        # Nor does the number 14 count for the issue 1.
+        self.assertIn("#1 is built on goal/maps, and that branch is neither here", self.say("where", self.main, "16")[1])
 
     def test_only_the_worktree_that_was_deleted_is_let_go(self):
         gone, other = [branches.make_item(str(self.main), x, "").folder for x in ("14-box", "15-dates")]

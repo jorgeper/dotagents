@@ -139,7 +139,8 @@ Any other session that is asked passes the word on to the planner, where one run
 
 1. **What it holds.** Its items, from GitHub (`SKILL.md`, "The goals, and how far each is"), and each repo that
    has the branch, from `branches.py list <main>` in the clone of each repo it has an item in. An item that is
-   labelled `built` in a repo with no such branch: stop. The branch is on another computer.
+   labelled `built` in a repo with no such branch: read the comment from its landing. It names another goal's branch: the issue was moved here
+   since, and goes on `main` with that goal. It names this one: stop, the branch is on another computer.
 2. **Say what is not ready, and ask once**, when there is any of these. With none, go on without a question:
    - items that are not built, by name: they would come after, and this would be half a goal;
    - items that are being built on the branch now, from the same list: each has to be moved afterwards, to a new branch
@@ -153,7 +154,7 @@ Any other session that is asked passes the word on to the planner, where one run
      (`git diff --name-only main...goal/<name>`) is not in the way: it is another session's, and stays;
    - the main checkout is on `main`: `git -C <main> symbolic-ref --short HEAD` says so. On another branch, or on none, nothing
      is landed in any repo: say what it is on, and that `git -C <main> switch main` puts it back, on the person's word;
-   - `git -C <main> fetch origin`, and `main` brought up to `origin/main` as `dev-done` says (step 3);
+   - `branches.py up <main>`, which brings `main` up to what GitHub has;
    - `branches.py take-in <main> "<goal>"`, and what it could not take in settled as above;
    - in the goal's worktree: the **After making a worktree** row, where `main` came in, then the **Check before
      landing** row, whole;
@@ -218,9 +219,9 @@ Any other session that is asked passes the word on to the planner, where one run
    **An item that was being built on it does not land by itself after this.** Its base is gone: `base` says `main` for
    it, and `land` refuses it until one of the two is said:
    - its goal goes on, on a new branch: `branches.py item <main> <slug> search` makes that and moves the item there;
-   - it goes on `main` by itself: `land <its folder> --main`, on the person's word for that item.
+   - it goes on `main` by itself: `land <its folder> --main`.
 
-   A lane of a run stops for the person there, and never goes on `main` (`dispatched.md` of the `dev-dispatch` skill, "A
+   Both are the person's to say, for that item. Going back to it, or opening its lane anew, moves nothing. A lane of a run stops for the person there, and never goes on `main` (`dispatched.md` of the `dev-dispatch` skill, "A
    lane of a run"). Tell the session of each such item.
 8. **When no repo has the branch any more**, take the line `Branch:` off the goal's issue (`SKILL.md`, "How a goal is run",
    has the way to change a line). What is still open under it then starts as in any goal: for a swarm goal from a

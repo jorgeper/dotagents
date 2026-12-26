@@ -99,7 +99,8 @@ item lands.
    around it. Where it only could not read GitHub, `--main` at its end makes the item from `main`, once the person
    said that its goal has no branch. For a worktree that is there it says what it is built on, and one that was
    made from `main` for a goal with a branch is moved there. One that is on the branch of another goal than its issue is under
-   now stays, and that is said with the command that moves it: ask the person, once. **Busy:** nothing was changed, and the same
+   now stays, and that is said with the command that moves it: ask the person, once. So does one whose goal's branch is gone: where it
+   goes is asked when it is done (`dev-done`, step 3). **Busy:** nothing was changed, and the same
    command is run again.
 
    Changes in the main checkout that are not committed are not carried over. When there are some

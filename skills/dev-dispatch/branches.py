@@ -7,14 +7,18 @@
                                             the item's worktree, from what it is to be built on. Made when it is
                                             not there. Its goal is read with gh from the issues the slug
                                             begins with, or it is the short name given. --main: from main,
-                                            and nothing is read
+                                            and nothing is read. One that is there and built on something
+                                            else is moved to what is given
     python branches.py where <main> <issue> [<issue> ...]
                                             where these issues land, by their goals: main, or goal/<name>. Ends
                                             with 1 when they do not all land in the same place
+    python branches.py where <folder>       where the item in this worktree lands. Ends with 1, and says why, when it
+                                            cannot land there as it is
     python branches.py goal <main> <goal>   the goal's branch and its worktree, made when they are not there
     python branches.py take-in <main> [<goal>]
                                             put what main has into each goal's branch of this repo, or into
                                             the one named. Ends with 1 when one could not take it in
+    python branches.py up <main>            bring main here up to what GitHub has
     python branches.py list <main>          each goal's branch: what it holds, what it misses, what is built on it
     python branches.py land <folder> [<goal> | --main]
                                             put the item in this worktree on what it is built on, as the same
@@ -46,8 +50,9 @@ put a line of the goal under a version that is released already, which git does 
 Several of these may run at once, in one repo: what changes something there is done one after the other, under
 a lock in the repo's .git, which goes with the process that holds it.
 
-Nothing here pushes, closes an issue or removes anything, and nothing lands but by land. Python 3.7, the
-standard library only.
+Nothing here pushes, closes an issue or removes any work, and nothing lands but by land. What git is made to
+forget is a worktree whose folder is gone, and the branches that GitHub has no more. Python 3.7, the standard
+library only.
 """
 import collections
 import contextlib
@@ -69,7 +74,7 @@ else:
 MAIN = "main"
 GOAL = "goal/"
 SETTING = "dev-base"
-WHOSE = "dev-goal"
+NAMED = "dev-goal"
 BUILT = "built"
 # An item's worktree: its folder, what it is built on, whether it was made just now, whether the branch it is
 # built on has all of main, and what else there is to say, a line each.
@@ -305,7 +310,8 @@ def on_github(folder, branch):
 
 def fetch(main):
     """Read what GitHub has, and forget the branches it has no more: one that was given up on another computer
-    must not come back from here. Gives what there is to say, a line each. With no GitHub there is nothing."""
+    must not come back from here. Gives what there is to say, a line each. With no GitHub there is nothing.
+    It takes long and touches no branch of this computer, so the repo is not held for it."""
     if not ask(main, "remote", "get-url", "origin"):
         return []
     status, text = git(main, "fetch", "-q", "--prune", "origin")
@@ -439,14 +445,22 @@ def goal_of(main, number):
         return ""
     if line and line.lower() != "none" and line != want:
         raise Refused(["the goal %s says its branch is %s, and by its short name it is %s: put one of the two right first" % (where, line, want)])
-    built = ["#%d" % i["number"] for i in goal["subIssues"]["nodes"]
+    built = [i["number"] for i in goal["subIssues"]["nodes"]
              if i["state"] == "OPEN" and i["repository"]["name"].lower() == owner_of(main)[1].lower() and BUILT in _labels(i)]
     if built and not is_there(main, want):
         fetch(main)
-        if not on_github(main, want):
-            raise Refused(["%s %s labelled built under this goal, and %s is neither here nor on GitHub: it is on another computer, or was lost, "
-                           "or the issue was built on the branch of another goal, which its comment names, and moved" % (", ".join(built), "is" if len(built) == 1 else "are", want)])
+        # One that was built under another goal, and moved here, is on the branch of that one: nothing is missing.
+        built = ["#%d" % n for n in built if not built_there(main, n)]
+        if built and not on_github(main, want):
+            raise Refused(["%s %s built on %s, and that branch is neither here nor on GitHub: it is on another computer, or was lost"
+                           % (", ".join(built), "is" if len(built) == 1 else "are", want)])
     return name
+
+
+def built_there(main, number):
+    """Whether the branch of some goal, here or on GitHub, has a commit for an issue that main has not."""
+    refs = ask(main, "for-each-ref", "--format=%(refname)", "refs/heads/" + GOAL, "refs/remotes/origin/" + GOAL).splitlines()
+    return bool(refs and ask(main, "log", "--format=%h", "-1", "-E", "--grep", "Refs #%d([^0-9]|$)" % number, *(refs + ["^" + MAIN])))
 
 
 # A day at the start of a folder's name ("2026-12-25-notes"): its numbers are no issues'.
@@ -528,17 +542,25 @@ def forget(main, branch):
             git(main, "worktree", "remove", folder)
 
 
-def whose(main, branch, goal):
-    """Refuse a goal whose name gives the branch of another one, as C++ and c# do, and keep whose it is."""
+def claim(main, branch, goal):
+    """Write down which goal a branch is of. Refused where it is another one's: C++ and c# give the same."""
     def plain(name):
         return re.sub(r"[\s-]+", " ", name.lower()).strip()
-    setting = "branch.%s.%s" % (branch, WHOSE)
+    setting = "branch.%s.%s" % (branch, NAMED)
     has = ask(main, "config", "--get", setting)
     # After a rename the name that is kept is the one from before: it gives another branch, and says nothing.
     if has and plain(has) != plain(goal) and branch_name(has) == branch:
         raise Refused(["%s is the branch of the goal '%s', and '%s' would have the same: give one of the two another short name" % (branch, has, goal)])
     if has != goal:
         git(main, "config", setting, goal)
+
+
+def is_free(main, folder, branch):
+    """Refuse where the folder a worktree is to be in has one already, that is on something else."""
+    for other, has in worktrees(main):
+        if os.path.normcase(other) == os.path.normcase(folder):
+            raise Refused(["%s's worktree, %s, is on %s: %s. Put it back there first: git -C %s status says what is under way"
+                           % (branch, folder, has or "no branch", "it was put on another one" if has else "a rebase was left half way, or a commit was checked out", folder)])
 
 
 def make_goal(main, goal, fetched=False):
@@ -549,7 +571,7 @@ def make_goal(main, goal, fetched=False):
         more = fetch(main)
     with one_at_a_time(main):
         folder, said = _goal(main, branch)
-        whose(main, branch, goal)
+        claim(main, branch, goal)
     return branch, folder, ". ".join(([said] + more) if said else [])
 
 
@@ -560,10 +582,7 @@ def _goal(main, branch):
     if folder:
         return folder, ""
     folder = worktrees_folder(main) + "/" + branch.replace("/", "-")
-    for other, has in worktrees(main):
-        if os.path.normcase(other) == os.path.normcase(folder):
-            raise Refused(["%s's worktree, %s, is on %s: %s. Put it back there first: git -C %s status says what is under way"
-                           % (branch, folder, has or "no branch", "it was put on another one" if has else "a rebase was left half way, or a commit was checked out", folder)])
+    is_free(main, folder, branch)
     if is_there(main, branch):
         how, said = [folder, branch], "%s was here, and has its worktree again" % branch
     elif on_github(main, branch):
@@ -576,38 +595,34 @@ def _goal(main, branch):
     return slash(folder), said
 
 
-def make_item(main, slug, goal=None):
+def make_item(main, slug, goal=None, moving=False):
     """An item's worktree. `goal`: its goal's short name, "" for main, None to read it from its issues.
-    Gives an Item. One that is there is moved to what it is to be built on, but for this: where the issue only
-    says so, one that is on the branch of a goal stays there, and that the two differ is said."""
+    Gives an Item. One that is there and was started from main, before its goal had a branch, is moved to that.
+    Any other stays on what it is built on, and what differs is said, but with `moving`: then someone asked for it."""
     branch, said = "work/" + slug, []
-    if goal is None:
+    told = told_of(main, branch)
+    if told and not moving:
         on = base_of(main, branch)
-        if on != MAIN:
-            with one_at_a_time(main):
-                folder, said = _item(main, slug, on)
-            return Item(folder, on, False, True, said + elsewhere(main, slug, on))
+        with one_at_a_time(main):
+            folder, said = _item(main, slug, on)
+        return Item(folder, on, False, True, said + ([gone(slug, told)] if on == MAIN else elsewhere(main, slug, on, goal)))
+    if goal is None:
         goal = goal_of_all(main, numbers_in(slug))
     if goal:
         said += fetch(main)
     with one_at_a_time(main):
         # Read before its goal gets a branch: one that is gone, and is made anew here, is not what it is built on.
-        was, on, all_in = base_of(main, branch), branch_name(goal) if goal else MAIN, True
-        there = is_there(main, branch)
-        if there and was == on:
-            folder, more = _item(main, slug, on)
-            return Item(folder, on, False, True, said + more)
-        taken = []
-        if goal:
+        was, on, all_in, taken = base_of(main, branch), branch_name(goal) if goal else MAIN, True, []
+        there, setting = is_there(main, branch), "branch.%s.%s" % (branch, SETTING)
+        if goal and not (there and was == on):
             made = make_goal(main, goal, fetched=True)[2]
             said += [made] if made else []
             all_in, taken = take_in(main, on)
         folder, more = _item(main, slug, on)
         said += more
-        if there:
+        if there and was != on:
             move(folder, was, on)
             said.append("it was %s %s, and is on %s now: the checks are run again before it lands" % ("made from" if was == MAIN else "built on", was, on))
-        setting = "branch.%s.%s" % (branch, SETTING)
         if on != MAIN:
             git(main, "config", setting, on)
         elif told_of(main, branch):
@@ -625,6 +640,7 @@ def _item(main, slug, on):
     if folder:
         return folder, []
     folder = worktrees_folder(main) + "/" + slug
+    is_free(main, folder, branch)
     there = is_there(main, branch)
     status, text = git(main, "worktree", "add", *([folder, branch] if there else ["--no-track", "-b", branch, folder, on]))
     if status != 0:
@@ -632,13 +648,18 @@ def _item(main, slug, on):
     return slash(folder), ["%s was here, and has its worktree again" % branch] if there else []
 
 
-def elsewhere(main, slug, on):
+def gone(slug, told):
+    """What to say of an item when the branch it was built on is not there any more."""
+    return "%s was built on %s, which is not there any more: that goal is on main, or was given up" % (slug, told)
+
+
+def elsewhere(main, slug, on, goal=None):
     """What to say of an item whose issue is not under the goal any more whose branch it is built on, a line each."""
     numbers = numbers_in(slug)
-    if not numbers:
+    if goal is None and not numbers:
         return []
     try:
-        goal = goal_of_all(main, numbers)
+        goal = goal_of_all(main, numbers) if goal is None else goal
     except Refused as e:
         return ["whether its goal is still that one could not be read, so it stays on %s: %s" % (on, e.lines[0])]
     want = branch_name(goal) if goal else MAIN
@@ -756,42 +777,67 @@ def issues_of(folder, branch, on):
             or sorted(set(int(n) for n in re.findall(r"\bRefs #(\d+)", ask(folder, "log", "--format=%B", on + "..HEAD")))))
 
 
-def land(folder, goal=None):
-    """Put an item on what it is built on. `goal`: where it is to land, as make_item takes it. Gives what to say."""
+def name_of(folder, branch):
+    """What an item is called: its slug."""
+    return branch[len("work/"):] if branch.startswith("work/") else os.path.basename(folder)
+
+
+def lands(folder, goal=None):
+    """Where the item in a worktree lands. Refused, with what to do, when it cannot land there as it is: the branch
+    it was built on is gone, its goal says another place now, or the main checkout is not on main. `goal`: where it
+    is to land, as make_item takes it."""
     main, folder, branch = here(folder)
-    slug = branch[len("work/"):] if branch.startswith("work/") else os.path.basename(folder)
-    told, there = told_of(main, branch), base_of(main, branch)
-    if told and there == MAIN and goal != "":
-        raise Refused(["%s was built on %s, which is not there any more: that goal is on main, or was given up" % (slug, told),
-                       "On main it goes only on the person's word for this item, and never as a lane of a run: then add --main.",
-                       "On a new branch of the goal: %s" % moves(main, slug, told[len(GOAL):])])
+    slug, told, on = name_of(folder, branch), told_of(main, branch), base_of(main, branch)
+    if told and on == MAIN and goal != "":
+        own = ask(main, "log", "--reverse", "--format=%h %s", "%s..%s" % (MAIN, branch)).splitlines()
+        raise Refused([gone(slug, told), "These go with it wherever it lands: %s" % ("; ".join(own[:12]) + ("; and %d more" % (len(own) - 12) if len(own) > 12 else "") or "no commits"),
+                       "One that is not the item's own is the goal's, and was given up with it: take it out first, with 'git rebase --onto main <the last such one>' in %s" % folder,
+                       "On main it goes only on the person's word for this item, and never as a lane of a run: 'branches.py land %s --main'" % folder,
+                       "On a new branch of the goal, on their word too: %s" % moves(main, slug, told[len(GOAL):])])
     if goal is None:
-        numbers = issues_of(folder, branch, there)
-        goal = goal_of_all(main, numbers) if numbers else there[len(GOAL):] if there != MAIN else ""
+        numbers = issues_of(folder, branch, on)
+        goal = goal_of_all(main, numbers) if numbers else on[len(GOAL):] if on != MAIN else ""
     want = branch_name(goal) if goal else MAIN
+    if on != want:
+        raise Refused(["%s is built on %s, and by its goal it lands on %s: nothing was landed" % (slug, on, want), "%s. Then the checks, and this again" % moves(main, slug, goal)])
+    if on == MAIN:
+        on_main(main)
+    return on
+
+
+def put(main, to, on, branch, how):
+    """The merge of a landing, in the checkout `to`, which is on `on`. Taken back when it does not go."""
+    if merging(to):
+        raise Refused(["a merge is under way in %s, and is another's to end: nothing was landed" % to])
+    status, text = git(to, "merge", "-q", *(how + [branch]))
+    if status != 0:
+        if merging(to):
+            git(to, "merge", "--abort")
+        raise Refused(["%s was not put on %s: %s" % (branch, on, why(text))])
+    if not has_all(main, on, branch):
+        raise Refused(["%s was merged in %s, and %s has it not: look what that checkout is on" % (branch, to, on)])
+
+
+def land(folder, goal=None):
+    """Put an item on what it is built on. `goal`: as in lands. Gives what to say."""
+    want = lands(folder, goal)
+    main, folder, branch = here(folder)
+    slug = name_of(folder, branch)
     with one_at_a_time(main):
         # Read again: a goal may have landed, or got its branch, since.
         on = base_of(main, branch)
-        if on != want or on != there:
-            raise Refused(["%s is built on %s, and by its goal it lands on %s: nothing was landed" % (slug, on, want),
-                           "%s. Then the checks, and this again" % moves(main, slug, goal)] if on != want else
-                          ["what %s is built on changed a moment ago: it is %s now. Nothing was landed: look, and say the same again" % (slug, on)])
+        if on != want:
+            raise Refused(["what %s is built on changed a moment ago: it is %s now. Nothing was landed: look, and say the same again" % (slug, on)])
         if on == MAIN:
             on_main(main)
-            to = main
-        else:
-            to = _goal(main, on)[0]
-        n = between(main, on, branch)
+        to = main if on == MAIN else _goal(main, on)[0]
         if has_all(main, on, branch):
             return ["%s has all of %s already: there was nothing to land" % (on, slug)]
         if not has_all(main, branch, on):
             raise Refused(["%s has %s that %s has not: something else landed there meanwhile. Nothing was landed" % (on, many(between(main, branch, on), "commit"), slug),
                            "In %s: git rebase %s. Then the checks, and this again" % (folder, on)])
-        status, text = git(to, "merge", "-q", "--ff-only", branch)
-        if status != 0:
-            raise Refused(["%s was not put on %s: %s" % (slug, on, why(text))])
-        if not has_all(main, on, branch):
-            raise Refused(["%s was merged in %s, and %s has it not: look what that checkout is on" % (slug, to, on)])
+        n = between(main, on, branch)
+        put(main, to, on, branch, ["--ff-only"])
         return ["%s is on %s, in %s: %s. It is not pushed" % (slug, on, ask(main, "rev-parse", "--short", on), many(n, "commit"))]
 
 
@@ -805,22 +851,33 @@ def land_goal(folder, words):
         if not has_all(main, branch, MAIN):
             raise Refused(["main has %s that %s has not, so what was checked is not what main would be. Nothing was landed" % (many(between(main, branch, MAIN), "commit"), branch),
                            "Take main in ('branches.py take-in %s \"%s\"'), run the checks, and then this again" % (main, branch[len(GOAL):])])
-        if merging(main):
-            raise Refused(["a merge is under way in the main checkout, %s, and is another's to end: nothing was landed" % main])
-        status, text = git(main, "merge", "-q", "--no-ff", "-m", words, branch)
-        if status != 0:
-            if merging(main):
-                git(main, "merge", "--abort")
-            raise Refused(["%s was not put on main: %s" % (branch, why(text))])
-        if not has_all(main, MAIN, branch):
-            raise Refused(["%s was merged in %s, and main has it not: look what that checkout is on" % (branch, main)])
+        put(main, main, MAIN, branch, ["--no-ff", "-m", words])
         return ["%s is on main, as one merge, %s. It is not pushed" % (branch, ask(main, "rev-parse", "--short", MAIN))]
+
+
+def up(main):
+    """Bring main here up to what GitHub has. Gives what to say."""
+    unread = fetch(main)
+    if unread:
+        raise NotKnown(unread[0])
+    with one_at_a_time(main):
+        on_main(main)
+        there = "origin/" + MAIN
+        if not on_github(main, MAIN):
+            return "main is on this computer only"
+        if has_all(main, MAIN, there):
+            return "main has all that GitHub has"
+        if not has_all(main, there, MAIN):
+            raise Refused(["main here and on GitHub have parted: each has commits the other has not"])
+        n = between(main, MAIN, there)
+        put(main, main, MAIN, there, ["--ff-only"])
+        return "main took in %s from GitHub" % many(n, "commit")
 
 
 def landed(folder):
     """Whether what a worktree holds is where it lands, here and on GitHub, as (whether it is, what to say)."""
     main, folder, branch = here(folder)
-    on, name = base_of(main, branch), branch[len("work/"):] if branch.startswith("work/") else branch
+    on, name = base_of(main, branch), branch if branch.startswith(GOAL) else name_of(folder, branch)
     if not has_all(main, on, branch):
         return False, "%s is not on %s: %s of it %s not there" % (name, on, many(between(main, on, branch), "commit"), "is" if between(main, on, branch) == 1 else "are")
     unread = fetch(main)
@@ -884,7 +941,7 @@ def checkout(folder):
     return slash(text.splitlines()[0][len("worktree "):].strip())
 
 
-COMMANDS = {"base": (0, 1), "item": (2, 3), "where": (2, 99), "goal": (2, 2), "take-in": (1, 2), "list": (1, 1), "refs": (0, 3), "land": (1, 2), "landed": (1, 1)}
+COMMANDS = {"base": (0, 1), "item": (2, 3), "where": (1, 99), "goal": (2, 2), "take-in": (1, 2), "list": (1, 1), "refs": (0, 3), "land": (1, 2), "landed": (1, 1), "up": (1, 1)}
 
 
 def main(argv):
@@ -926,13 +983,19 @@ def main(argv):
             return 0 if there else 1
         if cmd == "item":
             goal = None if len(args) < 3 else "" if args[2] == "--main" else args[2]
-            item = make_item(repo, args[1], goal)
+            item = make_item(repo, args[1], goal, moving=goal is not None)
             out("%s: %s, on the branch work/%s, from %s at %s."
                 % ("Made" if item.made else "It is there", item.folder, args[1], item.on, ask(repo, "rev-parse", "--short", item.on)))
             if item.on != MAIN:
                 out("It lands on %s, and not on main." % item.on)
             for line in item.said:
                 out("Also: %s." % line)
+            return 0
+        if cmd == "up":
+            out(up(repo) + ".")
+            return 0
+        if cmd == "where" and len(args) == 1:
+            out(lands(args[0]))
             return 0
         if cmd == "where":
             if not all(n.lstrip("#").isdigit() for n in args[1:]):

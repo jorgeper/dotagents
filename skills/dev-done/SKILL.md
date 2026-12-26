@@ -33,8 +33,8 @@ giving such a branch up are `branch.md` of the `dev-goals` skill, and nothing be
 - **Only when the person says so**, for that item. "Looks good" about a change is not "it is done".
 - **Saying done is the yes for landing and for pushing `main`.** It is not a yes for a release or an
   install: those are asked for separately, each time (`dev-release`, `dev-install`). A bundle
-  the person picked names each of them: see "A bundle of steps". "Land it, do not push" lands it and
-  skips step 7.
+  the person picked names each of them: see "A bundle of steps". "Land it, do not push" lands it
+  in step 7 and ends there: nothing is pushed, its issue stays open and its worktree stays. "Push it" goes on.
 - **The chain stops where something fails**, and says where: what is done, what is not, and what to say to
   go on. A step after the failed one is never run. Said again, done goes on from where it stopped.
 - **Done closes the issue.** It is closed by this skill, with a comment, once its commits are pushed, and
@@ -90,29 +90,28 @@ is done. Landing one alone means splitting its commits out, and only when they a
    it, with each finding answered, nothing stands under "Does not work" in the newest try, and
    nothing is open that only the person can answer (`dispatched.md`, "A lane of a run"). With one missing,
    stop for the person and say which.
-3. **Look where it lands, before anything is merged.** Two things have to hold, and a chain that goes on without
-   one of them puts the item in the wrong place, or on no branch at all:
+3. **Look where it lands, before anything is merged:**
 
    ```sh
-   git -C <main> symbolic-ref --short HEAD                                              # main
-   python <the dev-dispatch skill's folder>/branches.py where <main> <its issues>       # the same as <base>
+   python <the dev-dispatch skill's folder>/branches.py where <the worktree's folder>      # the same as <base>, and it ends with 0
    ```
 
-   - **The main checkout is on another branch, or on none** (the first command then fails): stop. Nothing is
-     merged, closed or removed. Say what it is on, and that `git -C <main> switch main` puts it back: it is the
-     person's to say, since someone may be looking at something there. An item that lands on the branch of its goal
-     goes on: leave the local `main` as it is in this step, and say so in the report.
-   - **The second says another place than `<base>`:** the item was started before its goal had a branch, or its
-     issue was moved since. `branches.py item <main> <slug> <goal>` moves it to the branch of the goal it is under
-     now: say so, and go on from here with that as `<base>`. When it says `main` for an item that is built on the
-     branch of a goal, ask once whether it goes on `main`: the person may not know that it would. On a yes,
-     `branches.py item <main> <slug> --main`.
+   It reads the goal that the item's issue is under now, and what the main checkout is on. With anything else than 0 nothing
+   is merged, closed or removed until what it says is settled:
 
-   **Then take in what GitHub and `main` have.** `git -C <main> fetch origin`. When `origin/main` has commits
-   the local `main` lacks, `git -C <main> merge --ff-only origin/main`; when that refuses, the two have
-   parted: stop and say. Then `git rebase main` in the worktree. A conflict under `## Unreleased` in
-   `CHANGELOG.md` is two items adding lines at the same place: keep both. Any other conflict is resolved
-   for what both sides meant; when it is not plain what a side meant, stop and ask.
+   | It says | Then |
+   |---|---|
+   | the main checkout is not on `main` | stop. Say what it is on, and that `git -C <main> switch main` puts it back: it is the person's to say, since someone may be looking at something there |
+   | by its goal it lands on `goal/search`, and it is built on something else | the item was started before its goal had a branch, or its issue was moved. Run the command it gives, which moves the item there, say so, and go on from here with that as `<base>` |
+   | by its goal it lands on `main`, and it is built on the branch of a goal | ask once whether it goes on `main`: the person may not know that it would. On a yes, the command it gives |
+   | what it was built on is not there any more | its goal is on `main` already, or was given up. Show the commits it names, and ask once: on a new branch of the goal, or on `main` by itself. It gives the command for each. With `--main`, step 7 is `land <folder> --main`. A commit there that is not this item's is taken out first: `main` must not get what was given up. **A lane of a run stops here** (`dispatched.md`, "A lane of a run") |
+   | gh could not read its goal | where it lands is said by the person, or known from this conversation: `land <folder> <goal>`, or `--main`, in step 7 |
+
+   **Then take in what GitHub and `main` have.** `python <the dev-dispatch skill's folder>/branches.py up <main>`
+   brings the local `main` up. When it says that the two have parted: stop and say. Then `git rebase main` in
+   the worktree. A conflict under `## Unreleased` in `CHANGELOG.md` is two items adding lines at the same
+   place: keep both. Any other conflict is resolved for what both sides meant; when it is not plain what a
+   side meant, stop and ask.
 4. **Check it, after the rebase:** the **Check before landing** row. When the rebase took in commits from
    `main`, run the **After making a worktree** row in the worktree first, when there is one: the
    worktree's packages are from before those commits, and one of them may have moved a dependency. It is
@@ -153,8 +152,7 @@ is done. Landing one alone means splitting its commits out, and only when they a
    | It says | Then |
    |---|---|
    | something else landed there meanwhile | back to step 3 |
-   | by its goal it lands somewhere else, or the main checkout is not on `main` | step 3 says what to do |
-   | what it was built on is not there any more | its goal is on `main` already, or was given up. Ask once whether this item goes on `main` by itself. On a yes: `land <folder> --main`. **A lane of a run never does that by itself** (`dispatched.md`, "A lane of a run") |
+   | anything that step 3 has in its table | it changed since: what that table says |
    | a file is in the way | it has changes in the main checkout that are not committed: stop, say which files, and leave both as they are |
    | Busy | nothing was changed: the same command again |
    | gh could not read its goal | `land <folder> <goal>`, or `--main`, only where it is known from this conversation or the person says it |
@@ -163,8 +161,8 @@ is done. Landing one alone means splitting its commits out, and only when they a
    with no upstream is landed and not pushed: say so and go on.
 
    **Go on only when `landed` ends with 0.** With anything else no issue is closed and nothing is removed: say what
-   it said. "Land it, do not push" is the one exception: it then says that `main` has the item here and that it is not
-   pushed, which is what was asked for.
+   it said. After "land it, do not push" it says that `main` has the item here and that it is not pushed: that is what was
+   asked for, and the chain ends there.
 
    **Then each goal's branch of this repo takes `main` in**: `python <the dev-dispatch skill's
    folder>/branches.py take-in <main>`. One that could not is left as it was: put its line in the report and go on.
@@ -260,10 +258,10 @@ in the steps above. What is different:
 
 | Step | Then |
 |---|---|
-| 3 | the two looks. `git -C <main> fetch origin`, `main` brought up as above where the main checkout is on it, then `branches.py take-in <main> "search"`. **What it could not take in is settled here**, before the item lands: `branch.md`, "`main` comes in". Then `git rebase goal/search` in the item's worktree |
+| 3 | the same look, and `branches.py up <main>`. Where that refuses since the main checkout is not on `main`, the local `main` stays as it is: go on, and say so in the report. Then `branches.py take-in <main> "search"`. **What it could not take in is settled here**, before the item lands: `branch.md`, "`main` comes in". Then `git rebase goal/search` in the item's worktree |
 | 4, 5 | the same. The checks run on the item together with all that the branch has |
 | 6 | when the branch is on GitHub (`git -C <main> rev-parse -q --verify origin/goal/search`), what will leave is `origin/goal/search..HEAD`. When it is not, nothing of the code leaves: only the comment is read before it is sent. `ran.py` is run the same way |
-| 7 | the same `land` and `landed`: they know where it lands. Pushed in between (`git -C <goal folder> push origin goal/search`) only when the branch is on GitHub already. Refused since that branch is not there any more: the table in step 7 |
+| 7 | the same `land` and `landed`: they know where it lands. Pushed in between (`git -C <goal folder> push origin goal/search`) only when the branch is on GitHub already. What it refuses: the tables in steps 3 and 7 |
 | 8 | each issue that this item finishes gets the comment, whose first words are "Built, and on `goal/search` in `<commit, short>`: not on `main` yet.", in exactly this form, since the landing of the goal reads the branch and the commit from it, and the label `built` (`branch.md`, "An item of such a goal", has the commands), one of another repo too. **It stays open.** One that is not finished gets the comment and no label. The mark is the comment's last line here too. The goal is said as one with a branch: "**search** `pasta #12`: 3 of 5 built, none on `main`." With everything built: "land the search goal" is what they could say, and not that it is reached |
 | 10 | the branch is removed from the goal's folder, since git compares it with what is checked out there: `git -C <goal folder> branch -d work/<slug>` |
 | 11 | the report says "on `goal/search`, not on `main`", pushed or on this computer only. No option releases, installs or bundles either: the item is on no `main`. In their place: the goal's next item, "land the search goal" once everything is built |

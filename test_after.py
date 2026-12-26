@@ -257,6 +257,15 @@ class NotBack(Case):
                              "You are a goal's guide, as", "You are the walkthrough of the search goal", "You are a thinker, as",
                              "You are the walkthrough.", ))))
 
+    def test_a_thinker_that_was_attached_to_a_goal_is_found_by_a_thinkers_first_words(self):
+        attached = self.terminal("t1", dev_think="almanac", dev_goal="almanac/12")
+        self.conversation("think", said("You are a thinker, as thinker.md of the dev-dispatch skill says: read it first"), TOOL)
+        self.assertEqual("claude --resume think", self.one(attached).typed)
+        # With a plain thinker lost beside it, which of the two that conversation is of is not guessed.
+        got = self.lost(attached, self.terminal("t2", dev_think="almanac"))
+        self.assertEqual("", got[0].typed)
+        self.assertIn("where 2 tabs were lost", got[0].note)
+
     def test_the_first_words_of_a_guide_and_a_walkthrough_are_those_that_are_given(self):
         folder = HERE / "skills" / "dev-dispatch"
         self.assertRegex((folder / "guide.md").read_text(encoding="utf-8"), "> *You are a goal's guide\\b")

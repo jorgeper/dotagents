@@ -206,8 +206,9 @@ def session_id(path):
     return os.path.basename(path)[:-len(".jsonl")]
 
 
-def found_in(terminal, when, kept, listed, others):
-    """The Found, of a terminal that came back as a shell at when. others: how many more were lost in its folder."""
+def found_in(terminal, when, kept, listed, others, thinkers=0):
+    """The Found, of a terminal that came back as a shell at when. others: how many more were lost in its folder.
+    thinkers: how many plain thinkers were lost there."""
     said = kept.get(terminal["address"])
     if said:
         paths = restart.records("*", glob.escape(said[1]))
@@ -225,8 +226,13 @@ def found_in(terminal, when, kept, listed, others):
             modified(p) > when and (session_id(p) not in open_now or first(p)[2] > when) for p in paths):
         return Found(None, "", True)
     # What it did last is from after the terminal was made, and from before it was lost.
-    paths = [p for p in paths if (terminal.get("created_ms") or 0) / 1000 <= modified(p) <= when
-             and session_id(p) not in open_now]
+    def at_the_time(paths):
+        return [p for p in paths if (terminal.get("created_ms") or 0) / 1000 <= modified(p) <= when
+                and session_id(p) not in open_now]
+    paths = at_the_time(paths)
+    if not paths and labels.get("dev.think") and labels.get("dev.goal"):
+        # No guide's conversation: it may be a thinker that was attached to its goal later (thinker.md, "Its goal").
+        paths, others = at_the_time(in_folder(terminal.get("cwd"), ("thinker",))), others + thinkers
     if paths and others:
         return Found(None, "one of %d conversations of its folder, where %d tabs were lost" % (len(paths), others + 1), False)
     note = "the newest of %d conversations of its folder" % len(paths) if len(paths) > 1 else ""
@@ -283,7 +289,7 @@ def lost(again, terminals, listed, kept):
         elif harness:
             note = restart.NAMES.get(harness, harness)
         elif not over:
-            found = found_in(t, when, kept, listed, kinds[place(t)] - 1)
+            found = found_in(t, when, kept, listed, kinds[place(t)] - 1, kinds[place(t)[0], ("thinker",)])
             if found.since or not (found.path or holds(labels)):
                 continue   # a session was here since, or nothing says that there ever was one
             note = found.note

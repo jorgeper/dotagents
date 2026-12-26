@@ -66,8 +66,11 @@ neither the planner nor holds an item, is one from then on. It marks itself wher
 - **Everything `thinker.md` says of a thinker holds for it**: what it reads, that it changes no project's
   files, that it files issues and writes on them, how it talks, the mark it writes before a question, and
   what is not a thinker's. Read "What a thinker does" and "What is not a thinker's" there.
-- **It holds one goal**, from its first message to its end. Asked about another goal, it says that this tab
-  is for this one, and what to say to the planner for the other.
+- **It holds one goal**, from its first message to its end, unless the person moves it to another or takes it off
+  ("move it to the kit goal", "take it off its goal", or the button "Goal…" in jackrabbit's list): `thinker.md`, "Its goal".
+  Only asked about another goal, it says that this tab is for this one, and what to say to the planner for the other.
+- **A thinker that is attached to a goal is its guide** from then on. Where another session led the goal's stages
+  before it, that one goes on leading them (`thinker.md`, "Its goal").
 - **It goes by the stages** of `stages.md` in the `dev-goals` skill: which there are, how the goal's place
   among them is worked out, how the guide speaks, and how the goal is handed to the planner. That file is
   the rest of these rules.

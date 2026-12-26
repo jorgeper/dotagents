@@ -7,6 +7,7 @@ What changed for the people who use dotagents, newest first.
 ### Added
 
 - After a restart the planner's first answer says which sessions came back, which did not, and which were cut off in the middle of something. Say "set them going again" once: each one that is missing is opened in its own tab with its conversation, and each one that was cut off goes on.
+- A thinker can sit with a goal: say "attach this to the search goal" to it, in any repo, and its row in the terminal app is under that goal, and it knows where the goal stands. "Move it to the kit goal" and "take it off its goal" change that. "Brainstorm the search goal", said to the planner, opens one that is attached from the start, and a thinker whose talk turns out to be about one goal attaches itself and says so once.
 - Ask any session "what did the restart cut off?" for the same list, with what to type for each session that is not back.
 - A swarm can run a goal: say "run the search goal" to the planner. It says what is missing, or shows once what the run would be and asks what you want to see of it. Your answer starts it: the goal's lanes then start by themselves and land without you. A plain "go" still starts lanes by hand. Your other goals stay manual.
 - Say what you see of a run when you start it: "show me each item" stops each one for you before it lands, "only the end" lands them all, and "the end, and at match marks" stops at the lanes you name. "Releases included" lets the run cut the releases its plan names.

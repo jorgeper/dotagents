@@ -21,6 +21,7 @@ repo may have several, beside its items and a releaser or another runner.
 | "what next in jackrabbit", "tidy jackrabbit's issues" | that repo's issues |
 | "brainstorm how tofu and pasta share sign-in" | both repos |
 | "I want to think something through" | no repo |
+| "brainstorm the search goal", "think about the search goal" | that goal, in its repo: it is attached from the start (steps 2 and 3) |
 
 "On Fable", "at extra high" and "cranked up" say what this one thinker runs on, and are no part of what it is about:
 "brainstorm the limits strip on Fable" is about the limits strip. The next thinker has the setting again.
@@ -45,14 +46,23 @@ says what to leave out (`board.md`, "Running a lane"): what is decided there is 
    > You are a thinker, as thinker.md of the dev-dispatch skill says: read it first. This session is in
    > \<folder>, and it is about \<the repo, the repos, or 'no repo in particular'>. From the person:
    > \<what they want to think about, in their words>.
-3. **Mark it**, and with no other `dev.` label (`dev.waits` it writes itself, when it asks something):
+
+   For a goal, it is about 'the \<short name> goal, \<its issue as repo and number>, and is attached to it', and its tab
+   is `think-<the goal's short name>`. A goal may have a guide already: open this one all the same, and say which tab that is.
+3. **Mark it**, and with no other `dev.` label (`dev.waits` it writes itself, when it asks something, and `dev.goal`
+   when it is attached to a goal later):
 
    ```sh
    hc label <terminal> dev.think=<repo>     # several: <repo>,<repo> with no spaces. No repo: dev.think=-
+   hc label <terminal> dev.goal=<repo>/<the goal's number>     # only for one that is about a goal
    ```
 4. **Check that it started**, and that it got its first message whole (`SKILL.md`, "Starting a session",
    steps 7 and 8), and say so in a line: the tab, the space, what it is about, and what it runs on. Then it is the
    person's: nothing is waited for, and nothing comes back.
+
+**One that is there is attached, moved or taken off by its own word.** Asked for it in another session ("attach the
+panel thinker to the search goal"), send that thinker the person's words, and say so in a line. It writes the
+label itself ("Its goal"): `hc send <the thinker> "From the person: attach this to the search goal, pasta #12"`.
 
 **Without Herdr**, print the two lines for the person, as `SKILL.md`, "Without Herdr" does, with the
 folder and the first message above, and the thinker's model and effort. Leave out that template's last
@@ -106,6 +116,51 @@ thinker is a session of its own.
 global rules at the agent's own path and each file of the dev skills this session went by, and say in one
 line which. An install changed them under it.
 
+## Its goal
+
+A thinker may be attached to one goal, in any repo. It is then that goal's guide, and no second kind: its row in
+jackrabbit's list is under the goal, and the panel shows where the goal stands. Its label `dev.think` stays as it
+is, and so does its tab's name.
+
+| The person says | The thinker |
+|---|---|
+| "attach this to the search goal" | writes the goal on itself |
+| "move it to the kit goal" | writes the other goal in its place |
+| "take it off its goal" | takes the label off, and is a plain thinker again |
+
+```sh
+hc label "$HC_TERMINAL_ID" dev.goal=<repo>/<the goal's number>     # attached, or moved: it replaces the one before
+hc label "$HC_TERMINAL_ID" dev.goal=                               # taken off
+```
+
+- **Find the goal first**, by its short name among the open goals (`dev-goals`, "The goals, and how far each is"). A name that fits
+  none or two: ask which. Without Herdr there is no label: say so, and go by the goal all the same.
+- **Attached or moved, read** the goal's issue with its comments, `guide.md` from "What a guide is", and `stages.md` of
+  the `dev-goals` skill. Then **say it in a line**: which goal, and where it stands. Do not begin a stage
+  unasked: the talk that was going on goes on, and the stages are led when the person turns to them.
+- **Taken off, say it in a line.** Nothing on the goal's issue changes, also when moved.
+- **Said from the list.** Jackrabbit's button "Goal…" on its row writes the label and then sends one of these, which is
+  the person's own word:
+
+  ```
+  attach this to the search goal, pasta #12: I picked it in the list, and this session's label says it already
+  move this to the kit goal, tofu #5: I picked it in the list, and this session's label says it already
+  take this off its goal, pasta #12: I picked it in the list, and this session's label says it already
+  ```
+
+  Do as above, without writing the label again. The words are the list's (`attachWords` in its `attach.js`): a change
+  of them changes both.
+- **A question of yours that was open is asked again** at the end of that answer, with its mark: the line that came in
+  took the mark's place, and the person has not answered it.
+- **A talk that turns out to be about one open goal**, and not only touches it: attach yourself, without asking, and say so
+  once: 'This is about the search goal, so I put this tab under it. Say "take it off its goal" to undo that.' Do it once
+  in a session. Never where the person took you off a goal or attached you to one themselves.
+- **Another session may hold the same goal.** Both are under it in the list, and only the one that was there first leads
+  its stages. Look when you are attached, for a terminal with this goal in its label `dev.goal` (`hc ls`, then `hc get`) and a
+  session at work or at rest in it. There is one: you talk about the goal, change nothing of its stages, and say in
+  that first line which tab leads. Asked for a stage's work all the same, "Change this" in the panel too, say that the other tab leads it, and look
+  again whether it is still there: once it is gone, you lead. The one that was there first does not look, and goes on.
+
 ## What is not a thinker's
 
 | The person asks | The thinker |
@@ -141,7 +196,7 @@ never dispatches a session itself.
   files and lines. When it is a bug, offer the issue. What was found goes on an issue when it should
   outlast the tab.
 - **A goal: making one, planning it, the interview.** A plain thinker that is asked for one of these does
-  it as a goal's guide would, from then on for that goal: it reads `guide.md`, marks itself with the goal,
+  it as a goal's guide would, from then on for that goal: it reads `guide.md`, marks itself with the goal ("Its goal"),
   and goes by `stages.md` of the `dev-goals` skill. The person is led through the stages, and is not left
   with a command to run.
 - **"What next in \<repo>."** Read the open issues whole, with their comments, what is in progress

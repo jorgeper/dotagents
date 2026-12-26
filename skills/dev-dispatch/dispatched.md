@@ -226,6 +226,20 @@ which.
   go on with the steps that are left. When the session waits for the person, say so again under 👉, with
   the mark that it waits, so that the lane is seen to wait.
 
+## A lane of a night
+
+The first message says so: "who said yes to this item for a night on the fixes goal". The person saw the item on a list
+in the evening, and is asleep or away. "A lane" holds, and "A lane of a run" as for a goal whose stops are `each item`, but for this:
+
+- **Nothing was decided ahead.** There was no interview: the issue is all there is to go by, and the one test for asking says when to
+  stop for them. What is cheap to undo is decided, and written on the issue under "Decided on the way".
+- **A tester uses the item before the stop**, always. What it saw is the first thing said to the person in the morning.
+- **It never lands, releases or installs**, and does nothing else that reaches past its worktree, its own tab and its issue.
+- **The item turns out not to be light** (the cause is somewhere else, it needs a change in another repo, it grows past what the issue
+  asks): do not build it anyway. Write on the issue what was found, and stop, with what you would do as the first option.
+- **Stopping costs the night nothing:** the next item starts in its place.
+- **After the person's "it is done"** the item lands as any item does, and the session offers to close its tab ("Ending", step 3): they are there now.
+
 ## Ending: when its item is landed
 
 After `dev-done` has landed the item, in place of that skill's closing options:

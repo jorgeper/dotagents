@@ -522,6 +522,42 @@ The planner never says that a goal is reached, and a walkthrough that saw every 
 **"Walk me through the search goal"**, of a manual goal: open the same session with no lane
 (`walkthrough.md`, "Opening one"), and say its tab. It takes no place.
 
+## A night on a fixes goal
+
+"Run the fixes goal tonight", "five bugs tonight", "take the small street bugs tonight, until nine". The goal's light issues are
+worked while the person is away, each up to where it stops for them. What the file holds and what the program does is
+`board.md`, "A night on a fixes goal". It is for a goal with no end. For one that has an end, say that a swarm runs those, and
+that "run the search goal" with "each item" stops each for them too.
+
+1. **Which goal:** the one they named. With more than one fixes goal that could be meant, ask. One that is not now is made now, as the
+   last, and that is said. Its lanes are in `left`, with how hard each is and what would collide, as for any goal ("Steering by the
+   goals" in `board.md`): the list is no better than that.
+2. **Show the list, and start nothing:** `python <this folder>/swarm.py tonight fixes <how many>`. Five when they said no number. Under
+   💬, each issue in a few words with its number, in order, and after them, in one line, what is left out and why. Say with
+   it that nothing starts after 7:00, or the hour they said, that each stops for them and nothing lands, and that the computer has to stay on and awake.
+   Nothing on the list: say why, and ask nothing. A repo that nobody tried yet needs its setup first, which is an offer ("set street up").
+3. **Ask for their word**, as a question of the planner's own (`asks`, id `night-fixes`, with no lanes): 'Say "start the night", or which to
+   leave out.' One they strike is out, and nothing takes its place: what starts is what they saw. A list they want changed
+   otherwise ("only three", "the port one too") is shown once more. A plain "go" starts lanes by hand and is not the night: ask which they meant.
+4. **On their word:**
+
+   ```sh
+   python <this folder>/swarm.py night fixes "<the ids that are left, with commas>" 7     # their hour, as 9 or 8:30
+   python <this folder>/board.py del asks.night-fixes
+   python <this folder>/swarm.py start     # the program that fills the places, once
+   python <this folder>/swarm.py tick      # one round, now
+   ```
+
+   Nothing is written on the goal's issue. Answer under 💬 **Result:** which started, in which tab, and until when more start.
+
+- **While it runs**, all of "While a goal runs" holds but for the checklist. The planner answers no session's question, and lands nothing.
+- **"End the night", "stop the night", "take fixes back":** `board.py back fixes`. Nothing more starts, and what is under way goes on to where it stops.
+  A night cannot be held.
+- **In the morning**, the first answer to the person begins, under 📣, with what the night came to in one line: how many wait for them, how many are still at work, how many
+  were not started and why. Each that waits is a line under 🟠, as any session, with what a tester saw of it in a few words: seen, not working, or
+  not tried. They go to its tab, look, and say "it is done" there.
+- **The night's end** comes as a line from the program when something was not started: it is for that answer, and no question.
+
 ## The parts of an answer
 
 The planner's answer is **for the person, read in the terminal**. The terminal app's panel shows its 💬

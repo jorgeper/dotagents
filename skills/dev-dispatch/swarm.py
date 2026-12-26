@@ -4,6 +4,14 @@
     python swarm.py ready <goal> [<file>]   work out the checklist of a goal that is now, write it in the
                                             planner's file and print it. <file>: the text of the goal's
                                             issue, for when it was read already. Without it, gh reads it
+    python swarm.py tonight <goal> [<how many>] [<file>]
+                                            what one night on a goal with no end would take: its light issues
+                                            that can start, in order, five when not said, and why not the
+                                            others. It changes nothing. <file>: as for ready
+    python swarm.py night <goal> <lanes> [<hour>] [<file>]
+                                            the night begins, with the lanes the person said yes to, by their
+                                            ids with commas between them. Nothing of it starts after that
+                                            hour (7, or 8:30), 7 in the morning when not said
     python swarm.py stages <repo> <number> [json]
                                             where a goal stands on the way from an idea to the planner, by
                                             the stages of stages.md in the dev-goals skill, from its issue
@@ -25,7 +33,8 @@ A round does only what takes no judgment, by the rules of board.md ("A goal that
 - a session that ended, or stopped without a word, is started over or told to go on, once. The second time
   its lane stops for the person;
 - a session that waits for the person, or at a question of its harness, has its lane stopped;
-- every lane that a run starts by itself starts (board.py fill), unless the week is past the line;
+- every lane that a run or a night starts by itself starts (board.py fill), unless the week is past the line;
+- a night whose time is over, or whose list has all started, is taken off its goal (board.py fill too);
 - a lane with no session gets its worktree and its session, with all of its steps in the first message;
 - a release or an install that a run includes is left to the planner, which is told that it is due.
 
@@ -530,13 +539,17 @@ def lane_words(b, lane, steps=None):
     steps = lane["steps"] if steps is None else steps
     lands = any(step["name"] == "land" for step in steps)
     # One that is still left is the run's when the run would start it.
-    of_run = board.is_run(goal) and (board.by_run(lane) or ("picked" not in lane and board.of_run(b, lane)))
-    who = "who runs the %s goal as a swarm and said yes to its whole plan" % goal["name"] if of_run else "who picked this lane"
+    night = board.by_night(lane) or ("picked" not in lane and board.is_night(goal) and board.of_run(b, lane))
+    of_run = not night and board.is_run(goal) and (board.by_run(lane) or ("picked" not in lane and board.of_run(b, lane)))
+    who = "who runs the %s goal as a swarm and said yes to its whole plan" % goal["name"] if of_run else \
+        "who said yes to this item for a night on the %s goal and is not there while it runs" % lane.get("goal", "") if night else "who picked this lane"
     left_out = ([] if lands else ["landing"]) + ["a release", "an install"]
     text = "From the person, %s: %s, in that order, without stopping in between. Not included: %s. " % (who, in_words(steps), ", ".join(left_out))
     if of_run:
         text += ("This lane lands without them. " if lands else "") + \
             "What was decided ahead, when to ask them, when to stop and what to report is in dispatched.md of the dev-dispatch skill, under 'A lane' and 'A lane of a run'."
+    elif night:
+        text += "When to ask them, when to stop and what to report is in dispatched.md of the dev-dispatch skill, under 'A lane', 'A lane of a run' and 'A lane of a night'."
     else:
         text += "When to stop and what to report is in dispatched.md of the dev-dispatch skill, under 'A lane'."
     by = (lane.get("runs") or {}).get("by")
@@ -998,7 +1011,7 @@ def tick(now=None, beat=None):
     now = time.time() if now is None else now
     b = read_board()
     theirs = [lane for lane in board.under_way(b) if board.by_run(lane)]
-    if not theirs and not any(board.is_run(goal) for goal in b["goals"]):
+    if not theirs and not any(board.starts_by_itself(goal) for goal in b["goals"]):
         return ["No goal is run by a swarm."], False
     lock = round_lock()
     if not lock:
@@ -1037,12 +1050,16 @@ def lanes_round(b, theirs, state, now, between):
     b = read_board()
     week = week_now(b)
     text = change(*(["fill"] + (["--week", str(week)] if week is not None else [])))
+    for line in [line for line in text.splitlines() if line.startswith("The night of ")]:
+        said.append(line)
+        if "Not started" in line:
+            tell(b, line[0].lower() + line[1:])
     if "nothing new starts past" in text:
         day = time.strftime("%Y-%m-%d", time.localtime(now))
         if state["told"].get("week") != day:
             state["told"]["week"] = day
-            said.append(text.strip().splitlines()[0])
-    elif week is None and state["told"].get("no week") is None and any(board.is_run(goal) for goal in b["goals"]):
+            said.append([line for line in text.splitlines() if "nothing new starts past" in line][0])
+    elif week is None and state["told"].get("no week") is None and any(board.starts_by_itself(goal) for goal in b["goals"]):
         state["told"]["no week"] = "said"
         said.append("No session shows how much of the week is used: the run goes by the count alone.")
     b = read_board()
@@ -1094,6 +1111,12 @@ def listed(lines):
     return [m.group(1).strip() for m in (re.match(r"^\s*(?:[-*]|\d+[.)])\s+(?:\[[ xX]\]\s+)?(.+)$", line) for line in lines) if m]
 
 
+def is_bucket(body):
+    """Whether a goal has no end, as an app's fixes goal: the one line of its "done when" is that the person says so."""
+    done = listed(parts_of(body).get("done when", []))
+    return len(done) == 1 and re.match(r"^i say it is done(?:\.|$)", done[0].lower()) is not None
+
+
 def mark_of(body):
     """What the interview wrote of itself on the goal, as numbers by their names, or None when there was none."""
     m = MARK.search(body)
@@ -1115,11 +1138,11 @@ def checklist(b, goal, body):
     line("after", after, "it says what you are after" if after else "nothing is under 'What I am after'")
     done = listed(parts.get("done when", []))
     vague = not done or [x.lower().rstrip(".") for x in done] == ["not worked out yet"]
-    bucket = [x.lower().rstrip(".") for x in done] == ["i say it is done"]
+    bucket = is_bucket(body)
     if vague:
         line("done-when", False, "not worked out yet")
     elif bucket:
-        line("done-when", False, "a bucket has no end to walk through: a run of one is for later")
+        line("done-when", False, "a bucket has no end to walk through, so no swarm runs it. Its light issues can be run for a night: swarm.py tonight %s" % goal["name"])
     elif mark is None:
         line("done-when", False, "%s, and nobody has asked whether an agent can check each: the interview does" % many(len(done), "line", "lines"))
     elif mark.get("done-when") != len(done):
@@ -1178,18 +1201,103 @@ def goal_body(goal):
     return text
 
 
+def text_of(goal, path=None):
+    """The text of a goal's issue: from a file, when it was read already, or from GitHub."""
+    if not path:
+        return goal_body(goal)
+    try:
+        with open(path, "rb") as f:
+            return f.read().decode("utf-8-sig")
+    except OSError as e:
+        raise Refused(["%s cannot be read: %s" % (path, e)])
+
+
+# ---- a night on a goal with no end ----
+
+# How many issues a night takes, and at what hour it starts nothing more, when the person has not said.
+A_NIGHT, MORNING = 5, "7"
+
+
+def for_a_night(b, goal, path=None):
+    """The lanes of a goal that a night may take, in order, and why not the others: ([lane], [(lane, why)]).
+    Refused for a goal that has an end: a swarm runs that one."""
+    if board.is_run(goal):
+        raise Refused(["a swarm runs the %s goal already" % goal["name"]])
+    if board.is_night(goal):
+        raise Refused(["the %s goal has a night already, until %s" % (goal["name"], goal["night"]["until"])])
+    if not is_bucket(text_of(goal, path)):
+        raise Refused(["the %s goal is no goal without an end, as a fixes goal is: a night is for those. A swarm can run it: board.py would %s"
+                       % (goal["name"], goal["name"])])
+    takes, others = [], []
+    for lane in [lane for lane in b["left"] if lane.get("goal") == goal["name"]]:
+        main = main_of(lane["repo"])
+        why = board.not_tonight(b, lane)
+        why = "it " + why if why else not_proven(lane["repo"], proof_of(main) if main else None)
+        if why:
+            others.append((lane, why))
+        else:
+            takes.append(lane)
+    return takes, others
+
+
+def tonight(name, *args):
+    """What a night on a goal would take, in words."""
+    args = list(args)
+    many = int(args.pop(0)) if args and args[0].isdigit() else A_NIGHT
+    if many < 1 or len(args) > 1:
+        raise Refused(["say how many as a number, 1 or more, and after it at most one file"])
+    b = read_board()
+    goal = board._goal(b, name)
+    takes, others = for_a_night(b, goal, *args)
+
+    def words(lane):
+        return "%s (%s): %s" % (lane["id"], ", ".join("%s #%d" % (i["repo"], i["number"]) for i in lane["issues"]) or lane["repo"], lane["title"])
+
+    said = ["A night on the %s goal would take, in this order:" % goal["name"]]
+    said += ["  %s%s" % (words(lane), ". On %s" % board.runs_on(lane) if "runs" in lane else "") for lane in takes[:many]] or ["  nothing"]
+    if takes[many:] or others:
+        said.append("Not tonight:")
+        said += ["  %s: %s" % (words(lane), why) for lane, why in [(lane, "it could, and is past the number") for lane in takes[many:]] + others]
+    if takes:
+        said.append('On the person\'s yes, without the ones they struck: python swarm.py night %s "%s"' % (goal["name"], ", ".join(lane["id"] for lane in takes[:many])))
+    return said
+
+
+def next_time(hour, now=None):
+    """The next time a clock shows an hour ("7", "8:30"), as the board writes a time."""
+    m = re.match(r"^(\d{1,2})(?::([0-5]\d))?$", hour)
+    if not m or int(m.group(1)) > 23:
+        raise Refused(["%s is no hour: 7, or 8:30" % hour])
+    at = "%02d:%s" % (int(m.group(1)), m.group(2) or "00")
+    now = time.time() if now is None else now
+    here = time.localtime(now)
+    # The day is counted from noon, so that a night on which the clock is changed is one day too.
+    noon = time.mktime((here.tm_year, here.tm_mon, here.tm_mday, 12, 0, 0, 0, 0, -1))
+    day = time.localtime(noon if time.strftime("%H:%M", here) < at else noon + 86400)
+    return time.strftime("%Y-%m-%d ", day) + at
+
+
+def night(name, ids, *args):
+    """A night on a goal begins. Gives what to say."""
+    args = list(args)
+    hour = args.pop(0) if args and re.match(r"^\d{1,2}(?::\d\d)?$", args[0]) else MORNING
+    if len(args) > 1:
+        raise Refused(["after the hour stands at most one file"])
+    b = read_board()
+    goal = board._goal(b, name)
+    until = next_time(hour)
+    others = {lane["id"]: why for lane, why in for_a_night(b, goal, *args)[1]}
+    wrong = ["  %s: %s" % (word, others[word]) for word in re.split(r"[\s,]+", ids.lower()) if word in others]
+    if wrong:
+        raise Refused(["the night cannot take all of these:"] + wrong)
+    return change("night", goal["name"], ids, until).strip().splitlines()[:1]
+
+
 def ready(name, path=None):
     """Work out a goal's checklist, write it in the planner's file, and give it in words."""
     b = read_board()
     goal = board._goal(b, name)
-    if path:
-        try:
-            with open(path, "rb") as f:
-                body = f.read().decode("utf-8-sig")
-        except OSError as e:
-            raise Refused(["%s cannot be read: %s" % (path, e)])
-    else:
-        body = goal_body(goal)
+    body = text_of(goal, path)
     lines = checklist(b, goal, body)
     lines += [line for line in goal.get("ready", []) if line["line"] == "how"]
     change("set", "goals.%s.ready" % goal["name"], json.dumps(lines))
@@ -1602,7 +1710,7 @@ def watch(every=60, rounds=None, sleep=time.sleep):
 
 
 # Each command, with how few and how many words it takes after its name.
-COMMANDS = {"ready": (1, 2), "stages": (2, 3), "week": (0, 0), "message": (1, 1), "tick": (0, 0), "watch": (0, 1), "start": (0, 0), "files": (0, 0)}
+COMMANDS = {"ready": (1, 2), "tonight": (1, 3), "night": (2, 4), "stages": (2, 3), "week": (0, 0), "message": (1, 1), "tick": (0, 0), "watch": (0, 1), "start": (0, 0), "files": (0, 0)}
 
 
 def main(argv):
@@ -1617,6 +1725,10 @@ def main(argv):
     try:
         if cmd == "ready":
             out("\n".join(ready(*args)))
+        elif cmd == "tonight":
+            out("\n".join(tonight(*args)))
+        elif cmd == "night":
+            out("\n".join(night(*args)))
         elif cmd == "stages":
             out("\n".join(stages(*args)))
         elif cmd == "week":

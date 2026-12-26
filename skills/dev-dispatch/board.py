@@ -40,6 +40,10 @@ change that fails the check leaves the file as it was.
     python board.py hold <goal>                   nothing new starts for a goal that runs
     python board.py on <goal>                     it is filled again
     python board.py back <goal>                   the goal is manual again: each free place waits for "go"
+    python board.py night <goal> <lanes> <until>  these lanes of a goal, by their ids with commas between
+                                                  them, start by themselves until then ("2026-03-10 07:00"),
+                                                  and each stops for the person. swarm.py night does it, which
+                                                  also looks at the goal and the repos. back ends it
     python board.py in <lane>                     a lane that came under a goal after its run began is in
                                                   the run from now on
     python board.py over <lane>                   a lane of a run whose session is gone or stuck gets a new
@@ -118,6 +122,10 @@ EACH_ITEM = ("start", "review", "fix", "stop for you")
 THE_END = ("start", "review by another", "fix", "land")
 # The fields of a goal that only one a swarm runs has.
 OF_A_RUN = ("stops", "stops_at", "included", "held", "since", "walked")
+# What started a lane that the person did not pick: a goal's run, or a night on a goal.
+BY_ITSELF = ("run", "night")
+# A time of a night, in this machine's time: two of them are compared as text.
+A_TIME = re.compile(r"^\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01]) (?:[01]\d|2[0-3]):[0-5]\d$")
 # So many answers a question of the planner's offers at most: as many as there are goals to suggest.
 MOST_ANSWERS = 3
 # Who says what a lane runs on: the rule of its kind of agent, or the person for this lane alone.
@@ -173,6 +181,11 @@ goals     the goals that are now, in their order, as many as there are. Each:
   since     with run: when the run began, in this machine's time.
   walked    true once the walkthrough of the run was started: all of its plan was done. Written by this
             script (fill), and taken off when a lane is taken in after it, so that another one follows.
+  night     while a goal is run for one night, with no run beside it. Written by this script (night), and taken
+            off (fill) once every lane it names has started, or its time is over, or by back. It holds:
+    lanes     the ids of the lanes it starts by itself, and of no other: the list the person said yes to.
+    until     nothing of it starts from then on, in this machine's time: "2026-03-10 07:00".
+    since     when it began.
   landed    the issues that the run landed without the person, each as in issues. Left out when none.
 
 lanes     the lanes the person picked. Each:
@@ -200,7 +213,8 @@ lanes     the lanes the person picked. Each:
     at        when, in this machine's time: "2026-12-22 21:40".
     words     what the person said: "1 and 2". For one a run started, their word for the run.
     by        "run" for a lane that a run started by itself: it takes one of the swarm's places, also once
-              its goal is manual again. Left out for one the person picked.
+              its goal is manual again. "night" for one that a night started: the same, but it takes no
+              place while it is "stopped". Left out for one the person picked.
   steps     in the order they run, at least one. Each:
     name      "review", "fix", "land", "release 0.34.0", "install main: pasta", "stop for you".
     done      true once it was checked. Never because a report says so.
@@ -209,7 +223,7 @@ lanes     the lanes the person picked. Each:
     given     true once it was sent to its session, its releaser or its runner. Left out before.
     after     what it waits for: a lane's number (1), or a few words. Left out when nothing.
   state     "running", "waiting", "stopped" or "ended". All but "ended" are under way, and take a place,
-            but for one that is on hold.
+            but for one that is on hold, and one a night started that is "stopped".
   waits_for with "waiting": a lane's number, or a few words.
   needs     with "stopped": at what, and what it needs.
   on_hold   true once the person put a lane that is "stopped" on hold: it takes no place, and its session
@@ -730,8 +744,8 @@ def _lane(errs, where, lane, left):
         for k in ("at", "words"):
             if k in picked:
                 _text(errs, "%s.picked.%s" % (where, k), picked[k])
-        if "by" in picked and picked["by"] != "run":
-            errs.append("%s.picked.by: is \"run\", or left out" % where)
+        if "by" in picked and picked["by"] not in BY_ITSELF:
+            errs.append("%s.picked.by: must be one of %s, or left out" % (where, ", ".join(BY_ITSELF)))
     if "again" in lane and not _whole(lane["again"], 1):
         errs.append("%s.again: must be a whole number, 1 or more" % where)
     state = lane.get("state")
@@ -794,6 +808,21 @@ def _goal_run(errs, w, goal):
             errs.append("%s.%s: is true, or left out" % (w, k))
     if "since" in goal:
         _text(errs, w + ".since", goal["since"])
+    if "night" in goal:
+        night = goal["night"]
+        if "run" in goal:
+            errs.append("%s.night: a goal that a swarm runs has no night beside it" % w)
+        if _keys(errs, w + ".night", night, ("lanes", "until", "since")):
+            words = _list(errs, w + ".night.lanes", night.get("lanes", []))
+            if "lanes" in night and not words:
+                errs.append("%s.night.lanes: names no lane: a night with none is over" % w)
+            for n, word in enumerate(words):
+                if not (isinstance(word, str) and LANE_ID.match(word)):
+                    errs.append("%s.night.lanes.%d: must be a lane's id" % (w, n))
+            if "until" in night and not (isinstance(night["until"], str) and A_TIME.match(night["until"])):
+                errs.append("%s.night.until: must be a time like 2026-03-10 07:00" % w)
+            if "since" in night:
+                _text(errs, w + ".night.since", night["since"])
     if "landed" in goal:
         landed = _list(errs, w + ".landed", goal["landed"])
         if not landed and goal["landed"] == []:
@@ -821,7 +850,7 @@ def check(board, numbered=True):
             errs.append("dial.week: must be a whole number from 1 to 100: so many percent of the week's limit")
     for i, goal in enumerate(got["goals"]):
         w = "goals.%s" % _name(goal, i)
-        if _keys(errs, w, goal, ("name", "issue"), ("ready", "run", "landed") + OF_A_RUN):
+        if _keys(errs, w, goal, ("name", "issue"), ("ready", "run", "night", "landed") + OF_A_RUN):
             _text(errs, w + ".name", goal.get("name"), optional="name" not in goal)
             if "issue" in goal:
                 _issue(errs, w + ".issue", goal["issue"])
@@ -1034,8 +1063,19 @@ def held(board, lane):
 
 
 def by_run(lane):
-    """Whether a run started a lane that was picked: it then takes one of the swarm's places."""
-    return isinstance(lane.get("picked"), dict) and lane["picked"].get("by") == "run"
+    """Whether a run or a night started a lane that was picked: it then takes one of the swarm's places."""
+    return isinstance(lane.get("picked"), dict) and lane["picked"].get("by") in BY_ITSELF
+
+
+def by_night(lane):
+    """Whether a night on a goal started a lane."""
+    return by_run(lane) and lane["picked"]["by"] == "night"
+
+
+def takes_a_place(lane):
+    """Whether a lane that is under way takes a place. One on hold takes none, and neither does one that a
+    night started once it waits for the person: the next one of the night starts."""
+    return not is_on_hold(lane) and not (by_night(lane) and lane.get("state") == "stopped")
 
 
 def goal_of(board, lane):
@@ -1051,6 +1091,16 @@ def is_run(goal):
     return bool(goal) and goal.get("run") == "swarm"
 
 
+def is_night(goal):
+    """Whether a goal is run for one night: the lanes the person said yes to start by themselves."""
+    return bool(goal) and "night" in goal
+
+
+def starts_by_itself(goal):
+    """Whether anything of a goal starts with no "go": a swarm runs it, or it has a night."""
+    return is_run(goal) or is_night(goal)
+
+
 def stops_here(goal, lane):
     """Whether a lane of a goal that runs stops for the person before its item lands."""
     return goal.get("stops") != "the end" or lane.get("id") in goal.get("stops_at", [])
@@ -1059,8 +1109,11 @@ def stops_here(goal, lane):
 def of_run(board, lane):
     """Whether a run would start a lane that is left by itself, were a place free: its goal runs, it was in
     the plan when the run began, and each of its steps that is no item's own is included. A release or an
-    install that is not included waits for the person's "go", as in a manual goal, and so does a cleanup."""
+    install that is not included waits for the person's "go", as in a manual goal, and so does a cleanup.
+    A night starts the lanes it names, and no other."""
     goal = goal_of(board, lane)
+    if is_night(goal):
+        return lane.get("id") in goal["night"]["lanes"]
     if not is_run(goal) or lane.get("later") is True:
         return False
     for step in _objects(lane, "steps"):
@@ -1085,21 +1138,22 @@ def work_out(board):
     """What follows from the plan, by the one rule there is. The terminal app's page has the same one.
 
     under_way   the lanes that take a place: every one that was picked and has not ended, also one that
-                waits for the person, and one outside the goals that are now, but none that is on hold
+                waits for the person, and one outside the goals that are now, but none that is on hold, and
+                none that a night started and that waits for the person
     free        how many places are free for the person's "go": the dial less the lanes under way that no
                 run started
     can         the lanes that are left and wait for nothing, in order
     wait        the others that are left, in order
     go          the first of can that no run starts, as many as there are free places: up to the cut-off
-    swarm       how many lanes the swarms run at once, or 0 when no goal runs
+    swarm       how many lanes the swarms run at once, or 0 when no goal runs or has a night
     free_swarm  how many of those places are free: that count less the lanes under way that a run started
     auto        the first of can that a run starts by itself, as many as there are free places of the
                 swarm. None of a goal that is held"""
-    busy = [lane for lane in under_way(board) if not is_on_hold(lane)]
+    busy = [lane for lane in under_way(board) if takes_a_place(lane)]
     theirs = [lane for lane in busy if by_run(lane)]
     free = max(0, board["dial"]["lanes"] - (len(busy) - len(theirs)))
     can = [lane for lane in board["left"] if not held(board, lane)[1]]
-    swarm = board["dial"].get("swarm", USUAL_SWARM) if any(is_run(goal) for goal in board["goals"]) else 0
+    swarm = board["dial"].get("swarm", USUAL_SWARM) if any(starts_by_itself(goal) for goal in board["goals"]) else 0
     free_swarm = max(0, swarm - len(theirs))
     own = [lane for lane in can if of_run(board, lane)]
     return {"under_way": busy, "free": free, "can": can,
@@ -1494,7 +1548,7 @@ def _untie(board, gone):
 
 def _start(board, lane, number, words, at, by=None):
     """A lane that is left becomes a picked one, with its number and the person's words. `by`: "run" for
-    one that a run starts by itself."""
+    one that a run starts by itself, "night" for one of a night."""
     key, ties = held(board, lane)
     if key == "needs_first":
         raise Refused(["%s %s. That cannot be overruled" % (lane["id"], why(board, lane))])
@@ -1724,6 +1778,8 @@ def start_run(board, name, words, at):
     goal = _goal(board, name)
     stops, stops_at, included = read_run(board, goal, words)
     new = not is_run(goal)
+    if is_night(goal):
+        raise Refused(["the %s goal has a night, until %s: end that first (back)" % (goal["name"], goal["night"]["until"])])
     if new:
         missing = open_lines(goal)
         if missing:
@@ -1758,6 +1814,61 @@ def _steps_of_run(goal, lane):
     keeps its own."""
     if kind_of(lane) == "worker":
         lane["steps"] = [{"name": step} for step in (EACH_ITEM if stops_here(goal, lane) else THE_END)]
+
+
+# How hard the work of a lane is that a night takes.
+FOR_A_NIGHT = "light"
+
+
+def not_tonight(board, lane):
+    """Why a night does not take a lane that is left, in words, or "" when it may. Nothing lands during a night, so one
+    that has to wait for another now would wait all night."""
+    if kind_of(lane) != "worker" or not lane.get("issues"):
+        return "is no issue's work"
+    how = lane.get("how_hard", {}).get("how")
+    if how != FOR_A_NIGHT:
+        return "does not say how hard it is" if how is None else "is %s work" % how
+    return why(board, lane)
+
+
+def start_night(board, name, ids, until, at):
+    """A goal is run for one night: the lanes named start by themselves until then, and each stops for the
+    person. All of them, or nothing. Gives what to say of it."""
+    goal = _goal(board, name)
+    if is_run(goal):
+        raise Refused(["a swarm runs the %s goal already: a night is for a goal that is manual" % goal["name"]])
+    if is_night(goal):
+        raise Refused(["the %s goal has a night already, until %s: end that first (back)" % (goal["name"], goal["night"]["until"])])
+    if not A_TIME.match(until) or until <= at:
+        raise Refused(["%s is no time to come, like 2026-03-10 07:00" % until])
+    words = [x for x in re.split(r"[\s,]+", ids.lower()) if x]
+    lanes = [_left(board, word) for word in words]
+    if not lanes:
+        raise Refused(["the night names no lane"])
+    wrong = ["%s %s" % (lane["id"], "is not of the %s goal" % goal["name"] if lane.get("goal") != goal["name"] else not_tonight(board, lane))
+             for lane in lanes if lane.get("goal") != goal["name"] or not_tonight(board, lane)]
+    if wrong:
+        raise Refused(["the night cannot take all of these:"] + ["  " + line for line in wrong])
+    named = {lane["id"] for lane in lanes}
+    goal["night"] = {"lanes": [lane["id"] for lane in board["left"] if lane["id"] in named], "until": until, "since": at}
+    for lane in lanes:
+        # Whatever its steps were, it stops before it lands.
+        lane["steps"] = [{"name": step} for step in EACH_ITEM]
+    return "%s has a night, until %s: %s, each up to where it stops for the person." % (goal["name"], until, _and(goal["night"]["lanes"]))
+
+
+def end_nights(board, at):
+    """Each night that is over is taken off its goal, which is manual again: its time is over, or every lane it
+    names has started. Its lanes that are under way go on to where they stop. Gives what to say, a line each."""
+    said = []
+    for goal in [goal for goal in board["goals"] if is_night(goal)]:
+        rest = [lane["id"] for lane in board["left"] if lane["id"] in goal["night"]["lanes"]]
+        if rest and at < goal["night"]["until"]:
+            continue
+        del goal["night"]
+        said.append("The night of %s starts nothing more: %s." % (goal["name"], "its time is over. Not started, and ordinary again: %s" % _and(rest)
+                                                                   if rest else "all of its list has started"))
+    return said
 
 
 def take_in(board, name):
@@ -1804,6 +1915,11 @@ def came_in(board, lane):
 def take_back(board, name):
     """A goal that runs is manual again. Gives what to say of it: which lanes are to be told."""
     goal = _goal(board, name)
+    if is_night(goal):
+        del goal["night"]
+        there = [lane for lane in under_way(board) if lane.get("goal") == goal["name"] and by_night(lane)]
+        return "The night of %s is over: nothing more of it starts.%s" % (
+            goal["name"], " What is under way goes on to where it stops for the person: %s." % _and("lane %d" % lane["number"] for lane in there) if there else "")
     if not is_run(goal):
         raise Refused(["the %s goal is manual already" % goal["name"]])
     for k in ("run",) + OF_A_RUN:
@@ -1838,6 +1954,8 @@ def take_back(board, name):
 def hold(board, name, held_now):
     """Nothing new starts for a goal that runs, or it is filled again. Gives what to say of it."""
     goal = _goal(board, name)
+    if is_night(goal):
+        raise Refused(["the %s goal has a night, which is not held: back ends it" % goal["name"]])
     if not is_run(goal):
         raise Refused(["the %s goal is manual: there is no run to hold. \"Go\" starts each of its lanes" % goal["name"]])
     if (goal.get("held") is True) == held_now:
@@ -1878,7 +1996,8 @@ def fill(board, at, week=None, settings=None):
     new = []
     for lane in list(plan["auto"]):
         number = _lowest(taken)
-        _start(board, lane, number, "run the %s goal" % lane["goal"], at, by="run")
+        night = is_night(goal_of(board, lane))
+        _start(board, lane, number, ("a night on the %s goal" if night else "run the %s goal") % lane["goal"], at, by="night" if night else "run")
         new.append(number)
     for goal in walk_due(board)[:max(0, plan["free_swarm"] - len(new))]:
         number = _lowest(taken)
@@ -1920,6 +2039,7 @@ def would(board, name, words, week=None):
     lines.append("Ready: yes." if not missing else "Not ready. Open on its checklist:")
     lines += ["  " + line for line in missing]
     if not is_run(goal):
+        goal.pop("night", None)
         goal.update(run="swarm", stops=stops or STOPS[1], included=included or INCLUDED[0], since="now")
         if stops_at and goal["stops"] == STOPS[1]:
             goal["stops_at"] = stops_at
@@ -1962,6 +2082,8 @@ def _says(board, plan, lane):
         return held_by
     if came_later(board, lane):
         return "came after the run began: \"take it in\" puts it in the run"
+    if is_night(goal_of(board, lane)) and of_run(board, lane):
+        return "starts tonight by itself" if lane in plan["auto"] else "starts tonight by itself once a place of the swarm is free"
     if of_run(board, lane):
         if goal_of(board, lane).get("held") is True:
             return "its run is held"
@@ -1977,9 +2099,11 @@ def _swarm_line(board, plan=None):
     if not plan["swarm"]:
         return ""
     names = [goal["name"] + (", held" if goal.get("held") is True else "") for goal in board["goals"] if is_run(goal)]
-    parts = ["a swarm runs %s: %d at once, %s" % (_and(names), plan["swarm"], "%d free" % plan["free_swarm"] if plan["free_swarm"] else "no place free")]
+    nights = ["%s has a night until %s" % (goal["name"], goal["night"]["until"]) for goal in board["goals"] if is_night(goal)]
+    who = " and ".join((["a swarm runs " + _and(names)] if names else []) + nights)
+    parts = ["%s: %d at once, %s" % (who, plan["swarm"], "%d free" % plan["free_swarm"] if plan["free_swarm"] else "no place free")]
     if plan["auto"]:
-        parts.append("the run starts %s by itself" % _and(lane["id"] for lane in plan["auto"]))
+        parts.append("%s %s by itself" % ("the run starts" if names else "the night starts", _and(lane["id"] for lane in plan["auto"])))
     elif plan["free_swarm"]:
         parts.append("nothing of it can start")
     parts.append("nothing new past %d%% of the week" % board["dial"].get("week", USUAL_WEEK))
@@ -2152,7 +2276,7 @@ def out(text, to=None):
 
 
 # The commands that may write the file: each is one read, one change and one write, under the lock.
-WRITES = ("write", "set", "add", "del", "go", "pick", "runs", "run", "hold", "on", "back", "in", "over", "fill")
+WRITES = ("write", "set", "add", "del", "go", "pick", "runs", "run", "hold", "on", "back", "in", "over", "fill", "night")
 
 
 def _lock(path, wait=15.0, stale=60.0):
@@ -2201,7 +2325,7 @@ def _main(argv, stdin=None):
     cmd, args = (argv[0], argv[1:]) if argv else ("", [])
     takes = {"check": (0, 0), "get": (0, 1), "set": (2, None), "add": (2, 2), "del": (1, 1), "pick": (2, 2),
              "left": (0, 0), "go": (1, 1), "runs": (0, None), "argv": (1, 1), "write": (0, 0), "fields": (0, 0),
-             "would": (1, 2), "run": (2, 2), "hold": (1, 1), "on": (1, 1), "back": (1, 1), "in": (1, 1), "over": (1, 1), "fill": (0, 0)}
+             "would": (1, 2), "run": (2, 2), "hold": (1, 1), "on": (1, 1), "back": (1, 1), "in": (1, 1), "over": (1, 1), "fill": (0, 0), "night": (3, 3)}
     week = None
     if cmd in ("would", "fill") and "--week" in args:
         at = args.index("--week")
@@ -2255,7 +2379,7 @@ def _main(argv, stdin=None):
             part = get(board, args[0]) if args else board
             out(json.dumps(part, ensure_ascii=False, indent=2))
             return 0
-        if cmd in ("left", "go", "pick", "runs", "argv", "would", "run", "hold", "on", "back", "in", "over", "fill"):
+        if cmd in ("left", "go", "pick", "runs", "argv", "would", "run", "hold", "on", "back", "in", "over", "fill", "night"):
             errs = check(board)
             if errs:
                 raise Refused(errs)
@@ -2285,11 +2409,20 @@ def _main(argv, stdin=None):
         there = [lane["number"] for lane in board["lanes"]] if cmd in ("go", "pick", "fill") else []
         line = ""
         if cmd == "fill":
-            new, line = fill(board, time.strftime("%Y-%m-%d %H:%M"), week, settings)
+            now = time.strftime("%Y-%m-%d %H:%M")
+            over = end_nights(board, now)
+            new, line = fill(board, now, week, settings)
+            over += end_nights(board, now)
+            if over and not new:
+                save(board, path, settings, before)
             if not new:
+                if over:
+                    out("\n".join(over))
                 out("Nothing started by itself: %s." % (line or "no goal is run by a swarm"))
                 return 0
-            line = ""
+            line = "\n".join(over)
+        elif cmd == "night":
+            line = start_night(board, args[0], args[1], args[2], time.strftime("%Y-%m-%d %H:%M"))
         elif cmd == "run":
             line = start_run(board, args[0], args[1], time.strftime("%Y-%m-%d %H:%M"))
         elif cmd in ("hold", "on"):

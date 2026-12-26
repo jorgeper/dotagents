@@ -31,6 +31,8 @@ What changed for the people who use dotagents, newest first.
 - A session that did not build an item can use it before it reviews it, with the issue alone to go by: "have another session try it and review it", "try and review it with codex". What it could not make work comes back as a finding. A lane's step "review by another" now does this.
 - A run goes on while the planner is at its limit or closed: a small program in a tab of its own fills the places, tells a session that stopped without a word to go on, and opens a new one for a session that ended. A session that waits for its reviewer or its tester is left alone. After a restart the planner starts that program again, and a session that is not back is opened again in its own tab: nothing is typed into the shell that is there in its place.
 - When a lane of a run and your own work change the same file, the planner is told once, before either lands.
+- Have small bugs worked on while you sleep: say "run the fixes goal tonight" to the planner, or "three bugs tonight". It shows the light issues it would take, five when you say no number, and you strike what you don't want. Nothing starts before your yes. In the morning each one waits for you in a tab of its own, built, reviewed and used by a second session, and nothing has landed. One that waits for you makes room for the next.
+- Nothing new of a night starts after 7:00, or the hour you say ("until nine"). What was not started is an ordinary issue again. "End the night" stops it earlier.
 
 ### Changed
 

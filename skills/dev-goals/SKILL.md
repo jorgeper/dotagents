@@ -238,6 +238,8 @@ Included: landing only
   ```
 
   On Windows in Git Bash, as for an issue's "How hard" line (`dev-issues`).
+- **A goal with no end is not run by a swarm.** Its light issues can be run for one night: "run the fixes goal tonight", said to the
+  planner (`planner.md` of the `dev-dispatch` skill, "A night on a fixes goal"). It stays `Run: manual`.
 - **`Run:` says who works a goal, and its place says when.** A swarm goal that is not now does not run.
 - **How many lanes a swarm runs at once, and how much of the week it may use**, are not on the goal: they are
   the person's, for everything that runs (`board.md` of the `dev-dispatch` skill, "A goal that a swarm runs").

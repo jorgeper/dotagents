@@ -91,6 +91,9 @@ def of_case(case):
         if goal["name"] in case.get("run", {}):
             goal.update(dict({"run": "swarm", "stops": "the end", "included": "landing only", "since": "x"}, **case["run"][goal["name"]]))
 
+        if goal["name"] in case.get("night", {}):
+            goal["night"] = {"lanes": case["night"][goal["name"]], "until": "2026-03-10 07:00", "since": "2026-03-09 22:00"}
+
     def lane(word):
         new = dict(copy.deepcopy(CASES["lanes"][word]), id=word)
         for key in board.TIES:
@@ -1690,7 +1693,160 @@ class Commands(OnDisk):
         self.assertRaisesRegex(board.Refused, "was not started by a run", board.start_over, b, "1")
 
 
+class Night(unittest.TestCase):
+    """A goal that is run for one night."""
+
+    AT, UNTIL = "2026-03-09 22:00", "2026-03-10 07:00"
+
+    def fixes(self):
+        b = almanac()
+        b["dial"]["swarm"] = 1
+        typo = b["left"].pop()
+        typo.pop("number", None)
+        typo["how_hard"] = {"how": "light"}
+        b["left"] += [typo] + [dict(copy.deepcopy(typo), id=word, issues=[{"repo": "almanac", "number": n}]) for n, word in ((32, "port"), (33, "date"))]
+        b["left"][-1]["collides_with"] = [{"lane": "port", "both": "the footer"}]
+        b["issues"] += [{"repo": "almanac", "number": n, "title": "x"} for n in (32, 33)]
+        board.settle(b)
+        self.assertEqual(board.check(b), [])
+        return b
+
+    def goal(self, b):
+        return board._goal(b, "fixes")
+
+    def test_what_follows_at_each_step(self):
+        for case in CASES["night"]:
+            with self.subTest("%s, step %d" % (case["scenario"], case["step"])):
+                b = of_case(case)
+                self.assertEqual(board.check(b), [])
+                plan = board.work_out(b)
+                self.assertEqual((plan["free"], plan["free_swarm"]), (case["free"], case["free_swarm"]))
+                self.assertEqual([lane["id"] for lane in plan["can"]], case["can"])
+                self.assertEqual([lane["id"] for lane in plan["auto"]], case["auto"])
+                self.assertEqual(told_by(b["left"], lambda lane: "number" in lane), case["go"])
+
+    def test_a_night_takes_light_issues_that_can_start_now_and_no_other(self):
+        b = self.fixes()
+        for ids, why in (("date", "would collide with port"), ("box", "is not of the fixes goal"), ("", "names no lane"), ("nothing", "is no lane that is left")):
+            before = json.dumps(b)
+            with self.assertRaises(board.Refused) as e:
+                board.start_night(b, "fixes", ids, self.UNTIL, self.AT)
+            self.assertIn(why, " ".join(e.exception.lines))
+            self.assertEqual(json.dumps(b), before)
+        b["left"][-3]["how_hard"]["how"] = "usual"
+        self.assertEqual(board.not_tonight(b, b["left"][-3]), "is usual work")
+        del b["left"][-3]["how_hard"]
+        self.assertEqual(board.not_tonight(b, b["left"][-3]), "does not say how hard it is")
+        for until in ("soon", "2026-03-09 21:59", self.AT):
+            with self.assertRaises(board.Refused):
+                board.start_night(b, "fixes", "port", until, self.AT)
+
+    def test_one_that_waits_for_the_person_makes_room_until_the_list_is_through(self):
+        b = self.fixes()
+        # Whatever its steps were before, it stops before it lands.
+        b["left"][-2]["steps"] = [{"name": "start"}, {"name": "land"}]
+        said = board.start_night(b, "fixes", "port, typo", self.UNTIL, self.AT)
+        self.assertEqual(said, "fixes has a night, until 2026-03-10 07:00: typo and port, each up to where it stops for the person.")
+        board.settle(b)
+        self.assertEqual(board.check(b), [])
+        # Neither the listed ones nor the dial of the person is touched: date waits for port, and box is theirs to start.
+        self.assertEqual([lane["id"] for lane in board.work_out(b)["go"]], ["box", "dates"])
+        free = board.work_out(b)["free"]
+        self.assertEqual(len(board.fill(b, self.AT)[0]), 1)
+        self.assertEqual(board.fill(b, self.AT)[0], [])
+        typo = b["lanes"][0]
+        self.assertEqual((typo["id"], typo["picked"]["by"]), ("typo", "night"))
+        self.assertEqual(board.end_nights(b, self.AT), [])
+        typo.update(state="stopped", needs="its session waits for you")
+        self.assertEqual(len(board.fill(b, self.AT)[0]), 1)
+        self.assertEqual([step["name"] for step in b["lanes"][1]["steps"]], list(board.EACH_ITEM))
+        self.assertEqual(board.work_out(b)["free"], free)
+        self.assertEqual(board.end_nights(b, self.AT), ["The night of fixes starts nothing more: all of its list has started."])
+        self.assertNotIn("night", self.goal(b))
+        self.assertEqual([lane["picked"]["by"] for lane in b["lanes"]], ["night", "night"])
+        board.settle(b)
+        self.assertEqual(board.check(b), [])
+
+    def test_in_the_morning_nothing_more_starts(self):
+        b = self.fixes()
+        board.start_night(b, "fixes", "typo, port", self.UNTIL, self.AT)
+        board.fill(b, self.AT)
+        self.assertEqual(board.end_nights(b, "2026-03-10 06:59"), [])
+        self.assertEqual(board.end_nights(b, self.UNTIL), ["The night of fixes starts nothing more: its time is over. Not started, and ordinary again: port."])
+        self.assertEqual(board.fill(b, self.UNTIL)[0], [])
+        self.assertIn("port", [lane["id"] for lane in b["left"]])
+        self.assertEqual(b["lanes"][0]["state"], "running")
+
+    def test_past_the_line_on_the_week_a_night_starts_nothing(self):
+        b = self.fixes()
+        board.start_night(b, "fixes", "typo", self.UNTIL, self.AT)
+        new, why = board.fill(b, self.AT, week=70)
+        self.assertEqual(new, [])
+        self.assertIn("nothing new starts past 70%", why)
+
+    def test_an_issue_that_comes_during_the_night_is_an_ordinary_one(self):
+        b = self.fixes()
+        board.start_night(b, "fixes", "typo", self.UNTIL, self.AT)
+        new = dict(copy.deepcopy(b["left"][-2]), id="late")
+        new.pop("number", None)
+        b["left"].append(new)
+        self.assertEqual(board.came_in(b, new), "")
+        self.assertNotIn("later", new)
+        self.assertFalse(board.of_run(b, new))
+
+    def test_a_night_and_a_run_do_not_stand_side_by_side(self):
+        b = self.fixes()
+        board.start_night(b, "fixes", "typo", self.UNTIL, self.AT)
+        self.goal(b)["ready"] = ready()
+        for do in (lambda: board.start_run(b, "fixes", "the end", self.AT), lambda: board.hold(b, "fixes", True),
+                   lambda: board.start_night(b, "fixes", "port", self.UNTIL, self.AT)):
+            with self.assertRaises(board.Refused) as e:
+                do()
+            self.assertIn("night", " ".join(e.exception.lines))
+        board.start_run(b, "search", "the end", self.AT)
+        with self.assertRaises(board.Refused):
+            board.start_night(b, "search", "box", self.UNTIL, self.AT)
+        self.assertIn("a swarm runs search and fixes has a night until 2026-03-10 07:00: 1 at once", board._swarm_line(b))
+        self.goal(b).update(run="swarm", stops="the end", included="landing only")
+        self.assertIn("goals.fixes.night: a goal that a swarm runs has no night beside it", board.check(b, numbered=False))
+
+    def test_the_night_is_ended_on_the_persons_word(self):
+        b = self.fixes()
+        board.start_night(b, "fixes", "typo, port", self.UNTIL, self.AT)
+        board.fill(b, self.AT)
+        number = b["lanes"][0]["number"]
+        self.assertEqual(board.take_back(b, "fixes"), "The night of fixes is over: nothing more of it starts. What is under way goes on to where it stops for the person: lane %d." % number)
+        self.assertNotIn("night", self.goal(b))
+        self.assertTrue(board.by_night(b["lanes"][0]))
+
+    def test_what_a_night_in_the_file_may_say(self):
+        for night, why in (({"lanes": [], "until": self.UNTIL, "since": self.AT}, "names no lane"), ({"lanes": ["typo"], "until": "7", "since": self.AT}, "must be a time"),
+                           ({"lanes": ["Typo!"], "until": self.UNTIL, "since": self.AT}, "must be a lane's id"), ({"lanes": ["typo"], "until": self.UNTIL}, "since")):
+            b = self.fixes()
+            self.goal(b)["night"] = night
+            self.assertIn(why, " ".join(board.check(b, numbered=False)))
+
+
 class SwarmCommands(OnDisk):
+    def test_a_night_by_its_commands(self):
+        b = Night().fixes()
+        b.pop("version")
+        self.assertEqual(self.run_it("write", stdin=json.dumps(b))[0], 0)
+        status, said = self.run_it("night", "fixes", "typo, port", "2999-03-10 07:00")
+        self.assertEqual(status, 0, said)
+        self.assertIn("the night starts typo by itself", said)
+        self.assertIn("typo (fixes, almanac): a typo in the footer. starts tonight by itself", self.run_it("left")[1])
+        status, said = self.run_it("fill")
+        self.assertIn("(start → review → fix → stop for you)", said)
+        self.assertIn("night", self.read()["goals"][1])
+        # Its time is over: that is written, also when nothing starts.
+        self.assertEqual(self.run_it("set", "goals.fixes.night.until", "2020-03-10 07:00")[0], 0)
+        status, said = self.run_it("fill")
+        self.assertEqual(status, 0, said)
+        self.assertIn("The night of fixes starts nothing more: its time is over. Not started, and ordinary again: port.", said)
+        self.assertNotIn("night", self.read()["goals"][1])
+        self.assertEqual(self.run_it("night", "fixes", "port", "2020-03-10 07:00")[0], 1)
+
     def start(self):
         b = almanac()
         b.pop("version")

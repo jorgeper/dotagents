@@ -268,7 +268,7 @@ change counts it.
   goal is in `left` only while it is picked, and stands after all the others.
 - **Under way** is every lane that was picked and has not ended: one that works, one that waits for
   another, one that waits for the person, and one outside the goals that are now. Each takes a place, but
-  for one that is on hold ("On hold"). A thinker is no lane, and takes none.
+  for one that is on hold ("On hold") and one that a night started and that waits for the person ("A night on a fixes goal"). A thinker is no lane, and takes none.
 - **Free** is the dial less those, the lanes that a run started not counted: they take the swarm's places
   ("A goal that a swarm runs"). More may be under way than the dial says: nothing is stopped for it.
 - **What can start** is what waits for nothing. A lane waits for each lane in its `needs_first` until that
@@ -472,6 +472,7 @@ place (`dev-goals`, "How a goal is run"):
 - **What waits for the person keeps its place.** A lane at "stop for you" has not ended: its item is not
   landed. It is `stopped`, with `needs` "its item is not landed", until the item is landed or given up. So
   finished work does not pile up. Only the person frees such a place before that, by putting the lane on hold ("On hold").
+  A lane of a night is the exception: its list says how much may pile up.
 - **When a lane lands, what could take its place is offered** in that same answer, and is never started by the
   planner itself. When nothing is, that answer says why, also when it is only that the places are still taken: "No
   place is free yet: three run, and the dial is at three."
@@ -853,6 +854,34 @@ The person goes on working while a goal runs, in the same repo too.
   every other worktree of that repo has. Where both change a file it writes a note on the run's lane, and on the
   other when that is a lane, and sends the planner one line. Nobody is stopped.
 - **Before a big change of their own** the person says "hold search", and "go on with search" after it.
+
+## A night on a fixes goal
+
+A goal with no end, as an app's fixes goal, is not run by a swarm: there is no end to walk through. Its light
+issues can be run for **one night** in place of that: the ones on a list the person said yes to start by
+themselves until the morning, and each stops for the person. What the planner says and asks is in `planner.md`,
+"A night on a fixes goal".
+
+```sh
+python <this folder>/swarm.py tonight fixes 5                 # what a night would take, in order, and why not the others. It changes nothing
+python <this folder>/swarm.py night fixes "typo, port" 7      # the night begins, with these lanes. Nothing starts after 7:00
+python <this folder>/board.py back fixes                      # the night is over now
+```
+
+- **The file says it with `night` on the goal**: the lanes of the list, and until when. The goal has no `run`, and
+  its issue still says `Run: manual`. The script writes `night` (`board.py night fixes "<ids>" "<the time>"`, which `swarm.py night`
+  calls), and it is never `set`.
+- **A night takes** a lane that is an issue's own work, is light, and can start now, in a repo that says how a change is
+  proven and has tried it. Nothing lands during a night, so one that has to wait for another now would
+  wait all night: of two that would collide only the first is on the list.
+- **Its lanes take the swarm's places**, two at once when the person has not said, and none of the person's. **One that is
+  `stopped` takes no place**, so the next one starts. It takes none in the morning either: five items that wait for
+  the person hold up neither a run nor their own "go". `picked.by` is `night`.
+- **Its steps** are start → review → fix → stop for you, whatever they were before. No lane of a night lands, releases or installs.
+- **The line on the week and the 5-hour limit** hold as in a run ("The limits"), and the same program fills its places.
+- **It ends by itself** once its list has all started, or when its time is over: `fill` takes `night` off the goal, and what
+  was not started is ordinary again. What is under way goes on to where it stops, and the program looks after it until then.
+- **An issue filed during the night** is an ordinary one, and so is every other lane of the goal: "go" starts them.
 
 ## When a lane stops
 

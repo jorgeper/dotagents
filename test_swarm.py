@@ -366,6 +366,7 @@ class Rules(unittest.TestCase):
         dispatched = self.read("dev-dispatch", "dispatched.md")
         self.assertIn("\n## A lane\n", dispatched)
         self.assertIn("\n## A lane of a run\n", dispatched)
+        self.assertIn("\n## A lane of a night\n", dispatched)
         with io.open(str(SCRIPT), encoding="utf-8") as f:
             self.assertIn("under 'A lane' and 'A lane of a run'", f.read())
         walk = self.read("dev-dispatch", "walkthrough.md")
@@ -379,7 +380,7 @@ class Rules(unittest.TestCase):
         said = set(re.findall(r"swarm\.py (\w+)", text))
         self.assertTrue(said, "no command of swarm.py is named")
         self.assertEqual(said - set(swarm.COMMANDS), set())
-        for command in ("would", "run", "hold", "on", "back", "in", "fill"):
+        for command in ("would", "run", "hold", "on", "back", "in", "fill", "night"):
             self.assertIn("board.py %s " % command, text)
 
     def test_the_interviews_mark_is_the_one_the_script_reads(self):
@@ -740,6 +741,93 @@ class Run(unittest.TestCase):
         self.assertEqual(swarm.read_json('[1]'), [1])
         self.assertIsNone(swarm.read_json("timed out"))
         self.assertIsNone(swarm.read_json(""))
+
+
+class Nights(InAWorld):
+    """A goal with no end, run for one night."""
+
+    BODY = "Short name: fixes\nRun: manual\n\n## Done when\n\n- I say it is done. Until then things may be added.\n"
+
+    def fixes(self, swarm_dial=1):
+        b = almanac()
+        b["left"] = b["left"][:-1] + [item(word, word + " is wrong", n, goal="fixes", how_hard={"how": how})
+                                      for word, n, how in (("typo", 31, "light"), ("port", 32, "light"), ("hard", 33, "hard"), ("date", 34, "light"))]
+        b["issues"] += [{"repo": "almanac", "number": n, "title": "x"} for n in (32, 33, 34)]
+        b["dial"]["swarm"] = swarm_dial
+        self.write(b)
+        self.body = str(self.root / "fixes.md")
+        Path(self.body).write_text(self.BODY, encoding="utf-8")
+
+    def test_the_list_that_the_person_sees(self):
+        self.fixes()
+        before = self.board()
+        said = "\n".join(swarm.tonight("fixes", "2", self.body))
+        self.assertIn("in this order:\n  typo (almanac #31): typo is wrong", said)
+        self.assertIn("Not tonight:\n  date (almanac #34): date is wrong: it could, and is past the number\n  hard (almanac #33): hard is wrong: it is hard work", said)
+        self.assertTrue(said.endswith('python swarm.py night fixes "typo, port"'))
+        self.assertIn('"typo, port, date"', swarm.tonight("fixes", self.body)[-1])
+        self.assertEqual(self.board(), before)
+
+    def test_a_goal_with_an_end_and_a_repo_nobody_tried_have_no_night(self):
+        self.fixes()
+        (self.root / "goal.md").write_text(GOAL, encoding="utf-8")
+        with self.assertRaises(swarm.Refused) as e:
+            swarm.tonight("search", str(self.root / "goal.md"))
+        self.assertIn("a night is for those", " ".join(e.exception.lines))
+        text = (self.main / "AGENTS.md").read_text(encoding="utf-8")
+        (self.main / "AGENTS.md").write_text(re.sub(r" ?Tried on [\d-]+\.", "", text), encoding="utf-8")
+        said = "\n".join(swarm.tonight("fixes", self.body))
+        self.assertIn("in this order:\n  nothing\n", said)
+        self.assertIn("nobody has tried that yet", said)
+        with self.assertRaises(swarm.Refused):
+            swarm.night("fixes", "typo", self.body)
+        self.assertNotIn("night", self.board()["goals"][1])
+
+    def test_the_hour_is_the_next_one_on_the_clock(self):
+        def at(*when):
+            return time.mktime(when + (0, 0, 0, -1))
+        self.assertEqual(swarm.next_time("7", at(2026, 3, 9, 22, 0)), "2026-03-10 07:00")
+        self.assertEqual(swarm.next_time("7", at(2026, 3, 10, 2, 0)), "2026-03-10 07:00")
+        self.assertEqual(swarm.next_time("8:30", at(2026, 12, 31, 8, 30)), "2027-01-01 08:30")
+        for hour in ("24", "nine", "7:5"):
+            with self.assertRaises(swarm.Refused):
+                swarm.next_time(hour)
+
+    def test_a_night_from_its_yes_to_the_morning(self):
+        self.fixes()
+        said = swarm.night("fixes", "typo, port, date", "9", self.body)
+        self.assertEqual(len(said), 1)
+        self.assertIn("fixes has a night, until ", said[0])
+        said, runs = swarm.tick(now=1000)
+        self.assertTrue(runs)
+        self.assertEqual(len(self.world.opened), 1)
+        typo = self.lane("typo")
+        task = self.world.opened[0]["--task"]
+        self.assertIn("From the person, who said yes to this item for a night on the fixes goal and is not there while it runs: build it, review it, "
+                      "fix the clear findings, and then stop for them", task)
+        self.assertIn("Not included: landing, a release, an install.", task)
+        self.assertTrue(task.endswith("under 'A lane', 'A lane of a run' and 'A lane of a night'."))
+        # It waits for the person: the next one starts, with one place for the swarm.
+        self.world.session(typo["terminal"], state="done", waits=True)
+        swarm.tick(now=1060)
+        self.assertEqual((self.lane("typo")["state"], self.lane("port")["state"]), ("stopped", "running"))
+        self.assertEqual(len(self.world.opened), 2)
+        # The morning: date is not started, the planner is told once, and port goes on and is still looked after.
+        swarm.change("set", "goals.fixes.night.until", "2020-01-01 07:00")
+        self.world.session(self.lane("port")["terminal"], state="done", waits=True)
+        said, runs = swarm.tick(now=1120)
+        self.assertTrue(runs)
+        line = "The night of fixes starts nothing more: its time is over. Not started, and ordinary again: date."
+        self.assertIn(line, said)
+        self.assertEqual(len([text for _, text in self.world.sent if "Not started, and ordinary again: date" in text]), 1)
+        self.assertEqual((self.lane("port")["state"], len(self.world.opened)), ("stopped", 2))
+        self.assertNotIn("night", self.board()["goals"][1])
+        said, _ = swarm.tick(now=1180)
+        self.assertNotIn(line, said)
+        # The person says of one that it is done.
+        self.land("typo", 31)
+        swarm.tick(now=1240)
+        self.assertEqual(self.lane("typo")["state"], "ended")
 
 
 class Asked(InAWorld):

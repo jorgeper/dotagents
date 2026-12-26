@@ -56,8 +56,8 @@ item. The planner never does (`planner.md`, "The sessions").
    gh issue view <n> --json comments --jq '.comments[].body' | grep -cE '<!-- dev-review [^>]*-->'
    ```
 
-   Asked for a tester: a tester's comment of that commit is there already, or the change has nothing in
-   it to use (`dev-prove`, "Who uses an item, and when"). Open none, and say which.
+   Asked for a tester, open none when a tester's comment of that commit is there already, or when the
+   change has nothing in it to use (`dev-prove`, "Who uses an item, and when"): say which.
 3. **One second session for an item at a time.** Look for a terminal whose label `dev.review` or
    `dev.try` is `<repo>/<slug>` (`hc get <t> --json` for each one in `herdr-app ls`). One whose status
    is `working` or `blocked` is at work: open no second, and say which tab it is in. One that has

@@ -293,8 +293,9 @@ done" of an item, "go" and the word for a run are no yes for it.
 
 - **A goal that runs is held first**, unless everything of its plan is built: `board.py hold search`, before the runner is
   opened. Otherwise its next lane starts from a branch that is about to go. Say that it is held for the landing. Once the
-  goal is on `main`, or the landing was not done after all, take back a hold of your own (`board.py on search`), and leave one that
-  the person asked for: what is left then starts from a new branch.
+  goal is on `main`, take back a hold of your own (`board.py on search`), and leave one that the person asked for: what is left then
+  starts from a new branch. **The landing was called off:** keep the hold and say so, since they may give the branch up next, with
+  "go on with search" as what starts the run again.
 - **Open a runner for it** (`runner.md`, "The landing of a goal"), whatever is not ready: the runner reads that, and asks. It
   takes no place on the dial. Say its tab, and that nothing is released by it.
 - **A lane that was under way on the branch** does not land once that is on `main`: it stops for the person (`dispatched.md`, "A lane

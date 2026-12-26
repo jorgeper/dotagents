@@ -142,6 +142,8 @@ Any other session that is asked passes the word on to the planner, where one run
    labelled `built` in a repo with no such branch: read the comment from its landing. It names another goal's branch: the issue was moved here
    since, and goes on `main` with that goal. It names this one: stop, the branch is on another computer.
 2. **Say what is not ready, and ask once**, when there is any of these. With none, go on without a question:
+   - items under the goal that are labelled `built` and whose code is on another goal's branch (step 6 says how that is read):
+     they do not go on `main` with this one, by name, with the goal they go with;
    - items that are not built, by name: they would come after, and this would be half a goal;
    - items that are being built on the branch now, from the same list: each has to be moved afterwards, to a new branch
      of the goal or to `main`, and none lands before that is said (step 7);
@@ -221,8 +223,9 @@ Any other session that is asked passes the word on to the planner, where one run
    - its goal goes on, on a new branch: `branches.py item <main> <slug> search` makes that and moves the item there;
    - it goes on `main` by itself: `land <its folder> --main`.
 
-   Both are the person's to say, for that item. Going back to it, or opening its lane anew, moves nothing. A lane of a run stops for the person there, and never goes on `main` (`dispatched.md` of the `dev-dispatch` skill, "A
-   lane of a run"). Tell the session of each such item.
+   Both are the person's to say, for that item. Going back to it, or opening its lane anew, moves nothing. A lane of a run stops
+   for the person there, and never goes on `main` by itself (`dispatched.md` of the `dev-dispatch` skill, "A lane of a run").
+   Tell the session of each such item.
 8. **When no repo has the branch any more**, take the line `Branch:` off the goal's issue (`SKILL.md`, "How a goal is run",
    has the way to change a line). What is still open under it then starts as in any goal: for a swarm goal from a
    new branch.
@@ -246,7 +249,10 @@ waits for its answer.
 2. **Ask once**, naming the goal, the repos and the counts, and of each item that is being built on it whether it goes too
    or stays. Only on a yes, and **before the branch goes, no item is left on it**: otherwise that item holds the
    goal's commits, its base is `main` from then on, and "it is done" would put them there.
-   - One that goes: as `dev-done` gives an item up.
+   - One that goes: as `dev-done` gives an item up. **Its session is told first**, and has stopped before anything is removed
+     (`hc send <its terminal>`, or by the planner): "The search goal's branch is given up, and this item with it, on the person's
+     word. Stop here: its worktree is removed next." Its answer names what it did not commit, and that is shown before it goes.
+     With no session in its worktree there is nobody to tell.
    - One that stays: `git -C <its folder> rebase --onto main goal/search`, then
      `git -C <main> config --unset branch.work/<slug>.dev-base`, and its session is told. It does not go on `main` by
      itself, or has changes that are not committed: take it back (`git rebase --abort`), stop, and say so. The branch stays until

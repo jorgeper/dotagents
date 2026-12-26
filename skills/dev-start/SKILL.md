@@ -108,9 +108,16 @@ item lands.
 7. **Say** the folder, the branch, the commit of `main` it starts from, and what each issue says is to be
    built. When the person has goals that are now and the item is under none of them, say so in a few words
    and go on (`dev-goals`, "Now, next and later"); not in a dispatched session, whose dispatcher said it.
-   When the item is built, `dev-prove` says whether its session uses it now ("When"): outside a
-   lane it does. Then end in the form the global rules give. The
-   options: "try it", "review it", "it is done". Once the person tried the item or it was reviewed, one bundle may take
+   When the item is built, run the checks. This session does not use the item to prove it (`dev-prove`,
+   "What the item's own session does"): say in one plain sentence that the checks pass and that nobody
+   has used the item yet. Then end in the form the global rules give. The
+   options: "have a session try it", "try it", "review it", "it is done", two of them at most, the likelier first.
+   "Have a session try it" opens a tester: a session that did not build the item uses it, with its issue
+   alone to go by, in a copy of its own where nothing the person uses is touched, and writes what it saw
+   on the issue. It is the first option, and the one recommended, when the item changes what the person
+   sees or does and nobody has used it. It is not offered for a wording fix, a change only tests can see
+   or light work, nor when a tester's comment of this commit is there. "Try it" is the person's own try
+   on this machine, and never opens a tester. Once the person tried the item or it was reviewed, one bundle may take
    the place of the step already done: "it is done and release <version>", or in a project with an
    **Install** row or a Space Monkey app "it is done, release <version> and install it" (`dev-done`, "A
    bundle of steps"). In a lane the person picked that names the next step, go on to that step in place of
@@ -181,8 +188,9 @@ item, with its own issue, and nothing here ties the two together but the link be
   `spacemonkey-install` has the rules. Anything else is run on a port nothing listens on and in a
   throwaway folder of its own, the person is given what they need to look at it, and it is stopped and its
   folder removed when the try is over. Work in progress never goes where other people use the project.
-- **Using it yourself** is `dev-prove`, which says when. It is not the person's try, above, and does
-  not stand in for it.
+- **Using it to prove it** is never this session's. It is a tester's, a session that did not build the
+  item, when the person asks ("have a session try it") or a lane has it (`dev-prove`). It is not the
+  person's try, above, and does not stand in for it.
 - **A mock the person is to look at** is made and shown as `dev-mock` says.
 - **A review before it lands** is `dev-review`, and `dev-address` for what it finds, each
   when the person asks.

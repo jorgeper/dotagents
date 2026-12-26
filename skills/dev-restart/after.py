@@ -33,7 +33,8 @@ import restart  # noqa: E402
 LATER = 60    # seconds a program begins after its terminal was made, for the terminal to be one that was brought back
 SETTLE = 45   # seconds in which Herdr may still be opening the sessions again
 # What a session of each kind is told first (releaser.md, runner.md, reviewer.md and thinker.md of dev-dispatch).
-KIND = re.compile(r"\s*You are a (releaser|runner|reviewer|thinker)\b")
+# A tester's first words are in reviewer.md too.
+KIND = re.compile(r"\s*You are a (releaser|runner|reviewer|tester|thinker)\b")
 LOCAL = ("<command-name>", "<local-command", "<bash-")   # what the person typed that starts no turn
 
 ENDED, CUT, UNKNOWN, AGAIN = "had stopped", "cut off in the middle", "not known", "at work again"
@@ -154,6 +155,8 @@ def kind_of(labels):
     """The kinds of first words that a session with these labels may have had."""
     if labels.get("dev.review"):
         return ("reviewer",)
+    if labels.get("dev.try"):
+        return ("tester",)
     if labels.get("dev.think"):
         return ("thinker",)
     return ("releaser", "runner") if labels.get("dev.run") else ("",)
@@ -192,7 +195,7 @@ def in_folder(folder, kinds):
 def holds(labels):
     """What the labels say the session was at."""
     return (labels.get("dev.item") or labels.get("dev.items") or labels.get("dev.run") or labels.get("dev.review")
-            or labels.get("dev.think") or "")
+            or labels.get("dev.try") or labels.get("dev.think") or "")
 
 
 def session_id(path):

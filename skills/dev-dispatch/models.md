@@ -24,7 +24,7 @@ checks a change and writes the file whole, in one step.
 | `planner` | the one the person talks to about all of their items |
 | `thinker` | a brainstorm or a question |
 | `worker` | an item's session: it writes the code |
-| `reviewer` | one that reads another session's code |
+| `reviewer` | one that reads another session's code, and a tester, which uses another session's item |
 | `releaser` | a release or an install, and the other runners: a cleanup, a setup |
 
 **The workers may be picked**, and start so: light, usual and hard work each have a setting of their own,

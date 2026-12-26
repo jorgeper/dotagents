@@ -46,8 +46,8 @@ hc send <planner> "<repo> <slug> asks, on the person's yes here: start <repo> <n
 With no planner, give the person the words to say in another session: "start \<repo> \<n>".
 
 It never makes a second worktree, never takes on an issue that has nothing to do with its item, and never
-dispatches a session itself. A reviewer for its own item is no dispatch: it opens that one, when the person
-or its lane asks for it (`reviewer.md`, beside this file). "Issue 5 too" from the person, for an issue
+dispatches a session itself. A reviewer or a tester for its own item is no dispatch: it opens that one, when the
+person or its lane asks for it (`reviewer.md`, beside this file). "Issue 5 too" from the person, for an issue
 that belongs with the item, is still taken on here, as `dev-start` says.
 
 ## A lane
@@ -59,18 +59,19 @@ nothing else. "Land it" there is their "it is done".
 - **Each step is run by its own skill, in order, with every check it makes**, and the next one is started
   without waiting: where `dev-start`, `dev-review` or `dev-address` would stop and offer what comes next,
   go on when the lane names it.
-- **A review step that names another session** ("review by another", "review with codex") is run by a
-  reviewer, which this session opens when the step is due (`reviewer.md`, beside this file, "Opening
+- **A step that names another session** ("review by another", "review with codex", "try by another") is run by a
+  reviewer or a tester, which this session opens when the step is due (`reviewer.md`, beside this file, "Opening
   one"). The turn ends there with a plain line and no 👉, and the one line that file gives is sent to
-  the planner: the lane goes on when the reviewer reports here. A reviewer that could not be opened, or could not
-  review, is a step that failed. The plain step "review" is this session's own, by `dev-review`. In a lane, the
+  the planner: the lane goes on when that session reports here. One that could not be opened, or could not
+  review or try, is a step that failed. The plain step "review" is this session's own, by `dev-review`. In a lane, the
   reviewer uses the item before it reads the code, and writes what it saw on the issue (`reviewer.md`, "It uses
-  the item first"): what it could not make work is a finding like any other.
-- **The item is used before the lane gives it back**, as `dev-prove` says, with no step of the lane
-  naming it: once, after the last step that changes the item, and before the lane lands it or stops for
-  the person with the item built. A step that fails before anything is built has nothing to use. A try
-  that shows something the session cannot fix stops the lane, like a step that fails: nothing lands with
-  "Does not work" on the issue.
+  the item"). The tester of "try by another" uses it, and does not review. What either could not make work is a
+  finding like any other, and the "fix" after it fixes it.
+- **This session does not use the item itself**, in a lane either (`dev-prove`): it runs the checks. The item
+  is used only where a step names another session. A lane that stops for the person with the item built
+  says in one plain sentence that nobody has used it, where no tester's comment is of its commit. What a
+  tester could not make work, and this session cannot fix, stops the lane, like a step that fails: nothing
+  lands with a line under "Does not work" that is not answered.
 - **A lane that runs beside another one anyway** has a price that the person agreed to: both change the same thing,
   so whichever lands second takes the other's work in. The first message says it, or the planner does once the other
   one has landed. Look when the planner says so, and always before landing:
@@ -84,8 +85,8 @@ nothing else. "Land it" there is their "it is done".
   - **A conflict is resolved for what both sides meant**, as `dev-done` says of its rebase. Where it is not plain what
     a side meant, or the two cannot both be had, stop and ask. Where it is plain, and more than one result gives both
     sides what they meant, choose one and count it as decided on the way.
-  - **Run the checks, then use the item again** as `dev-prove` says: all of it, the part that both change first. Say
-    so when no check covers that part, and that a review from before this has not seen it.
+  - **Run the checks again**, all of them. Say so when no check covers the part that both change, and that a
+    review or a try from before this has not seen it.
   - **Go on with the steps that are left.** A lane that had stopped for the person stops for them again and does not
     land. Its answer begins with what changed since, so that they try it anew, and its report to the planner says
     `<the other item> taken in` as the last step done, with the counts of the whole lane.
@@ -119,14 +120,15 @@ nothing else. "Land it" there is their "it is done".
 
   A stop that asks about a mock ends with `Mock: <url>`, the link this session's answer has (`dev-mock`).
 
-  "Tried:" is from the marker of the comment `dev-prove` wrote, or `Tried: not used, <why>`. A lane that
-  stopped says it too, after "Left:", when the item was used.
+  "Tried:" is from the marker of the tester's newest comment (`dev-prove`, "The comment"), with `, at an
+  earlier commit` when the item changed since. With no such comment it reads `Tried: by nobody`. A lane
+  that stopped says it too, after "Left:", when the item was used.
 
   A lane that ends with landing reports as "Ending" says, and only that, with the same "Review:" part at
   the end of the line when it had a review, and the "Tried:" part after it. The planner tells the person
   none of it at length, so it is sent only how many. **All of it is on the issue before either report is
   sent**, whether the lane landed or stopped: what was left alone where `dev-address` wrote it, what was
-  decided on the way as the comment "Ending" gives, step 1, and what was seen where `dev-prove` wrote
+  decided on the way as the comment "Ending" gives, step 1, and what was seen where the tester wrote
   it. A lane that stops for the person says both in this session's answer
   too, under 📣 **News:**, where they can overrule it. Of a lane that landed, the planner says how many
   there are and the issue to read them on.
@@ -164,8 +166,8 @@ different is who decides.
      published, a format that others read; or
    - they **would notice it** when they use the thing, and nothing settles it: not the goal, not what was
      decided ahead, not the plan, not the issue; or
-   - **a step says stop**: a check that fails and cannot be fixed here, a try that shows something broken
-     that cannot be fixed here, a conflict where both sides cannot be had, a question of the harness.
+   - **a step says stop**: a check that fails and cannot be fixed here, a tester's try that shows something
+     broken that cannot be fixed here, a conflict where both sides cannot be had, a question of the harness.
 
    Everything else is decided here, written on the issue under "Decided on the way", and the work goes on.
    In doubt, take the choice that is cheaper to undo, and say that one first in the comment.
@@ -177,23 +179,24 @@ different is who decides.
 
 **A lane that ends in "land" lands without the person, when all of this holds:**
 
-1. It is built, and the project's checks pass.
-2. This session used it, at the commit that lands, and nothing is under "Does not work" (`dev-prove`):
-   once, after the last step that changes the item, which is the fix when the review found something. Not
-   before the review: the reviewer uses it then.
-3. A session that did not write it used it, with the issue alone to go by, and then reviewed it: the step
+1. It is built, and the project's checks pass at the commit that lands.
+2. A session that did not write it used it, with the issue alone to go by, and then reviewed it: the step
    "review by another". Each of its findings is answered on the issue, fixed or left alone with the reason.
+3. Nothing stands under "Does not work" in the newest tester's comment. Where the first one has a line
+   there and this session fixed it, nobody has seen the fix work, and this session does not look itself
+   (`dev-prove`): it opens a tester once more, after the fix, with the words "have another session try
+   it" (`reviewer.md`, "Opening one"). A second comment with a line there stops the lane.
 4. Nothing is open that only the person can answer, by the test above.
 
 What nobody could try holds nothing up: it stands under "Not tried" on the issue, and the walkthrough at the
-end of the run carries it to the person. With one of the four missing, the lane stops for them, and says
+end of the run carries it to the person. A fix of a finding that no try showed lands on the checks, and
+the report says `at an earlier commit`. With one of the four missing, the lane stops for them, and says
 which.
 
 - **The person's own work wins.** They go on working beside a run, in this repo too. Before landing, take
   in what `main` got meanwhile, as `dev-done` does: a conflict is resolved for what both sides meant. This
   lane never changes back what the person landed. Where both cannot be had, stop and ask: it is the last
-  line of the test. After taking something in, run the checks and use the item again, the part that both
-  change first.
+  line of the test. After taking something in, run the checks again.
 - **"Decided on the way" is on the issue before the reviewer is opened**, and again, whole, before the
   landing's report, when more was decided since.
 - **A bug outside the item is not offered here**: nobody is there to answer. It is a word in the report to
@@ -202,8 +205,12 @@ which.
   answer the offer ("Ending", step 3).
 - **A lane whose goal's stops are `each item`** ends in "stop for you": it reads what was decided ahead and
   asks by the same test while it builds, and then stops for the person as any lane does.
+- **Every item of a run is used by a tester**, whatever its lane's steps are. A lane with no step "review
+  by another", as with `each item`, opens a tester after its last step that changes the item, with the
+  words "have another session try it", and stops for the person once it has reported: what it saw is the
+  first thing said there.
 - **Told that the goal is manual again**, or "stop for them": stop for the person in the place of landing,
-  with the item built, reviewed and used, as a lane that ends in "stop for you". A landing that is under
+  with the item built, and used and reviewed by another session, as a lane that ends in "stop for you". A landing that is under
   way is finished first.
 - **A message from the program that fills the run's places** says that this session stopped without a word:
   go on with the steps that are left. When the session waits for the person, say so again under 👉, with

@@ -172,9 +172,10 @@ in place of leading me.
        one piece of work: the question is not asked a second time.
      - **"Make it manual":** write `Run: manual` on the goal. The next two stages fall away: say so, and
        that "turn search into a swarm" takes them up again.
-4. **An agent can use it.** A session of a run uses what it built, and never on what the person uses: their
-   data, their account, their port (`dev-prove`). This stage sees to it that there is such a way, and that
-   it was run once, before a run counts on it. For each repo the script names, read its **Prove a change**
+4. **An agent can use it.** In a run every item is used by a session that did not build it, and never on
+   what the person uses: their data, their account, their port (`dev-prove`). This stage sees to it that
+   there is such a way, and that it was run once, before a run counts on it. For each repo the script
+   names, read its **Prove a change**
    row (`AGENTS.md`, "How work is done here") and how the project is started:
    - **The row ends with `Tried on` and a day:** say in a sentence what it does ("pasta is started with a
      data folder of its own, on a port nothing else uses, and the page is opened there"), and go on. It is
@@ -300,8 +301,9 @@ waits, and the words that make it now.
 1. Run `python <the dev-dispatch skill's folder>/swarm.py stages ...` once more, unless it was run for
    this very answer. Any stage before this one open: that is where you are, and nothing is handed over.
 2. Ask what they want to see, with what each means and what you would take: **each item**, where every item
-   stops for them before it lands, or **only the end**, where each item is reviewed by another session and
-   lands, and they are walked through the finished goal. That is the one question. Releases and installs
+   is tried by another session and stops for them before it lands, or **only the end**, where each item is
+   tried and reviewed by another session and lands, and they are walked through the finished goal. That
+   is the one question. Releases and installs
    are not asked: before the question, say in a sentence that the run lands the work and cuts no
    release, and that they can say so with their answer when they want releases in it.
    **Where a repo's row says that the rest is for the person's eyes**, "only the end" is not offered: no

@@ -1,6 +1,6 @@
 ---
 name: dev-dispatch
-description: Use when the person asks for an item to get a session of its own ("start gargoyle 5", "start 5 with codex"), tells a session it is the planner ("you are the planner"), asks the planner about the sessions ("what is waiting on me", "tell daemon 385 it is done"), picks from its board of lanes ("go", "three at once", "crank lane 2 up") or has a swarm run a goal ("run the search goal", "walk me through the search goal"), asks for a review by another session ("review it with codex"), asks for a session to think with and no issue ("brainstorm jackrabbit", "what next in jackrabbit", "you are a thinker"), or says or asks what agents run on ("releasers are always Sonnet", "what runs on what"). Also for a session whose message says it is in a lane, or is a releaser, runner, reviewer, thinker or walkthrough, for a release, install, cleanup or setup asked of the planner, and for a dispatched session, when dev-start or dev-done sends it here. Not for work in the session that was asked ("work on 22" is dev-start).
+description: Use when the person asks for an item to get a session of its own ("start gargoyle 5", "start 5 with codex"), tells a session it is the planner ("you are the planner"), asks the planner about the sessions ("what is waiting on me", "tell daemon 385 it is done"), picks from its board of lanes ("go", "three at once", "crank lane 2 up") or has a swarm run a goal ("run the search goal", "walk me through the search goal"), asks for a review by another session ("review it with codex"), asks for a session to think with and no issue ("brainstorm jackrabbit", "what next in jackrabbit", "you are a thinker"), or says or asks what agents run on ("releasers are always Sonnet", "what runs on what"). Also for a session whose message says it is in a lane, or is a releaser, runner, reviewer, tester, thinker or walkthrough, for a release, install, cleanup or setup asked of the planner, and for a dispatched session, when dev-start or dev-done sends it here. Not for work in the session that was asked ("work on 22" is dev-start).
 ---
 
 # A session for each item
@@ -26,8 +26,8 @@ depend on the one that started it.
 | was told it is a releaser, or its terminal has the label `dev.run` for anything else | `releaser.md`, beside this file, from "What the releaser does", and nothing below |
 | was asked for a session to think with, with no issue named ("brainstorm jackrabbit") | `thinker.md`, beside this file, "Opening one" |
 | was told it is a thinker, or its terminal has the label `dev.think` | `thinker.md`, beside this file, from "What a thinker does", and nothing below |
-| was asked for a review by a session that did not write the item ("review it with codex", "have another session review it") | `reviewer.md`, beside this file, "Opening one" |
-| was told it is a reviewer, or its terminal has the label `dev.review` | `reviewer.md`, beside this file, from "What a reviewer does", and nothing below |
+| was asked for a review or a try by a session that did not write the item ("review it with codex", "have another session review it", "have a session try it") | `reviewer.md`, beside this file, "Opening one" |
+| was told it is a reviewer or a tester, or its terminal has the label `dev.review` or `dev.try` | `reviewer.md`, beside this file, from "What a reviewer does", and nothing below |
 | was asked for the walkthrough of a goal ("walk me through the search goal") | `walkthrough.md`, beside this file, "Opening one" |
 | was told it is the walkthrough of a goal, or its terminal has the label `dev.walk` | `walkthrough.md`, beside this file, from "What a walkthrough does", and nothing below |
 | was asked to make a goal, to plan one, to interview the person on one or to get one ready for a swarm, or for a goal's guide again ("make a goal: ...", "plan the away goal", "interview me on the search goal", "turn search into a swarm", "open the search goal's guide", "where does the search goal stand") | `guide.md`, beside this file, "Opening one": a goal's guide leads the person through the goal's stages |
@@ -82,7 +82,7 @@ be named ("with codex").
    machine's default is: a `/model` typed in one session would otherwise be the next one's. Which they
    are is in one file, which the person sets (`models.md`, beside this file). It is read for each session
    that is opened, never remembered, and no other text counts.
-   - **`<kind>`** is `worker` for an item's session, `thinker`, `reviewer`, or `releaser`, also for any
+   - **`<kind>`** is `worker` for an item's session, `thinker`, `reviewer`, also for a tester, or `releaser`, also for any
      other runner. A worker's has how hard its issue says the work is after it: `argv worker light`. The hardest
      of several, and nothing for one that does not say: that is usual work. It counts only while the workers are picked.
    - **A model or an effort the person names** is for that session only, and is added. A model named alone brings its
@@ -103,14 +103,14 @@ be named ("with codex").
    - **Refused:** it prints no list, and says why. Open nothing, and tell the person.
    - It is Claude Code's only. Codex and Copilot CLI get no model and no effort from here: when one is
      named for them, say that it was not passed on.
-   - A reviewer (`reviewer.md`, beside this file) runs on the harness the person named for it, or the one
+   - A reviewer or a tester (`reviewer.md`, beside this file) runs on the harness the person named for it, or the one
      its item's session runs in when they named none.
 
    `herdr-app ls` lists the spaces, their tabs, and each tab's terminals with their status. A session is
    "in" a worktree when its terminal's labels name it (`hc get <t> --json`: `dev.item`, or the list in
    `dev.items`), when its tab is called after the worktree, or when its terminal's folder
-   (`foreground.cwd`) is under it. A terminal with the label `dev.review`, or in a tab called
-   `review-<slug>`, is a reviewer (`reviewer.md`, beside this file): it sits in an item's worktree and
+   (`foreground.cwd`) is under it. A terminal with the label `dev.review` or `dev.try`, or in a tab called
+   `review-<slug>` or `try-<slug>`, is a reviewer or a tester (`reviewer.md`, beside this file): it sits in an item's worktree and
    is not that item's session. The new tab goes in the repo's space: the one
    called after the repo, on this computer. The tab is called `<slug>`, and `--focus false` keeps the
    screen where it was:

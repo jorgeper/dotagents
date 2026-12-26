@@ -26,7 +26,7 @@ What changed for the people who use dotagents, newest first.
 - "Hold search" stops a run from starting anything new, "go on with search" takes that back, and "take search back" makes the goal manual again, with nothing lost.
 - A run ends with a walkthrough: a session that built none of it uses the whole thing on `main`, line by line of the goal's "done when" list, gathers what the lanes decided without you, and asks whether the goal is reached. "Walk me through the search goal" gives you one for any goal.
 - A session that did not build an item can use it before it reviews it, with the issue alone to go by: "have another session try it and review it", "try and review it with codex". What it could not make work comes back as a finding. A lane's step "review by another" now does this.
-- A run goes on while the planner is at its limit or closed: a small program in a tab of its own fills the places, tells a session that stopped without a word to go on, and opens a new one for a session that ended. A session that waits for its reviewer is left alone. After a restart the planner starts that program again, and a session that is not back is opened again in its own tab: nothing is typed into the shell that is there in its place.
+- A run goes on while the planner is at its limit or closed: a small program in a tab of its own fills the places, tells a session that stopped without a word to go on, and opens a new one for a session that ended. A session that waits for its reviewer or its tester is left alone. After a restart the planner starts that program again, and a session that is not back is opened again in its own tab: nothing is typed into the shell that is there in its place.
 - When a lane of a run and your own work change the same file, the planner is told once, before either lands.
 
 ### Changed
@@ -36,6 +36,8 @@ What changed for the people who use dotagents, newest first.
 - Your own work wins over a swarm's lane: a lane of a run takes in what you landed and never changes it back, and asks you where both cannot be had.
 - An issue filed under a goal that runs is not started by the run: it was not in the plan you said yes to. "Take it in" adds it.
 - What a run landed without you is not told item by item for a "got it": the goal counts it, and the walkthrough tells it once.
+- A session no longer uses what it built before it gives the item back: it would see its own reading of the issue work. It runs the checks, says that nobody has used the item yet, and offers a tester. Say "have a session try it", or "try it with a tester", and a second session that did not build the item uses it from its issue alone, in a copy of its own where nothing of yours is touched, and writes what it saw on the issue. "Fix what the tester found" deals with what it could not make work. "Try it" alone is still your own try on this machine, and "review it" the session's own review.
+- In a goal that a swarm runs every item is used by such a second session, also where each item stops for you. In a lane you pick it is a step you ask for: "3, tried by another".
 
 ## 1.7.0 - 2026-12-25
 

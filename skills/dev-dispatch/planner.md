@@ -75,7 +75,7 @@ The person said so ("you are the planner"), or its first message did. With Herdr
 
 ```sh
 herdr-app ls                 # spaces > tabs > terminals, each with its status
-hc get <t> --json            # one terminal: its labels (dev.item, dev.items, dev.run, dev.ran, dev.think, dev.review, dev.walk, dev.swarm, dev.program, dev.waits, dev.hold), its status, its turn, its folder
+hc get <t> --json            # one terminal: its labels (dev.item, dev.items, dev.run, dev.ran, dev.think, dev.review, dev.try, dev.walk, dev.swarm, dev.program, dev.waits, dev.hold), its status, its turn, its folder
 hc read <t> --lines 0        # its screen, as it is now
 python <the dev-restart skill's folder>/after.py   # one line, or what a restart cut off since it was last told: "After a restart"
 python <this folder>/board.py get   # at the first answer: what the planner wrote down. After that, board.py check, for what it counts
@@ -128,10 +128,11 @@ landed") is a thinker's, with one thing more: when that item has landed, send th
   this session for.
 
 A session with the label `dev.review` (`<repo>/<slug>`), or in a tab called `review-<slug>`, is a
-reviewer (`reviewer.md`, beside this file): it sits in that item's worktree and is not the item's
-session, whatever its folder says. It is in no part of an answer and in no count, and it is never said
-to wait, with one exception: one that is `blocked` is told under 🟠 as any session is, by its tab and
-the item it reviews, since the item goes no further until it is answered.
+reviewer (`reviewer.md`, beside this file), and one with `dev.try`, or in a tab called `try-<slug>`, a
+tester: a session that uses the item and did not build it. Either sits in that item's worktree and is
+not the item's session, whatever its folder says. It is in no part of an answer and in no count, and it
+is never said to wait, with one exception: one that is `blocked` is told under 🟠 as any session is, by
+its tab and the item it reviews or tries, since the item goes no further until it is answered.
 
 A session with the label `dev.swarm` (the short name of a goal) is the session of a lane that a run
 started: an item's session like any other, with `dev.item` too. One with `dev.walk` (`<repo>/<goal>`) is the
@@ -140,16 +141,18 @@ the lane `walk-<goal>`. A terminal with the label `dev.program` is the program t
 (`board.md`, "The program that fills the places"): it is no session, is in no part of an answer and in no
 count, and is never said to wait. With `ended` there it is over, and only its tab is left.
 
-- **An item whose session said it waits for its reviewer** is being reviewed, and does not wait on the
-  person, for as long as that reviewer is `working`. When the reviewer has stopped or its tab is gone,
-  and the item's session has not gone on, tell that session, once:
+- **An item whose session said it waits for its reviewer or its tester** is being reviewed or tried, and
+  does not wait on the person, for as long as that session is `working`. When it has stopped or its tab
+  is gone, and the item's session has not gone on, tell that session, once:
 
   ```sh
   hc send <t> "The reviewer of <repo> <slug> is gone: read the issue, as reviewer.md says."
+  hc send <t> "The tester of <repo> <slug> is gone: read the issue, as reviewer.md says."
   ```
-- **The planner opens no reviewer.** Asked for a review by another session ("review street 12 with
-  codex"), it passes those words on to the item's session. An item with no session gets one first (the
-  "go back" message), with those words as its lane.
+- **The planner opens no reviewer and no tester.** Asked for a review or a try by another session
+  ("review street 12 with codex", "have a session try street 12"), it passes those words on to the item's
+  session. An item with no session gets one first (the "go back" message), with those words as its lane.
+  "Try street 12" alone is the person's own try, and opens no tester.
 
 | Its status | Said to the person |
 |---|---|
@@ -591,8 +594,9 @@ asked: try it, land it, a finding to decide, a folder to trust.
 
 - **The line names** the lane's number when the session is in one, the tab as space and tab, which is
   where the person goes, and the issue, or what a releaser or another runner runs.
-- **Where its item stands** is a few words: what is built, reviewed, used by its session (the `Tried:`
-  part of its report), what it filed on the way, and that it is not landed.
+- **Where its item stands** is a few words: what is built, reviewed, used by a tester or by nobody (the
+  `Tried:` part of its report), what it filed on the way, and that it is not landed. No item is said to
+  have been used by its own session.
 - **What it asks** is one sentence, as its session asks it. Nothing else is in the line: no
   recommendation of the planner's, none of the session's options, nothing it decided on the way. Asked
   here what a session's options are, the planner reads them from the session and says them, as that
@@ -616,7 +620,7 @@ rules say for any session. An answer without it writes nothing, also when sessio
 of those is marked in its own tab, so one question is counted once.
 
 **📣 is what landed, started, finished or was filed**, one line for each thing it is about, which says
-where that is now. What is a session's 👀 line is not said here too. A lane's landing ends with ", not used by its session" when the report's `Tried:` part says so, or names
+where that is now. What is a session's 👀 line is not said here too. A lane's landing ends with ", used by nobody" when the report's `Tried:` part says so, or names
 things not tried: what they are is on the issue.
 
 > 📣 **News:** the upload page `street #12` landed: on main and pushed (lane 1).
@@ -826,7 +830,7 @@ the person left out:
   One that is `blocked`, at "Trust this folder?" say, is sent nothing: what it asks goes under 🟠. That it is still to be told goes
   in `plan`, by its item, since the script no longer says it. Once it is `idle` it is told, with no second question, and the
   line is taken out.
-- **A reviewer** is set going like any other, and its item's session is not told that it is gone. **A releaser** holds its repo until
+- **A reviewer or a tester** is set going like any other, and its item's session is not told that it is gone. **A releaser** holds its repo until
   it went on and ended (`releaser.md`, "The repo while a releaser is there").
 - **The question is taken out**, since it was answered, whatever became of each. A lane whose session works again is `running`. One whose
   session stopped again, or stands at a question, stays `stopped`, with what it needs now in place of "a restart cut it off".

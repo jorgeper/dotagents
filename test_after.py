@@ -183,6 +183,10 @@ class NotBack(Case):
         got = self.one(self.terminal("t1", dev_item="r/a"))
         self.assertEqual(("claude --resume x", ""), (got.typed, got.note))
         self.assertEqual("claude --resume review", self.one(self.terminal("t1", dev_review="r/a")).typed)
+        # A tester's is no more the item's own than a reviewer's, and is found by its own label.
+        self.conversation("try", said("You are a tester, as reviewer.md says"), TOOL)
+        self.assertEqual("claude --resume x", self.one(self.terminal("t1", dev_item="r/a")).typed)
+        self.assertEqual("claude --resume try", self.one(self.terminal("t1", dev_try="r/a")).typed)
         self.assertEqual("", self.one(self.terminal("t1", dev_item="r/a"), listed=[{"pid": 9, "sessionId": "x"}]).typed)
 
     def test_two_lost_in_one_folder_are_not_guessed(self):
@@ -228,6 +232,7 @@ class NotBack(Case):
         for kind in ("releaser", "runner", "reviewer", "thinker"):
             text = (HERE / "skills" / "dev-dispatch" / (kind + ".md")).read_text(encoding="utf-8")
             self.assertRegex(text, "> *You are a %s\\b" % kind)
+        self.assertRegex((HERE / "skills" / "dev-dispatch" / "reviewer.md").read_text(encoding="utf-8"), "> *You are a tester\\b")
 
     def test_a_shell_that_was_always_one_is_left_out(self):
         self.conversation("x", PROMPT, TOOL)

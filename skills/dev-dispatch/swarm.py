@@ -77,8 +77,11 @@ OURS = (WAITS, ASKS, WALKED, SHELL, RESTART)
 SHELLS = ("powershell", "pwsh", "cmd", "bash", "zsh", "sh", "dash", "fish", "nu")
 # A lane's steps, as its session is told them.
 IN_WORDS = {"start": "build it", "build": "build it", "review": "review it", "fix": "fix the clear findings",
-            "review by another": "have another session use it and review it", "land": "land it"}
+            "review by another": "have another session use it and review it",
+            "try by another": "have another session try it", "land": "land it"}
 STOP = "stop for you"
+# The labels of an item's second session: a reviewer's, and a tester's (reviewer.md).
+SECOND = ("dev.review", "dev.try")
 MARK = re.compile(r"<!--\s*dev-interview\b([^>]*?)-->")
 
 
@@ -276,21 +279,22 @@ def how_it_is(got):
 
 
 def reviewed(lane):
-    """Whether a reviewer is at work on a lane's item: a terminal with the label dev.review for its worktree
-    (reviewer.md). The lane's own session has then ended its turn without a word, as that file says, and
-    waits to be told: it is not silent."""
+    """Whether a reviewer or a tester is at work on a lane's item: a terminal with the label dev.review or
+    dev.try for its worktree (reviewer.md). The lane's own session has then ended its turn without a word,
+    as that file says, and waits to be told: it is not silent."""
     main = main_of(lane["repo"])
     held = worktree_of(main, lane) if main else None
     for slug in sorted(set([slug_of(lane)] + ([held[1]] if held else []))):
-        status, text = run(["hc", "ls", "--label", "dev.review=%s/%s" % (lane["repo"], slug), "--json"])
-        try:
-            found = json.loads(text) if status == 0 else []
-        except ValueError:
-            found = []
-        found = found.get("terminals", []) if isinstance(found, dict) else found
-        for got in found if isinstance(found, list) else []:
-            if isinstance(got, dict) and how_it_is(dict(got, state=got.get("state", "live"))) == "working":
-                return True
+        for label in SECOND:
+            status, text = run(["hc", "ls", "--label", "%s=%s/%s" % (label, lane["repo"], slug), "--json"])
+            try:
+                found = json.loads(text) if status == 0 else []
+            except ValueError:
+                found = []
+            found = found.get("terminals", []) if isinstance(found, dict) else found
+            for got in found if isinstance(found, list) else []:
+                if isinstance(got, dict) and how_it_is(dict(got, state=got.get("state", "live"))) == "working":
+                    return True
     return False
 
 

@@ -159,7 +159,7 @@ What it holds, with one of each:
      "story": "Reviewed, and 5 of its 6 findings are fixed. Not landed.",
      "ask": "The sixth finding is yours to decide."},
     {"terminal": "t5", "space": "lagos", "tab": "6-covers", "lane": 4, "issues": [{"repo": "lagos", "number": 6}],
-     "story": "Built, and used by its session. Not landed.", "ask": "Try it, or say it is done."}
+     "story": "Built, and used by nobody yet. Not landed.", "ask": "Try it, or say it is done."}
   ],
   "notes": [
     {"id": "count-port", "terminal": "t9", "space": "the-count", "tab": "1-first-round",
@@ -437,10 +437,12 @@ every turn.
   asked for as "start street 7" and was not in `left` is "start → stop for you": no more was asked.
 - **Every step is named**, and the version a release would get ("release 0.34.0"), as far as it can be told: look
   again when it is on offer. "fix" is always the
-  clear findings of the review before it, and no others. "review" is the item's session reviewing its
+  clear findings of the review or the try before it, and no others. "review" is the item's session reviewing its
   own work. A review by a session that did not write it is a step of its own name, "review by another",
-  or "review with codex" when a harness or a model is named. It is offered only when the person asked
-  for it, for that lane or as how they want reviews done: it opens one more session. "Land" is shown when
+  or "review with codex" when a harness or a model is named. "Try by another" is a tester: a session that
+  did not build the item uses it, and does not review it. No lane has the item's own session use it. Either
+  step is offered only when the person asked
+  for it, for that lane or as how they want reviews or tries done: it opens one more session. "Land" is shown when
   the lane lands the item. A lane with an item it does not land ends in "stop for you".
 - **What must not run together is in one lane**, or waits and says so (`needs_first`, `collides_with`):
   installs that depend on each other, two items that change the same files, and a release, an install of `main` or a
@@ -531,7 +533,7 @@ is picked as before:
 - **A session that is open is not changed**, and the script refuses it: say so. How hard its item is may still be said,
   and is written on the issue.
 - **It holds for the lane's own session**: the item's, or in a lane with no item each releaser and runner. A
-  reviewer, and the releaser of a lane that also has an item, go by their own settings.
+  reviewer or a tester, and the releaser of a lane that also has an item, go by their own settings.
 - **A row says the same until the lanes are put in line with the settings**, which `board.py runs` does and no other
   change: a model or an effort that the person said for one lane stays then too. How hard they said it is does not hold
   a lane against a setting: with the workers fixed, it runs as they all do. Run it after a change of the settings ("workers are always
@@ -556,6 +558,7 @@ is picked as before:
 | "1 and 3", or a number alone ("3") | those lanes, of the ones on offer |
 | "3, and land it too", "go, and land them too" | lane 3, or every lane on offer, made longer: "land" in the place of "stop for you" |
 | "3, reviewed by another", "3, review with codex" | lane 3, with that step in the place of its "review" |
+| "3, tried by another", "3, and have a session try it" | lane 3, with "try by another" before its "fix", or before its last step when it has none |
 | "2, stop after Gargoyle" | lane 2, made shorter |
 | "three at once" | nothing: it turns the dial, and other lanes are on offer after it. "Go 3" is lane 3 |
 | the line a page sends ("go: rows, bugs. Three at once.") | the lanes it names ("What a page sends") |
@@ -609,7 +612,7 @@ is picked as before:
 | The step | Who runs it | `by` |
 |---|---|---|
 | start, build, review, fix, land | the item's session, all in one message | `session` |
-| review by another, review with codex | a reviewer, which the item's session opens when the step is due, and waits for (`reviewer.md`, beside this file). The step is sent to the item's session with the others | `session` |
+| review by another, review with codex, try by another | a reviewer or a tester, which the item's session opens when the step is due, and waits for (`reviewer.md`, beside this file). The step is sent to the item's session with the others | `session` |
 | release, install | a releaser: a session in the repo's main checkout, opened when the step is due (`releaser.md`, "Opening one"). A release and its install in one repo are one releaser; installs of several apps are one each, one at a time | `releaser` |
 | cleanup | a runner: the same kind of session for a chore, opened when the step is due (`runner.md`, "Opening one"). The step names each thing that goes. One for each repo. A setup is no step: it asks its own question | `runner` |
 | filing an issue, or anything else the planner does itself | the planner | `planner` |
@@ -624,7 +627,8 @@ is picked as before:
    > report is in dispatched.md of the dev-dispatch skill, under 'A lane'.
 
    A lane that begins with "start" says "build it" first, and one with "stop for you" ends with "and then stop for
-   them": "build it, review it, fix the clear findings, and then stop for them". A lane of several issues names them
+   them": "build it, review it, fix the clear findings, and then stop for them". "Review by another" is "have another
+   session use it and review it", and "try by another" is "have another session try it". A lane of several issues names them
    all ("Work on issues #18, #21 and #22"), in one worktree.
 
    A lane whose row says "cranked up by you" or "you said so" has the sentence for that at the very end
@@ -645,7 +649,7 @@ is picked as before:
    that waits at "Trust this folder?" or refused the message has not started: the lane is `stopped`.
 3. **When a session reports**, check it: landed is read from the repo (`planner.md`, "'It is done' or 'it
    landed'"), a release, an install or a cleanup as "What a session sends back" there says, a review and its fixes,
-   and whether the session used the item, from the markers on the issue (`dev-done`, step 2). Then mark
+   and whether a tester used the item, from the markers on the issue (`dev-done`, step 2). Then mark
    the steps `done` and start what is due: the lane's next step, and the steps in other lanes that
    waited for it (their `after` is taken out).
    The report itself is no yes. The pick was, and it still holds for a lane that stopped and went on.
@@ -757,12 +761,13 @@ steps it has.
 
 | The goal's stops | Its lanes' steps |
 |---|---|
-| `each item` | start → review → fix → stop for you. The usual lane: only its start needs no "go" |
+| `each item` | start → review → fix → stop for you. The usual lane: only its start needs no "go". Its session has a tester use the item before it stops, with no step naming it (`dispatched.md`, "A lane of a run") |
 | `the end` | start → review by another → fix → land |
 | `the end`, and a lane named after it | that lane as with `each item`, the others as with `the end` |
 
 "Review by another" is a session that did not write the item: it uses the item before it reads the code, and
-then reviews it (`reviewer.md`). A lane that lands by itself always has it. What its session may decide
+then reviews it (`reviewer.md`). A lane that lands by itself always has it. The item's own session never uses
+what it built to prove it, so in a run every item is used by a second session. What its session may decide
 alone, and when it asks the person, is `dispatched.md`, "A lane of a run".
 
 ### The program that fills the places
@@ -785,7 +790,7 @@ that goal's checklist (`goals.<name>.ready`) and nothing else.
 | a session waits at a question of its harness | its lane is `stopped`, with "its session waits at a question of its harness", and the planner is sent a line |
 | a session stopped with no word, and stays so for five minutes | it is told to go on, once. The second time its lane is `stopped`: "its session stopped twice without a word" |
 | the same, and its own status line says that the 5-hour limit is used up | the limit stopped it: it is told to go on every half hour, until it works again, and that is not counted |
-| a session stopped with no word, and a reviewer is at work on its item (a terminal with the label `dev.review` for its worktree) | nothing: it waits to be told, as `reviewer.md` says, and is not silent until the reviewer is through |
+| a session stopped with no word, and a reviewer or a tester is at work on its item (a terminal with the label `dev.review` or `dev.try` for its worktree) | nothing: it waits to be told, as `reviewer.md` says, and is not silent until that session is through |
 | a session ended | a new one is opened in the same worktree, once (`again` is 1), with the steps that are left. The second time its lane is `stopped`: "its session ended twice without a word" |
 | a lane's tab is there and has a shell in front, with no session: a restart brought it back so. It stays so for five minutes | nothing is sent there, and no second session is opened. Its lane is `stopped`: "its session is not in its tab any more", and the planner opens it again in its own tab (`planner.md`, "After a restart") |
 | the program's own tab has its label and the program did no round for five minutes, as after a restart | `start` takes the label off that tab and opens the program in a new one. A program whose label was taken off ends at its next round |
@@ -830,7 +835,7 @@ The person goes on working while a goal runs, in the same repo too.
 - **What no plan knows** shows when the second of the two lands. Each item has its own worktree, so nothing
   breaks before that.
 - **Theirs wins.** A run's lane never changes back what the person landed or is working on. It takes it in,
-  runs the checks and uses the item again (`dispatched.md`, "A lane of a run").
+  and runs the checks again (`dispatched.md`, "A lane of a run").
 - **It is seen earlier.** A round reads which files each lane of a run has changed, in its worktree, and which
   every other worktree of that repo has. Where both change a file it writes a note on the run's lane, and on the
   other when that is a lane, and sends the planner one line. Nobody is stopped.

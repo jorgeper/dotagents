@@ -1,13 +1,14 @@
 ---
 name: dev-address
-description: Use in a repo set up for the dev skills when the person asks to deal with what a review found ("address", "address the review", "address the comments", "address 1 and 3", "fix what the review found", "leave 2 alone"). Reads the newest review on the item's issue, checks each finding, fixes the real ones in the worktree and answers on the issue. Not for reviewing (dev-review), and not for landing (dev-done).
+description: Use in a repo set up for the dev skills when the person asks to deal with what a review found, or with what a tester could not make work ("address", "address the review", "address the comments", "address 1 and 3", "fix what the review found", "fix what the tester found", "leave 2 alone"). Reads the newest review on the item's issue, and the newest try by a tester, checks each finding, fixes the real ones in the worktree and answers on the issue. Not for reviewing (dev-review), and not for landing (dev-done).
 ---
 
 # Addressing a review
 
 `dev-review` writes a review on an item's issue as numbered findings. This skill takes the newest
 one, decides finding by finding whether it is real, fixes the real ones in the item's worktree, and writes
-on the issue what became of each.
+on the issue what became of each. What a tester could not make work (`dev-prove`) is dealt with in the
+same way.
 
 The issue is the record. The person reads the outcome in the conversation, never on GitHub.
 
@@ -48,11 +49,20 @@ The issue is the record. The person reads the outcome in the conversation, never
    one starts with `<!-- dev-address review=<commit> ... -->`. Take the last review, and the last
    answer whose `review=` is that review's commit. A marker written before the skills were renamed says
    `spacemonkey-review` or `spacemonkey-address`: it counts the same.
-   - **No review:** say so, and that `dev-review` makes one. Stop.
+   - **No review:** go on to step 3. With nothing there either, say so, and that `dev-review` makes a
+     review. Stop.
    - **No answer yet:** every finding of the review is to be dealt with.
-   - **An answer:** only the findings it marks `open`. None: say that the review is fully answered, and stop.
-3. **What the person said** narrows it. "Address 1 and 3": only those; the others stay `open`. "Leave 2
-   alone": 2 is `left`, with "the person said to leave it" as the reason.
+   - **An answer:** only the findings it marks `open`. None: say that the review is fully answered, and
+     stop, unless step 3 has something.
+3. **What a tester could not make work** (`dev-prove`): the newest comment on those issues that starts
+   with `<!-- dev-prove-other commit=<commit> ... broken=<n> -->`. With `broken` not 0, each numbered line
+   under "Does not work" there is a finding too, under that number. Not when the review of step 2 has
+   those lines already, as its first findings, each marked **Tried**: then they are dealt with there, once.
+   An answer to a try starts with `<!-- dev-address try=<commit> ... -->`, and is read as an answer to a
+   review is: with none yet every line is to be dealt with, and otherwise only those it marks `open`.
+4. **What the person said** narrows it. "Address 1 and 3": only those; the others stay `open`. "Leave 2
+   alone": 2 is `left`, with "the person said to leave it" as the reason. With a review and a try both
+   open, their numbers are the review's, unless they name the try ("fix what the tester found").
 
 ## Each finding
 
@@ -77,10 +87,11 @@ finding with no answer when the rest is done stays `open`.
 A finding you think is wrong is not asked about. Leave the code alone and say why: the person can overrule
 you.
 
-**A finding marked Tried** is what a session that did not build the item saw when it used it, with the
-issue alone to go by (`reviewer.md` in the `dev-dispatch` skill's folder, "It uses the item first"). It is
-checked by doing what that session did, not by reading the code alone. When the item does what its session
-meant and not what the issue says, the issue is right: fix the item.
+**A finding marked Tried, and a line under "Does not work"**, is what a session that did not build the
+item saw when it used it, with the issue alone to go by (`reviewer.md` in the `dev-dispatch` skill's
+folder, "It uses the item"). It is checked by doing what that session did, not by reading the code alone.
+When the item does what its session meant and not what the issue says, the issue is right: fix the item.
+Doing it again after the fix is part of fixing, and no proof: only a tester says that it works now.
 
 **In a lane of a run** (the session's first message said that a swarm runs its goal) the person is not
 there to be asked, and decided ahead what they could. In the place of the two points above, go by "the one
@@ -114,9 +125,13 @@ the lane.
    The marker is the first line, exactly in that form, with every finding of the review in it: `fixed`
    (also for one a later commit had fixed), `left`, or `open`. A second answer to the same review repeats
    the findings settled before, so the newest answer says where every finding stands.
-2. **Use it again**, when `dev-prove` says so ("When"): a fix changed more than words, and the session is
-   in no lane.
-3. **To the person**, the same list, one line per finding, and what the checks showed. Then one line: they
-   can ask for another review, or say the item is done. In a lane the person picked that names the next
-   step, go on to that step in place of this line, unless a finding is `open` (`dispatched.md` in the
-   `dev-dispatch` skill's folder, "A lane").
+
+   **What a tester could not make work** has a comment of its own, in the same form: the marker starts
+   `<!-- dev-address try=<the try's commit, whole> head=<...>`, and the heading reads
+   ``## Try of `<the try's commit, short>` addressed``.
+2. **To the person**, the same list, one line per finding, and what the checks showed. This session does
+   not use the fixes to prove them (`dev-prove`): where one changed more than words, say in one plain
+   sentence that nobody has used the item since. Then one line: they can ask for another review, have a
+   session try it, when `dev-prove` has it offered ("What the item's own session does"), or say the item
+   is done. In a lane the person picked that names the next step, go on to that step in place of this
+   line, unless a finding is `open` (`dispatched.md` in the `dev-dispatch` skill's folder, "A lane").

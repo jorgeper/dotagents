@@ -70,9 +70,9 @@ the rounds itself (`swarm.py tick`) gets the same.
    ```
 
    From the comment headed "Decided on the way": each choice, in a few words. From the last
-   `<!-- dev-address` answer: each finding left alone, with its reason. From the `<!-- dev-prove` and
-   `<!-- dev-prove-other` comments: what stands under "Not tried" there and that this walkthrough did not
-   try either, so that nobody tried it.
+   `<!-- dev-address` answer: each finding left alone, with its reason. From the last
+   `<!-- dev-prove-other` comment, the tester's: what stands under "Not tried" there and that this
+   walkthrough did not try either, so that nobody tried it.
 
    **A goal that no swarm ran** has the same parts. Its heading is "Decided on the way" in the place of
    "Decided without you": the person was there when each item landed, and may have read them.
@@ -110,7 +110,7 @@ the rounds itself (`swarm.py tick`) gets the same.
      swarm ran says only how many landed.
    - **What nobody tried is said in those first lines too**, where the run showed only the end (the goal's
      `Stops:` line starts with `the end`): how many things, and each in a few words. More than three: how
-     many, and the one that matters most. The person saw no item before it landed, so a session's "Not
+     many, and the one that matters most. The person saw no item before it landed, so a tester's "Not
      tried" reaches them here or nowhere. The list "Nobody tried" has the same lines, with their reasons.
    - The goal's own list is not ticked: its boxes are the person's.
 

@@ -498,6 +498,11 @@ class Rounds(InAWorld):
         self.world.session("t60", state="done", labels={"dev.review": "almanac/14-box"})
         self.assertEqual(swarm.tick(now=5000)[0], [])
         self.assertEqual(swarm.tick(now=5000 + swarm.QUIET)[0], ["Lane 1 (the search box) was silent for 5 minutes, and was told to go on."])
+        # A tester at work is waited for in the same way.
+        self.world.session("t61", state="working", labels={"dev.try": "almanac/14-box"})
+        self.assertTrue(swarm.reviewed(self.lane("box")))
+        self.world.session("t61", state="done", labels={"dev.try": "almanac/14-box"})
+        self.assertFalse(swarm.reviewed(self.lane("box")))
         # Another item's reviewer says nothing of this one.
         self.assertFalse(swarm.reviewed(dict(self.lane("box"), id="dates", issues=[{"repo": "almanac", "number": 15}])))
 

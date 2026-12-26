@@ -30,7 +30,7 @@ dotagents 1.4.0, on 25 December 2026:
 | The lead breaks the goal down, and the person approves that once | A goal has a plan: its lanes in order, what needs what, what would collide. A thinker works it out with the person, on one yes | The breakdown is the plan. A run works the plan that is there |
 | The person says what they are after, once | A goal is made in a short talk: what the person is after, "done when", "not included". Nothing asks whether an agent could check it, or what a session will have to ask | **The interview**, and a checklist that says whether a goal is ready |
 | The next item starts without "go" | The planner's script works out what can start, in order, up to the dial. One line of the rules says who fills a free place, and that anything but "by hand" is not built | That line is what gets built |
-| An item lands on proof and on a check by a second session | Both are built: a session uses what it built and writes "Tried" on the issue, and a lane can have a "review by another". A lane can land by itself today, when the person picks it so | A lane of a run is today's lane. New is when its session may ask, and that the second session uses the item too (`#82`) |
+| An item lands on proof and on a check by a second session | A lane can have a "review by another", and can land by itself today, when the person picks it so | A lane of a run is today's lane. New is when its session may ask, and that the second session uses the item (`#82`): a session never uses what it built to prove it (`#101`) |
 | The stops are a dial of three | A lane ends in "stop for you" or in "land" | Two settings, and any lane by its name |
 | What a run may take: open | The dial is kept as an object, made to hold a second limit. Each Claude Code session is told how much of the week is used, and the terminal app shows it | A line on the week |
 | Who warns when two goals would change the same thing: open | The plan and the planner's file hold "would collide", also between two goals | As today. A run never runs two such lanes side by side by itself |
@@ -204,9 +204,10 @@ included it is on offer when it is due, and waits for "go".
 ### An item lands without the person when all of this holds
 
 1. It is built, and the project's checks pass.
-2. Its session used it, at the commit that lands, and nothing is under "Does not work".
-3. A session that did not write it used it, with the issue alone to go by, and then reviewed it (`#82`).
+2. A session that did not write it used it, with the issue alone to go by, and then reviewed it (`#82`).
    Each finding is answered on the issue: fixed, or left alone with the reason.
+3. Nothing is under "Does not work" in that session's comment, or in the one of a second try after the
+   fix. Its own session never uses the item to prove it (`#101`).
 4. Nothing is open that only the person can answer.
 
 Then it lands as any item does, its session reports to the planner and closes its own tab. What its
@@ -243,7 +244,7 @@ The person goes on working while a goal runs, in the same repo too. Picked by th
 - **What no plan knows** shows when the second of the two lands. Each item has its own worktree, so
   nothing breaks before that.
 - **Theirs wins.** A swarm's lane never changes back what the person landed or is working on. It takes it
-  in, runs the checks and uses the item again, at the commit that lands. Where both cannot be had it
+  in, and runs the checks again, at the commit that lands. Where both cannot be had it
   stops and asks: that is the last line of the test above.
 - **The planner sees it earlier.** It reads which files each lane under way has changed, from the lane's
   worktree, and says once when a lane of the person's and one of a swarm's change the same file. It says
@@ -426,7 +427,8 @@ places of its own for the swarm. The mock opens on the first of each until its n
 6. **A run never starts what was not in the plan**, and never puts a later issue into one of its lanes.
 7. **A swarm never runs two side by side that would collide.** "Run it anyway" stays the person's word.
 8. **With a stop at each item the review is the session's own**, as in manual mode. Only a lane that lands
-   by itself needs a review by another session.
+   by itself needs a review by another session. Either way a session that did not build the item uses
+   it, before the lane stops or lands (`#101`).
 9. **What nobody could try holds no landing up.** It is said at the walkthrough.
 10. **A lane's session closes its own tab after it landed**, without asking: nobody is there to ask.
 11. **The walkthrough is a session of its own**, since it takes reading and using. It runs on what a
@@ -440,8 +442,8 @@ places of its own for the swarm. The mock opens on the first of each until its n
 - Sessions that work without asking for each command: the harness's own setting. For Codex and Copilot
   that is `#71` and `#72`.
 - The planner's file as it is: the plan of each goal, the dial, the lanes with their numbers.
-- `dev-prove` and the thinker, as they are, and the reviewer as `#82` leaves it: it uses the item before
-  it reads its code.
+- The thinker, as it is, and the reviewer as `#82` leaves it: it uses the item before it reads its code.
+  `dev-prove` as `#101` leaves it: the one who uses an item is never the session that built it.
 
 ## The goal's own text, proposed for `#67`
 
@@ -460,8 +462,8 @@ this goal is built in manual mode, and each stage is tried on a real goal before
   lane to start.
 - I choose what I see: each item before it lands, or only the end. Nothing else stops for me unless I
   kept it for myself, it is costly to undo, or I would notice it when I use the thing.
-- An item that lands without me was used by its session, and then used and reviewed by one that did not
-  write it, and all of it is on its issue.
+- An item that lands without me was used and reviewed by a session that did not write it, and all of
+  it is on its issue.
 - I tell a goal that a swarm runs from a manual one at a glance, wherever its pill stands.
 - At the end I am walked through my "done when" list, each line with what was seen, and told what was
   decided without me.
@@ -535,7 +537,7 @@ every item, so nothing lands that they did not see.
 
 | | Issue | Repo | How hard | Needs first |
 |---|---|---|---|---|
-| 9 | An item of a run lands without me: on its try, and on another session's try and review. Its session holds to what was decided ahead, and asks only what the test says | dotagents | usual | 2, 4, `#82` |
+| 9 | An item of a run lands without me: on another session's try and review. Its session holds to what was decided ahead, and asks only what the test says | dotagents | usual | 2, 4, `#82` |
 | 10 | A line on the week: a swarm starts nothing new past it | dotagents | usual | 3, 4 |
 | 11 | A run goes on when nobody speaks: a session that died is started over, and a limit that ran out is waited for | dotagents | hard, nobody knows yet what a session looks like when a limit runs out | 4 |
 | 12 | The walkthrough: at the end of a run I am walked through my "done when" list | dotagents | hard, a new kind of session | 9 |

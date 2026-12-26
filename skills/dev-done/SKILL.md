@@ -58,29 +58,26 @@ is done. Landing one alone means splitting its commits out, and only when they a
    commits name:
 
    ```sh
-   gh issue view <n> --json comments --jq '.comments[].body' | grep -oE '<!-- (dev|spacemonkey)-(review|address|prove) [^>]*-->'
+   gh issue view <n> --json comments --jq '.comments[].body' | grep -oE '<!-- (dev|spacemonkey)-(review|address|prove-other) [^>]*-->'
    ```
 
    One of: never reviewed; reviewed, with how many findings are still `open` in the last answer to the
    last review; reviewed and fully answered. This is said in the report and asks nothing: a review is
    never required.
 
-   **And the try**, from the last `<!-- dev-prove commit=… seen=… not=… broken=… -->` on any of those
-   issues: `dev-prove` writes it on one of them, and it counts for the whole item. With
-   `git rev-parse HEAD` in the worktree, one of: never used by its session; used, with how many things
+   **And the try**, from the last `<!-- dev-prove-other commit=… seen=… not=… broken=… -->` on any of
+   those issues: a tester writes it on one of them (`dev-prove`), and it counts for the whole item. With
+   `git rev-parse HEAD` in the worktree, one of: used by nobody; used by a tester, with how many things
    were seen and how many could not be tried; nothing in it to use (`seen=0 not=0`); used at another
    commit than the one that lands, when the marker's commit is not `HEAD`. A `broken` that is not 0 is
-   said first in the report. This is said and asks nothing too: landing does not wait for a try. A session in a
-   lane tries the item before it gets here (`dispatched.md` in the `dev-dispatch` skill's folder, "A
-   lane").
-
-   **And the try by a session that did not build it**, from the last `<!-- dev-prove-other commit=… -->`,
-   read the same way: there is none, or it used the item, at this commit or at another. It is said after the
-   try line.
+   said first in the report, unless the last answer to that try (`<!-- dev-address try=<its commit> …`)
+   leaves none `open`. This is said in one line and asks nothing too: landing does not wait for a try,
+   and an item that nobody has used lands on the person's word like any other. The session that built
+   the item never counts as having used it.
 
    **A lane of a run that lands by itself** is the one case where these hold the landing up: nobody said "it
-   is done" for this item, so it lands only when it was used by its session at the commit that lands with
-   nothing broken, used and reviewed by a session that did not build it, with each finding answered, and
+   is done" for this item, so it lands only when it was used and reviewed by a session that did not build
+   it, with each finding answered, nothing stands under "Does not work" in the newest try, and
    nothing is open that only the person can answer (`dispatched.md`, "A lane of a run"). With one missing,
    stop for the person and say which.
 3. **Take in what GitHub and `main` have.** `git -C <main> fetch origin`. When `origin/main` has commits
@@ -126,7 +123,7 @@ is done. Landing one alone means splitting its commits out, and only when they a
    item on the local `main` only: say so, and what refused it. A `main` with no upstream is landed and
    not pushed: say so and go on.
 8. **Close each issue the commits name**, with a comment: what was built for it, how it was checked,
-   whether its session used it (the try line from step 2), what was left out on purpose, and its own
+   whether a tester used it (the try line from step 2), what was left out on purpose, and its own
    commits. The line on what it ran on, from step 6, is a paragraph of its own in it, word for word, on each of
    the issues. It is never a comment by itself.
 
@@ -233,8 +230,8 @@ first point of "Offering one". In a lane, a review that comes before the release
 - At most one in a list. It counts as one of the two options, and the first of its steps is always
   offered alone beside it.
 - It names every step, in order, and the version a release would get.
-- One that releases is offered only for an item that the person tried or that was reviewed. Its
-  session having used it (`dev-prove`) is neither. Otherwise leave it out.
+- One that releases is offered only for an item that the person tried or that was reviewed. A
+  tester having used it (`dev-prove`) is neither. Otherwise leave it out.
 - Never in a bundle: a roll back, an install whose plan shows the data's tables would change, a first
   install, giving an item up, or anything else that asks its own question.
 

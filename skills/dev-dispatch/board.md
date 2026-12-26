@@ -80,6 +80,10 @@ python <this folder>/board.py fields                             # every field, 
 - **Several `set` in one call are one change:** all are written, or none. A lane's `state` set anew
   drops `waits_for` and `needs`: the new state's own is given in the same call. Any state but `stopped`
   drops `on_hold` too.
+- **A `set` can depend on what was seen.** Before its paths it takes `--if <path>=<value>`: the change is
+  made only when that value is at the path now (`<path>=` when nothing is to be there). When it is not,
+  nothing is written, the script says `Not changed, and the file is as it was:` and ends with status 3,
+  which is no refusal. `--del <path>` takes away what is at a path, in the same change.
 - **What names a thing goes before it, and comes after it:** an issue is added to `issues` before
   the lane or the session that names it, and a goal to `goals` before its lanes, or in the same call. A
   lane is taken out after everything that names its
@@ -779,28 +783,36 @@ opens it, once, in the space the planner's tab is in. When it runs already, it s
 round was.
 
 A round does only what takes no judgment, and writes it in the file through `board.py`, under the same lock.
+Each change of a lane is made only if the lane is as the round saw it (`set --if` on its id, state, terminal
+and `needs`): a lane the planner changed in between is left as written, and looked at again at the next round.
 The file stays the planner's: the planner's name in it stays, whoever does a round. One more thing is written
 by a session that is not the planner: `swarm.py ready <goal>`, which a thinker runs after an interview, writes
 that goal's checklist (`goals.<name>.ready`) and nothing else.
 
 | It sees | It does |
 |---|---|
-| a lane's item is on `main`, and its worktree is gone | the lane has `ended`, with every step `done`. The script lists its issues on the goal, in `landed`, for the walkthrough |
+| a lane's item is on `main`, and its worktree is gone. One in the middle of a rebase is still there | the lane has `ended`, with every step `done`. The script lists its issues on the goal, in `landed`, for the walkthrough |
 | a session of a run waits for the person: the mark of the global rules | its lane is `stopped`, with `needs` "its session waits for you", and the planner is sent a line |
 | a session waits at a question of its harness | its lane is `stopped`, with "its session waits at a question of its harness", and the planner is sent a line |
 | a session stopped with no word, and stays so for five minutes | it is told to go on, once. The second time its lane is `stopped`: "its session stopped twice without a word" |
 | the same, and its own status line says that the 5-hour limit is used up | the limit stopped it: it is told to go on every half hour, until it works again, and that is not counted |
 | a session stopped with no word, and a reviewer or a tester is at work on its item (a terminal with the label `dev.review` or `dev.try` for its worktree) | nothing: it waits to be told, as `reviewer.md` says, and is not silent until that session is through |
-| a session ended | a new one is opened in the same worktree, once (`again` is 1), with the steps that are left. The second time its lane is `stopped`: "its session ended twice without a word" |
+| the terminal app does not answer, or git does not list the worktrees | nothing: the lane is left as it is, and that is said once in the program's tab |
+| a session ended: the terminal app says that its terminal is not there | a new one is opened in the same worktree, once (`again` is 1), with the steps that are left. The second time its lane is `stopped`: "its session ended twice without a word" |
 | a lane's tab is there and has a shell in front, with no session: a restart brought it back so. It stays so for five minutes | nothing is sent there, and no second session is opened. Its lane is `stopped`: "its session is not in its tab any more", and the planner opens it again in its own tab (`planner.md`, "After a restart") |
-| the program's own tab has its label and the program did no round for five minutes, as after a restart | `start` takes the label off that tab and opens the program in a new one. A program whose label was taken off ends at its next round |
+| the program's own tab has its label and the program was not heard of for five minutes, as after a restart. It says that it is there before each lane of a round | `start` takes the label off that tab and opens the program in a new one. A program whose label was taken off ends before its next lane |
 | a lane that a run started has no session | its worktree, named `<its issues' numbers>-<its id>`, and its session, on what its row says, with all of its steps in the first message (`swarm.py message <lane>` prints it). The steps are then `given`, and the lane has its `terminal`. The session has the labels `dev.item`, `dev.planner` and `dev.swarm`, the goal's name |
 | a release or an install that the run includes is due | the planner is sent a line: a releaser is the planner's to open ("Running a lane") |
 | all of a goal's plan is done | the walkthrough's lane, `walk-<the goal>`, which `fill` makes, and its session (`walkthrough.md`) |
-| a lane of a run and other work change the same file | a note on each, once ("The person's own work beside a run") |
+| a walkthrough's session is gone: it closes its own tab once the person has answered | its lane has `ended`, and is never started over |
+| a lane of a run and other work change the same file | a note on each, once ("The person's own work beside a run"). The planner may take the note out: it is not written again |
+| the settings of what agents run on cannot be read | nothing is opened and no lane is stopped. The planner is sent a line when it lasts a second round |
+| a lane's model cannot be opened from here | its lane is `stopped`, with that reason |
+| a round fails, or is refused twice in a row | the program goes on with the next round, and the planner is sent a line, once for each kind of failure |
 
-- **A lane that the program stopped, in its own words, is set going by it** when its session works again: the
-  person may have answered in the session's tab. A lane the planner stopped is the planner's.
+- **A lane that the program stopped, in its own words, is set going by it** when its session works again, or once
+  its session's turn has moved since the lane stopped, when no round saw it at work: the person may have
+  answered in the session's tab. A lane the planner stopped is the planner's.
 - **A lane whose session stopped or ended twice** stays stopped until the person says so ("start 2 over"):
   `board.py over 2`, and the next round opens a new session in its worktree, with the steps that are left. Its
   line under 🟠 says what the old session's screen shows last, when its tab is still there.
@@ -809,8 +821,9 @@ that goal's checklist (`goals.<name>.ready`) and nothing else.
 - **While the program does not run**, since no tab could be opened or it ended, the planner does a round itself,
   before every answer while a goal runs: `swarm.py tick`. It says what the round did, a line each. Only one
   round runs at a time, whoever asks for it.
-- **What it remembers besides** is in `swarm.json`, beside the board: how long a session has been silent, and
-  what it has said already. Nobody else reads it.
+- **What it remembers besides** is in `swarm.json`, beside the board: how long a session has been silent, what it
+  has said already and to which session, where a session stood when its lane stopped, which notes it wrote,
+  and a session that was opened and is not in the file yet. Nobody else reads it.
 
 ### The limits
 
@@ -818,7 +831,7 @@ that goal's checklist (`goals.<name>.ready`) and nothing else.
 - **The line on the week,** `dial.week`: "stop at 80%", "nothing new past 70%". 70 is the usual one. Once that
   share of the week's limit is used, a run starts nothing new. What is under way finishes, and the person's own
   "go" still starts a lane. It is said once a day, and is no question.
-- **How much of the week is used** is read where a session shows it, on its status line (`swarm.py week`). When
+- **How much of the week is used** is the highest that a session's status line shows (`swarm.py week`). When
   no session shows it, that is said once, and the run goes by the count alone.
 - **The 5-hour limit** stops every session where it is, the planner too. Nothing is lost. The program is no
   session: it tells each session that the limit stopped to go on, every half hour, until the limit has started

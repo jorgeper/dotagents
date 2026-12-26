@@ -426,7 +426,15 @@ collide, turning a dial, or saying that the goal is reached. Each of those is as
 - **A line from the program** arrives tagged, as a session's does, and begins "From the program that fills a
   run's places:". It is a report: read the lane it names, as for any session, write what the file still
   misses (the entry of `waits`, with what that session asks), and answer as "An answer to a session's
-  message" says. A release or an install that it says is due is run as `board.md` says ("Running a lane").
+  message" says. A release or an install that it says is due is run as `board.md` says ("Running a lane"). Four of its
+  lines are about the program itself:
+
+  | It says | Do |
+  |---|---|
+  | "a round failed, and the next one is tried: ..." | say it once, with the error. When the same line comes again, do a round yourself (`swarm.py tick`) and say what that printed |
+  | "2 rounds in a row were refused, and what they would have started or stopped is not done: ..." | read the reason: it is the file's (`board.py check`). Put right what it names, and say so |
+  | "a session was opened for lane N (...), in tX, and the planner's file does not say so yet (...)" | nothing to open: the next round writes it. Never start that lane again meanwhile |
+  | "the settings of what agents run on cannot be read (...)" | look at `models.json` (`models.py show`), and say what is wrong with it. Nothing new starts until it reads |
 - **It says little.** A turn nobody asked for is a line or two: what started by itself, what landed, what
   stopped.
 
@@ -810,7 +818,7 @@ anything else, also in an answer to a session's message:
    tab is a shell that still has its label. The lanes the run had started are written `stopped` in step 3 as any others, and are
    in the one question: the program leaves a stopped lane alone, so no session is told twice. Once the file is written,
    and never before, start the program again (`python swarm.py start`). It takes the label off the old tab, which is then one
-   of the tabs that can be closed, and says so. When a session of the run works again, the program writes its lane `running`.
+   of the tabs that can be closed, and says so. When a session of the run works again, or its turn has moved, the program writes its lane `running`.
 
 **On their yes**, run `after.py --all`, and take only those the question named and that it still lists, less any
 the person left out:

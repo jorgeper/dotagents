@@ -32,9 +32,10 @@ import restart  # noqa: E402
 
 LATER = 60    # seconds a program begins after its terminal was made, for the terminal to be one that was brought back
 SETTLE = 45   # seconds in which Herdr may still be opening the sessions again
-# What a session of each kind is told first (releaser.md, runner.md, reviewer.md and thinker.md of dev-dispatch).
-# A tester's first words are in reviewer.md too.
-KIND = re.compile(r"\s*You are a (releaser|runner|reviewer|tester|thinker)\b")
+# What a session of each kind is told first (releaser.md, runner.md, reviewer.md, thinker.md, guide.md and
+# walkthrough.md of dev-dispatch). A tester's first words are in reviewer.md too. A walkthrough at the end of a
+# run is opened by swarm.py, with the words of walkthrough.md.
+KIND = re.compile(r"\s*You are (?:a (releaser|runner|reviewer|tester|thinker)\b|a goal's (guide)\b|the (walkthrough) of\b)")
 LOCAL = ("<command-name>", "<local-command", "<bash-")   # what the person typed that starts no turn
 
 ENDED, CUT, UNKNOWN, AGAIN = "had stopped", "cut off in the middle", "not known", "at work again"
@@ -137,7 +138,7 @@ def first(path):
                 folder, when = folder or str(entry.get("cwd") or ""), when or seconds(entry.get("timestamp"))
                 if entry.get("type") == "user" and not entry.get("isMeta") and not words(entry).startswith(LOCAL):
                     found = KIND.match(words(entry))
-                    return found.group(1) if found else "", folder, when
+                    return next(kind for kind in found.groups() if kind) if found else "", folder, when
     except OSError:
         pass
     return "", folder, when
@@ -158,7 +159,10 @@ def kind_of(labels):
     if labels.get("dev.try"):
         return ("tester",)
     if labels.get("dev.think"):
-        return ("thinker",)
+        # A goal's guide is a thinker by that label, and has the label of its goal too (guide.md).
+        return ("guide",) if labels.get("dev.goal") else ("thinker",)
+    if labels.get("dev.walk"):
+        return ("walkthrough",)
     return ("releaser", "runner") if labels.get("dev.run") else ("",)
 
 
@@ -195,7 +199,7 @@ def in_folder(folder, kinds):
 def holds(labels):
     """What the labels say the session was at."""
     return (labels.get("dev.item") or labels.get("dev.items") or labels.get("dev.run") or labels.get("dev.review")
-            or labels.get("dev.try") or labels.get("dev.think") or "")
+            or labels.get("dev.try") or labels.get("dev.think") or labels.get("dev.walk") or "")
 
 
 def session_id(path):

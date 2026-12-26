@@ -234,6 +234,37 @@ class NotBack(Case):
             self.assertRegex(text, "> *You are a %s\\b" % kind)
         self.assertRegex((HERE / "skills" / "dev-dispatch" / "reviewer.md").read_text(encoding="utf-8"), "> *You are a tester\\b")
 
+    def test_a_walkthrough_and_a_goals_guide_are_known_by_their_labels_and_first_words(self):
+        self.conversation("x", PROMPT, TOOL, at=LOST - 300)
+        self.conversation("walk", said("You are the walkthrough of the search goal, issue #12 of almanac: a session that holds no "
+                                       "item and changes no file. Read walkthrough.md in the dev-dispatch skill's folder"), TOOL)
+        # A walkthrough that did not come back is listed, with what it walks through and the line that opens it again.
+        got = self.one(self.terminal("t1", dev_walk="almanac/search", dev_swarm="search"))
+        self.assertEqual(("almanac/search", after.CUT, "claude --resume walk", ""), (got.holds, got.how, got.typed, got.note))
+        # Its conversation is not an item's, though it was opened in the same folder.
+        self.assertEqual("claude --resume x", self.one(self.terminal("t1", dev_item="r/a")).typed)
+        # A goal's guide is a thinker by its label, and has first words of its own.
+        self.conversation("guide", said("You are a goal's guide, as guide.md of the dev-dispatch skill says: read it first"), TOOL)
+        self.assertEqual("claude --resume guide", self.one(self.terminal("t1", dev_think="almanac", dev_goal="almanac/12")).typed)
+        self.assertEqual("claude --resume x", self.one(self.terminal("t1", dev_item="r/a")).typed)
+        # A thinker in the same folder is not taken for the guide, nor the guide for it.
+        self.assertEqual("", self.one(self.terminal("t1", dev_think="almanac")).typed)
+        self.conversation("think", said("You are a thinker, as thinker.md of the dev-dispatch skill says: read it first"), TOOL, at=LOST - 10)
+        self.assertEqual("claude --resume think", self.one(self.terminal("t1", dev_think="almanac")).typed)
+        self.assertEqual("claude --resume guide", self.one(self.terminal("t1", dev_think="almanac", dev_goal="almanac/-")).typed)
+        self.assertEqual(("guide", "walkthrough", "thinker", ""),
+                         tuple(after.first(self.conversation(str(n), said(words), TOOL))[0] for n, words in enumerate((
+                             "You are a goal's guide, as", "You are the walkthrough of the search goal", "You are a thinker, as",
+                             "You are the walkthrough.", ))))
+
+    def test_the_first_words_of_a_guide_and_a_walkthrough_are_those_that_are_given(self):
+        folder = HERE / "skills" / "dev-dispatch"
+        self.assertRegex((folder / "guide.md").read_text(encoding="utf-8"), "> *You are a goal's guide\\b")
+        self.assertRegex((folder / "walkthrough.md").read_text(encoding="utf-8"), "> *You are the walkthrough of\\b")
+        # The program that fills a run's places opens a walkthrough with the same words.
+        self.assertIn('"You are the walkthrough of the %s goal', (folder / "swarm.py").read_text(encoding="utf-8"))
+        self.assertIn("dev.walk=", (folder / "swarm.py").read_text(encoding="utf-8"))
+
     def test_a_shell_that_was_always_one_is_left_out(self):
         self.conversation("x", PROMPT, TOOL)
         self.assertEqual([], self.lost(self.terminal("t1", dev_planner="t9")))

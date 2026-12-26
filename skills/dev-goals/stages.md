@@ -14,7 +14,7 @@ other session that is asked to make a goal, to plan one, or to get one ready for
 | 1 | What you are after | to say what the person wants, and what "done" looks like | the goal is filed with its sentences, its "done when" list and what is not included | yes | yes |
 | 2 | Manual or a swarm | who builds it | its issue says `Run: manual` or `Run: swarm` | yes | yes |
 | 3 | The items and the plan | to cut it into pieces that can each be built and tried, and to say their order | it has items. With more than one left, or for a swarm, it also has a plan, and for a swarm each item says how hard it is | yes | yes |
-| 4 | An agent can use it | so that a session can check its own work without the person | each repo of its items says how a change is proven, and that way was tried once | no | yes |
+| 4 | An agent can use it | so that a session can use what was built without the person | each repo of its items says how a change is proven, and that way was tried once | no | yes |
 | 5 | The interview | to get ahead of time the decisions a session would otherwise stop and ask for | the goal was interviewed, and its "done when" list is as the interview saw it | no | yes |
 | 6 | Its place | when it is worked on | it is now or next | yes | yes |
 | 7 | Handed to the planner | to start it | the planner has it; for a swarm, the run is started | yes | yes |

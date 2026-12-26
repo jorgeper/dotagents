@@ -66,7 +66,7 @@ nothing else. "Land it" there is their "it is done".
   review or try, is a step that failed. The plain step "review" is this session's own, by `dev-review`. In a lane, the
   reviewer uses the item before it reads the code, and writes what it saw on the issue (`reviewer.md`, "It uses
   the item"). The tester of "try by another" uses it, and does not review. What either could not make work is a
-  finding like any other, and the "fix" after it fixes it.
+  finding like any other, and the "fix" after it fixes it. A "fix" with nothing to fix is done as it stands.
 - **This session does not use the item itself**, in a lane either (`dev-prove`): it runs the checks. The item
   is used only where a step names another session. A lane that stops for the person with the item built
   says in one plain sentence that nobody has used it, where no tester's comment is of its commit. What a
@@ -115,13 +115,15 @@ nothing else. "Land it" there is their "it is done".
 
   ```sh
   hc send <planner> "<repo> <slug> stopped at <the step>: <what it needs, in a few words>. Done: <steps>. Left: <steps>."
-  hc send <planner> "<repo> <slug> lane finished, not landed: <steps done>. Decided on the way: <how many, or nothing>. Review: <how many fixed, how many left alone>. Tried: <how many seen, how many not tried>."
+  hc send <planner> "<repo> <slug> lane finished, not landed: <steps done>. Decided on the way: <how many, or nothing>. Review: <how many fixed, how many left alone>. Tried: <how many seen, how many not working, how many not tried>."
   ```
 
   A stop that asks about a mock ends with `Mock: <url>`, the link this session's answer has (`dev-mock`).
 
   "Tried:" is from the marker of the tester's newest comment (`dev-prove`, "The comment"), with `, at an
-  earlier commit` when the item changed since. With no such comment it reads `Tried: by nobody`. A lane
+  earlier commit` when the item changed since. "Not working" is its `broken`, and reads `1 not working,
+  fixed since` once an answer on the issue marks each such line `fixed`: what a tester could not make
+  work is never left out of this line. With no such comment it reads `Tried: by nobody`. A lane
   that stopped says it too, after "Left:", when the item was used.
 
   A lane that ends with landing reports as "Ending" says, and only that, with the same "Review:" part at
@@ -194,7 +196,8 @@ the report says `at an earlier commit`. With one of the four missing, the lane s
 which.
 
 - **The person's own work wins.** They go on working beside a run, in this repo too. Before landing, take
-  in what `main` got meanwhile, as `dev-done` does: a conflict is resolved for what both sides meant. This
+  in what `main` got meanwhile, as `dev-done` does and in its order (it notes the review and the try
+  before the rebase gives the commits new names, so a try of the same work still counts): a conflict is resolved for what both sides meant. This
   lane never changes back what the person landed. Where both cannot be had, stop and ask: it is the last
   line of the test. After taking something in, run the checks again.
 - **"Decided on the way" is on the issue before the reviewer is opened**, and again, whole, before the
@@ -208,7 +211,9 @@ which.
 - **Every item of a run is used by a tester**, whatever its lane's steps are. A lane with no step "review
   by another", as with `each item`, opens a tester after its last step that changes the item, with the
   words "have another session try it", and stops for the person once it has reported: what it saw is the
-  first thing said there.
+  first thing said there, with a few words on what a tester is. What it could not make work is fixed
+  before that stop, where this session can (`dev-address`), and the stop says that nobody has seen the
+  fix work.
 - **Told that the goal is manual again**, or "stop for them": stop for the person in the place of landing,
   with the item built, and used and reviewed by another session, as a lane that ends in "stop for you". A landing that is under
   way is finished first.

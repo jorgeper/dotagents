@@ -115,9 +115,10 @@ item lands.
    "Have a session try it" opens a tester: a session that did not build the item uses it, with its issue
    alone to go by, in a copy of its own where nothing the person uses is touched, and writes what it saw
    on the issue. It is the first option, and the one recommended, when the item changes what the person
-   sees or does and nobody has used it. It is not offered for a wording fix, a change only tests can see
+   sees or does and nobody has used it, the person neither. It is not offered for a wording fix, a change only tests can see
    or light work, nor when a tester's comment of this commit is there. "Try it" is the person's own try
-   on this machine, and never opens a tester. Once the person tried the item or it was reviewed, one bundle may take
+   on this machine, and never opens a tester. The other option is the next of "try it", "review it"
+   and "it is done" that has not happened yet. Once the person tried the item or it was reviewed, one bundle may take
    the place of the step already done: "it is done and release <version>", or in a project with an
    **Install** row or a Space Monkey app "it is done, release <version> and install it" (`dev-done`, "A
    bundle of steps"). In a lane the person picked that names the next step, go on to that step in place of

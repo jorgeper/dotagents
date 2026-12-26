@@ -35,8 +35,8 @@ The issue is the record. The person reads what was seen in the conversation, nev
 
 | The item | A tester uses it |
 |---|---|
-| is of a goal that a swarm runs | always. The lane's step "review by another" has it: the second session uses the item, then reviews its code. A lane of a run without that step has a tester before it stops for the person (`dispatched.md` in the `dev-dispatch` skill's folder, "A lane of a run") |
-| is in a lane the person picked | only when the lane names the step: "try by another" is a tester alone, and "review by another" the second session that also reviews |
+| is in a lane that a run started, of a goal that a swarm runs | always. The lane's step "review by another" has it: the second session uses the item, then reviews its code. A lane of a run without that step has a tester before it stops for the person (`dispatched.md` in the `dev-dispatch` skill's folder, "A lane of a run") |
+| is in a lane the person picked, in such a goal too | only when the lane names the step: "try by another" is a tester alone, and "review by another" the second session that also reviews |
 | any other | when the person asks, or takes the offer |
 
 | Said | Done |
@@ -44,13 +44,13 @@ The issue is the record. The person reads what was seen in the conversation, nev
 | "have a session try it", "have another session try it", "try it with a tester", "prove it", "show me it works" | a tester is opened: it uses the item, and does not review it |
 | "have a session try it with codex", "try it with a tester on opus" | the same, on that harness or with that model |
 | "have another session try it and review it", "try and review it with codex" | one second session is opened: it uses the item, then reviews its code (`dev-review`) |
-| "did anyone use it", "was it used" | nothing is opened: say what the tester's comment of this commit says, or that nobody has used the item, with the offer |
-| "try it" | never a tester: it is the person's own try on this machine (`dev-install`) |
+| "did anyone use it", "was it used" | nothing is opened: say what the tester's comment of this commit says. With one of an earlier commit: that, and that what changed since has not been used. With none: that nobody has used the item. Each with the offer, where one is due ("What the item's own session does", step 4) |
+| "try it" | never a tester: it is the person's own try on this machine, by the **Try a change** row (`dev-start`, "While working on it") |
 
 - **The item's own session opens the tester**, and waits for it, as `reviewer.md` in the `dev-dispatch`
   skill's folder says ("Opening one"). The planner opens none: it passes the words on.
-- **An item has two sessions at most**: the one that built it, and one more, which tries, reviews, or
-  does both. A review gets no session beside a tester.
+- **An item has two sessions at a time, at most**: the one that built it, and one more, which tries,
+  reviews, or does both. A review gets no session beside a tester. A new tester may follow, after a fix.
 - **Once for a commit.** When a tester's comment on the item's issues is of the worktree's `HEAD`, none
   is opened: say what that comment says.
 
@@ -68,18 +68,27 @@ When it has built the item, and again when it has fixed what a review or a teste
 
 1. **It runs the checks**: the **Check a change** row (**Check before landing** when there is none).
 2. **It does not use the item to prove it**, and writes no comment of a try. What it started or looked
-   at while it built is part of building, and is never said as the item having been used.
-3. **It says so in one plain sentence**, in the answer that gives the item back: "Nobody has used it yet:
-   the checks pass, and no more is known." With a tester's comment of this commit, the sentence is what
-   that comment says. With one of an earlier commit: that what changed since has not been used.
+   at while it built is part of building, and is never said as the item having been used. Whatever it
+   starts, then and when it checks what a tester found, touches nothing the person uses: that rule
+   ("Rules", below) holds for it too.
+3. **It says so in one plain sentence**, in the answer that gives the item back, with the item named:
+   "Nobody has used the search yet: the checks pass, and no more is known." With a tester's comment of
+   this commit, the sentence is what that comment says. With one of an earlier commit: that what changed
+   since has not been used. When the person tried it themselves in this conversation, since it last
+   changed: "You tried the search, and no session has." Of a change nothing can use: "There is nothing
+   in it to use: the checks pass."
 4. **It offers the tester**, among the options that answer ends with (`dev-start`, "Starting", step 7):
    "have a session try it", with what that does. Two options are shown at most, the likelier first:
 
    | The item | "Have a session try it" is |
    |---|---|
-   | changes what the person sees or does, and no tester's comment is of this commit | the first option, and the one recommended |
-   | is a wording fix, a change only tests can see, or light work | not offered |
+      | is a wording fix, a change only tests can see, or light work | not offered |
    | has a tester's comment of this commit | not offered |
+   | was tried by the person themselves since it last changed | the second option, and not the one recommended |
+   | is none of those, and changes what the person sees or does | the first option, and the one recommended |
+
+   The first row that fits counts. The other option is the next of "try it", "review it" and "it is
+   done" that has not happened yet.
 
    In a lane nothing is offered: its steps say what comes next.
 5. **What a tester could not make work comes back to it**, and is fixed as a review's findings are
@@ -110,7 +119,8 @@ and review it". How it is opened, what it reads, the copy it makes and how it en
 - **Say what was seen, not what should be there.** Every line under "Seen" is something this session
   did and read the result of, in this run.
 - **A try is short**: what the issue asks for, done once the way the person would do it, and the one
-  thing beside it most likely to have broken. Not a second test suite.
+  thing beside it most likely to have broken. Each thing the issue or its comments say outright is
+  done, and not only the example they give. Not a second test suite.
 - **Stop what was started**: servers, sessions, and the throwaway folders, when the try is over.
 
 ## How the project is used
@@ -147,8 +157,10 @@ The first of these that the project has:
 
 **Something does not work**: the item does not do what its issue asks, or broke something that worked
 on `main`. It is written under "Does not work", first in the comment, with what was done and what was
-seen. One that rests on one of two ways to read the issue says which. The item's own session fixes it,
-as a finding of a review (`dev-address`).
+seen. It stands there only when no way to read the issue fits what was seen. Where the issue can be
+read in two ways and the item does what one of them says, that is a line under "Seen", with the other
+reading named: the person says which they meant. The item's own session fixes what does not work, as a
+finding of a review (`dev-address`).
 
 Something that was seen and that the issue does not speak of is not written there, however near: it is
 a word in the report's "Noticed" (`reviewer.md`, "Ending"). A try never makes the item larger.
@@ -170,7 +182,8 @@ shows. Never commit one to the repo.
 One comment for a try, on the issue with the lowest number of those the item's commits name
 (`git log --format=%B main..HEAD | grep -oE "Refs #[0-9]+" | sort -u`). Read it before it is sent, as the
 global rules say: output is cut to the lines that matter, and holds no token, no address of a private
-machine and no name that is not already in the repo.
+machine and no name that is not already in the repo. It is sent with
+`gh issue comment <n> --body-file <a file in the scratch folder>`.
 
 ```markdown
 <!-- dev-prove-other commit=<commit, whole> seen=<how many> not=<how many> broken=<how many> -->

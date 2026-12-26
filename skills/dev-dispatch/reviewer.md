@@ -18,7 +18,7 @@ of the issue work. A session that has only the issue tries what was asked for. A
 session at a time, and never a third: no reviewer is opened beside a tester.
 
 It is asked for by name. "Review it" and "review it again" alone are still the review in the session
-that was asked, and "try it" alone is the person's own try on this machine (`dev-install`).
+that was asked, and "try it" alone is the person's own try on this machine (`dev-start`, "While working on it").
 
 The first part is for the session that opens one. The rest is for the reviewer or the tester itself.
 
@@ -29,7 +29,7 @@ The first part is for the session that opens one. The rest is for the reviewer o
 | "review it with codex", "review 22 with copilot" | a reviewer on that harness |
 | "review it with opus", "review it at high effort" | a reviewer in Claude Code, with that model or effort |
 | "have another session review it", "a review by another session" | a reviewer on the harness this session runs in |
-| "have a session try it", "have another session try it", "try it with a tester", "prove it" | a tester on the harness this session runs in |
+| "have a session try it", "have another session try it", "try it with a tester", "prove it", "show me it works" | a tester on the harness this session runs in |
 | "have a session try it with codex", "try it with a tester on opus" | a tester on that harness, or with that model |
 | a lane's step "try by another" | a tester, opened by the item's session when the step is due |
 | a lane's step "review by another", or "review with codex" | a reviewer that uses the item first, opened by the item's session when the step is due |
@@ -115,8 +115,9 @@ gh issue view <n> --json comments --jq '.comments[].body'
 - **One review more than was counted in step 2, of the commit noted there, whose line says "in a
   session of its own":** go on as `dev-review` does from its step 7: show the person the numbered list.
   In a lane that names the next step, go on to it. One that was to use the item first has also
-  left a comment that starts with `<!-- dev-prove-other commit=<that commit> ...`: without it the item
-  was reviewed and used by nobody. Say so. In a lane of a run that keeps the lane from
+  left a comment that starts with `<!-- dev-prove-other commit=<that commit> ...`: say what it has
+  before the list, as `dev-prove` gives it ("To the person"). Without it the item was reviewed and used
+  by nobody: say so. In a lane of a run that keeps the lane from
   landing by itself (`dispatched.md`, "A lane of a run").
 - **A tester's comment, which starts with `<!-- dev-prove-other commit=<the commit noted there> ...`:**
   say to the person what it saw, as `dev-prove` does ("To the person"). What stands under "Does not

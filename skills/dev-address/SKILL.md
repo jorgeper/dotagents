@@ -89,7 +89,8 @@ you.
 
 **A finding marked Tried, and a line under "Does not work"**, is what a session that did not build the
 item saw when it used it, with the issue alone to go by (`reviewer.md` in the `dev-dispatch` skill's
-folder, "It uses the item"). It is checked by doing what that session did, not by reading the code alone.
+folder, "It uses the item"). It is checked by doing what that session did, not by reading the code alone, in a throwaway folder with
+data made for it: nothing the person uses is touched (`dev-prove`, "Rules").
 When the item does what its session meant and not what the issue says, the issue is right: fix the item.
 Doing it again after the fix is part of fixing, and no proof: only a tester says that it works now.
 
@@ -106,7 +107,8 @@ the lane.
   finding to a commit where the work allows, and the finding's number in the message ("Review, finding 2").
 - **The changelog**, as `dev-start` says: a fix that only corrects something still under
   `## Unreleased` changes that line; one that a person would notice by itself gets a line.
-- **Check each fix** with the **Check a change** row, and at the end the **Check before landing** row.
+- **Check each fix** with the **Check a change** row, where the project has one, and at the end the
+  **Check before landing** row.
   Something that fails is fixed, or said.
 
 ## The answer
@@ -129,9 +131,11 @@ the lane.
    **What a tester could not make work** has a comment of its own, in the same form: the marker starts
    `<!-- dev-address try=<the try's commit, whole> head=<...>`, and the heading reads
    ``## Try of `<the try's commit, short>` addressed``.
-2. **To the person**, the same list, one line per finding, and what the checks showed. This session does
+2. **To the person**, the same list, one line per finding, each with what the finding was in a few words
+   (they never saw the numbers of a try), and what the checks showed. This session does
    not use the fixes to prove them (`dev-prove`): where one changed more than words, say in one plain
-   sentence that nobody has used the item since. Then one line: they can ask for another review, have a
-   session try it, when `dev-prove` has it offered ("What the item's own session does"), or say the item
-   is done. In a lane the person picked that names the next step, go on to that step in place of this
-   line, unless a finding is `open` (`dispatched.md` in the `dev-dispatch` skill's folder, "A lane").
+   sentence that nobody has used the item since. Then end in the form the global rules give,
+   with two of: "review it again", "have a session try it", "it is done". "Have a session try it" is the
+   first, and the one recommended, when `dev-prove` has it so ("What the item's own session does").
+   In a lane the person picked that names the next step, go on to that step in place of these
+   options, unless a finding is `open` (`dispatched.md` in the `dev-dispatch` skill's folder, "A lane").

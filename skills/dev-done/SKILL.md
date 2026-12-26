@@ -70,8 +70,10 @@ is done. Landing one alone means splitting its commits out, and only when they a
    `git rev-parse HEAD` in the worktree, one of: used by nobody; used by a tester, with how many things
    were seen and how many could not be tried; nothing in it to use (`seen=0 not=0`); used at another
    commit than the one that lands, when the marker's commit is not `HEAD`. A `broken` that is not 0 is
-   said first in the report, unless the last answer to that try (`<!-- dev-address try=<its commit> …`)
-   leaves none `open`. This is said in one line and asks nothing too: landing does not wait for a try,
+   said first in the report, unless the last answer leaves none of those lines `open`: the answer to
+   that try (`<!-- dev-address try=<its commit> …`), or, where a review of the same commit has them as
+   its first findings, the answer to that review (`review=<its commit>`). Where the person tried the
+   item themselves in this conversation, "used by nobody" reads "tried by the person, and by no session". This is said in one line and asks nothing too: landing does not wait for a try,
    and an item that nobody has used lands on the person's word like any other. The session that built
    the item never counts as having used it.
 

@@ -594,8 +594,8 @@ asked: try it, land it, a finding to decide, a folder to trust.
 
 - **The line names** the lane's number when the session is in one, the tab as space and tab, which is
   where the person goes, and the issue, or what a releaser or another runner runs.
-- **Where its item stands** is a few words: what is built, reviewed, used by a tester or by nobody (the
-  `Tried:` part of its report), what it filed on the way, and that it is not landed. No item is said to
+- **Where its item stands** is a few words: what is built, reviewed, used by a tester or by nobody, with what that
+  tester could not make work where it is not fixed since (the `Tried:` part of its report), what it filed on the way, and that it is not landed. No item is said to
   have been used by its own session.
 - **What it asks** is one sentence, as its session asks it. Nothing else is in the line: no
   recommendation of the planner's, none of the session's options, nothing it decided on the way. Asked

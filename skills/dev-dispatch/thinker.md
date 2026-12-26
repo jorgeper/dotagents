@@ -48,7 +48,7 @@ says what to leave out (`board.md`, "Running a lane"): what is decided there is 
    > \<what they want to think about, in their words>.
 
    For a goal, it is about 'the \<short name> goal, \<its issue as repo and number>, and is attached to it', and its tab
-   is `think-<the goal's short name>`. A goal may have a guide already: open this one all the same, and say which tab that is.
+   is `think-<the goal's short name>`, with a hyphen for each space (`think-match-day`). A goal may have a guide already: open this one all the same, and say which tab that is.
 3. **Mark it**, and with no other `dev.` label (`dev.waits` it writes itself, when it asks something, and `dev.goal`
    when it is attached to a goal later):
 

@@ -709,11 +709,18 @@ class Rounds(InAWorld):
         self.two_goals()
         swarm.tick()
         self.land("box", 14, self.root / "src" / "almanac-work" / "goal-match-day")
+        swarm.change("add", "left", json.dumps({k: v for k, v in item("extra", "one with no goal", 15).items() if k != "goal"}))
         fault = "the match day goal: lanes.4.id: must be a word"
         with patch.object(board, "walk_id", lambda b, goal: "walk-match day"):
             said = swarm.tick()[0]
             self.assertEqual(len([line for line in said if line.startswith("Left out, " + fault)]), 1, said)
             self.assertIn("terminal", self.lane("port"))
+            self.assertFalse([line for line in swarm.tick()[0] if "Left out" in line])
+            # A round in which the goal is not tried, and then one with another lane there, are no new reason.
+            swarm.change("set", "dial.swarm", "1")
+            self.assertFalse([line for line in swarm.tick()[0] if "Left out" in line])
+            swarm.change("set", "dial.swarm", "3")
+            swarm.change("pick", "extra", "start it")
             self.assertFalse([line for line in swarm.tick()[0] if "Left out" in line])
         self.assertEqual(len([text for to, text in self.world.sent if to == "t5" and "left out, the match day goal: " in text]), 1)
         swarm.tick()

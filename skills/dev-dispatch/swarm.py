@@ -989,6 +989,26 @@ def tick(now=None, beat=None):
                 pass
 
 
+def goals_left_out(b, there, text, state):
+    """The goals that fill could not go on with, from what it said (text): the others went on. Each is said once, and
+    again only with another reason or once a lane of it started in between: a round in which no place was free says
+    nothing of it. `there`: the numbers of the lanes from before. Gives what to say."""
+    said, told = [], state["told"].setdefault("left out", {})
+    began = [lane.get("goal") for lane in read_board()["lanes"] if lane["number"] not in there]
+    found = [m for m in (re.match(re.escape(board.LEFT_OUT) + r"the (.+?) goal: (.+)$", line) for line in text.splitlines()) if m]
+    for name in list(told):
+        if name in began or name not in [goal["name"] for goal in b["goals"]]:
+            del told[name]
+    for m in found:
+        # The number a lane would have had is no part of the reason: it is another one with each lane that comes.
+        why = re.sub(r"\blanes\.\d+", "lanes", m.group(2))
+        if told.get(m.group(1)) != why:
+            told[m.group(1)] = why
+            said.append(m.group(0))
+            tell(b, m.group(0)[0].lower() + m.group(0)[1:] + ". Nothing more of that goal starts until this is put right. The other goals go on.")
+    return said
+
+
 def lanes_round(b, theirs, state, now, between):
     """What a round does, in its order. Gives what to say."""
     said = []
@@ -1002,18 +1022,13 @@ def lanes_round(b, theirs, state, now, between):
         pass
     b = read_board()
     week = week_now(b)
+    there = [lane["number"] for lane in b["lanes"]]
     text = change(*(["fill"] + (["--week", str(week)] if week is not None else [])))
     for line in [line for line in text.splitlines() if line.startswith("The night of ")]:
         said.append(line)
         if "Not started" in line:
             tell(b, line[0].lower() + line[1:])
-    # A goal that could not be filled: the others went on. Said once, for as long as it is the same.
-    left_out = [line for line in text.splitlines() if line.startswith(board.LEFT_OUT)]
-    for line in left_out:
-        if line not in state["told"].get("left out", []):
-            said.append(line)
-            tell(b, line[0].lower() + line[1:] + ". Nothing more of that goal starts until this is put right. The other goals go on.")
-    state["told"]["left out"] = left_out
+    said += goals_left_out(b, there, text, state)
     if "nothing new starts past" in text:
         day = time.strftime("%Y-%m-%d", time.localtime(now))
         if state["told"].get("week") != day:

@@ -814,7 +814,7 @@ that goal's checklist (`goals.<name>.ready`) and nothing else.
 | a release or an install of a goal that runs, and that goal is on its branch and not on `main` | it has to wait: `needs_first` gets "the search goal is on main", which goes once no repo has the branch any more. The walkthrough does not wait for it. Where an item needs that release first, the run cannot get past it: the planner is sent a line, once |
 | a release or an install that the run includes is due | the planner is sent a line: a releaser is the planner's to open ("Running a lane") |
 | all of a goal's plan is done | the walkthrough's lane, `walk-<the goal>`, with a hyphen for each space (`walk-match-day`), which `fill` makes, and its session (`walkthrough.md`) |
-| a lane of one goal cannot start, since the file with it would not be in order | that goal is left out of the round, and the other goals go on. The planner is sent a line, "left out, the match day goal: ...", once for as long as the reason stays the same |
+| a lane of one goal cannot start, since the file with it would not be in order | that goal is left out of the round, and the other goals go on. The planner is sent a line, "left out, the match day goal: ...", once for as long as the reason stays the same and nothing of that goal started |
 | a walkthrough's session is gone: it closes its own tab once the person has answered | its lane has `ended`, and is never started over |
 | a lane of a run and other work change the same file | a note on each, once ("The person's own work beside a run"). The planner may take the note out: it is not written again |
 | the settings of what agents run on cannot be read | nothing is opened and no lane is stopped. The planner is sent a line when it lasts a second round |

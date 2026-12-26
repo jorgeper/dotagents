@@ -144,11 +144,11 @@ in place of leading me.
    steer is manual; one whose "done when" can be checked by using the thing, and whose choices can be seen
    coming, suits a swarm. Say that it can be changed later, in either direction. The answer is written as
    the goal's `Run:` line (`SKILL.md`, "How a goal is run"). **Writing `Run: swarm` starts nothing.**
-   - **A swarm:** write `Branch: goal/<name>` with it, and say in a sentence what that is: 'Its items are put together
+   - **A swarm:** write `Branch: goal/<name>` with it, with a hyphen for each space (`goal/match-day`), and say in a sentence what that is: 'Its items are put together
      on a branch of their own, so nothing half finished gets into a release. It goes into pasta when you say "land the
      search goal".' That is no question.
    - **Manual, with an end:** ask once, right after, whether it gets one (`branch.md`). **Write nothing before that answer**, and
-     then both lines at once, `Run: manual` with `Branch: goal/<name>` or `Branch: none`: a goal with `Run: manual`
+     then both lines at once, `Run: manual` with `Branch: goal/<name>`, written the same way, or `Branch: none`: a goal with `Run: manual`
      alone reads as one from before, and nobody would ask again. Until then this stage is open. A tab that was closed in between
      asks both again. A bucket is not asked, and has `Run: manual` at once.
 

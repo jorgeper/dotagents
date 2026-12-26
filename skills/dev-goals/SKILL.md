@@ -216,7 +216,7 @@ Included: landing only
 | Line | It says | Values |
 |---|---|---|
 | `Run:` | who the goal is meant for | `manual`: the person starts each item with "go" and says when it is done. `swarm`: it is meant for a swarm, which builds it once the person starts a run. The line starts nothing. A goal that says `by hand`, as every goal did before, is read as `manual`, and is not changed for that |
-| `Branch:` | whether the goal has a branch of its own | `goal/<its short name>`, or `none`. A goal for a swarm always has one: the line is written together with `Run: swarm`. A manual one is asked about once (`branch.md`) |
+| `Branch:` | whether the goal has a branch of its own | `goal/<its short name>` with a hyphen for each space (`goal/match-day`), or `none`. A goal for a swarm always has one: the line is written together with `Run: swarm`. A manual one is asked about once (`branch.md`) |
 | `Stops:` | what the person sees before an item lands | `each item`, or `the end`. A lane may be named after it: `the end, and at match marks` |
 | `Included:` | what a run does besides landing | `landing only`, `releases`, or `releases and installs` |
 

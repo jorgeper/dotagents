@@ -31,8 +31,6 @@ change that fails the check leaves the file as it was.
     python board.py runs                          every lane that is left is put in line with what the
                                                   person set for each kind of agent (models.py)
     python board.py argv <lane>                   what Claude Code is started with for a lane's session
-                                                  <goal>, here and below, is its short name, in quotes
-                                                  when it has two words: board.py hold "match day"
     python board.py would <goal> [<words>]        what a run of a goal would be, and what is missing for
                                                   one. It changes nothing
     python board.py run <goal> <words>            a swarm runs the goal from now on, as the person said it:
@@ -56,6 +54,8 @@ change that fails the check leaves the file as it was.
                                                   one cannot start is left out and said, with why
     python board.py write                         the whole file, read from the input
     python board.py fields                        what the file may hold
+
+<goal> is a goal's short name, always in quotes, since it may have two words: board.py hold "match day"
 
 The words of go:  go  ·  go 1 and 3  ·  three at once  ·  go: rows, views anyway. Three at once.
 Two more turn what a swarm may take:  two for the swarm  ·  stop at 80%
@@ -195,8 +195,9 @@ goals     the goals that are now, in their order, as many as there are. Each:
 lanes     the lanes the person picked. Each:
   number    2. Its own from its start to its end: this script gives it. The file has them in this order.
   id        a word of its own, which it keeps ("rows"): small letters, digits and hyphens. A walkthrough's
-            is walk- and its goal's name, with a hyphen for each space ("walk-match-day"), and a number
-            after it when that one is taken ("walk-search-2"). Written by this script (fill).
+            is walk- and its goal's name in small letters, with a hyphen for what is no letter from a to z
+            and no digit ("walk-match-day"), or the number of the goal's issue when nothing is left of the
+            name. When that one is taken, a number follows ("walk-search-2"). Written by this script (fill).
   goal      the short name of the goal it serves. Left out when it serves none. One that is not in
             goals is outside what the person is on.
   repo      "street", or "all apps".
@@ -1141,7 +1142,7 @@ def came_later(board, lane):
     return lane.get("later") is True and is_run(goal_of(board, lane))
 
 
-def work_out(board, but=()):
+def work_out(board, left_out=()):
     """What follows from the plan, by the one rule there is. The terminal app's page has the same one.
 
     under_way   the lanes that take a place: every one that was picked and has not ended, also one that
@@ -1155,7 +1156,7 @@ def work_out(board, but=()):
     swarm       how many lanes the swarms run at once, or 0 when no goal runs or has a night
     free_swarm  how many of those places are free: that count less the lanes under way that a run started
     auto        the first of can that a run starts by itself, as many as there are free places of the
-                swarm. None of a goal that is held, nor of one that `but` names, which fill could not go on with"""
+                swarm. None of a goal that is held, nor of one named in `left_out`, which fill could not go on with"""
     busy = [lane for lane in under_way(board) if takes_a_place(lane)]
     theirs = [lane for lane in busy if by_run(lane)]
     free = max(0, board["dial"]["lanes"] - (len(busy) - len(theirs)))
@@ -1167,7 +1168,7 @@ def work_out(board, but=()):
             "wait": [lane for lane in board["left"] if held(board, lane)[1]],
             "go": [lane for lane in can if lane not in own and not came_later(board, lane)][:free],
             "swarm": swarm, "free_swarm": free_swarm,
-            "auto": [lane for lane in own if goal_of(board, lane).get("held") is not True and lane["goal"] not in but][:free_swarm]}
+            "auto": [lane for lane in own if goal_of(board, lane).get("held") is not True and lane["goal"] not in left_out][:free_swarm]}
 
 
 def _number(lane, number):
@@ -2032,11 +2033,11 @@ def fill(board, at, week=None, settings=None, faults=None):
     if why_not:
         # Said only when it holds something back.
         return [], why_not if plan["auto"] or walk_due(board)[:max(0, plan["free_swarm"])] else _swarm_line(board, plan)
-    new, but = [], []
+    new, left_out = [], []
     while True:
         # One at a time: what a goal's fault would have taken a place for is worked out again without it.
-        plan = work_out(board, but)
-        due = [goal for goal in walk_due(board) if goal["name"] not in but] if plan["free_swarm"] else []
+        plan = work_out(board, left_out)
+        due = [goal for goal in walk_due(board) if goal["name"] not in left_out] if plan["free_swarm"] else []
         if not plan["auto"] and not due:
             break
         name = plan["auto"][0]["goal"] if plan["auto"] else due[0]["name"]
@@ -2052,7 +2053,7 @@ def fill(board, at, week=None, settings=None, faults=None):
         except (Refused, models.Refused) as e:
             board.clear()
             board.update(json.loads(kept))
-            but.append(name)
+            left_out.append(name)
             if faults is not None:
                 faults.append("%sthe %s goal: %s" % (LEFT_OUT, name, "; ".join(line.strip() for line in str(e).splitlines())))
             continue

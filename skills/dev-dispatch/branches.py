@@ -17,7 +17,8 @@
                                             the one named. Ends with 1 when one could not take it in
     python branches.py list <main>          each goal's branch: what it holds, what it misses, what is built on it
 
-<main> is a repo's main checkout, <goal> a goal's short name, in quotes when it has two words, <slug> an item's (dev-start).
+<main> is a repo's main checkout, <goal> a goal's short name, always in quotes, since it may have two
+words, <slug> an item's (dev-start).
 
 A goal may have a branch that stands in for main for its items (branch.md of the dev-goals skill): goal/ and
 its short name, the same in every repo, in a worktree of its own that nobody works in. What an item is built

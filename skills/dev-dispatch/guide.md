@@ -36,8 +36,8 @@ at once (`dev-goals`, "Making one").
 2. **The folder:** the main checkout of the goal's repo, `<the folder in ~/.config/dev/home>/<its name>`.
    Not there: say so, and stop.
 3. **Open it** as `SKILL.md`, "Starting a session", step 5 opens a tab, with no worktree made, and with the
-   `argv` of a thinker, with what the person named for this one. The tab is called `goal-<its short name>`
-   (`goal-search`), or `goal-<two or three words>` for a goal that has none yet. It goes in the repo's
+   `argv` of a thinker, with what the person named for this one. The tab is called `goal-<its short name>`,
+   with a hyphen for each space (`goal-search`, `goal-match-day`), or `goal-<two or three words>` for a goal that has none yet. It goes in the repo's
    space. The first message, with no double quote in it:
 
    > You are a goal's guide, as guide.md of the dev-dispatch skill says: read it first, then stages.md of
